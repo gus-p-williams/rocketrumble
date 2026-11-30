@@ -7,8 +7,10 @@ Canaveral / Kennedy Space Center** (Florida), and guides to the science and the 
 them.
 
 !!! note "Being built"
-    The site is in its first stage: we are checking which stations record launches clearly
-    before building the apps. The plan is in the repository's `planning/roadmap.md`.
+    The first two apps are here: the [Launch List](apps/launch-list.md) and the
+    [Launch Explorer](apps/launch-explorer.md), with seven offline sample launches. The
+    science pages and the onboarding path come next. The plan is in the repository's
+    `planning/roadmap.md`.
 
 - [Start here](start/index.md): where a new student begins.
 - [Apps](apps/index.md): the launch list and the viewers.

@@ -1,16 +1,72 @@
 # Stations and data
 
-The apps use open data from FDSN data centers:
+The apps use only **open data**: anyone can download the same records from the data centers
+below, with no account. Every page that shows data names each network with its DOI.
 
-| Network | Name | Data center |
+## The sensors
+
+**Pressure sensors** (infrasound microphones and microbarometers) record the air's pressure
+in pascals. **Seismometers** record how fast the ground moves, in m/s; the apps show the
+vertical motion.
+
+At **Vandenberg** many seismometers sit 13 to 60 km from the pads, and one infrasound sensor,
+SB.CPSLO at Cal Poly San Luis Obispo, 61 to 75 km away. At the **Cape** there is no open
+seismometer near the pads today: the nearest sensors are IU.DWPF (98 km, pressure and
+seismic), N4.060A (160 to 179 km) and N4.656A (204 to 218 km). From 2018 to 2021 the 1R
+network had seismometers 1 to 11 km from the pads; the 2019 Falcon Heavy sample uses them.
+
+The Launch Explorer's default stations:
+
+| Site | Pressure | Seismic |
 | --- | --- | --- |
-| CI | Southern California Seismic Network | SCEDC (Caltech) |
-| BK | Berkeley Digital Seismic Network | NCEDC (Berkeley) |
-| IU | Global Seismographic Network | EarthScope |
-| N4 | Central and Eastern US Network | EarthScope |
+| Vandenberg | SB.CPSLO (HDF) | CI.GATR, CI.LOC, SB.VAFB2, CI.LCP, CI.NJQ, BK.PABC, SB.CPSLO (HHZ) |
+| Cape | IU.DWPF, N4.060A, N4.656A (BDF) | N4.060A, N4.656A (HHZ); 1R pad stations in 2018 to 2021. IU.DWPF's borehole seismometer (BHZ) is off by default. |
 
-Launch times and pads come from The Space Devs'
-[Launch Library 2](https://thespacedevs.com/llapi).
+More stations can be ticked in the app. Station names read NETWORK.STATION, then the
+channel. In the channel code, the first letter is the sample-rate band (H: 100 or 200
+samples/s, B: 40, E: short-period, 100 or 200), the second the kind of sensor (H or L:
+seismometer, D: pressure), and the third the direction (Z: vertical, F: pressure).
 
-The list of stations near each launch site, with their sensors and distances, is being
-checked now (Stage 0 of the roadmap). Network DOIs and full credits will be listed here.
+## Networks
+
+| Network | Name | DOI | Data center |
+| --- | --- | --- | --- |
+| CI | Southern California Seismic Network | [10.7914/SN/CI](https://doi.org/10.7914/SN/CI) | SCEDC (Caltech) |
+| BK | Berkeley Digital Seismograph Network | [10.7932/BDSN](https://doi.org/10.7932/BDSN) | NCEDC (Berkeley) |
+| NC | USGS Northern California Seismic Network | [10.7914/SN/NC](https://doi.org/10.7914/SN/NC) | NCEDC (Berkeley) |
+| PG | Central Coast Seismic Network, PG&E | none listed | NCEDC (Berkeley) |
+| SB | UC Santa Barbara Engineering Seismology Network | [10.7914/SN/SB](https://doi.org/10.7914/SN/SB) | EarthScope |
+| IU | Global Seismograph Network (GSN, IRIS/USGS) | [10.7914/SN/IU](https://doi.org/10.7914/SN/IU) | EarthScope |
+| N4 | Central and Eastern US Network | [10.7914/SN/N4](https://doi.org/10.7914/SN/N4) | EarthScope |
+| 1R | Seismo Acoustic Study of Rocket Launches from Kennedy Space Center (2016 to 2023) | [10.7914/SN/1R_2018](https://doi.org/10.7914/SN/1R_2018) | EarthScope |
+
+DOIs are from the [FDSN network registry](https://www.fdsn.org/networks/), checked
+2026-11-30.
+
+## Data centers
+
+The apps fetch stations and waveforms straight from the data centers' FDSN web services,
+which allow requests from any web page:
+
+- [SCEDC](https://scedc.caltech.edu/) (Southern California Earthquake Data Center, Caltech)
+  for network CI;
+- [NCEDC](https://ncedc.org/) (Northern California Earthquake Data Center, UC Berkeley) for
+  BK, NC, PG and CE;
+- [EarthScope](https://www.earthscope.org/) Data Services for the rest (IU, N4, SB, 1R).
+
+## Launches
+
+- **Launch Library 2** by [The Space Devs](https://thespacedevs.com/llapi): launch times,
+  pads and booster landings. The site fetches recent launches when it is built (at most
+  once a day) and stores them, so the apps never ask Launch Library 2 for each visitor.
+- **GCAT** by Jonathan McDowell ([planet4589.org/space/gcat](https://planet4589.org/space/gcat/),
+  CC-BY 4.0): launch times before Launch Library 2's recent window. Used here for the 2019
+  Falcon Heavy sample, whose liftoff time GCAT gives to the minute; the app's time comes
+  from the pad seismometers (the air wave's arrival minus its travel time), good to about
+  5 s.
+- **Lists you upload** in the Launch List are read in your browser and never sent anywhere.
+
+## Map
+
+Map tiles © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
+

@@ -3,6 +3,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Daily rebuild so the Launch List's recent launches stay current (decision D8).
+  schedule:
+    - cron: "17 9 * * *"
 permissions:
   contents: read
   pages: write
@@ -20,6 +23,10 @@ jobs:
           node-version: "24"
       - name: Unit tests (app logic)
         run: npm test
+      # Recent launches from Launch Library 2 (at most 3 requests). If the fetch fails, the
+      # committed snapshot in docs/app/data/launches/recent.json is kept (decision D8).
+      - name: Fetch recent launches
+        run: node tools/launches/fetch-recent.mjs
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"

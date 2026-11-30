@@ -3,7 +3,7 @@
 //
 // Stations and their dates come from the Stage 0 inventory (planning/sensors.md,
 // tools/stage0/data/inventory.json); the defaults are those of planning/stage0-report.md
-// section 6. No Raspberry Shake stations (network AM, decision D5).
+// section 6. Network AM is never used (decision D5).
 
 /**
  * Seismic networks we use, with their DOIs (FDSN network registry, checked 2026-11-30) and
