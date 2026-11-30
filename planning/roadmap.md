@@ -52,7 +52,7 @@ Session D2-stage1-apps, worktree `G:\GIT_Repo\2026_11_RocketRumble-stage1`, bran
       explain, planned for later.
 - [ ] Guides for both apps (for new research students); Stations and data credits; developer
       pages.
-- [ ] Tests (`npm test`), strict MkDocs build, site check at three widths.
+- [ ] Tests (`npm test`), strict MkDocs build, site check at desktop widths (D14).
 
 ## Stage 2: Station Day Viewer
 

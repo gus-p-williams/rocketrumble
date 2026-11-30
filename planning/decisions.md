@@ -4,6 +4,11 @@ Newest first. Each entry: date, decision, why, consequences. Numbers are never r
 
 ## 2026-11-30
 
+**D14. Desktop web browsers only; no phone layouts.** The apps and guides are designed and
+checked for web browsers on desktop and laptop screens (Gus, 2026-11-30). No work goes into
+phone-width layouts, and the site check runs at desktop widths only (1366 and 1093 px). Unlike
+Shake, which checks 390 px for phones.
+
 **D13. Stage 0 says go; Stage 1's samples and scope.** Gus, 2026-11-30, on D1-stage0-proof's
 recommendation (`planning/stage0-report.md` sections 5–6).
 - **Go.** Vandenberg: every launch and every booster boom is clear on six open seismic

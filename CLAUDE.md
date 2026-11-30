@@ -36,7 +36,9 @@ Space Force Base** (California) and **Cape Canaveral / Kennedy Space Center** (F
    (`lldev.thespacedevs.com`, no limit, days behind) holds only about one year; older launches
    come from GCAT (CC-BY 4.0: cite it wherever its launches appear).
 4. **Uploaded launch lists stay in the browser (D8).** Never send them to a server.
-5. **Browser-only apps.** No install for the apps; Python is for checks and data scripts.
+5. **Browser-only apps, desktop only (D14).** No install for the apps; Python is for checks
+   and data scripts. Design and check for desktop and laptop browsers (1366 and 1093 px);
+   no phone layouts.
 6. **Groups, not people (D12).** The repo is public: name outside collaborators by group,
    never by person; no contact details, no student names. Files from collaborators arrive in
    `Incoming/` (git-ignored); only the managing session reads them and summarizes them in
