@@ -1,0 +1,864 @@
+{
+ "count": 11,
+ "next": null,
+ "previous": null,
+ "results": [
+  {
+   "id": "b0d27def-0a88-44c3-a947-1fd5b8503e2c",
+   "url": "https://lldev.thespacedevs.com/2.3.0/launches/b0d27def-0a88-44c3-a947-1fd5b8503e2c/",
+   "name": "Falcon 9 Block 5 | USSF-380",
+   "status": {
+    "abbrev": "Go",
+    "name": "Go for Launch"
+   },
+   "net": "2026-11-30T04:22:05Z",
+   "net_precision": {
+    "abbrev": "SEC",
+    "name": "Second"
+   },
+   "launch_service_provider": {
+    "name": "SpaceX",
+    "abbrev": "SpX"
+   },
+   "rocket": {
+    "configuration": {
+     "name": "Falcon 9",
+     "full_name": "Falcon 9 Block 5"
+    },
+    "launcher_stage": [
+     {
+      "type": "Core",
+      "launcher": {
+       "serial_number": "B1082"
+      },
+      "landing": {
+       "attempt": true,
+       "success": null,
+       "type": {
+        "abbrev": "ASDS",
+        "name": "Autonomous Spaceport Drone Ship"
+       },
+       "landing_location": {
+        "name": "Of Course I Still Love You",
+        "abbrev": "OCISLY",
+        "latitude": null,
+        "longitude": null
+       }
+      }
+     }
+    ]
+   },
+   "pad": {
+    "id": 16,
+    "name": "Space Launch Complex 4E",
+    "latitude": 34.632,
+    "longitude": -120.611,
+    "location": {
+     "id": 11,
+     "name": "Vandenberg SFB, CA, USA"
+    }
+   },
+   "timeline": [
+    {
+     "type": {
+      "abbrev": "Liftoff"
+     },
+     "relative_time": "P0D"
+    },
+    {
+     "type": {
+      "abbrev": "MECO"
+     },
+     "relative_time": "PT2M26S"
+    },
+    {
+     "type": {
+      "abbrev": "Stage 1 Landing Burn"
+     },
+     "relative_time": "PT8M2S"
+    },
+    {
+     "type": {
+      "abbrev": "Stage 1 Landing"
+     },
+     "relative_time": "PT8M25S"
+    }
+   ]
+  },
+  {
+   "id": "d74afbc7-0de5-491c-be05-4e9c31f736ac",
+   "url": "https://lldev.thespacedevs.com/2.3.0/launches/d74afbc7-0de5-491c-be05-4e9c31f736ac/",
+   "name": "Falcon 9 Block 5 | Cygnus CRS-2 NG-25 (S.S. James “Jim” A. Lovell)",
+   "status": {
+    "abbrev": "Success",
+    "name": "Launch Successful"
+   },
+   "net": "2026-11-29T15:47:23Z",
+   "net_precision": {
+    "abbrev": "SEC",
+    "name": "Second"
+   },
+   "launch_service_provider": {
+    "name": "SpaceX",
+    "abbrev": "SpX"
+   },
+   "rocket": {
+    "configuration": {
+     "name": "Falcon 9",
+     "full_name": "Falcon 9 Block 5"
+    },
+    "launcher_stage": [
+     {
+      "type": "Core",
+      "launcher": {
+       "serial_number": "B1096"
+      },
+      "landing": {
+       "attempt": true,
+       "success": true,
+       "type": {
+        "abbrev": "RTLS",
+        "name": "Return to Launch Site"
+       },
+       "landing_location": {
+        "name": "Landing Zone 40",
+        "abbrev": "LZ-40",
+        "latitude": 28.5634384,
+        "longitude": -80.5752619
+       }
+      }
+     }
+    ]
+   },
+   "pad": {
+    "id": 80,
+    "name": "Space Launch Complex 40",
+    "latitude": 28.56194122,
+    "longitude": -80.57735736,
+    "location": {
+     "id": 12,
+     "name": "Cape Canaveral SFS, FL, USA"
+    }
+   },
+   "timeline": [
+    {
+     "type": {
+      "abbrev": "Liftoff"
+     },
+     "relative_time": "P0D"
+    },
+    {
+     "type": {
+      "abbrev": "MECO"
+     },
+     "relative_time": "PT2M13S"
+    },
+    {
+     "type": {
+      "abbrev": "Stage 1 Landing Burn"
+     },
+     "relative_time": "PT7M24S"
+    },
+    {
+     "type": {
+      "abbrev": "Stage 1 Landing"
+     },
+     "relative_time": "PT7M49S"
+    }
+   ]
+  },
+  {
+   "id": "951a341f-236b-42fe-a667-4ab2fcf36eac",
+   "url": "https://lldev.thespacedevs.com/2.3.0/launches/951a341f-236b-42fe-a667-4ab2fcf36eac/",
+   "name": "Falcon 9 Block 5 | NROL-136",
+   "status": {
+    "abbrev": "Success",
+    "name": "Launch Successful"
+   },
+   "net": "2026-11-22T12:23:56Z",
+   "net_precision": {
+    "abbrev": "SEC",
+    "name": "Second"
+   },
+   "launch_service_provider": {
+    "name": "SpaceX",
+    "abbrev": "SpX"
+   },
+   "rocket": {
+    "configuration": {
+     "name": "Falcon 9",
+     "full_name": "Falcon 9 Block 5"
+    },
+    "launcher_stage": [
+     {
+      "type": "Core",
+      "launcher": {
+       "serial_number": "B1097"
+      },
+      "landing": {
+       "attempt": true,
+       "success": true,
+       "type": {
+        "abbrev": "RTLS",
+        "name": "Return to Launch Site"
+       },
+       "landing_location": {
+        "name": "Landing Zone 4",
+        "abbrev": "LZ-4",
+        "latitude": 34.632994,
+        "longitude": -120.615193
+       }
+      }
+     }
+    ]
+   },
+   "pad": {
+    "id": 16,
+    "name": "Space Launch Complex 4E",
+    "latitude": 34.632,
+    "longitude": -120.611,
+    "location": {
+     "id": 11,
+     "name": "Vandenberg SFB, CA, USA"
+    }
+   },
+   "timeline": [
+    {
+     "type": {
+      "abbrev": "Liftoff"
+     },
+     "relative_time": "P0D"
+    },
+    {
+     "type": {
+      "abbrev": "MECO"
+     },
+     "relative_time": "PT2M11S"
+    },
+    {
+     "type": {
+      "abbrev": "Stage 1 Landing Burn"
+     },
+     "relative_time": "PT7M9S"
+    },
+    {
+     "type": {
+      "abbrev": "Stage 1 Landing"
+     },
+     "relative_time": "PT7M34S"
+    }
+   ]
+  },
+  {
+   "id": "ef9850ad-1096-425b-9d27-f7bbd186e61a",
+   "url": "https://lldev.thespacedevs.com/2.3.0/launches/ef9850ad-1096-425b-9d27-f7bbd186e61a/",
+   "name": "Vulcan VC6L | Amazon Leo (LV-01)",
+   "status": {
+    "abbrev": "Failure",
+    "name": "Launch Failure"
+   },
+   "net": "2026-11-15T17:40:30Z",
+   "net_precision": {
+    "abbrev": "SEC",
+    "name": "Second"
+   },
+   "launch_service_provider": {
+    "name": "United Launch Alliance",
+    "abbrev": "ULA"
+   },
+   "rocket": {
+    "configuration": {
+     "name": "Vulcan VC6L",
+     "full_name": "Vulcan VC6L"
+    },
+    "launcher_stage": []
+   },
+   "pad": {
+    "id": 29,
+    "name": "Space Launch Complex 41",
+    "latitude": 28.58341025,
+    "longitude": -80.58303644,
+    "location": {
+     "id": 12,
+     "name": "Cape Canaveral SFS, FL, USA"
+    }
+   },
+   "timeline": []
+  },
+  {
+   "id": "521f3a1c-f977-4306-9b7f-495858719adf",
+   "url": "https://lldev.thespacedevs.com/2.3.0/launches/521f3a1c-f977-4306-9b7f-495858719adf/",
+   "name": "Falcon Heavy | Nancy Grace Roman Space Telescope",
+   "status": {
+    "abbrev": "Success",
+    "name": "Launch Successful"
+   },
+   "net": "2026-08-30T11:26:04Z",
+   "net_precision": {
+    "abbrev": "SEC",
+    "name": "Second"
+   },
+   "launch_service_provider": {
+    "name": "SpaceX",
+    "abbrev": "SpX"
+   },
+   "rocket": {
+    "configuration": {
+     "name": "Falcon Heavy",
+     "full_name": "Falcon Heavy"
+    },
+    "launcher_stage": [
+     {
+      "type": "Core",
+      "launcher": {
+       "serial_number": "B1105"
+      },
+      "landing": {
+       "attempt": false,
+       "success": null,
+       "type": {
+        "abbrev": "EXP",
+        "name": "Expended"
+       },
+       "landing_location": {
+        "name": "Atlantic Ocean",
+        "abbrev": "ATL",
+        "latitude": null,
+        "longitude": null
+       }
+      }
+     },
+     {
+      "type": "Strap-On Booster",
+      "launcher": {
+       "serial_number": "B1104"
+      },
+      "landing": {
+       "attempt": true,
+       "success": true,
+       "type": {
+        "abbrev": "RTLS",
+        "name": "Return to Launch Site"
+       },
+       "landing_location": {
+        "name": "Landing Zone 40",
+        "abbrev": "LZ-40",
+        "latitude": 28.5634384,
+        "longitude": -80.5752619
+       }
+      }
+     },
+     {
+      "type": "Strap-On Booster",
+      "launcher": {
+       "serial_number": "B1072"
+      },
+      "landing": {
+       "attempt": true,
+       "success": true,
+       "type": {
+        "abbrev": "RTLS",
+        "name": "Return to Launch Site"
+       },
+       "landing_location": {
+        "name": "Landing Zone 2",
+        "abbrev": "LZ-2",
+        "latitude": 28.48775,
+        "longitude": -80.544964
+       }
+      }
+     }
+    ]
+   },
+   "pad": {
+    "id": 87,
+    "name": "Launch Complex 39A",
+    "latitude": 28.60822681,
+    "longitude": -80.60428186,
+    "location": {
+     "id": 27,
+     "name": "Kennedy Space Center, FL, USA"
+    }
+   },
+   "timeline": [
+    {
+     "type": {
+      "abbrev": "Liftoff"
+     },
+     "relative_time": "P0D"
+    },
+    {
+     "type": {
+      "abbrev": "MECO"
+     },
+     "relative_time": "PT3M51S"
+    },
+    {
+     "type": {
+      "abbrev": "Boosters Landing Burn"
+     },
+     "relative_time": "PT7M23S"
+    },
+    {
+     "type": {
+      "abbrev": "Boosters Landing"
+     },
+     "relative_time": "PT7M40S"
+    }
+   ]
+  },
+  {
+   "id": "a4fb0d1a-2655-4552-b950-f2f6340ef85a",
+   "url": "https://lldev.thespacedevs.com/2.3.0/launches/a4fb0d1a-2655-4552-b950-f2f6340ef85a/",
+   "name": "Falcon 9 Block 5 | Starlink Group 17-45",
+   "status": {
+    "abbrev": "Success",
+    "name": "Launch Successful"
+   },
+   "net": "2026-06-25T03:30:38Z",
+   "net_precision": {
+    "abbrev": "SEC",
+    "name": "Second"
+   },
+   "launch_service_provider": {
+    "name": "SpaceX",
+    "abbrev": "SpX"
+   },
+   "rocket": {
+    "configuration": {
+     "name": "Falcon 9",
+     "full_name": "Falcon 9 Block 5"
+    },
+    "launcher_stage": [
+     {
+      "type": "Core",
+      "launcher": {
+       "serial_number": "B1081"
+      },
+      "landing": {
+       "attempt": true,
+       "success": true,
+       "type": {
+        "abbrev": "ASDS",
+        "name": "Autonomous Spaceport Drone Ship"
+       },
+       "landing_location": {
+        "name": "Of Course I Still Love You",
+        "abbrev": "OCISLY",
+        "latitude": null,
+        "longitude": null
+       }
+      }
+     }
+    ]
+   },
+   "pad": {
+    "id": 16,
+    "name": "Space Launch Complex 4E",
+    "latitude": 34.632,
+    "longitude": -120.611,
+    "location": {
+     "id": 11,
+     "name": "Vandenberg SFB, CA, USA"
+    }
+   },
+   "timeline": [
+    {
+     "type": {
+      "abbrev": "Liftoff"
+     },
+     "relative_time": "P0D"
+    },
+    {
+     "type": {
+      "abbrev": "MECO"
+     },
+     "relative_time": "PT2M25S"
+    },
+    {
+     "type": {
+      "abbrev": "Stage 1 Landing Burn"
+     },
+     "relative_time": "PT7M56S"
+    },
+    {
+     "type": {
+      "abbrev": "Stage 1 Landing"
+     },
+     "relative_time": "PT8M19S"
+    }
+   ]
+  },
+  {
+   "id": "5d4099bf-a0be-4f54-b236-b6ab3aed4146",
+   "url": "https://lldev.thespacedevs.com/2.3.0/launches/5d4099bf-a0be-4f54-b236-b6ab3aed4146/",
+   "name": "Falcon 9 Block 5 | NROL-179",
+   "status": {
+    "abbrev": "Success",
+    "name": "Launch Successful"
+   },
+   "net": "2026-06-19T08:50:45Z",
+   "net_precision": {
+    "abbrev": "SEC",
+    "name": "Second"
+   },
+   "launch_service_provider": {
+    "name": "SpaceX",
+    "abbrev": "SpX"
+   },
+   "rocket": {
+    "configuration": {
+     "name": "Falcon 9",
+     "full_name": "Falcon 9 Block 5"
+    },
+    "launcher_stage": [
+     {
+      "type": "Core",
+      "launcher": {
+       "serial_number": "B1103"
+      },
+      "landing": {
+       "attempt": true,
+       "success": true,
+       "type": {
+        "abbrev": "RTLS",
+        "name": "Return to Launch Site"
+       },
+       "landing_location": {
+        "name": "Landing Zone 4",
+        "abbrev": "LZ-4",
+        "latitude": 34.632994,
+        "longitude": -120.615193
+       }
+      }
+     }
+    ]
+   },
+   "pad": {
+    "id": 16,
+    "name": "Space Launch Complex 4E",
+    "latitude": 34.632,
+    "longitude": -120.611,
+    "location": {
+     "id": 11,
+     "name": "Vandenberg SFB, CA, USA"
+    }
+   },
+   "timeline": [
+    {
+     "type": {
+      "abbrev": "Liftoff"
+     },
+     "relative_time": "P0D"
+    },
+    {
+     "type": {
+      "abbrev": "MECO"
+     },
+     "relative_time": "PT2M10S"
+    },
+    {
+     "type": {
+      "abbrev": "Stage 1 Landing Burn"
+     },
+     "relative_time": "PT7M18S"
+    },
+    {
+     "type": {
+      "abbrev": "Stage 1 Landing"
+     },
+     "relative_time": "PT7M43S"
+    }
+   ]
+  },
+  {
+   "id": "53769468-bfd3-45c7-a52b-46a68ed7510f",
+   "url": "https://lldev.thespacedevs.com/2.3.0/launches/53769468-bfd3-45c7-a52b-46a68ed7510f/",
+   "name": "New Glenn | BlueBird 7 (Block 2 #2)",
+   "status": {
+    "abbrev": "Failure",
+    "name": "Launch Failure"
+   },
+   "net": "2026-04-19T11:25:00Z",
+   "net_precision": {
+    "abbrev": "MIN",
+    "name": "Minute"
+   },
+   "launch_service_provider": {
+    "name": "Blue Origin",
+    "abbrev": "BO"
+   },
+   "rocket": {
+    "configuration": {
+     "name": "New Glenn",
+     "full_name": "New Glenn"
+    },
+    "launcher_stage": [
+     {
+      "type": "Core",
+      "launcher": {
+       "serial_number": "GS1-SN002"
+      },
+      "landing": {
+       "attempt": true,
+       "success": true,
+       "type": {
+        "abbrev": "ASDS",
+        "name": "Autonomous Spaceport Drone Ship"
+       },
+       "landing_location": {
+        "name": "Jacklyn",
+        "abbrev": "LPV1",
+        "latitude": null,
+        "longitude": null
+       }
+      }
+     }
+    ]
+   },
+   "pad": {
+    "id": 121,
+    "name": "Launch Complex 36A",
+    "latitude": 28.4705556,
+    "longitude": -80.542194,
+    "location": {
+     "id": 12,
+     "name": "Cape Canaveral SFS, FL, USA"
+    }
+   },
+   "timeline": [
+    {
+     "type": {
+      "abbrev": "Liftoff"
+     },
+     "relative_time": "P0D"
+    },
+    {
+     "type": {
+      "abbrev": "MECO"
+     },
+     "relative_time": "PT3M5S"
+    },
+    {
+     "type": {
+      "abbrev": "Boosters Landing Burn"
+     },
+     "relative_time": "PT8M45S"
+    },
+    {
+     "type": {
+      "abbrev": "Boosters Landing"
+     },
+     "relative_time": "PT9M23S"
+    }
+   ]
+  },
+  {
+   "id": "41699701-2ef4-4b0c-ac9d-6757820cde87",
+   "url": "https://lldev.thespacedevs.com/2.3.0/launches/41699701-2ef4-4b0c-ac9d-6757820cde87/",
+   "name": "SLS Block 1 | Artemis II",
+   "status": {
+    "abbrev": "Success",
+    "name": "Launch Successful"
+   },
+   "net": "2026-04-01T22:35:12Z",
+   "net_precision": {
+    "abbrev": "SEC",
+    "name": "Second"
+   },
+   "launch_service_provider": {
+    "name": "National Aeronautics and Space Administration",
+    "abbrev": "NASA"
+   },
+   "rocket": {
+    "configuration": {
+     "name": "Space Launch System (SLS)",
+     "full_name": "Space Launch System Block 1"
+    },
+    "launcher_stage": []
+   },
+   "pad": {
+    "id": 4,
+    "name": "Launch Complex 39B",
+    "latitude": 28.62711233,
+    "longitude": -80.62101503,
+    "location": {
+     "id": 27,
+     "name": "Kennedy Space Center, FL, USA"
+    }
+   },
+   "timeline": [
+    {
+     "type": {
+      "abbrev": "Liftoff"
+     },
+     "relative_time": "P0D"
+    },
+    {
+     "type": {
+      "abbrev": "MECO"
+     },
+     "relative_time": "PT8M6S"
+    }
+   ]
+  },
+  {
+   "id": "862b54e3-7bf8-48e5-8cd1-d77257d5fde9",
+   "url": "https://lldev.thespacedevs.com/2.3.0/launches/862b54e3-7bf8-48e5-8cd1-d77257d5fde9/",
+   "name": "Falcon 9 Block 5 | Crew-12",
+   "status": {
+    "abbrev": "Success",
+    "name": "Launch Successful"
+   },
+   "net": "2026-02-13T10:15:56Z",
+   "net_precision": {
+    "abbrev": "SEC",
+    "name": "Second"
+   },
+   "launch_service_provider": {
+    "name": "SpaceX",
+    "abbrev": "SpX"
+   },
+   "rocket": {
+    "configuration": {
+     "name": "Falcon 9",
+     "full_name": "Falcon 9 Block 5"
+    },
+    "launcher_stage": [
+     {
+      "type": "Core",
+      "launcher": {
+       "serial_number": "B1101"
+      },
+      "landing": {
+       "attempt": true,
+       "success": true,
+       "type": {
+        "abbrev": "RTLS",
+        "name": "Return to Launch Site"
+       },
+       "landing_location": {
+        "name": "Landing Zone 40",
+        "abbrev": "LZ-40",
+        "latitude": 28.5634384,
+        "longitude": -80.5752619
+       }
+      }
+     }
+    ]
+   },
+   "pad": {
+    "id": 80,
+    "name": "Space Launch Complex 40",
+    "latitude": 28.56194122,
+    "longitude": -80.57735736,
+    "location": {
+     "id": 12,
+     "name": "Cape Canaveral SFS, FL, USA"
+    }
+   },
+   "timeline": [
+    {
+     "type": {
+      "abbrev": "Liftoff"
+     },
+     "relative_time": "P0D"
+    },
+    {
+     "type": {
+      "abbrev": "MECO"
+     },
+     "relative_time": "PT2M24S"
+    },
+    {
+     "type": {
+      "abbrev": "Stage 1 Landing Burn"
+     },
+     "relative_time": "PT7M17S"
+    },
+    {
+     "type": {
+      "abbrev": "Stage 1 Landing"
+     },
+     "relative_time": "PT7M42S"
+    }
+   ]
+  },
+  {
+   "id": "63ddb2d1-8369-4681-8a50-e95819150382",
+   "url": "https://lldev.thespacedevs.com/2.3.0/launches/63ddb2d1-8369-4681-8a50-e95819150382/",
+   "name": "Falcon 9 Block 5 | CSG-3",
+   "status": {
+    "abbrev": "Success",
+    "name": "Launch Successful"
+   },
+   "net": "2026-01-03T02:09:16Z",
+   "net_precision": {
+    "abbrev": "SEC",
+    "name": "Second"
+   },
+   "launch_service_provider": {
+    "name": "SpaceX",
+    "abbrev": "SpX"
+   },
+   "rocket": {
+    "configuration": {
+     "name": "Falcon 9",
+     "full_name": "Falcon 9 Block 5"
+    },
+    "launcher_stage": [
+     {
+      "type": "Core",
+      "launcher": {
+       "serial_number": "B1081"
+      },
+      "landing": {
+       "attempt": true,
+       "success": true,
+       "type": {
+        "abbrev": "RTLS",
+        "name": "Return to Launch Site"
+       },
+       "landing_location": {
+        "name": "Landing Zone 4",
+        "abbrev": "LZ-4",
+        "latitude": 34.632994,
+        "longitude": -120.615193
+       }
+      }
+     }
+    ]
+   },
+   "pad": {
+    "id": 16,
+    "name": "Space Launch Complex 4E",
+    "latitude": 34.632,
+    "longitude": -120.611,
+    "location": {
+     "id": 11,
+     "name": "Vandenberg SFB, CA, USA"
+    }
+   },
+   "timeline": [
+    {
+     "type": {
+      "abbrev": "MECO"
+     },
+     "relative_time": "PT2M15S"
+    },
+    {
+     "type": {
+      "abbrev": "Stage 1 Landing Burn"
+     },
+     "relative_time": "PT7M53S"
+    },
+    {
+     "type": {
+      "abbrev": "Stage 1 Landing"
+     },
+     "relative_time": "PT8M23S"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+{
+ "note": "Test list in the RocketRumble schema",
+ "launches": [
+  {"id": "951a341f-236b-42fe-a667-4ab2fcf36eac", "name": "Falcon 9 Block 5 | NROL-136", "t0": "2026-11-22T12:23:56Z",
+   "t0Precision": "SEC", "site": "vandenberg", "pad": {"name": "SLC-4E", "lat": 34.632, "lon": -120.611},
+   "vehicle": "Falcon 9 Block 5", "provider": "SpaceX",
+   "landings": [{"type": "RTLS", "zone": "LZ-4", "lat": 34.632994, "lon": -120.615193, "time": "2026-11-22T12:31:30Z"}],
+   "source": "ll2", "status": "Success"},
+  {"name": "Uploaded Kennedy launch", "net": "2026-03-10T12:00:00Z", "site": "Kennedy Space Center", "vehicle": "Example Rocket"},
+  {"name": "Pad by code only", "t0": "2026-03-11T12:00:00.25Z", "site": "cape", "pad": "SLC-41", "landings": []},
+  {"name": "No time", "site": "cape"},
+  {"name": "Wallops launch", "t0": "2026-03-12T12:00:00Z", "site": "Wallops Flight Facility"},
+  {"name": "Bad landing", "t0": "2026-03-13T12:00:00Z", "site": "cape", "landings": ["LZ-1"]}
+ ]
+}

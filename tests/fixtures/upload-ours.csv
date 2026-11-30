@@ -1,0 +1,10 @@
+time_utc,site,pad,pad_lat,pad_lon,vehicle,name,landing_types,landing_locations
+2026-11-22T12:23:56Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | NROL-136,RTLS,LZ-4
+2026-08-30T11:26:04Z,cape,LC-39A,28.608227,-80.604282,Falcon Heavy,Falcon Heavy | Nancy Grace Roman Space Telescope,EXP;RTLS;RTLS,ATL;LZ-40;LZ-2
+2016-01-17T18:42:18Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Jason-3,,
+2016-01-28T21:57:00Z,vandenberg,LF23,34.8556,-120.5969,GBI,GBI | GMD CTV-02+ / CE-II EKV,,
+2026-06-25T03:31:30Z,vandenberg,,,,Falcon 9,Starlink Group 17-45 (no pad given),,
+2026-03-10T12:00:00Z,cape,,,,Falcon 9,Unlisted Cape launch,,
+2026-05-01T12:00:00Z,starbase,,,,Starship,Starship flight,,
+2026-13-01T00:00:00Z,vandenberg,SLC-4E,,,Falcon 9,Bad month,,
+2026-02-01T00:00:00Z,,SLC-4E,,,Falcon 9,No site,,

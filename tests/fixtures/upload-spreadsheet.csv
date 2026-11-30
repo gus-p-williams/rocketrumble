@@ -1,0 +1,15 @@
+Date & time,Mission,Provider,Result,Launch site,Rocket
+"29 Nov, 8:47am MST",Cygnus CRS-2 NG-25,SpaceX,Success,Cape Canaveral Space Force Station,Falcon 9
+"22 Nov, 4:23am PST",NROL-136,SpaceX,Success,Vandenberg SFB,Falcon 9
+"30 Aug, 7:26am EDT",Nancy Grace Roman Space Telescope,SpaceX,Success,Kennedy Space Center,Falcon Heavy
+"19 Jun, 1:50am PDT",NROL-179,SpaceX,Success,Vandenberg SFB,Falcon 9
+"2 Jan, 6:09pm PST",CSG-3,SpaceX,Success,Vandenberg SFB,Falcon 9
+"13 Feb, 5:15am EST",Crew-12,SpaceX,Success,Cape Canaveral Space Force Station,Falcon 9
+"1 Apr, 6:35pm EDT",Artemis II,NASA,Success,Kennedy Space Center,SLS Block 1
+"24 Jun, 8:30pm PDT",Starlink Group 17-45,SpaceX,Success,Vandenberg SFB,Falcon 9
+"15 Mar, 10:00am PDT",Test Flight X,Example Space,Success,Vandenberg SFB,Example Rocket
+"5 Dec, 9:00pm EST",Unlisted mission,Example Space,Success,Kennedy Space Center,Example Rocket
+"28 Nov, 1:44pm CST",Starship Flight 12,SpaceX,Success,"Starbase, Texas",Starship
+"31 Foo, 9:00am PST",Bad month,SpaceX,Success,Vandenberg SFB,Falcon 9
+"3 Mar, 9:00am",No zone,SpaceX,Success,Vandenberg SFB,Falcon 9
+"4 Mar, 9:00am PST",No site,SpaceX,Success,,Falcon 9
