@@ -1,5 +1,5 @@
-// Site check: open every page of the BUILT site in headless Chrome at three widths and report
-// problems a reader would notice. Run it before pushing navigation or page changes.
+// Site check: open every page of the BUILT site in headless Chrome at two desktop widths and
+// report problems a reader would notice. Run it before pushing navigation or page changes.
 //
 //   C:/Users/williagp/anaconda3/Scripts/mkdocs build --strict -d site   (or any folder)
 //   node tools/site-check.mjs [site]          (default folder: site/, which git ignores)
@@ -7,9 +7,10 @@
 // Needs puppeteer-core (once: cd tools/check && npm install) and Google Chrome (set CHROME=
 // if it is not in the default place). Chrome runs with its own temporary profile.
 //
-// Widths: 1366 (desktop), 1093 (a Chromebook with display scaling, below Material's 1220 px
-// sidebar breakpoint) and 390 (phone). Pages: every URL in sitemap.xml, plus every app page
-// under app/<name>/ (redirect stubs skipped), opened with ?sample=<first slug in
+// Widths: 1366 (desktop) and 1093 (a laptop with display scaling, below Material's 1220 px
+// sidebar breakpoint). The apps are for desktop and laptop browsers, not phones (D14).
+// Pages: every URL in sitemap.xml, plus every app page under app/<name>/ (redirect stubs
+// skipped), opened with ?sample=<first slug in
 // app/data/samples/index.json> when that file exists, so no data center is called.
 // Fails (exit 1) on: a same-site request that returns 400 or more, a script error, a page
 // that scrolls sideways, or an image that doesn't load.
@@ -31,7 +32,7 @@ try {
 }
 const SITE = path.resolve(process.argv[2] || path.join(ROOT, 'site'));
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-const WIDTHS = [[1366, 800], [1093, 614], [390, 844]];
+const WIDTHS = [[1366, 800], [1093, 614]];
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript',
   '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.xml': 'application/xml',
   '.woff2': 'font/woff2', '.csv': 'text/csv', '.txt': 'text/plain', '.mseed': 'application/octet-stream' };
