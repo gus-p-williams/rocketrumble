@@ -90,6 +90,8 @@ tools/
 - **Work goes to other sessions to keep the manager's context small.** The manager gives Gus
   a ready-to-paste prompt; Gus starts the session. Small mechanical jobs (a script, a
   lookup) may instead run as background subagents of the manager, which are not registered.
+- **Every session prompt tells the session to use subagents where that saves tokens or
+  time** (Gus, 2026-11-30): independent jobs in parallel, wide searches, bulk downloads.
 - **Every session has an ID `<letter><number>-<name>`**, and its prompt's first line is "You
   are session <ID>." Sessions start their reports with their ID. Letters: **M** managing,
   **P** planning documents (`planning/` only), **D** development, **R** read-only review.
@@ -101,7 +103,7 @@ tools/
 | ID | Job | Where | Status |
 | --- | --- | --- | --- |
 | M1-master | Plan, set up the repo, run Stage 0, write prompts, review, integrate | main | active |
-| D1-stage0-proof | Stage 0 proof of concept: record sections for recent launches at both sites; a go/no-go recommendation (report sections 5–6) | main folder: `tools/stage0/proof.py`, `planning/img/stage0/`, `planning/stage0-report.md` §5–6 | prompt written 2026-11-30 |
+| D1-stage0-proof | Stage 0 proof of concept: record sections for recent launches at both sites and a 2019 Falcon Heavy at the pads; a go/no-go recommendation (report sections 5–6) | main folder: `tools/stage0/proof.py`, `planning/img/stage0/`, `planning/stage0-report.md` §5–6 | prompt written 2026-11-30 |
 
 ## Status
 
