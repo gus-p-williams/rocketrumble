@@ -17,3 +17,6 @@ tools/stage0/.cache/
 /Incoming/
 # Drafts for Gus to send to collaborators (they name people); never tracked
 /Outgoing/
+
+# Downloads for the research-track checks (re-fetched by the scripts)
+tools/research/.cache/
