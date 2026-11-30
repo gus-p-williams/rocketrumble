@@ -19,6 +19,10 @@ from GCAT (J. McDowell, planet4589.org/space/gcat)". LL2's terms ask users not t
 data "without adding value" and encourage attribution; we cite it anyway. Details:
 `planning/launch-sources.md`.
 
+**The history need not be comprehensive for now (Gus, 2026-11-30).** The recent year from
+LL2 is what matters; the GCAT part stays as built but is not extended or cleaned up (for
+example the USSF-259 time difference). Stage 0 and Stage 1 work from recent launches.
+
 **D9. Stage 0 is a go/no-go gate.** Before any app is built, Stage 0 shows that launches are
 visible on the permanent stations near each site (seismic and pressure), with real launch times
 from the launch list. If they are not, the scope narrows (for example to the stations at the

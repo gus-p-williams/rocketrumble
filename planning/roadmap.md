@@ -19,11 +19,10 @@ Each stage ends with working apps and guides deployed to GitHub Pages.
 - [ ] Station inventory from the station services: codes, coordinates, channels (pressure
       `?DF`/`?DH`; seismic `HH?`/`BH?`/`EH?`/`HN?`), dates, distance to each pad, open or
       restricted. Confirms or corrects the first list (`planning/sensors.md`).
-- [ ] Launch history for the three LL2 locations since 2016, with pads, liftoff times and
-      booster landings.
-- [ ] Proof of concept: record sections for a few launches with clear liftoff times
-      (a Vandenberg Falcon 9 landing at LZ-4; a 2022 launch from pad 39A while network 1R's
-      S39A sensors ran; a Cape launch seen at DWPF or N4 stations).
+- [x] Launch history for the three LL2 locations, with pads, liftoff times and booster
+      landings (D10; recent launches matter, older history is not kept comprehensive).
+- [ ] Proof of concept: record sections for a few recent launches with clear liftoff times
+      (a Vandenberg Falcon 9 landing at LZ-4; a Cape launch seen at DWPF or N4 stations).
 - [ ] **Go/no-go (D9):** are launches visible on the permanent stations?
 
 **Done when:** the empty site is live, and the Stage 0 report answers the go/no-go question.
