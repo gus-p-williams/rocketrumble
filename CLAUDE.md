@@ -101,6 +101,7 @@ tools/
 | ID | Job | Where | Status |
 | --- | --- | --- | --- |
 | M1-master | Plan, set up the repo, run Stage 0, write prompts, review, integrate | main | active |
+| D1-stage0-proof | Stage 0 proof of concept: record sections for recent launches at both sites; a go/no-go recommendation (report sections 5–6) | main folder: `tools/stage0/proof.py`, `planning/img/stage0/`, `planning/stage0-report.md` §5–6 | prompt written 2026-11-30 |
 
 ## Status
 
