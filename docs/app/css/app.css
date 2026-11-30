@@ -1,0 +1,180 @@
+/* Shared styles for the RocketRumble apps. Light and dark themes follow the device, or the
+   docs' own switch when a page sets data-theme on <html> (js/ui/page.js followDocsTheme). */
+:root {
+  --bg: #f6f7f9;
+  --card: #ffffff;
+  --text: #111827;
+  --muted: #5b6472;
+  --border: #d9dde3;
+  --accent: #c2410c;
+  --accent-text: #ffffff;
+  --trace-bg: #ffffff;
+  --trace: #1f2937;
+  --grid: #e8ebef;
+  --pressure: #1d4ed8;   /* pressure (infrasound) traces */
+  --seismic: #9a3412;    /* ground-motion traces */
+  --ok: #15803d;
+  --warn: #b45309;
+  --error: #c0262d;
+  --selected: #fff1e8;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1216;
+    --card: #171b21;
+    --text: #e6e8eb;
+    --muted: #9aa3ae;
+    --border: #2c333c;
+    --accent: #fb923c;
+    --accent-text: #1a0d03;
+    --trace-bg: #12161b;
+    --trace: #d6dbe1;
+    --grid: #232a32;
+    --pressure: #7aa7ff;
+    --seismic: #fdba74;
+    --ok: #4ade80;
+    --warn: #fbbf24;
+    --error: #ff6b6b;
+    --selected: #2a1d14;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1216;
+  --card: #171b21;
+  --text: #e6e8eb;
+  --muted: #9aa3ae;
+  --border: #2c333c;
+  --accent: #fb923c;
+  --accent-text: #1a0d03;
+  --trace-bg: #12161b;
+  --trace: #d6dbe1;
+  --grid: #232a32;
+  --pressure: #7aa7ff;
+  --seismic: #fdba74;
+  --ok: #4ade80;
+  --warn: #fbbf24;
+  --error: #ff6b6b;
+  --selected: #2a1d14;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+a { color: var(--accent); }
+h1, h2 { margin: 0; line-height: 1.2; }
+h1 { font-size: 1.25rem; }
+h2 { font-size: 1.05rem; display: flex; align-items: center; gap: .5rem; }
+.sub { font-weight: 400; color: var(--muted); font-size: .95rem; margin-left: .35rem; }
+
+/* The standard top bar (same on every app page; see js/ui/page.js). */
+.topbar {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem 1rem;
+  padding: .6rem 16px; background: var(--card); border-bottom: 1px solid var(--border);
+}
+.brand { display: flex; align-items: baseline; gap: .3rem .9rem; flex-wrap: wrap; min-width: 0; }
+.home { font-weight: 600; text-decoration: none; white-space: nowrap; }
+.topbar-right { display: flex; gap: .4rem .9rem; align-items: center; flex-wrap: wrap; font-size: .9rem; }
+.topbar-right a { white-space: nowrap; }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+/* Embedded in a docs page (body.embed, set by setupEmbed): no top bar or credits. */
+body.embed .topbar, body.embed .credits, body.embed .standalone-only { display: none; }
+body:not(.embed) .embed-only { display: none; }
+
+.badge {
+  font-size: .8rem; padding: .15rem .55rem; border-radius: 999px; border: 1px solid var(--border);
+  color: var(--muted); white-space: nowrap;
+}
+.badge.live { color: var(--ok); border-color: currentColor; }
+.badge.offline { color: var(--warn); border-color: currentColor; }
+
+main {
+  max-width: 1500px; margin: 0 auto; padding: 12px 16px 24px;
+  display: flex; flex-direction: column; gap: 12px; min-width: 0;
+}
+
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+  min-width: 0;
+}
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: .75rem; flex-wrap: wrap; margin-bottom: .5rem; }
+.hint { color: var(--muted); font-size: .9rem; margin: .35rem 0; }
+.status { min-height: 1.3em; color: var(--muted); font-size: .9rem; margin: .4rem 0; }
+.status.error, .error { color: var(--error); }
+.status.warn, .warn { color: var(--warn); }
+.status.ok { color: var(--ok); }
+.row-wrap { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+
+button, select, input {
+  font: inherit; color: var(--text); background: var(--card);
+  border: 1px solid var(--border); border-radius: 7px; padding: .35rem .7rem;
+  max-width: 100%;
+}
+button { cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: .5; cursor: default; }
+button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+button.link { border: none; background: none; color: var(--accent); padding: 0; text-decoration: underline; }
+button[aria-pressed=true] { background: var(--selected); border-color: var(--accent); }
+button:focus-visible, select:focus-visible, input:focus-visible, canvas:focus-visible, a:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+input[type=number] { width: 5.2rem; }
+label.inline { display: inline-flex; align-items: center; gap: .4rem; font-size: .9rem; color: var(--muted); }
+
+.toolbar { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; margin-bottom: .4rem; }
+.toolbar .spacer { flex: 1; }
+.toolbar button { padding: .3rem .6rem; }
+
+/* Tables scroll sideways inside their box, so the page itself never does. */
+.table-wrap { max-width: 100%; overflow: auto; border: 1px solid var(--border); border-radius: 8px; }
+.table-wrap.tall { max-height: 420px; }
+.table-wrap table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.table-wrap th, .table-wrap td { padding: .35rem .6rem; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.table-wrap th { position: sticky; top: 0; background: var(--card); color: var(--muted); font-weight: 600; }
+.table-wrap td.num, .table-wrap th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.table-wrap tr.selected td { background: var(--selected); }
+.table-wrap td button { padding: .15rem .6rem; font-size: .85rem; }
+
+.trace-canvas {
+  display: block; width: 100%; border: 1px solid var(--border); border-radius: 6px;
+  background: var(--trace-bg); touch-action: none;
+}
+
+.credits { max-width: 1500px; margin: 0 auto; padding: 0 16px 24px; color: var(--muted); font-size: .82rem; }
+.credits .credit { margin-right: .35rem; }
+
+/* Redirect stubs (old addresses that forward to a new one). */
+.redirect { max-width: 40rem; margin: 3rem auto; padding: 0 16px; }
+
+/* Map (js/ui/map-view.js). The tiles are the same in both themes, so marker colors are fixed. */
+.map { height: 430px; border-radius: 8px; border: 1px solid var(--border); }
+@media (max-width: 560px) { .map { height: 320px; } }
+.leaflet-container { font: inherit; }
+.map-icon { background: none; border: none; }
+.map-icon svg { display: block; overflow: visible; }
+.map-sym .sym-pressure { fill: #2563eb; stroke: #0b1020; stroke-width: 1.3; }
+.map-sym .sym-seismic { fill: #ea580c; stroke: #0b1020; stroke-width: 1.3; stroke-linejoin: round; }
+.map-sym.both .sym-pressure { stroke-width: 1; }
+.map-sym.is-hidden .sym-pressure, .map-sym.is-hidden .sym-seismic { fill: #ffffff; stroke-width: 2; }
+.map-sym.is-hidden .sym-pressure { stroke: #2563eb; }
+.map-sym.is-hidden .sym-seismic { stroke: #c2410c; }
+.map-sym.is-missing .sym-pressure, .map-sym.is-missing .sym-seismic {
+  fill: #c4c9d0; stroke: #4b5563; stroke-dasharray: 2.5 2;
+}
+.map-sym.pad polygon { fill: #facc15; stroke: #0b1020; stroke-width: 1.3; stroke-linejoin: round; }
+.map-sym.landing circle { fill: #ffffff; stroke: #be185d; stroke-width: 2.4; }
+.map-sym.landing path { stroke: #be185d; stroke-width: 2; }
+/* Legend swatches use the same symbols inline. */
+.legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; font-size: .85rem; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: .35rem; }
+.legend svg { flex: none; }
