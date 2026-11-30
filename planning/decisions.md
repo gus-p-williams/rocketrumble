@@ -1,0 +1,59 @@
+# Decision log
+
+Newest first. Each entry: date, decision, why, consequences. Numbers are never reused.
+
+## 2026-11-30
+
+**D9. Stage 0 is a go/no-go gate.** Before any app is built, Stage 0 shows that launches are
+visible on the permanent stations near each site (seismic and pressure), with real launch times
+from the launch list. If they are not, the scope narrows (for example to the stations at the
+pads, or to booster sonic booms only) before Stage 1 starts. Results go in
+`planning/stage0-report.md`.
+
+**D8. Launch lists: Launch Library 2, cached at build time; uploads stay in the browser.**
+- Recent launches come from The Space Devs' Launch Library 2 (LL2), API version 2.3.0. Its
+  free tier is rate-limited, so the apps never call it per visitor: the Pages workflow fetches
+  the launches for our sites when it builds and writes them into the site as a JSON file. A
+  committed copy is the fallback when the fetch fails.
+- LL2 allows browser requests (CORS `*`, checked 2026-11-30). Its development server
+  (`lldev.thespacedevs.com`) has no rate limit but lags production by days, so scripts use it
+  only for history and never for "recent".
+- Jonathan McDowell's GCAT launch log is a cross-check for liftoff times in scripts. It does
+  not allow browser requests (no CORS header), so the apps don't use it.
+- A list a user uploads (CSV or JSON) is read in the browser and never sent anywhere.
+
+**D7. Code from the Shake project is copied, not linked.** Modules come from
+`G:\GIT_Repo\2026_11_Shake` (github.com/gus-p-williams/utahshake) at a recorded commit, listed
+with that commit in `planning/upstream.md` when they are first copied. No git submodule or
+shared package: Shake changes on its own schedule, and a submodule complicates the Pages build.
+Copy from `main` at b59c79b or later (the D16 School Shake Viewer fixes are merged there).
+
+**D6. Same stack as Shake.** Static browser apps in plain ES modules with no build step;
+MkDocs Material for the guides; one GitHub Pages site built by GitHub Actions (`/` guides,
+`/app/` apps); `node --test` for the logic; Python (ObsPy) for checks and sample-building
+scripts. MkDocs Material reaches end of life on 2027-05-05: migrate this site and Shake's
+together.
+
+**D5. No Raspberry Shake data.** Raspberry Shake & Boom stations (network AM) are not fetched,
+bundled or used by the apps or scripts (Gus, 2026-11-30).
+
+**D4. Sites: Vandenberg and Cape Canaveral first; Starbase later.** Vandenberg SFB (LL2
+location 11) and the Cape: Cape Canaveral SFS (LL2 location 12) and Kennedy Space Center
+(LL2 location 27), treated as one site. Starbase, Texas (LL2 location 143) is added only if the
+method works at the first two, and needs its own station search (Gus, 2026-11-30).
+
+**D3. Public repo, MIT license.** `github.com/gus-p-williams/rocketrumble`, public, MIT
+(Gus, 2026-11-30). Public is also what lets GitHub Pages run on a free account.
+
+**D2. Data sources: open FDSN data centers only.** Stations and waveforms come from FDSN web
+services: SCEDC (Caltech) for network CI, NCEDC (Berkeley) for BK, and EarthScope for the
+rest (IU, N4, SB, and the temporary networks 1R and 2U if their data are open). All three
+allow browser requests (CORS `*` on station and dataselect, checked 2026-11-30), so the apps
+need no server of our own. Every page that shows data cites each network (with its DOI) and
+LL2.
+
+**D1. Audience: new students joining a university research group.** The site onboards them:
+what rocket launches look like on seismometers and pressure sensors, how to get the data, and
+how the group works with it. Readers know college physics but not seismology or infrasound.
+Sections: Start here (an onboarding path), Apps, The Science, Stations and data, Developers.
+No classroom standards or activity cards, unlike Shake (Gus, 2026-11-30).

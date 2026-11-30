@@ -1,0 +1,114 @@
+# CLAUDE.md: context for AI assistants (and new contributors)
+
+Read this first. It says what this repo is, what has been decided, and where things stand.
+Keep it current: update "Status" and "Next steps" at the end of every work session.
+
+## What this project is
+
+**RocketRumble**: browser apps and guides showing what rocket launches, and booster-landing
+sonic booms, look like on seismometers and infrasound (pressure) sensors near **Vandenberg
+Space Force Base** (California) and **Cape Canaveral / Kennedy Space Center** (Florida).
+
+- Audience (D1): **new students joining a university research group**. The site onboards
+  them. Readers know college physics, not seismology or infrasound.
+- Modeled on the Shake project (UHSN student apps): `G:\GIT_Repo\2026_11_Shake`,
+  github.com/gus-p-williams/utahshake. Its code is copied in as needed, at a recorded
+  commit (D7, `planning/upstream.md`).
+- Owner/lead: Gus Williams.
+- Staged plan: `planning/roadmap.md`. Decision log: `planning/decisions.md`.
+  Sensors: `planning/sensors.md`. Stage 0 results: `planning/stage0-report.md`.
+- `planning/` is outside `docs/` on purpose: kept in git, not on the website. The repo is
+  public, so it is still readable on github.com.
+
+## Key constraints (do not violate)
+
+1. **No Raspberry Shake data (D5).** Raspberry Shake & Boom stations (network AM) are not
+   fetched, bundled or used by the apps or scripts.
+2. **Open data only, cited (D2).** Stations and waveforms from FDSN data centers: SCEDC for
+   network CI, NCEDC for BK, EarthScope for the rest. Every page that shows data cites each
+   network (with its DOI) and the launch list (Launch Library 2). Outside sources behind a
+   claim go in a source log in `planning/` with link and access date.
+3. **Launch Library 2 is rate-limited (D8).** Apps never call it per visitor: the Pages build
+   fetches the launch list and writes it into the site. Scripts use the development server
+   (`lldev.thespacedevs.com`, no limit, days behind) for history only.
+4. **Uploaded launch lists stay in the browser (D8).** Never send them to a server.
+5. **Browser-only apps.** No install for the apps; Python is for checks and data scripts.
+
+## Stack and layout (decided, D6)
+
+- Static browser apps, plain ES modules, no build step. Third-party bundles (seisplotjs,
+  Leaflet) are vendored in `docs/app/vendor/` (copied from Shake).
+- Guides: MkDocs Material. The apps live inside the docs tree at `docs/app/`, so one GitHub
+  Pages site serves both (`/` guides, `/app/` apps).
+- Hosting: GitHub Pages via GitHub Actions (`.github/workflows/pages.yml`).
+- Tests: `node --test` on pure logic modules.
+- Checks and data scripts: Python with ObsPy in the conda env `rocketrumble`
+  (`conda create -n rocketrumble -c conda-forge python=3.12 obspy matplotlib requests`).
+
+```
+CLAUDE.md              this file
+README.md, LICENSE     MIT (D3)
+mkdocs.yml, requirements-docs.txt, package.json
+.github/workflows/     pages.yml (tests, build guides + apps, deploy)
+docs/
+  index.md             home
+  start/               Start here: the onboarding path
+  apps/                All apps (index.md) and one guide per app
+  app/                 the static apps (index.html, css/, js/, vendor/, data/)
+  science/             The Science
+  stations/            Stations and data (networks, sensors, credits)
+  developers/          architecture, data sources, adding an app
+planning/              roadmap, decisions, sensors, Stage 0 report, source logs (not on site)
+tests/                 node --test
+tools/
+  serve.mjs            local server for docs/ (apps only, no MkDocs build)
+  stage0/              Stage 0 checks (Python): inventory, launches, proof-of-concept plots
+```
+
+## Environment notes
+
+- Gus's machine: Windows 11, Anaconda. MkDocs is in the base Anaconda env
+  (`C:\Users\williagp\anaconda3\Scripts\mkdocs.exe`); Node 24.
+- Git for Windows; GitHub CLI at `C:\Program Files\GitHub CLI\gh.exe`, signed in as
+  gus-p-williams. If a push asks for credentials, push with
+  `git -c credential.helper= -c "credential.helper=!'C:/Program Files/GitHub CLI/gh.exe' auth git-credential" push`.
+- GitHub: https://github.com/gus-p-williams/rocketrumble (public). Site:
+  https://gus-p-williams.github.io/rocketrumble/ (Pages source: GitHub Actions).
+- Local repo path: `G:\GIT_Repo\2026_11_RocketRumble`.
+
+## Working conventions (from Shake)
+
+- Commit by path (`git commit -- <paths>`), never `git add -A`.
+- US spelling. Decision numbers: the next free number when the entry lands.
+
+### Sessions (Gus, 2026-11-30)
+
+- **One managing session (M) at a time.** It plans, writes the prompts for other sessions,
+  reviews their work, integrates it and keeps this file current. It stays the manager until
+  it tells Gus to start a new managing session (and writes that session's prompt).
+- **Work goes to other sessions to keep the manager's context small.** The manager gives Gus
+  a ready-to-paste prompt; Gus starts the session. Small mechanical jobs (a script, a
+  lookup) may instead run as background subagents of the manager, which are not registered.
+- **Every session has an ID `<letter><number>-<name>`**, and its prompt's first line is "You
+  are session <ID>." Sessions start their reports with their ID. Letters: **M** managing,
+  **P** planning documents (`planning/` only), **D** development, **R** read-only review.
+  Each letter is numbered separately from 1 (M1, P1, D1, R1, …); numbers are never reused.
+- Sessions in this folder stay on `main`, edit only their own files and commit by path.
+  Code work that runs alongside other sessions gets its own worktree
+  `G:\GIT_Repo\2026_11_RocketRumble-<short name>` and branch; the manager merges it.
+
+| ID | Job | Where | Status |
+| --- | --- | --- | --- |
+| M1-master | Plan, set up the repo, run Stage 0, write prompts, review, integrate | main | active |
+
+## Status
+
+- 2026-11-30: Plan agreed (audience, public repo, MIT, Vandenberg and the Cape, no Raspberry
+  Shake: D1–D9). Repo created with the planning files and the site skeleton. Stage 0 checks
+  started: all three FDSN data centers and LL2 allow browser requests (CORS `*`); GCAT does not.
+
+## Next steps
+
+1. Finish the Stage 0 checks (`planning/stage0-report.md`): station inventory, launch
+   history, proof-of-concept record sections, then the go/no-go (D9).
+2. Stage 1 (roadmap), if Stage 0 says go.

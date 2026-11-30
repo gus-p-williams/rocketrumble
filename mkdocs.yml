@@ -1,0 +1,45 @@
+site_name: RocketRumble
+site_description: Rocket launches on seismometers and infrasound sensors, for new research-group students
+site_url: https://gus-p-williams.github.io/rocketrumble/
+repo_url: https://github.com/gus-p-williams/rocketrumble
+repo_name: gus-p-williams/rocketrumble
+edit_uri: edit/main/docs/
+theme:
+  name: material
+  # No navigation.tabs: the whole site map stays visible in one sidebar (as in Shake, its D17).
+  features:
+    - navigation.indexes
+    - navigation.sections
+    - navigation.path
+    - navigation.footer
+    - navigation.tracking
+    - navigation.top
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+  palette:
+    - scheme: default
+      toggle: {icon: material/brightness-7, name: Dark mode}
+    - scheme: slate
+      toggle: {icon: material/brightness-4, name: Light mode}
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc: {permalink: true}
+  - pymdownx.details
+  - pymdownx.superfences
+validation:
+  nav:
+    omitted_files: warn  # with --strict in CI, a page missing from nav fails the build
+  links:
+    anchors: warn        # with --strict in CI, a broken #anchor link fails the build
+nav:
+  - Home: index.md
+  - Start here: start/index.md
+  - Apps: apps/index.md
+  - The Science: science/index.md
+  - Stations and data: stations/index.md
+  - Developers: developers/index.md

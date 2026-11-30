@@ -1,0 +1,14 @@
+site/
+node_modules/
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+*.pyc
+.DS_Store
+Thumbs.db
+
+# Copies the Claude desktop app saves when files are sent in chat
+Claude outputs/
+
+# Downloaded waveforms and catalog pages for the Stage 0 checks (re-fetched by the scripts)
+tools/stage0/.cache/
