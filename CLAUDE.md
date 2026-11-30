@@ -54,8 +54,12 @@ Space Force Base** (California) and **Cape Canaveral / Kennedy Space Center** (F
   Pages site serves both (`/` guides, `/app/` apps).
 - Hosting: GitHub Pages via GitHub Actions (`.github/workflows/pages.yml`).
 - Tests: `node --test` on pure logic modules.
-- Checks and data scripts: Python with ObsPy in the conda env `rocketrumble`
-  (`conda create -n rocketrumble -c conda-forge python=3.12 obspy matplotlib requests`).
+- Checks, data scripts, figures and maps: Python in the conda env `rocketrumble`, defined by
+  `environment.yml` (ObsPy; geopandas, cartopy, shapely and pyproj for maps, D15).
+  Create it with `conda env create -f environment.yml`; after the file changes,
+  `conda env update -n rocketrumble -f environment.yml`. Add new packages there, not ad hoc.
+- Maps: static maps for planning, guides and proposals in Python (geopandas or cartopy, with
+  public-domain Natural Earth coastlines); interactive maps in the apps with Leaflet (D15).
 
 ```
 CLAUDE.md              this file

@@ -25,7 +25,7 @@ npm test
 Stage 0 data checks (Python with ObsPy):
 
 ```bash
-conda create -n rocketrumble -c conda-forge python=3.12 obspy matplotlib requests -y
+conda env create -f environment.yml
 conda activate rocketrumble
 python tools/stage0/inventory.py
 ```

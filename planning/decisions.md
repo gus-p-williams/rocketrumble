@@ -4,6 +4,14 @@ Newest first. Each entry: date, decision, why, consequences. Numbers are never r
 
 ## 2026-11-30
 
+**D15. Maps are part of the project's toolset; the Python env is defined in the repo.** The
+project will make many maps: stations, flight paths, boom extents (Gus, 2026-11-30). Static
+maps (planning, guides, proposals) are made in Python with geopandas or cartopy and
+public-domain Natural Earth coastlines. The apps' interactive maps use Leaflet (from Shake).
+The `rocketrumble` conda env is defined by `environment.yml` in the repo, with the mapping
+stack, and new packages go there. Installing what the project needs is fine. Later: a shared
+map module, so all static maps share one base (coast, pads, towns, scale).
+
 **D14. Desktop web browsers only; no phone layouts.** The apps and guides are designed and
 checked for web browsers on desktop and laptop screens (Gus, 2026-11-30). No work goes into
 phone-width layouts, and the site check runs at desktop widths only (1366 and 1093 px). Unlike

@@ -1,0 +1,25 @@
+# Python environment for RocketRumble's scripts: data checks, sample building, figures and
+# maps (D6, D15). The browser apps need none of this.
+#
+#   conda env create -f environment.yml          # first time
+#   conda env update -n rocketrumble -f environment.yml   # after this file changes
+name: rocketrumble
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  # seismology and data
+  - obspy
+  - numpy
+  - scipy
+  - requests
+  - certifi
+  # figures and maps
+  - matplotlib
+  - geopandas
+  - shapely
+  - pyproj
+  - cartopy
+  - pip
+  - pip:
+      - extract-msg   # reads Outlook .msg files dropped in Incoming/ (D12)
