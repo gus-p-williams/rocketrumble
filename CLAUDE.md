@@ -130,9 +130,9 @@ tools/
 ## Next steps
 
 1. Stage 1 (D13): session D2-stage1-apps builds the Launch List and Launch Explorer in the
-   worktree `G:\GIT_Repo6_11_RocketRumble-stage1` (branch `stage1`); M1 reviews and
+   worktree `G:\GIT_Repo\2026_11_RocketRumble-stage1` (branch `stage1`); M1 reviews and
    merges.
-   - Open from Stage 0:
+2. Open from Stage 0:
    - For Gus: ask EarthScope (or 1R's principal investigator) whether 1R's pad microphones,
      including S39A1 to S39A3 at pad 39A in 2022, were archived. EarthScope returns no data.
    - Watch the new 1R Kennedy Space Center Seismo-Acoustic Network (2026 to 2027).
