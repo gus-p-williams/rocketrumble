@@ -23,6 +23,8 @@ Each stage ends with working apps and guides deployed to GitHub Pages.
       landings (D10; recent launches matter, older history is not kept comprehensive).
 - [ ] Proof of concept: record sections for a few recent launches with clear liftoff times
       (a Vandenberg Falcon 9 landing at LZ-4; a Cape launch seen at DWPF or N4 stations).
+      If network 1R's pad sensors are open, also the 2022 Falcon Heavy USSF-44 from pad 39A
+      (2022-11-01T13:41:00Z, boosters to LZ-1 and LZ-2) (Gus, 2026-11-30).
 - [ ] **Go/no-go (D9):** are launches visible on the permanent stations?
 
 **Done when:** the empty site is live, and the Stage 0 report answers the go/no-go question.
