@@ -12,3 +12,6 @@ Claude outputs/
 
 # Downloaded waveforms and catalog pages for the Stage 0 checks (re-fetched by the scripts)
 tools/stage0/.cache/
+
+# Gus drops files here for review (emails, spreadsheets); never tracked
+/Incoming/
