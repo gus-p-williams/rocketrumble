@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Launch List: RocketRumble</title>
+  <meta name="description" content="Rocket launches from Vandenberg and Cape Canaveral in the last year, the offline samples, and launch lists you add yourself. Open any launch in the Launch Explorer.">
+  <link rel="stylesheet" href="../css/app.css">
+  <link rel="stylesheet" href="../css/launch-list.css">
+  <script type="module" src="../js/launch-list/app.js"></script>
+</head>
+<body>
+  <!-- Standard top bar (see js/ui/page.js). -->
+  <header class="topbar">
+    <div class="brand">
+      <a href="../../apps/" class="home">RocketRumble · All apps</a>
+      <h1>Launch List <span class="sub">Vandenberg and the Cape</span></h1>
+    </div>
+    <nav class="topbar-right" aria-label="Guide and data">
+      <a href="../../apps/launch-list/" target="_blank" rel="noopener">Guide ↗<span class="visually-hidden"> (opens in a new tab)</span></a>
+      <a href="../../stations/" target="_blank" rel="noopener">About the data ↗<span class="visually-hidden"> (opens in a new tab)</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="card" aria-labelledby="list-title">
+      <div class="card-head">
+        <h2 id="list-title">Launches</h2>
+        <div class="toolbar export-bar" role="group" aria-label="Download the launches shown">
+          <button type="button" id="export-csv" disabled>Download CSV</button>
+          <button type="button" id="export-json" disabled>Download JSON</button>
+        </div>
+      </div>
+      <p class="hint">Launches from Vandenberg and the Cape in the last 12 months, the offline
+        samples (marked <span class="badge sample">Sample</span>: their recordings are stored on
+        this site), and any list you add below. Pick a launch's name to open it in the
+        <a href="../launch-explorer/">Launch Explorer</a>. Times are UTC.</p>
+
+      <div class="filters" role="group" aria-label="Filter the launches">
+        <label>Site
+          <select id="f-site">
+            <option value="">Both sites</option>
+            <option value="vandenberg">Vandenberg SFB</option>
+            <option value="cape">Cape Canaveral and Kennedy</option>
+          </select>
+        </label>
+        <label>Vehicle
+          <select id="f-vehicle"><option value="">All vehicles</option></select>
+        </label>
+        <label>From
+          <input type="date" id="f-from">
+        </label>
+        <label>To
+          <input type="date" id="f-to">
+        </label>
+        <label>Source
+          <select id="f-source">
+            <option value="">All</option>
+            <option value="ll2">Launch Library 2</option>
+            <option value="sample">Samples</option>
+            <option value="upload">Uploaded</option>
+          </select>
+        </label>
+        <label class="check" title="A booster that flies back to a landing zone near the pad makes a sonic boom that nearby stations record.">
+          <input type="checkbox" id="f-land"> Booster lands on land
+        </label>
+        <button type="button" id="f-reset">Show all</button>
+      </div>
+
+      <div id="list-status" class="status" role="status" aria-live="polite">Loading the launch list…</div>
+      <div class="table-wrap launch-table-wrap">
+        <table id="launch-table" class="launches">
+          <caption class="visually-hidden">Launches, newest first</caption>
+          <thead>
+            <tr>
+              <th scope="col">Date and time (UTC)</th>
+              <th scope="col">Name</th>
+              <th scope="col">Vehicle</th>
+              <th scope="col">Site and pad</th>
+              <th scope="col">Booster landing</th>
+              <th scope="col">Source</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="upload-title">
+      <div class="card-head">
+        <h2 id="upload-title">Add your own list</h2>
+        <button type="button" id="remove-upload" hidden>Remove uploaded rows</button>
+      </div>
+      <p class="hint">A CSV, tab-separated or JSON file of launches. It is read in this browser
+        and never sent anywhere. Use our columns (<a href="../data/launches/template.csv" download="rocketrumble-launch-template.csv">download
+        the template</a>, one example row), a list exported from this page, or a spreadsheet with
+        the columns Date &amp; time, Mission, Provider, Result, Launch site and Rocket. Each row
+        is matched to a launch in the list above when their times are within 2 minutes.</p>
+      <div class="row-wrap">
+        <label class="file-pick">Choose a file
+          <input type="file" id="upload-file" accept=".csv,.tsv,.txt,.json,text/csv,text/tab-separated-values,text/plain,application/json">
+        </label>
+      </div>
+      <details class="paste-box">
+        <summary>Or paste a list</summary>
+        <label class="visually-hidden" for="paste-text">Launch list to read</label>
+        <textarea id="paste-text" rows="6" spellcheck="false" placeholder="Paste CSV, rows copied from a spreadsheet (tab-separated) or JSON, with the header row."></textarea>
+        <button type="button" id="paste-read">Read the pasted list</button>
+      </details>
+      <div id="year-row" class="row-wrap year-row" hidden>
+        <label class="inline" for="upload-year">The times in this list have no year. Year:</label>
+        <input type="number" id="upload-year" min="1957" max="2100" step="1">
+      </div>
+      <div id="upload-summary" class="upload-summary" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer class="credits" id="credits"></footer>
+</body>
+</html>

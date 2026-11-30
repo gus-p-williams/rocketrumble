@@ -12,6 +12,7 @@
 //   matchLaunch(row, known, tolSec=120)   -> {launch, dtSec} | null
 //   mergeLaunches(base, extra, tolSec)    -> one list, newest first; extra (samples) replace matching base rows
 //   filterLaunches(launches, filters)     -> the rows that pass the Launch List's filters
+//   listSource(launch)                    -> 'sample' for an offline sample, else launch.source
 //   parseUpload(text, opts)               -> {format, launches, errors, skipped, needsYear, year}
 //   parseLocalTime(text, year?)           -> {t0, precision, hasYear} (spreadsheet times like "29 Nov, 8:47am MST")
 //   toCsv(launches), toJson(launches, extra?)   export text (both read back by parseUpload)
@@ -406,10 +407,18 @@ export function mergeLaunches(base, extra = [], toleranceSec = 120) {
 }
 
 /**
+ * Where a row of the Launch List comes from: 'sample' for an offline sample (a sample keeps
+ * its own source, 'll2' or 'gcat', and is marked by its `sample` slug), else launch.source.
+ */
+export function listSource(l) {
+  return l.sample && l.source !== 'upload' ? 'sample' : l.source;
+}
+
+/**
  * The Launch List's filters. Every filter is optional:
  * site ('vandenberg'|'cape'), vehicle (exact name), from and to (dates "YYYY-MM-DD", UTC,
  * inclusive), landsOnLand (true: only launches whose booster comes back to land), source
- * ('ll2'|'gcat'|'sample'|'upload').
+ * ('ll2'|'gcat'|'sample'|'upload', as listSource gives it).
  */
 export function filterLaunches(launches, f = {}) {
   const from = f.from ? msOf(`${f.from}T00:00:00Z`) : -Infinity;
@@ -418,7 +427,7 @@ export function filterLaunches(launches, f = {}) {
     const t = msOf(l.t0);
     return (!f.site || l.site === f.site) &&
       (!f.vehicle || l.vehicle === f.vehicle) &&
-      (!f.source || l.source === f.source) &&
+      (!f.source || listSource(l) === f.source) &&
       (!f.landsOnLand || landsOnLand(l)) &&
       t >= from && t < to;
   });

@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   SITES, LANDING_ZONES, PADS, toIsoUtc, durationSec, padCode, siteFromText, normalizeLaunch,
-  fromLL2, landsOnLand, landingSummary, matchLaunch, mergeLaunches, filterLaunches,
+  fromLL2, landsOnLand, landingSummary, matchLaunch, mergeLaunches, filterLaunches, listSource,
   encodeLaunchHash, decodeLaunchHash, explorerHref,
 } from '../docs/app/js/lib/launch.js';
 
@@ -153,12 +153,16 @@ test('matchLaunch: same site within 2 minutes, nearest wins, id first', () => {
 });
 
 test('mergeLaunches puts samples in place of the same launch; filterLaunches', () => {
-  const sample = { ...byName('NROL-136'), source: 'sample', sample: 'nrol-136' };
-  const old = { ...byName('CSG-3'), id: 'gcat:2019-036', t0: '2019-06-25T06:30:00Z', source: 'sample', sample: 'stp-2' };
+  // Samples keep their own source (ll2, gcat) and carry a slug.
+  const sample = { ...byName('NROL-136'), sample: 'nrol-136' };
+  assert.equal(listSource(sample), 'sample');
+  assert.equal(listSource(byName('NROL-136')), 'll2');
+  assert.equal(listSource({ source: 'upload', sample: 'x' }), 'upload');
+  const old = { ...byName('CSG-3'), id: 'gcat:2019-036', t0: '2019-06-25T06:30:00Z', source: 'gcat', sample: 'stp-2' };
   const all = mergeLaunches(ll2, [sample, old]);
   assert.equal(all.length, ll2.length + 1);
   assert.equal(all.filter((l) => l.name.includes('NROL-136')).length, 1);
-  assert.equal(all.find((l) => l.name.includes('NROL-136')).source, 'sample');
+  assert.equal(all.find((l) => l.name.includes('NROL-136')).sample, 'nrol-136');
   assert.equal(all.at(-1).sample, 'stp-2'); // newest first
   assert.equal(filterLaunches(all, { site: 'cape' }).every((l) => l.site === 'cape'), true);
   // NG-25, NROL-136, Roman, NROL-179, Crew-12, CSG-3, and the fake sample (a CSG-3 copy).
@@ -184,4 +188,20 @@ test('the Explorer address: ?sample, ?launch, #launch round trip', () => {
   assert.equal(explorerHref({ ...up, matchedId: nrol.id }, ll2), `?launch=${nrol.id}`);
   assert.throws(() => decodeLaunchHash('#launch=not-base64!'), /cannot be read/);
   assert.throws(() => decodeLaunchHash(''), /no launch/);
+});
+
+test('the offline samples read as launches and open as ?sample=', (t) => {
+  const dir = path.join(here, '../docs/app/data/samples');
+  if (!fs.existsSync(path.join(dir, 'index.json'))) return t.skip('no samples yet');
+  const index = JSON.parse(fs.readFileSync(path.join(dir, 'index.json'), 'utf8'));
+  for (const s of index.samples) {
+    const raw = JSON.parse(fs.readFileSync(path.join(dir, s.slug, 'launch.json'), 'utf8'));
+    const l = normalizeLaunch({ ...raw, sample: s.slug });
+    assert.equal(l.sample, s.slug);
+    assert.equal(l.site, s.site, s.slug);
+    assert.match(l.pad.name, /^S?LC-/, s.slug);
+    assert.equal(l.padAssumed, undefined, s.slug);
+    assert.equal(listSource(l), 'sample');
+    assert.equal(explorerHref(l), `?sample=${s.slug}`);
+  }
 });
