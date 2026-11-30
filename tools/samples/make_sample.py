@@ -46,7 +46,7 @@ without the cache makes about 100 FDSN requests (0.2 s apart; SCEDC for CI, NCED
 EarthScope for the rest) and reads booster landing times from the LL2 development server
 (never the production server). Output is deterministic: a second run rewrites the same
 bytes (the dates in index.json and ABOUT.txt change only when the content does).
-No Raspberry Shake data (D5).
+Network AM is never used (D5).
 """
 
 import argparse
@@ -86,10 +86,13 @@ NETWORKS = {  # planning/sensors.md, "Networks and DOIs"
            "10.7914/SN/1R_2018", "EarthScope"),
 }
 
-LEFT_OUT = {  # sample slug -> channels Stage 0 left out on purpose, with the reason
-    "fh-stp-2": [("1R", "BHP7", "EHZ"), ("1R", "BHP8", "EHZ")],
-}
 LEFT_OUT_REASON = "left out: the two records are identical and show no launch (Stage 0)"
+NOT_REQUESTED = ("not in this sample: Stage 0 did not request it for 2019 (N4.060A is the far "
+                 "station pair here)")
+LEFT_OUT = {  # sample slug -> channels left out on purpose, with the reason (named, not dropped)
+    "fh-stp-2": [("1R", "BHP7", "EHZ", LEFT_OUT_REASON), ("1R", "BHP8", "EHZ", LEFT_OUT_REASON),
+                 ("N4", "656A", "BDF", NOT_REQUESTED), ("N4", "656A", "HHZ", NOT_REQUESTED)],
+}
 
 CHANNEL_NOTES = {  # (slug, channel id) -> note from the Stage 0 report
     ("crew-12", "N4.060A.32.BDF"): ("looks dead at this time: noise about 0.003 Pa, about "
@@ -424,8 +427,8 @@ def make_sample(spec, launches):
         else:
             net, sta, loc, cha, why = tried[0]
             missing.append(missing_entry(net, sta, loc, cha, why, t1, t2))
-    for net, sta, cha in LEFT_OUT.get(slug, []):
-        missing.append(missing_entry(net, sta, "*", cha, LEFT_OUT_REASON, t1, t2))
+    for net, sta, cha, reason in LEFT_OUT.get(slug, []):
+        missing.append(missing_entry(net, sta, "*", cha, reason, t1, t2))
 
     # T0
     t0_note = None

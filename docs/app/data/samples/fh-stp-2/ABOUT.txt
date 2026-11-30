@@ -57,6 +57,10 @@ Channels
       (Stage 0)
   1R.BHP8.00.EHZ  missing: left out: the two records are identical and show no launch
       (Stage 0)
+  N4.656A.32.BDF  missing: not in this sample: Stage 0 did not request it for 2019
+      (N4.060A is the far station pair here)
+  N4.656A.00.HHZ  missing: not in this sample: Stage 0 did not request it for 2019
+      (N4.060A is the far station pair here)
 
 Networks (please cite)
   1R  Seismo Acoustic Study of Rocket Launches from KSC (2016 to 2023).

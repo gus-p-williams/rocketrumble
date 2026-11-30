@@ -423,6 +423,20 @@
    "loc": "00",
    "cha": "EHZ",
    "reason": "left out: the two records are identical and show no launch (Stage 0)"
+  },
+  {
+   "net": "N4",
+   "sta": "656A",
+   "loc": "32",
+   "cha": "BDF",
+   "reason": "not in this sample: Stage 0 did not request it for 2019 (N4.060A is the far station pair here)"
+  },
+  {
+   "net": "N4",
+   "sta": "656A",
+   "loc": "00",
+   "cha": "HHZ",
+   "reason": "not in this sample: Stage 0 did not request it for 2019 (N4.060A is the far station pair here)"
   }
  ]
 }
