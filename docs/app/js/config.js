@@ -1,0 +1,165 @@
+// Project-wide settings for the RocketRumble apps: stations near each launch site, the bands,
+// sound speeds and windows of the Launch Explorer, and the credits every data page shows.
+//
+// Stations and their dates come from the Stage 0 inventory (planning/sensors.md,
+// tools/stage0/data/inventory.json); the defaults are those of planning/stage0-report.md
+// section 6. No Raspberry Shake stations (network AM, decision D5).
+
+/**
+ * Seismic networks we use, with their DOIs (FDSN network registry, checked 2026-11-30) and
+ * the data center that serves their waveforms (decision D2).
+ */
+export const NETWORKS = {
+  CI: { name: 'Southern California Seismic Network', doi: '10.7914/SN/CI', center: 'SCEDC (Caltech)' },
+  BK: { name: 'Berkeley Digital Seismograph Network', doi: '10.7932/BDSN', center: 'NCEDC (Berkeley)' },
+  NC: { name: 'USGS Northern California Seismic Network', doi: '10.7914/SN/NC', center: 'NCEDC (Berkeley)' },
+  PG: { name: 'Central Coast Seismic Network, PG&E', doi: null, center: 'NCEDC (Berkeley)' },
+  SB: { name: 'UC Santa Barbara Engineering Seismology Network', doi: '10.7914/SN/SB', center: 'EarthScope' },
+  IU: { name: 'Global Seismograph Network (GSN, IRIS/USGS)', doi: '10.7914/SN/IU', center: 'EarthScope' },
+  N4: { name: 'Central and Eastern US Network', doi: '10.7914/SN/N4', center: 'EarthScope' },
+  '1R': { name: 'Seismo Acoustic Study of Rocket Launches from Kennedy Space Center (2016 to 2023)',
+    doi: '10.7914/SN/1R_2018', center: 'EarthScope' },
+};
+
+/** Credits for the launch data and the map (decisions D2, D8, D10). */
+export const CREDITS = {
+  ll2: { text: 'Launch times, pads and booster landings: The Space Devs, Launch Library 2.',
+    url: 'https://thespacedevs.com/llapi' },
+  gcat: { text: 'Launch time from GCAT (J. McDowell, planet4589.org/space/gcat), CC-BY 4.0.',
+    url: 'https://planet4589.org/space/gcat/' },
+  osm: { text: 'Map data © OpenStreetMap contributors.', url: 'https://www.openstreetmap.org/copyright' },
+};
+
+/**
+ * Credit items for showCredits() (ui/page.js): each network shown (with its DOI), then the
+ * launch-data sources (the launch's `credits`, or LL2), then the map.
+ * @param {string[]} nets network codes shown on the page
+ * @param {string[]} [launchCredits] e.g. ['gcat', 'll2']
+ */
+export function creditItems(nets, launchCredits = ['ll2']) {
+  const items = [];
+  for (const code of [...new Set(nets)].sort()) {
+    const n = NETWORKS[code];
+    if (!n) { items.push({ text: `Network ${code}.` }); continue; }
+    items.push({ text: `${code}: ${n.name}, via ${n.center}.`, doi: n.doi || undefined });
+  }
+  for (const k of launchCredits) if (CREDITS[k]) items.push(CREDITS[k]);
+  items.push(CREDITS.osm);
+  return items;
+}
+
+// Station candidates for the Launch Explorer. One entry per channel; `epochs` gives the
+// location code in use over a span of dates (end null: still running). `def`: shown by
+// default. `kind`: 'pressure' (infrasound microphone or microbarometer) or 'seismic'
+// (vertical velocity). Coordinates are from the station services.
+const ch = (net, sta, cha, kind, lat, lon, epochs, extra = {}) =>
+  ({ net, sta, cha, kind, lat, lon, epochs, ...extra });
+const ep = (loc, start, end = null) => ({ loc, start, end });
+
+/** Vandenberg SFB: many seismic stations, one infrasound sensor (SB.CPSLO, 75 km). */
+const VANDENBERG = [
+  ch('CI', 'GATR', 'HHZ', 'seismic', 34.55266, -120.50235, [ep('', '2008-07-02')], { def: true }),
+  ch('CI', 'LOC', 'HHZ', 'seismic', 34.690735, -120.446901, [ep('', '2014-06-19')], { def: true }),
+  ch('SB', 'VAFB2', 'HHZ', 'seismic', 34.8449, -120.5831, [ep('01', '2020-12-18')], { def: true }),
+  ch('SB', 'VAFB1', 'HHZ', 'seismic', 34.8579, -120.5986, [ep('01', '2020-12-18')]),
+  ch('CI', 'LCP', 'HHZ', 'seismic', 34.73551, -120.27996, [ep('', '2001-11-14')], { def: true }),
+  ch('CI', 'NJQ', 'HHZ', 'seismic', 34.53412, -120.17737, [ep('', '2001-11-20')], { def: true }),
+  ch('BK', 'PABC', 'HHZ', 'seismic', 35.15879, -120.64003, [ep('00', '2021-08-12')], { def: true }),
+  ch('SB', 'CPSLO', 'HDF', 'pressure', 35.3021, -120.6672, [ep('00', '2020-01-24')], { def: true }),
+  ch('SB', 'CPSLO', 'HHZ', 'seismic', 35.302109, -120.66716, [ep('01', '2017-09-01')], { def: true }),
+  ch('NC', 'PTQ', 'EHZ', 'seismic', 34.581875, -120.573975, [ep('', '1981-10-14', '2025-04-17')],
+    { note: '1 Hz geophone (L-4C): weak below 1 Hz' }),
+  ch('NC', 'PML', 'EHZ', 'seismic', 34.894722, -120.609268, [ep('02', '1986-12-18', '2025-04-17')],
+    { note: '1 Hz geophone (L-4C): weak below 1 Hz' }),
+  ch('CI', 'SQC', 'HHZ', 'seismic', 34.866469, -120.294393, [ep('', '2022-07-21')]),
+  ch('CI', 'SMW', 'HHZ', 'seismic', 35.01108, -120.40997, [ep('', '2008-12-09')]),
+  ch('CI', 'BUE', 'HHZ', 'seismic', 34.612987, -120.196793, [ep('', '2022-06-01')]),
+  ch('CI', 'RSI', 'HHZ', 'seismic', 34.85191, -120.20868, [ep('', '2017-05-02')]),
+  ch('CI', 'GFS', 'HHZ', 'seismic', 34.476604, -120.214358, [ep('', '2022-06-23')]),
+  ch('NC', 'PBIB', 'EHZ', 'seismic', 35.161415, -120.475174, [ep('', '2012-06-18', '2020-10-01'), ep('01', '2020-11-20')],
+    { note: '1 Hz geophone (L-4C): weak below 1 Hz' }),
+  ch('CI', 'SYN', 'HHZ', 'seismic', 34.60723, -120.0696, [ep('', '2014-08-05')]),
+  ch('SB', 'DBR1', 'HHZ', 'seismic', 35.1877, -120.8113, [ep('01', '2018-12-06')]),
+  ch('CI', 'MAN', 'HHZ', 'seismic', 34.8937, -120.08073, [ep('', '2022-10-28')]),
+  ch('CI', 'FIG', 'HHZ', 'seismic', 34.72832, -119.98803, [ep('', '2001-02-02')]),
+  ch('CI', 'SYP', 'HHZ', 'seismic', 34.52775, -119.97834, [ep('', '2001-06-14')]),
+];
+
+/**
+ * Cape Canaveral and Kennedy Space Center: no open seismometer near the pads today, so
+ * pressure first (IU.DWPF 98 km, N4.060A 176 km, N4.656A 206 km). In 2018 to 2021 network 1R
+ * had seismometers 1 to 11 km from the pads.
+ */
+const CAPE = [
+  ch('IU', 'DWPF', 'BDF', 'pressure', 28.1103, -81.4327, [ep('32', '2018-12-08')], { def: true }),
+  ch('IU', 'DWPF', 'BHZ', 'seismic', 28.1103, -81.4327, [ep('00', '1999-04-28')],
+    { note: 'borehole sensor, 162 m deep: barely feels the air waves' }),
+  ch('N4', '060A', 'BDF', 'pressure', 27.0361, -80.3618, [ep('EP', '2014-02-04', '2019-03-14'), ep('32', '2019-03-14')], { def: true }),
+  ch('N4', '060A', 'HHZ', 'seismic', 27.0361, -80.3618, [ep('', '2014-02-04', '2019-03-14'), ep('00', '2019-03-14')], { def: true }),
+  ch('N4', '656A', 'BDF', 'pressure', 29.3689, -82.5348, [ep('EP', '2013-12-20', '2019-03-11'), ep('32', '2019-03-11')], { def: true }),
+  ch('N4', '656A', 'HHZ', 'seismic', 29.3689, -82.5348, [ep('', '2013-12-20', '2019-03-11'), ep('00', '2019-03-11')], { def: true }),
+  ch('1R', 'BHP1', 'EHZ', 'seismic', 28.573462, -80.572349, [ep('00', '2018-08-10', '2020-01-31')], { def: true }),
+  ch('1R', 'BHP2', 'EHZ', 'seismic', 28.574257, -80.572877, [ep('00', '2018-10-16', '2021-02-06')], { def: true }),
+  ch('1R', 'BHP3', 'EHZ', 'seismic', 28.573795, -80.572479, [ep('00', '2018-10-16', '2019-02-05')], { def: true }),
+  ch('1R', 'BHP4', 'EHZ', 'seismic', 28.5738, -80.572463, [ep('00', '2018-10-16', '2021-02-06')], { def: true }),
+  ch('1R', 'BHP6', 'EHZ', 'seismic', 28.573281, -80.572152, [ep('00', '2018-10-16', '2021-02-28')], { def: true }),
+  ch('1R', 'FIREP', 'EHZ', 'seismic', 28.550034, -80.618477, [ep('00', '2019-02-13', '2021-02-06')], { def: true }),
+  ch('1R', 'TANKP', 'EHZ', 'seismic', 28.516966, -80.636707, [ep('00', '2019-02-13', '2021-02-06')], { def: true }),
+];
+
+export const STATIONS = { vandenberg: VANDENBERG, cape: CAPE };
+
+/**
+ * The candidate channels of a site that were running at a time, each with the location code
+ * of that date: [{net, sta, loc, cha, kind, lat, lon, def, note}].
+ * @param {'vandenberg'|'cape'} site
+ * @param {number} atMs
+ */
+export function stationsAt(site, atMs) {
+  const day = new Date(atMs).toISOString().slice(0, 10);
+  const out = [];
+  for (const c of STATIONS[site] || []) {
+    const e = c.epochs.find((x) => x.start <= day && (!x.end || day < x.end));
+    if (!e) continue;
+    const { epochs, ...rest } = c;
+    out.push({ ...rest, loc: e.loc, def: !!c.def });
+  }
+  return out;
+}
+
+/** Band-pass choices. 'auto': 1–10 Hz, except 0.5–5 Hz for pressure at the Cape. */
+export const BANDS = [
+  { id: 'auto', label: 'Suggested (1–10 Hz; Cape pressure 0.5–5 Hz)' },
+  { id: '1-10', label: '1–10 Hz', lo: 1, hi: 10 },
+  { id: '0.5-5', label: '0.5–5 Hz', lo: 0.5, hi: 5 },
+  { id: '0.05-1', label: '0.05–1 Hz (slow waves; ocean noise on seismometers)', lo: 0.05, hi: 1 },
+];
+
+/** The band actually used for a channel kind at a site when the choice is 'auto'. */
+export function bandFor(bandId, site, kind) {
+  if (bandId !== 'auto') return BANDS.find((b) => b.id === bandId);
+  const id = site === 'cape' && kind === 'pressure' ? '0.5-5' : '1-10';
+  return BANDS.find((b) => b.id === id);
+}
+
+/** Launch Explorer constants (planning/stage0-report.md section 6; decision D13). */
+export const EXPLORER = {
+  preSec: 300, // window starts 5 min before liftoff
+  postSec: { vandenberg: 1200, cape: 1500 }, // and ends 20 (Vandenberg) or 25 (Cape) min after
+  speeds: [0.34, 0.31, 0.28], // km/s, sound from the pad at liftoff
+  boomSpeed: 0.34, // km/s
+  boomLeadSec: 40, // the boom leaves the landing zone about 40 s before touchdown
+  assumedLandingSec: 450, // landing time when unknown: T0 + 7.5 min, labeled "assumed"
+  clip: 1.6, // traces scaled to their launch-window peak are clipped at 1.6 x that peak
+};
+
+/**
+ * Where a pressure sensor and a seismometer sit together (the coupling panel, decision D11).
+ * The location code is taken from whatever channel the launch has.
+ */
+export const COUPLING_PAIRS = [
+  { site: 'vandenberg', station: 'SB.CPSLO', pressure: 'HDF', seismic: 'HHZ' },
+  { site: 'cape', station: 'IU.DWPF', pressure: 'BDF', seismic: 'BHZ' },
+  { site: 'cape', station: 'N4.060A', pressure: 'BDF', seismic: 'HHZ' },
+  { site: 'cape', station: 'N4.656A', pressure: 'BDF', seismic: 'HHZ' },
+];
