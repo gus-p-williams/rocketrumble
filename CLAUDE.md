@@ -28,9 +28,10 @@ Space Force Base** (California) and **Cape Canaveral / Kennedy Space Center** (F
    network CI, NCEDC for BK, EarthScope for the rest. Every page that shows data cites each
    network (with its DOI) and the launch list (Launch Library 2). Outside sources behind a
    claim go in a source log in `planning/` with link and access date.
-3. **Launch Library 2 is rate-limited (D8).** Apps never call it per visitor: the Pages build
-   fetches the launch list and writes it into the site. Scripts use the development server
-   (`lldev.thespacedevs.com`, no limit, days behind) for history only.
+3. **Launch Library 2 is rate-limited (D8, D10).** Apps never call it per visitor: the Pages
+   build fetches the launch list and writes it into the site. The development server
+   (`lldev.thespacedevs.com`, no limit, days behind) holds only about one year; older launches
+   come from GCAT (CC-BY 4.0: cite it wherever its launches appear).
 4. **Uploaded launch lists stay in the browser (D8).** Never send them to a server.
 5. **Browser-only apps.** No install for the apps; Python is for checks and data scripts.
 

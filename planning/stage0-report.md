@@ -37,9 +37,49 @@ had status "Go".
 
 Pending (`tools/stage0/inventory.py` → `planning/sensors.md`).
 
-## 4. Launch history since 2016
+## 4. Launch history since 2016, 2026-11-30
 
-Pending.
+`tools/stage0/launches.py` → `tools/stage0/data/launches.json` and `launches.csv` (846
+launches); sources and terms in `planning/launch-sources.md`; decision D10.
+
+- **Sources.** The LL2 dev server holds only about one year (oldest launch 2025-11-30), so
+  launches before that come from GCAT. Booster landings on land come from LL2 production's
+  landings endpoint. The last year is LL2 in full, updated from production.
+- **Launches per year** (orbital, plus missile and suborbital tests):
+
+  | Year | Vandenberg | Cape |
+  | --- | --- | --- |
+  | 2016 | 3 + 4 | 18 |
+  | 2017 | 9 + 5 | 19 |
+  | 2018 | 9 + 4 | 20 |
+  | 2019 | 3 + 7 | 16 + 1 |
+  | 2020 | 1 + 4 | 30 + 1 |
+  | 2021 | 7 + 3 | 31 |
+  | 2022 | 16 + 3 | 57 |
+  | 2023 | 30 + 5 | 72 |
+  | 2024 | 47 + 4 | 93 + 1 |
+  | 2025 | 66 + 4 | 109 + 1 |
+  | 2026 (to Nov 30) | 76 + 4 | 62 + 1 |
+
+- **Boosters landing on land (a sonic boom near the pad):** 109 launches. At the Cape: LZ-1
+  54, LZ-2 20, LZ-40 9, with two boosters in 12 Falcon Heavy launches. At Vandenberg: LZ-4
+  38. One failed (CRS-16).
+- **Liftoff times.** LL2 times are to the second for 142 of 152 launches; GCAT's for 470 of
+  694. All 152 LL2 launches match GCAT: 133 exactly, 3 within 5 s, 7 more than 5 s apart.
+  The worst is USSF-259 at 1,282 s; check it before using that launch. Times derived from
+  the 98 earlier land landings match GCAT except Sentinel-6B (+10 s).
+- **Candidates for the proof of concept** (LL2 and GCAT agree to the second unless noted):
+  - Vandenberg, SLC-4E with an LZ-4 landing: CSG-3 2026-01-03T02:09:16Z; NROL-179
+    2026-06-19T08:50:45Z; SDA T1TL-A 2026-10-10T07:39:44Z.
+  - Pad 39A in 2022 (network 1R): 18 launches; those landing on land are USSF-44
+    (Falcon Heavy, 2022-11-01T13:41:00Z, LZ-1 and LZ-2) and 2022-12-08T22:27:48Z (LZ-1).
+  - Cape with land landings: Falcon Heavy Psyche 2023-10-13T14:19:43Z (LC-39A, LZ-1 and
+    LZ-2); Crew-10 2025-03-14T23:03:48Z (LC-39A, LZ-1); Crew-12 2026-02-13T10:15:56Z
+    (SLC-40, LZ-40; GCAT 1 s earlier).
+  - Large or different vehicles: SLS Artemis I 2022-11-16T06:47:44Z and Artemis II
+    2026-04-01T22:35:12Z (LC-39B); Vulcan 2026-02-12T09:22:00Z; Atlas V Starliner CFT
+    2024-06-05T14:52:15Z; Delta IV Heavy NROL-91 2022-09-24T22:25:30Z (Vandenberg SLC-6).
+    New Glenn times are known only to the minute. No Starship launches from the Cape yet.
 
 ## 5. Proof of concept: record sections for a few launches
 

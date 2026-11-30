@@ -4,6 +4,21 @@ Newest first. Each entry: date, decision, why, consequences. Numbers are never r
 
 ## 2026-11-30
 
+**D10. Launch history before the last year comes from GCAT (amends D8).** The LL2
+development server holds only a rolling window of about one year (its oldest launch on
+2026-11-30 was 2025-11-30), and the production server allows about 15 requests an hour. So
+the history from 2016 is built by `tools/stage0/launches.py`:
+- before the window: GCAT's launch list (times, pads, vehicles);
+- booster landings on land at LZ-1, LZ-2, LZ-4 and LZ-40: LL2 production's landings
+  endpoint;
+- the last year: LL2 in full.
+
+The apps read the result as a static file of ours, so GCAT needing scripts (no CORS) does not
+matter. GCAT is CC-BY 4.0: every page or file that carries GCAT-derived launches cites "data
+from GCAT (J. McDowell, planet4589.org/space/gcat)". LL2's terms ask users not to forward its
+data "without adding value" and encourage attribution; we cite it anyway. Details:
+`planning/launch-sources.md`.
+
 **D9. Stage 0 is a go/no-go gate.** Before any app is built, Stage 0 shows that launches are
 visible on the permanent stations near each site (seismic and pressure), with real launch times
 from the launch list. If they are not, the scope narrows (for example to the stations at the

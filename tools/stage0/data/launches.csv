@@ -1,0 +1,847 @@
+time_utc,site,pad,pad_lat,pad_lon,vehicle,name,landing_types,landing_locations
+2016-01-17T18:42:18Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Jason-3,,
+2016-01-28T21:57:00Z,vandenberg,LF23,34.8556,-120.5969,GBI,GBI | GMD CTV-02+ / CE-II EKV,,
+2016-02-05T13:38:00Z,cape,SLC-41,28.58341,-80.583036,Atlas V 401,Atlas V 401 | GPS II F-12 / GPS SVN 70,,
+2016-02-10T11:40:32Z,vandenberg,SLC-6,34.5815,-120.6262,"Delta 4M+(5,2)","Delta 4M+(5,2) | USA 267 / TOPAZ 4",,
+2016-02-21T07:34:02Z,vandenberg,LF09,34.8784,-120.6337,Minuteman 3,Minuteman 3 | Mk 12/21 RV? / GT217GM,,
+2016-02-26T07:01:00Z,vandenberg,LF10,34.8505,-120.5942,Minuteman 3,Minuteman 3 | Mk 12/21 RV? / GT218GM,,
+2016-03-04T23:35:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | SES-9,,
+2016-03-23T03:05:52Z,cape,SLC-41,28.58341,-80.583036,Atlas V 401,Atlas V 401 | S.S. Rick Husband / Cygnus OA-6,,
+2016-04-08T20:43:31Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Dragon CRS-8 / Dragon C110,,
+2016-05-06T05:21:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | JCSAT 2B / JCSAT 14,,
+2016-05-27T21:39:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Thaicom 8,,
+2016-06-11T17:51:00Z,cape,SLC-37B,28.5317,-80.56495,Delta 4H,Delta 4H | USA 268 / ORION 9,,
+2016-06-15T14:29:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | ABS-2/Eutelsat 117WB,,
+2016-06-24T14:30:00Z,cape,SLC-41,28.58341,-80.583036,Atlas V 551,Atlas V 551 | MUOS 5,,
+2016-07-18T04:45:29Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Dragon CRS-9 / Dragon C111,RTLS,LZ-1
+2016-07-28T12:37:00Z,cape,SLC-41,28.58341,-80.583036,Atlas V 421,Atlas V 421 | USA 269 / QUASAR 19?,,
+2016-08-14T05:26:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | JCSAT 16,,
+2016-08-19T04:52:00Z,cape,SLC-37B,28.5317,-80.56495,"Delta 4M+(4,2)","Delta 4M+(4,2) | AFSPC-6 / GSSAP 3/4",,
+2016-09-05T09:10:00Z,vandenberg,LF04,34.8589,-120.6067,Minuteman 3,Minuteman 3 | Mk 12/21 RV? / GT219GM,,
+2016-09-08T23:05:00Z,cape,SLC-41,28.58341,-80.583036,Atlas V 411,Atlas V 411 | OSIRIS-REx,,
+2016-11-11T18:30:33Z,vandenberg,SLC-3E,34.64,-120.5895,Atlas V 401,Atlas V 401 | WorldView-4,,
+2016-11-19T23:42:00Z,cape,SLC-41,28.58341,-80.583036,Atlas V 541,Atlas V 541 | GOES R,,
+2016-12-07T23:53:00Z,cape,SLC-37B,28.5317,-80.56495,"Delta 4M+(5,4)","Delta 4M+(5,4) | WGS 8 / Wideband Global Satcom 8",,
+2016-12-15T13:37:00Z,cape,RW13,28.4675,-80.5665,Pegasus XL,Pegasus XL | CYGNSS,,
+2016-12-18T19:13:00Z,cape,SLC-41,28.58341,-80.583036,Atlas V 431,Atlas V 431 | Echostar 19 / Echostar 19 (Jupiter 2),,
+2017-01-14T17:54:39Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Iridium-1 / Iridium Next SV1-10,,
+2017-01-21T00:42:00Z,cape,SLC-41,28.58341,-80.583036,Atlas V 401,Atlas V 401 | SBIRS GEO-3,,
+2017-02-09T07:38:59Z,vandenberg,LF10,34.8505,-120.5942,Minuteman 3,Minuteman 3 | Mk 12A RV x 3 / GT221GM,,
+2017-02-19T14:39:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Dragon CRS-10 / Dragon C112,RTLS,LZ-1
+2017-03-01T17:49:51Z,vandenberg,SLC-3E,34.64,-120.5895,Atlas V 401,Atlas V 401 | USA 274 / INTRUDER,,
+2017-03-16T06:00:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Echostar 23,,
+2017-03-19T00:18:00Z,cape,SLC-37B,28.5317,-80.56495,"Delta 4M+(5,4)","Delta 4M+(5,4) | WGS 9 / Wideband Global Satcom 9",,
+2017-03-30T22:27:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | SES-10,,
+2017-04-18T15:11:26Z,cape,SLC-41,28.58341,-80.583036,Atlas V 401,Atlas V 401 | S.S. John Glenn / Cygnus OA-7,,
+2017-04-26T07:03:06Z,vandenberg,LF09,34.8784,-120.6337,Minuteman 3,Minuteman 3 | Mk 12/21 RV? / GT220GM,,
+2017-05-01T11:15:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | USA 276 / NROL-76,RTLS,LZ-1
+2017-05-03T07:01:59Z,vandenberg,LF04,34.8589,-120.6067,Minuteman 3,Minuteman 3 | Mk 12/21 RV? / GT222GM,,
+2017-05-15T23:21:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Inmarsat 5F4,,
+2017-05-30T19:28:04Z,vandenberg,LF23,34.8556,-120.5969,GBI,GBI | GMD FTG-15 OBV / FTG-15,,
+2017-06-03T21:07:38Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Dragon CRS-11 / Dragon C106.2,RTLS,LZ-1
+2017-06-23T19:10:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | BulgariaSat-1,,
+2017-06-25T20:25:14Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Iridium-2 / Iridium Next SV11-20,,
+2017-07-05T23:38:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Intelsat IS-35e,,
+2017-08-02T09:10:00Z,vandenberg,LF10,34.8505,-120.5942,Minuteman 3,Minuteman 3 | Mk 12/21 RV? / GT223GM,,
+2017-08-14T16:31:37Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Dragon CRS-12 / Dragon C113,RTLS,LZ-1
+2017-08-18T12:29:00Z,cape,SLC-41,28.58341,-80.583036,Atlas V 401,Atlas V 401 | TDRS 13 / TDRS M,,
+2017-08-24T18:51:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Formosat-5,,
+2017-08-26T06:04:00Z,cape,SLC-46,28.4584,-80.5284,Minotaur IV,Minotaur IV | ORS-5,,
+2017-09-07T14:00:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | X-37B OTV FLT-5 / X-37B No. 2?,RTLS,LZ-1
+2017-09-24T05:49:47Z,vandenberg,SLC-3E,34.64,-120.5895,Atlas V 541,Atlas V 541 | USA 278 / Adv TRUMPET 4?,,
+2017-10-09T12:37:01Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Iridium-3 / Iridium Next SV21-30,,
+2017-10-11T22:53:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | SES-11 / SES-11/Echostar-105,,
+2017-10-15T07:28:00Z,cape,SLC-41,28.58341,-80.583036,Atlas V 421,Atlas V 421 | USA 279 / QUASAR 20?,,
+2017-10-30T19:34:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Koreasat-5A,,
+2017-10-31T21:37:00Z,vandenberg,SLC-576E,34.739444,-120.619167,Minotaur-C 3210,Minotaur-C 3210 | Skysat-8-13/Flock 3m / Planet Express,,
+2017-11-18T09:47:36Z,vandenberg,SLC-2W,34.7556,-120.6224,Delta 7920-10C,Delta 7920-10C | NOAA-20 / JPSS-1,,
+2017-12-15T15:36:09Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Dragon CRS-13 / Dragon C108.2,RTLS,LZ-1
+2017-12-23T01:27:34Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Iridium-4 / Iridium Next SV31-40,,
+2018-01-08T01:00:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Zuma,RTLS,LZ-1
+2018-01-12T22:11:00Z,vandenberg,SLC-6,34.5815,-120.6262,"Delta 4M+(5,2)","Delta 4M+(5,2) | USA 281 / TOPAZ 5?",,
+2018-01-20T00:48:00Z,cape,SLC-41,28.58341,-80.583036,Atlas V 411,Atlas V 411 | SBIRS GEO-4,,
+2018-01-31T21:25:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | GovSat-1,,
+2018-02-06T20:45:00Z,cape,LC-39A,28.608227,-80.604282,Falcon Heavy,Falcon Heavy | Tesla Roadster,RTLS;RTLS,LZ-2;LZ-1
+2018-02-22T14:17:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | PAZ / Tintin Prototypes,,
+2018-03-01T22:02:00Z,cape,SLC-41,28.58341,-80.583036,Atlas V 541,Atlas V 541 | GOES S,,
+2018-03-06T05:33:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Hispasat 30W-6,,
+2018-03-30T14:13:51Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Iridium-5 / Iridium Next SV41-50,,
+2018-04-02T20:30:38Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Dragon CRS-14 / Dragon C110.2,,
+2018-04-14T23:13:00Z,cape,SLC-41,28.58341,-80.583036,Atlas V 551,Atlas V 551 | CBAS/EAGLE,,
+2018-04-18T22:51:30Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | TESS,,
+2018-04-25T12:26:00Z,vandenberg,LF10,34.8505,-120.5942,Minuteman 3,Minuteman 3 | Mk 12A RV x 3 / GT226GM,,
+2018-05-05T11:05:01Z,vandenberg,SLC-3E,34.64,-120.5895,Atlas V 401,Atlas V 401 | Mars Insight,,
+2018-05-11T20:14:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Bangabandhu 1 / Bangabadhu 1,,
+2018-05-14T08:23:00Z,vandenberg,LF04,34.8589,-120.6067,Minuteman 3,Minuteman 3 | Mk 12/21 RV? / GT224GM,,
+2018-05-22T19:47:58Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Iridium-6/GRACE-FO,,
+2018-06-04T04:45:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | SES-12,,
+2018-06-29T09:42:42Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Dragon CRS-15 / Dragon C111.2,,
+2018-07-22T05:50:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Telstar 19V,,
+2018-07-25T11:39:26Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Iridium-7,,
+2018-07-31T11:38:00Z,vandenberg,LF09?,34.8784,-120.6337,Minuteman 3,Minuteman 3 | Mk 12/21 RV? / GT225GM,,
+2018-08-07T05:18:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Merah Putih / Telkom 4,,
+2018-08-12T07:31:00Z,cape,SLC-37B,28.5317,-80.56495,Delta 4H/Star 48BV,Delta 4H/Star 48BV | Parker Solar Probe / Solar Probe Plus,,
+2018-09-10T04:45:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Telstar 18V,,
+2018-09-15T13:02:00Z,vandenberg,SLC-2W,34.7556,-120.6224,Delta 7420-10C,Delta 7420-10C | ICESAT-2,,
+2018-10-08T02:21:28Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | SAOCOM-1A,RTLS,LZ-4
+2018-10-17T04:15:00Z,cape,SLC-41,28.58341,-80.583036,Atlas V 551,Atlas V 551 | AEHF-4 / AEHF 4,,
+2018-11-07T07:01:00Z,vandenberg,LF10,34.8505,-120.5942,Minuteman 3,Minuteman 3 | Mk 12/21 RV? / GT228GM,,
+2018-11-15T20:46:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Es'hail 2,,
+2018-12-03T18:34:05Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | SSO-A,,
+2018-12-05T18:16:16Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Dragon CRS-16 / Dragon C112.2,RTLS,LZ-1
+2018-12-23T13:51:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | GPS III SV01,,
+2019-01-11T15:31:33Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Iridium-8,,
+2019-01-19T19:10:00Z,vandenberg,SLC-6,34.5815,-120.6262,Delta 4H,Delta 4H | USA 290 / Improved CRYSTAL?,,
+2019-02-06T07:01:00Z,vandenberg,LF04,34.8589,-120.6067,Minuteman 3,Minuteman 3 | Mk 21 RV / FTU-1,,
+2019-02-22T01:45:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Nusantara Satu/Beresheet / PSN 6/Beresheet,,
+2019-03-02T07:49:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Crew Dragon DM-1 / Dragon C204,,
+2019-03-16T00:26:00Z,cape,SLC-37B,28.5317,-80.56495,"Delta 4M+(5,4)","Delta 4M+(5,4) | WGS 10",,
+2019-03-25T17:30:00Z,vandenberg,LF23?,34.8556,-120.5969,GBI,GBI | GMD FTG-11 OBV / CE-II EKV,,
+2019-03-25T17:30:00Z,vandenberg,LF05?,34.8625,-120.6096,GBI,GBI | GMD FTG-11 OBV / CE-II EKV,,
+2019-04-11T22:35:00Z,cape,LC-39A,28.608227,-80.604282,Falcon Heavy,Falcon Heavy | Arabsat 6A,RTLS;RTLS,LZ-1;LZ-2
+2019-05-01T09:42:00Z,vandenberg,LF10,34.8505,-120.5942,Minuteman 3,Minuteman 3 | Mk 12/21 RV? / GT230GM,,
+2019-05-04T06:48:58Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Dragon CRS-17 / Dragon C113.2,,
+2019-05-09T07:40:00Z,vandenberg,LF09,34.8784,-120.6337,Minuteman 3,Minuteman 3 | Mk 12/21 RV? / GT229GM,,
+2019-05-24T02:30:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-1 / Starlink V0.9,,
+2019-06-12T14:17:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | RCM / Radarsat Const. Mission,RTLS,LZ-4
+2019-06-25T06:30:00Z,cape,LC-39A,28.608227,-80.604282,Falcon Heavy,Falcon Heavy | STP-2,RTLS;RTLS,LZ-1;LZ-2
+2019-07-02T11:00:00Z,cape,SLC-46,28.4584,-80.5284,ATB,ATB | Orion AA-2,,
+2019-07-25T22:01:56Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Dragon CRS-18 / Dragon C108.3,RTLS,LZ-1
+2019-08-06T23:23:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | AMOS 17,,
+2019-08-08T10:13:00Z,cape,SLC-41,28.58341,-80.583036,Atlas V 551,Atlas V 551 | AEHF-5 / AEHF 5,,
+2019-08-22T13:06:00Z,cape,SLC-37B,28.5317,-80.56495,"Delta 4M+(4,2)","Delta 4M+(4,2) | GPS III SV02",,
+2019-10-02T08:13:00Z,vandenberg,LF10,34.8505,-120.5942,Minuteman 3,Minuteman 3 | Mk 12/21 RV? / GT232GM,,
+2019-10-11T02:00:00Z,cape,RW13,28.4675,-80.5665,Pegasus XL,Pegasus XL | ICON,,
+2019-11-11T14:56:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-2 / Starlink V1.0-L1,,
+2019-12-05T17:29:24Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Dragon CRS-19 / Dragon C106.3,,
+2019-12-12T16:30:00Z,vandenberg,TP-01,34.8043,-120.5891,MRT,MRT | IRBM Test,,
+2019-12-17T00:10:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | JCSAT-18-Kacific-1,,
+2019-12-20T11:36:43Z,cape,SLC-41,28.58341,-80.583036,Atlas V N22,Atlas V N22 | Starliner OFT / Starliner SC3,,
+2020-01-07T02:19:21Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-3 / Starlink V1.0-L2,,
+2020-01-19T15:30:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Dragon IFA / Dragon C205,,
+2020-01-29T14:06:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-4 / Starlink V1.0-L3,,
+2020-02-05T08:33:00Z,vandenberg,LF04,34.8589,-120.6067,Minuteman 3,Minuteman 3 | Mk 12/21 RV? / FTU-2,,
+2020-02-10T04:03:00Z,cape,SLC-41,28.58341,-80.583036,Atlas V 411,Atlas V 411 | Solar Orbiter,,
+2020-02-17T15:05:55Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-5 / Starlink V1.0-L4,,
+2020-03-07T04:50:31Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Dragon CRS-20 / Dragon C112.3,RTLS,LZ-1
+2020-03-18T12:16:39Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-6 / Starlink V1.0-L5,,
+2020-03-26T20:18:00Z,cape,SLC-41,28.58341,-80.583036,Atlas V 551,Atlas V 551 | AEHF 6,,
+2020-04-22T19:30:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-7 / Starlink V1.0-L6,,
+2020-05-17T13:14:00Z,cape,SLC-41,28.58341,-80.583036,Atlas V 501,Atlas V 501 | X-37B OTV FLT-6 / X-37B No. 1?,,
+2020-05-30T19:22:45Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Dragon DM-2 / Dragon C206,,
+2020-06-04T01:25:33Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-8 / Starlink V1.0-L7,,
+2020-06-13T09:21:18Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-9 / Starlink V1.0-L8/SkySat,,
+2020-06-30T20:10:46Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | GPS III SV-03,,
+2020-07-20T21:30:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | ANASIS II / ANASIS-2,,
+2020-07-30T11:50:00Z,cape,SLC-41,28.58341,-80.583036,Atlas V 541,Atlas V 541 | Mars 2020 / Perseverance,,
+2020-08-04T07:21:00Z,vandenberg,LF10,34.8505,-120.5942,Minuteman 3,Minuteman 3 | Mk 12A RV x 3 / GT235GM,,
+2020-08-07T05:12:05Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-10 / Starlink V1.0-L9/BSky,,
+2020-08-18T14:31:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-11 / Starlink V1.0-L10/SkySat,,
+2020-08-30T23:18:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | SAOCOM-1B,RTLS,LZ-1
+2020-09-02T07:03:00Z,vandenberg,LF04,34.8589,-120.6067,Minuteman 3,Minuteman 3 | Mk 12/21 RV? / GT233GM,,
+2020-09-03T12:46:14Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-12 / Starlink V1.0-L11,,
+2020-10-06T11:29:34Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-13 / Starlink V1.0-L12,,
+2020-10-18T12:25:57Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-14 / Starlink V1.0-L13,,
+2020-10-24T15:31:34Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-15 / Starlink V1.0-L14,,
+2020-10-29T07:27:00Z,vandenberg,LF09,34.8784,-120.6337,Minuteman 3,Minuteman 3 | Mk 12/21 RV? / GT236GM-1,,
+2020-11-05T23:24:23Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | GPS III SV-04,,
+2020-11-13T22:32:00Z,cape,SLC-41,28.58341,-80.583036,Atlas V 531,Atlas V 531 | USA 310 / TOPAZ?,,
+2020-11-16T00:27:17Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Dragon Crew-1 / Dragon C207,,
+2020-11-21T17:17:08Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Sentinel-6,RTLS,LZ-4
+2020-11-25T02:13:12Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-16 / Starlink V1.0-L15,,
+2020-12-06T16:17:08Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Dragon CRS-21 / Dragon C208,,
+2020-12-11T01:09:00Z,cape,SLC-37B,28.5317,-80.56495,Delta 4H,Delta 4H | USA 311 / ORION 10?,,
+2020-12-13T17:30:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | SXM-7,,
+2020-12-19T14:00:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | USA 312/USA 313 / NROL-108,RTLS,LZ-1
+2021-01-08T02:15:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Turksat 5A,,
+2021-01-20T13:02:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-17 / Starlink V1.0-L16,,
+2021-01-24T15:00:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Transporter-1,,
+2021-02-04T06:19:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-19 (N18) / Starlink V1.0-L18,,
+2021-02-16T03:59:37Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-20 (N19) / Starlink V1.0-L19,,
+2021-02-24T07:49:00Z,vandenberg,LF10,34.8505,-120.5942,Minuteman 3,Minuteman 3 | Mk 12/21 RV? / GT237GM,,
+2021-03-04T08:24:54Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-21 (N20) / Starlink V1.0-L17,,
+2021-03-11T08:13:29Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-22 (N21) / Starlink V1.0-L20,,
+2021-03-14T10:01:26Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-23 (N22) / Starlink V1.0-L21,,
+2021-03-24T08:28:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-24 (N23) / Starlink V1.0-L22,,
+2021-04-07T16:34:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-25 (N24) / Starlink V1.0-L23,,
+2021-04-23T09:49:02Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Dragon Crew-2 / Dragon C206.2,,
+2021-04-26T20:47:00Z,vandenberg,SLC-6,34.5815,-120.6262,Delta 4H,Delta 4H | USA 314 / Improved CRYSTAL?,,
+2021-04-29T03:44:30Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-26 (N25) / Starlink V1.0-L24,,
+2021-05-04T19:01:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-27 (N26) / Starlink V1.0-L25,,
+2021-05-09T06:42:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-28 (N27) / Starlink V1.0-L27,,
+2021-05-15T22:56:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-29 (N28) / Starlink V1.0-L26,,
+2021-05-18T17:37:00Z,cape,SLC-41,28.58341,-80.583036,Atlas V 421,Atlas V 421 | SBIRS GEO-5,,
+2021-05-26T18:59:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-30 (N29) / Starlink V1.0-L28,,
+2021-06-03T17:29:15Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Dragon CRS-22 / Dragon C209,,
+2021-06-06T04:26:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | SXM-8,,
+2021-06-13T08:11:00Z,vandenberg,RW30/12,34.7321,-120.5658,Pegasus XL,Pegasus XL | Odyssey / TacRL-2,,
+2021-06-17T16:09:35Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | GPS III SV05,,
+2021-06-30T19:31:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Transporter-2,RTLS,LZ-1
+2021-08-11T07:53:00Z,vandenberg,LF09,34.8784,-120.6337,Minuteman 3,Minuteman 3 | Mk 12/21 RV? / GT239GM,,
+2021-08-29T07:14:48Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Dragon CRS-23 / Dragon C208.2,,
+2021-09-03T01:59:00Z,vandenberg,SLC-2W,34.7556,-120.6224,Firefly Alpha,Firefly Alpha | Dream,,
+2021-09-12T17:30:00Z,vandenberg,-,,,GBI,GBI | BVT-03,,
+2021-09-14T03:55:50Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-32 (N30) / Starlink Group 2-1,,
+2021-09-16T00:02:56Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Inspiration4 / Dragon C207.2,,
+2021-09-27T18:12:00Z,vandenberg,SLC-3E,34.64,-120.5895,Atlas V 401,Atlas V 401 | Landsat 9,,
+2021-10-16T09:34:00Z,cape,SLC-41,28.58341,-80.583036,Atlas V 401,Atlas V 401 | Lucy,,
+2021-11-11T02:03:31Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Dragon Crew-3 / Dragon C210,,
+2021-11-13T12:18:56Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-33 / Starlink Group 4-1,,
+2021-11-24T06:21:02Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | DART,,
+2021-12-02T23:12:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-34 / Starlink Group 4-3,,
+2021-12-07T10:19:00Z,cape,SLC-41,28.58341,-80.583036,Atlas V 551,Atlas V 551 | STP-3 / STPSAT-6/LDPE-1,,
+2021-12-09T06:00:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | IXPE,,
+2021-12-18T12:41:40Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-35 / Starlink Group 4-4,,
+2021-12-19T03:58:39Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Turksat 5B,,
+2021-12-21T10:07:08Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Dragon CRS-24 / Dragon C209.2,,
+2022-01-06T21:49:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-36 / Starlink Group 4-5,,
+2022-01-13T15:25:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Transporter-3,RTLS,LZ-1
+2022-01-19T02:02:40Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-37 / Starlink Group 4-6,,
+2022-01-21T19:00:00Z,cape,SLC-41,28.58341,-80.583036,Atlas V 511,Atlas V 511 | GSSAP 5/6,,
+2022-01-31T23:11:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | COSMO-Skymed SG FM2,RTLS,LZ-1
+2022-02-02T20:27:26Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | USA 326 / CRYSTAL Block 5?,RTLS,LZ-4
+2022-02-03T18:13:20Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-38 / Starlink Group 4-7,,
+2022-02-10T20:00:00Z,cape,SLC-46,28.4584,-80.5284,Astra Rocket 3.3,Astra Rocket 3.3 | Rocket 3.3 / VCLS Demo 2,,
+2022-02-21T14:44:20Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-39 / Starlink Group 4-8,,
+2022-02-25T17:12:10Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-40 / Starlink Group 4-11,,
+2022-03-01T21:38:00Z,cape,SLC-41,28.58341,-80.583036,Atlas V 541,Atlas V 541 | GOES T,,
+2022-03-03T14:25:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-41 / Starlink Group 4-9,,
+2022-03-09T13:45:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-42 / Starlink Group 4-10,,
+2022-03-19T04:42:30Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-43 / Starlink Group 4-12,,
+2022-04-01T16:24:16Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Transporter-4,,
+2022-04-08T15:17:11Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Axiom Ax-1 / Dragon C206.3,,
+2022-04-17T13:13:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | NROL-85 / INTRUDER,RTLS,LZ-4
+2022-04-21T17:51:40Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-44 / Starlink Group 4-14,,
+2022-04-27T07:52:55Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Dragon Crew-4 / Dragon C212,,
+2022-04-29T21:27:10Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-45 / Starlink Group 4-16,,
+2022-05-06T09:42:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-46 / Starlink Group 4-17,,
+2022-05-13T22:07:50Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-47 / Starlink Group 4-13,,
+2022-05-14T20:40:50Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-48 / Starlink Group 4-15,,
+2022-05-18T10:59:40Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-49 / Starlink Group 4-18,,
+2022-05-19T22:54:47Z,cape,SLC-41,28.58341,-80.583036,Atlas V N22,Atlas V N22 | Starliner OFT-2 / Starliner SC2,,
+2022-05-25T18:35:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Transporter-5,RTLS,LZ-1
+2022-06-08T21:04:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Nilesat 301,,
+2022-06-12T17:43:00Z,cape,SLC-46,28.4584,-80.5284,Astra Rocket 3.3,Astra Rocket 3.3 | Rocket 3.3 / TROPICS 1,,
+2022-06-17T16:08:50Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-50 / Starlink Group 4-19,,
+2022-06-18T14:19:52Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | SARah-1,RTLS,LZ-4
+2022-06-19T04:27:36Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Globalstar/USA 328-331 / Globalstar FM15,,
+2022-06-29T21:04:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | SES-22,,
+2022-07-01T23:15:00Z,cape,SLC-41,28.58341,-80.583036,Atlas V 541,Atlas V 541 | USSF-12 / WFOV,,
+2022-07-07T06:01:00Z,vandenberg,TP-01,34.8043,-120.5891,Minotaur II+,Minotaur II+ | Mk 21A RV / Mk 21A R&D Test,,
+2022-07-07T13:11:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-51 / Starlink Group 4-21,,
+2022-07-11T01:39:40Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-52 / Starlink Group 3-1,,
+2022-07-15T00:44:22Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Dragon CRS-25 / Dragon C208.3,,
+2022-07-17T14:20:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-53 / Starlink Group 4-22,,
+2022-07-22T17:39:40Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-54 / Starlink Group 3-2,,
+2022-07-24T13:38:20Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-55 / Starlink Group 4-25,,
+2022-08-04T10:29:00Z,cape,SLC-41,28.58341,-80.583036,Atlas V 421,Atlas V 421 | SBIRS GEO-6,,
+2022-08-04T23:08:48Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Danuri / KPLO,,
+2022-08-10T02:14:40Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-56 / Starlink Group 4-26,,
+2022-08-12T21:40:20Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-57 / Starlink Group 3-3,,
+2022-08-16T07:49:00Z,vandenberg,LF09,34.8784,-120.6337,Minuteman 3,Minuteman 3 | Mk 12/21 RV? / GT243GM,,
+2022-08-19T19:21:20Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-58 / Starlink Group 4-27,,
+2022-08-28T03:41:20Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-59 / Starlink Group 4-23,,
+2022-08-31T05:40:10Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-60 / Starlink Group 3-4,,
+2022-09-05T02:09:40Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-61 / Starlink Group 4-20/SLTC,,
+2022-09-07T08:13:00Z,vandenberg,LF10,34.8505,-120.5942,Minuteman 3,Minuteman 3 | Mk 12A RV x 3 / GT244GM,,
+2022-09-11T01:20:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-62 / Starlink Group 4-2/BW3,,
+2022-09-19T00:18:40Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-63 / Starlink Group 4-34,,
+2022-09-24T22:25:30Z,vandenberg,SLC-6,34.5815,-120.6262,Delta 4H,Delta 4H | USA 338 / Improved CRYSTAL?,,
+2022-09-24T23:32:10Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-64 / Starlink Group 4-35,,
+2022-10-01T07:01:00Z,vandenberg,SLC-2W,34.7556,-120.6224,Firefly Alpha,Firefly Alpha | To The Black,,
+2022-10-04T21:36:00Z,cape,SLC-41,28.58341,-80.583036,Atlas V 531,Atlas V 531 | SES-20/SES-21,,
+2022-10-05T16:00:57Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Dragon Crew-5 / Dragon C210.2,,
+2022-10-05T23:10:30Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-65 / Starlink Group 4-29,,
+2022-10-08T23:05:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Galaxy 33/34,,
+2022-10-15T05:22:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Hot Bird 13F,,
+2022-10-20T14:50:40Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-66 / Starlink Group 4-36,,
+2022-10-28T01:14:10Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-67 / Starlink Group 4-31,,
+2022-11-01T13:41:00Z,cape,LC-39A,28.608227,-80.604282,Falcon Heavy,Falcon Heavy | USSF-44 / LDPE-2,RTLS;RTLS,LZ-2;LZ-1
+2022-11-03T05:22:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Hot Bird 13G,,
+2022-11-10T09:49:00Z,vandenberg,SLC-3E,34.64,-120.5895,Atlas V 401,Atlas V 401 | JPSS-2/LOFTID,,
+2022-11-12T16:06:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Galaxy 31/32,,
+2022-11-16T06:47:44Z,cape,LC-39B,28.627112,-80.621015,SLS Block 1,SLS Block 1 | Artemis I,,
+2022-11-23T02:57:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Eutelsat 10B,,
+2022-11-26T19:20:43Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Dragon CRS-26 / Dragon C211,,
+2022-12-08T22:27:48Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | OneWeb-1 / OneWeb L15,RTLS,LZ-1
+2022-12-11T07:38:13Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Hakuto-R M1,RTLS,LZ-2
+2022-12-16T11:46:47Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | SWOT,RTLS,LZ-4
+2022-12-16T22:48:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | O3b mPOWER 1/2,,
+2022-12-17T21:32:30Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-68 / Starlink Group 4-37,,
+2022-12-28T09:34:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-69 / Starlink Group 5-1,,
+2022-12-30T07:38:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | EROS C3,RTLS,LZ-4
+2023-01-03T14:55:56Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Transporter-6,RTLS,LZ-1
+2023-01-10T04:50:17Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | OneWeb-2 / OneWeb L16,RTLS,LZ-1
+2023-01-15T22:56:00Z,cape,LC-39A,28.608227,-80.604282,Falcon Heavy,Falcon Heavy | USSF-67 / CBAS-2/LDPE-3A,RTLS;RTLS,LZ-2;LZ-1
+2023-01-18T12:24:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | GPS III SV06,,
+2023-01-19T15:43:10Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-70 / Starlink Group 2-4,,
+2023-01-26T09:32:20Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-71 / Starlink Group 5-2,,
+2023-01-31T16:15:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-72 / Starlink Group 2-6,,
+2023-02-02T07:58:20Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-73 / Starlink Group 5-3,,
+2023-02-07T01:32:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Amazonas Nexus,,
+2023-02-10T07:01:00Z,vandenberg,LF10,34.8505,-120.5942,Minuteman 3,Minuteman 3 | Mk 12/21 RV? / GT245GM,,
+2023-02-12T05:10:10Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-74 / Starlink Group 5-4,,
+2023-02-17T19:12:20Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-75 / Starlink Group 2-5,,
+2023-02-18T03:59:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Inmarsat 6 F2,,
+2023-02-27T23:13:50Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-76 / Starlink Group 6-1,,
+2023-03-02T05:34:14Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Dragon Crew-6 / Dragon C206.4,,
+2023-03-03T18:38:50Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-77 / Starlink Group 2-7,,
+2023-03-09T19:13:28Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | OneWeb-3 / OneWeb L17,RTLS,LZ-1
+2023-03-15T00:30:42Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Dragon CRS-27 / Dragon C209.3,,
+2023-03-17T19:26:40Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-78 / Starlink Group 2-8,,
+2023-03-17T23:38:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | SES-18/19,,
+2023-03-23T03:25:00Z,cape,LC-16,28.501626,-80.5518,Terran 1,Terran 1 | GLHF,,
+2023-03-24T15:43:10Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-79 / Starlink Group 5-5,,
+2023-03-29T20:01:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-80 / Starlink Group 5-10,,
+2023-04-02T14:29:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | SDA-0A,RTLS,LZ-4
+2023-04-07T04:30:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Intelsat IS-40e/TEMPO / IS-40e,,
+2023-04-15T06:47:39Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Transporter-7,RTLS,LZ-4
+2023-04-19T12:11:00Z,vandenberg,LF09,34.8784,-120.6337,Minuteman 3,Minuteman 3 | Mk 12/21 RV? / GT246,,
+2023-04-19T14:31:10Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-81 / Starlink Group 6-2,,
+2023-04-27T13:40:50Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-82 / Starlink Group 3-5,,
+2023-04-28T22:12:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | O3b mPOWER 3/4,,
+2023-05-01T00:26:00Z,cape,LC-39A,28.608227,-80.604282,Falcon Heavy,Falcon Heavy | Viasat-3.1 / Viasat-3.1/Arcturus,,
+2023-05-04T07:31:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-83 / Starlink Group 5-6,,
+2023-05-10T20:09:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-84 / Starlink Group 2-9,,
+2023-05-14T05:03:30Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-85 / Starlink Group 5-9,,
+2023-05-19T06:19:30Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-86 / Starlink Group 6-3,,
+2023-05-20T13:16:33Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Iridium-OneWeb / OneWeb L19/Iridium,,
+2023-05-21T21:37:09Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Axiom Ax-2 / Dragon C212.2,RTLS,LZ-1
+2023-05-27T04:30:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Badr 8 / Arabsat 7B,,
+2023-05-31T06:02:30Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-87 / Starlink Group 2-10,,
+2023-06-04T12:20:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-88 / Starlink Group 6-4,,
+2023-06-05T15:47:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Dragon CRS-28 / Dragon C208.4,,
+2023-06-12T07:10:50Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-89 / Starlink Group 5-11,,
+2023-06-12T21:35:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Transporter-8,RTLS,LZ-4
+2023-06-18T22:21:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Satria,,
+2023-06-22T07:19:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-90 / Starlink Group 5-7,,
+2023-06-22T09:18:00Z,cape,SLC-37B,28.5317,-80.56495,Delta 4H,Delta 4H | USA 345 / ORION 11?,,
+2023-06-23T15:35:10Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-91 / Starlink Group 5-12,,
+2023-07-01T15:12:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Euclid,,
+2023-07-07T19:29:50Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-92 / Starlink Group 5-13,,
+2023-07-10T03:58:50Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-93 / Starlink Group 6-5,,
+2023-07-16T03:50:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-94 / Starlink Group 5-15,,
+2023-07-20T04:09:30Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-95 / Starlink Group 6-15,,
+2023-07-24T00:50:30Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-96 / Starlink Group 6-6,,
+2023-07-28T04:01:10Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-97 / Starlink Group 6-7,,
+2023-07-29T03:04:00Z,cape,LC-39A,28.608227,-80.604282,Falcon Heavy,Falcon Heavy | Jupiter 3 / Jupiter 3/Echostar 24,RTLS;RTLS,LZ-1;LZ-2
+2023-08-03T05:00:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Galaxy 37,,
+2023-08-07T02:41:10Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-98 / Starlink Group 6-8,,
+2023-08-08T03:57:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-99 / Starlink Group 6-20,,
+2023-08-11T05:17:40Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-100 / Starlink Group 6-9,,
+2023-08-17T03:36:50Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-101 / Starlink Group 6-10,,
+2023-08-22T09:37:30Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-102 / Starlink Group 7-1,,
+2023-08-26T07:27:27Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Dragon Crew-7 / Dragon C210.3,RTLS,LZ-1
+2023-08-27T01:05:40Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-103 / Starlink Group 6-11,,
+2023-09-01T02:21:50Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-104 / Starlink Group 6-13,,
+2023-09-02T14:25:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | SDA-0B,RTLS,LZ-4
+2023-09-04T02:47:20Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-105 / Starlink Group 6-12,,
+2023-09-06T08:26:00Z,vandenberg,LF10,34.8505,-120.5942,Minuteman 3,Minuteman 3 | Mk 12A RV x 3 / GT247,,
+2023-09-09T03:12:50Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-106 / Starlink Group 6-14,,
+2023-09-10T12:47:00Z,cape,SLC-41,28.58341,-80.583036,Atlas V 551,Atlas V 551 | SILENT BARKER,,
+2023-09-12T06:57:50Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-107 / Starlink Group 7-2,,
+2023-09-15T02:28:00Z,vandenberg,SLC-2W,34.7556,-120.6224,Firefly Alpha,Firefly Alpha | VICTUS NOX,,
+2023-09-16T03:38:20Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-108 / Starlink Group 6-16,,
+2023-09-20T03:38:10Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-109 / Starlink Group 6-17,,
+2023-09-24T03:38:30Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-110 / Starlink Group 6-18,,
+2023-09-25T08:48:20Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-111 / Starlink Group 7-3,,
+2023-09-30T02:00:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-112 / Starlink Group 6-19,,
+2023-10-05T05:36:30Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-113 / Starlink Group 6-21,,
+2023-10-06T18:06:00Z,cape,SLC-41,28.58341,-80.583036,Atlas V 501,Atlas V 501 | Kuiper Protoflight / KuiperSat-1/2,,
+2023-10-09T07:43:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-114 / Starlink Group 7-4,,
+2023-10-13T14:19:43Z,cape,LC-39A,28.608227,-80.604282,Falcon Heavy,Falcon Heavy | Psyche,RTLS;RTLS,LZ-1;LZ-2
+2023-10-13T23:01:10Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-115 / Starlink Group 6-22,,
+2023-10-18T00:39:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-116 / Starlink Group 6-23,,
+2023-10-21T08:23:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-117 / Starlink Group 7-5,,
+2023-10-22T02:17:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-118 / Starlink Group 6-24,,
+2023-10-29T09:00:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-119 / Starlink Group 7-6,,
+2023-10-30T23:20:30Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-120 / Starlink Group 6-25,,
+2023-11-01T07:01:00Z,vandenberg,LF09?,34.8784,-120.6337,Minuteman 3,Minuteman 3 | Mk 12/21 RV? / GT248,,
+2023-11-04T00:37:20Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-121 / Starlink Group 6-26,,
+2023-11-08T05:05:30Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-122 / Starlink Group 6-27,,
+2023-11-10T01:28:14Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Dragon CRS-29 / Dragon C211.2,RTLS,LZ-1
+2023-11-11T18:49:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Transporter-9,RTLS,LZ-4
+2023-11-12T21:08:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | O3b mPOWER 5/6,,
+2023-11-18T05:05:50Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-123 / Starlink Group 6-28,,
+2023-11-20T10:30:40Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-124 / Starlink Group 7-7,,
+2023-11-22T07:47:40Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-125 / Starlink Group 6-29,,
+2023-11-28T04:20:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-126 / Starlink Group 6-30,,
+2023-12-01T18:19:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Project 425 / Korea 425,RTLS,LZ-4
+2023-12-03T04:00:50Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-127 / Starlink Group 6-31,,
+2023-12-07T05:07:30Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-128 / Starlink Group 6-33,,
+2023-12-08T08:03:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-129 / Starlink Group 7-8,,
+2023-12-11T14:48:00Z,vandenberg,-,,,GBI,GBI | GMD FTG-12 OBV / CE-II EKV,,
+2023-12-19T04:01:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-130 / Starlink Group 6-34,,
+2023-12-22T17:32:30Z,vandenberg,SLC-2W,34.7556,-120.6224,Firefly Alpha,Firefly Alpha | Fly the Lightning / Tantrum,,
+2023-12-23T05:33:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-131 / Starlink Group 6-32,,
+2023-12-24T13:11:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | SARAH-2 / SARah-2/3,RTLS,LZ-4
+2023-12-29T01:07:00Z,cape,LC-39A,28.608227,-80.604282,Falcon Heavy,Falcon Heavy | X-37B OTV FLT-7 / X-37B No. 2/USSF-52,RTLS;RTLS,LZ-1;LZ-2
+2023-12-29T04:01:40Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-132 / Starlink Group 6-36,,
+2024-01-03T03:44:20Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-133 / Starlink Group 7-9,,
+2024-01-03T23:04:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Ovzon-3,RTLS,LZ-1
+2024-01-07T22:35:40Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-134 / Starlink Group 6-35,,
+2024-01-08T07:18:00Z,cape,SLC-41,28.58341,-80.583036,Vulcan Centaur VC2S,Vulcan Centaur VC2S | Peregrine / CERT-1,,
+2024-01-14T08:59:30Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-135 / Starlink Group 7-10,,
+2024-01-15T01:52:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-136 / Starlink Group 6-37,,
+2024-01-18T21:49:11Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Axiom Ax-3 / Dragon C212.3,RTLS,LZ-1
+2024-01-24T00:35:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-137 / Starlink Group 7-11,,
+2024-01-29T01:10:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-138 / Starlink Group 6-38,,
+2024-01-29T05:57:20Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-139 / Starlink Group 7-12,,
+2024-01-30T17:07:21Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Cygnus NG-20,RTLS,LZ-1
+2024-02-08T06:33:32Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | PACE,RTLS,LZ-1
+2024-02-10T00:34:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-140 / Starlink Group 7-13,,
+2024-02-14T22:30:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | USSF-124 / HBTSS/SDA-0C,RTLS,LZ-2
+2024-02-15T06:05:37Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | IM-1,RTLS,LZ-1
+2024-02-15T21:34:30Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-141 / Starlink Group 7-14,,
+2024-02-20T20:11:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Merah Putih 2 / HTS 113BT,,
+2024-02-23T04:11:50Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-142 / Starlink Group 7-15,,
+2024-02-25T22:06:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-143 / Starlink Group 6-39,,
+2024-02-29T15:30:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-144 / Starlink Group 6-40,,
+2024-03-04T03:53:38Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Dragon Crew-8 / Dragon C206.5,RTLS,LZ-1
+2024-03-04T22:05:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Transporter-10,RTLS,LZ-4
+2024-03-04T23:56:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-145 / Starlink Group 6-41,,
+2024-03-10T23:05:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-146 / Starlink Group 6-43,,
+2024-03-11T04:09:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-147 / Starlink Group 7-17,,
+2024-03-16T00:21:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-148 / Starlink Group 6-44,,
+2024-03-19T02:28:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-149 / Starlink Group 7-16,,
+2024-03-21T20:55:09Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Dragon CRS-30 / Dragon C209.4,RTLS,LZ-1
+2024-03-24T03:09:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-150 / Starlink Group 6-42,,
+2024-03-25T23:42:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-151 / Starlink Group 6-46,,
+2024-03-30T21:52:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | EUTELSAT 36D,,
+2024-03-31T01:30:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-152 / Starlink Group 6-45,,
+2024-04-02T02:30:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-153 / Starlink Group 7-18,,
+2024-04-05T09:12:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-154 / Starlink Group 6-47,,
+2024-04-07T02:25:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-155 / Starlink Group 8-1,,
+2024-04-07T23:16:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Bandwagon-1,RTLS,LZ-1
+2024-04-09T16:53:00Z,cape,SLC-37B,28.5317,-80.56495,Delta 4H,Delta 4H | USA 353 / ORION 12?,,
+2024-04-10T05:40:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-156 / Starlink Group 6-48,,
+2024-04-11T14:25:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | WSF-M SV1 / USSF-62,RTLS,LZ-4
+2024-04-13T01:40:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-157 / Starlink Group 6-49,,
+2024-04-17T21:26:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-158 / Starlink Group 6-51,,
+2024-04-18T22:40:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-159 / Starlink Group 6-52,,
+2024-04-23T22:17:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-160 / Starlink Group 6-53,,
+2024-04-28T00:34:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Galileo FM25/FM27 / Galileo L12,,
+2024-04-28T22:08:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-161 / Starlink Group 6-54,,
+2024-05-02T18:36:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | WV Legion 1/2 / Maxar 1,RTLS,LZ-4
+2024-05-03T02:37:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-162 / Starlink Group 6-55,,
+2024-05-06T18:14:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-163 / Starlink Group 6-57,,
+2024-05-08T18:42:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-164 / Starlink Group 6-56,,
+2024-05-10T04:30:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-165 / Starlink Group 8-2,,
+2024-05-13T00:53:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-166 / Starlink Group 6-58,,
+2024-05-14T18:39:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-167 / Starlink Group 8-7,,
+2024-05-18T00:32:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-168 / Starlink Group 6-59,,
+2024-05-22T08:00:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | NROL-146 / NRO Starshield A1,,
+2024-05-23T02:35:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-169 / Starlink Group 6-62,,
+2024-05-24T02:45:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-170 / Starlink Group 6-63,,
+2024-05-28T14:24:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-171 / Starlink Group 6-60,,
+2024-05-28T22:20:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | EarthCARE,RTLS,LZ-4
+2024-06-01T02:37:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-172 / Starlink Group 6-64,,
+2024-06-04T07:56:00Z,vandenberg,LF10,34.8505,-120.5942,Minuteman 3,Minuteman 3 | Mk 12/21 RV? / GT249,,
+2024-06-05T02:16:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-173 / Starlink Group 8-5,,
+2024-06-05T14:52:15Z,cape,SLC-41,28.58341,-80.583036,Atlas V N22,Atlas V N22 | Starliner CFT / Starliner SC3,,
+2024-06-06T08:46:00Z,vandenberg,LF09,34.8784,-120.6337,Minuteman 3,Minuteman 3 | Mk 12/21 RV? / GT250,,
+2024-06-08T01:56:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-174 / Starlink Group 10-1,,
+2024-06-08T12:58:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-175 / Starlink Group 8-8,,
+2024-06-18T07:01:00Z,vandenberg,TP-01,34.8043,-120.5891,Minotaur I Lite,Minotaur I Lite | Mk 21A RV,,
+2024-06-19T03:40:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-176 / Starlink Group 9-1,,
+2024-06-20T21:35:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Astra 1P,,
+2024-06-23T17:15:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-177 / Starlink Group 10-2,,
+2024-06-24T03:47:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-178 / Starlink Group 9-2,,
+2024-06-25T21:26:00Z,cape,LC-39A,28.608227,-80.604282,Falcon Heavy,Falcon Heavy | GOES U,RTLS;RTLS,LZ-1;LZ-2
+2024-06-27T11:14:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-179 / Starlink Group 10-3,,
+2024-06-29T03:14:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | NROL-186 / NRO Starshield A2,,
+2024-07-03T08:55:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-180 / Starlink Group 8-9,,
+2024-07-04T04:04:00Z,vandenberg,SLC-2W,34.7556,-120.6224,Firefly Alpha,Firefly Alpha | Noise of Summer / VCLS Demo-2FB,,
+2024-07-08T23:30:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Turksat 6A,,
+2024-07-12T02:35:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-181 / Starlink Group 9-3,,
+2024-07-27T05:45:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-182 / Starlink Group 10-9,,
+2024-07-28T05:09:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-183 / Starlink Group 10-4,,
+2024-07-28T09:22:10Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-184 / Starlink Group 9-4,,
+2024-07-30T10:45:00Z,cape,SLC-41,28.58341,-80.583036,Atlas V 551,Atlas V 551 | USSF-51,,
+2024-08-02T05:01:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-185 / Starlink Group 10-6,,
+2024-08-04T07:24:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-186 / Starlink Group 11-1,,
+2024-08-04T15:02:53Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Cygnus NG-21,RTLS,LZ-1
+2024-08-10T12:50:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-187 / Starlink Group 8-3,,
+2024-08-12T02:02:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | ASBM / ASBM-1/2,,
+2024-08-12T10:37:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-188 / Starlink Group 10-7,,
+2024-08-15T13:00:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | WV Legion 3/4 / Maxar-2,RTLS,LZ-1
+2024-08-16T18:56:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Transporter-11,RTLS,LZ-4
+2024-08-20T13:20:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-189 / Starlink Group 10-5,,
+2024-08-28T07:48:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-190 / Starlink Group 8-6,,
+2024-08-31T07:43:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-191 / Starlink Group 8-10,,
+2024-08-31T08:48:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-192 / Starlink Group 9-5,,
+2024-09-05T15:33:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-193 / Starlink Group 8-11,,
+2024-09-06T03:20:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | NROL-113 / NRO Starshield A3,,
+2024-09-10T09:23:49Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Polaris Dawn / Dragon C207.3,,
+2024-09-12T08:52:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | BlueBird 1-1,RTLS,LZ-1
+2024-09-13T01:45:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-194 / Starlink Group 9-6,,
+2024-09-17T22:50:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Galileo FM26/FM32 / Galileo L13,,
+2024-09-20T13:50:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-195 / Starlink Group 9-17,,
+2024-09-25T04:01:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-196 / Starlink Group 9-8,,
+2024-09-28T17:17:20Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Dragon Crew-9 / Dragon C212.4,RTLS,LZ-1
+2024-10-04T11:25:00Z,cape,SLC-41,28.58341,-80.583036,Vulcan Centaur VC2S,Vulcan Centaur VC2S | CERT-2,,
+2024-10-07T14:52:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Hera,,
+2024-10-14T16:06:00Z,cape,LC-39A,28.608227,-80.604282,Falcon Heavy,Falcon Heavy | Europa Clipper,,
+2024-10-15T06:10:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-197 / Starlink Group 10-10,,
+2024-10-15T08:21:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-198 / Starlink Group 9-7,,
+2024-10-18T23:31:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-199 / Starlink Group 8-19,,
+2024-10-20T05:13:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | OneWeb L20,RTLS,LZ-4
+2024-10-23T21:47:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-200 / Starlink Group 6-61,,
+2024-10-24T17:14:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | NROL-167 / NRO Starshield A4,,
+2024-10-26T21:47:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-201 / Starlink Group 10-8,,
+2024-10-30T12:07:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-202 / Starlink Group 9-9,,
+2024-10-30T21:10:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-203 / Starlink Group 10-13,,
+2024-11-05T02:29:30Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Dragon CRS-31 / Dragon C208.5,RTLS,LZ-1
+2024-11-06T07:01:00Z,vandenberg,LF10,34.8505,-120.5942,Minuteman 3,Minuteman 3 | Mk 12A RV x 3 / GT251,,
+2024-11-07T20:19:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-204 / Starlink Group 6-77,,
+2024-11-09T06:14:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-205 / Starlink Group 9-10,,
+2024-11-11T17:22:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Koreasat-6A,RTLS,LZ-1
+2024-11-11T21:28:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-206 / Starlink Group 6-69,,
+2024-11-14T05:23:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-207 / Starlink Group 9-11,,
+2024-11-14T13:21:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-208 / Starlink Group 6-68,,
+2024-11-17T22:28:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | TD7 / Optus X,,
+2024-11-18T05:53:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-209 / Starlink Group 9-12,,
+2024-11-18T18:31:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | GSAT-20,,
+2024-11-21T16:07:50Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-210 / Starlink Group 6-66,,
+2024-11-24T05:25:30Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-211 / Starlink Group 9-13,,
+2024-11-25T10:02:20Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-212 / Starlink Group 12-1,,
+2024-11-27T04:41:30Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-213 / Starlink Group 6-76,,
+2024-11-30T05:00:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-214 / Starlink Group 6-65,,
+2024-11-30T08:10:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | NROL-126/Starlink-215 / NRO St B2/NRO PA05,,
+2024-12-04T10:13:10Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-216 / Starlink Group 6-70,,
+2024-12-05T03:05:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-217 / Starlink Group 9-14,,
+2024-12-05T16:10:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | SXM-9,,
+2024-12-08T05:12:30Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-218 / Starlink Group 12-5,,
+2024-12-12T16:30:00Z,cape,SLC-46,28.4584,-80.5284,CHGB Booster,CHGB Booster | LRHW AUR JFC-2R3 / Dark Eagle,,
+2024-12-13T21:55:40Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-219 / Starlink Group 11-2,,
+2024-12-17T00:52:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | GPS III SV07 / RRT-1,,
+2024-12-17T13:19:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | NROL-149 / NRO Starshield A5,,
+2024-12-17T22:26:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | O3b mPOWER 7/8,,
+2024-12-21T11:34:24Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Bandwagon-2,RTLS,LZ-4
+2024-12-23T05:35:30Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-220 / Starlink Group 12-2,,
+2024-12-29T01:58:30Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-221 / Starlink Group 11-3,,
+2024-12-29T05:00:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Astranis,,
+2024-12-31T05:39:10Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-222 / Starlink Group 12-6,,
+2025-01-04T01:27:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Thuraya-4-NGS / Thuraya 4-NGS,,
+2025-01-06T20:43:59Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-223 / Starlink Group 6-71,,
+2025-01-08T15:27:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-224 / Starlink Group 12-11,,
+2025-01-10T03:53:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | NROL-153 / NRO Starshield A6,,
+2025-01-10T19:11:20Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-225 / Starlink Group 12-12,,
+2025-01-13T16:47:09Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-226 / Starlink Group 12-4,,
+2025-01-14T19:09:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Transporter-12,RTLS,LZ-4
+2025-01-15T06:11:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Blue Ghost 1 / BG-1/Hakuto-R M2,,
+2025-01-16T07:03:00Z,cape,LC-36A,28.470556,-80.542194,New Glenn 7x2,New Glenn 7x2 | Blue Ring Pathfinder / DS-1,,
+2025-01-21T05:24:50Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-227 / Starlink Group 13-1,,
+2025-01-21T15:45:50Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-228 / Starlink Group 11-8,,
+2025-01-24T14:07:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-229 / Starlink Group 11-6,,
+2025-01-27T22:05:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-230 / Starlink Group 12-7,,
+2025-01-30T01:34:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Spainsat NG-1,,
+2025-02-01T23:02:10Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-231 / Starlink Group 11-4,,
+2025-02-04T10:15:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-232 / Starlink Group 12-3,,
+2025-02-04T23:13:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | WV Legion 5/6 / Maxar-3,RTLS,LZ-1
+2025-02-08T19:18:30Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-233 / Starlink Group 12-9,,
+2025-02-11T02:09:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-234 / Starlink Group 11-10,,
+2025-02-11T18:53:20Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-235 / Starlink Group 12-18,,
+2025-02-15T06:14:10Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-236 / Starlink Group 12-8,,
+2025-02-18T23:21:50Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-237 / Starlink Group 10-12,,
+2025-02-19T09:00:00Z,vandenberg,LF09,34.8784,-120.6337,Minuteman 3,Minuteman 3 | Mk 12/21 RV? / GT252?,,
+2025-02-21T15:19:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-238 / Starlink Group 12-14,,
+2025-02-23T01:38:20Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-239 / Starlink Group 15-1,,
+2025-02-27T00:16:30Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | IM-2 / IM-2/Odin/LTB/CGEO-1,,
+2025-02-27T03:34:20Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-240 / Starlink Group 12-13,,
+2025-03-03T02:24:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-241 / Starlink Group 12-20,,
+2025-03-12T03:10:12Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | SPHEREX/PUNCH / SPHEREx,RTLS,LZ-4
+2025-03-13T02:35:30Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-242 / Starlink Group 12-21,,
+2025-03-14T23:03:48Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Dragon Crew-10 / Dragon C210.4,RTLS,LZ-1
+2025-03-15T06:43:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Transporter-13,RTLS,LZ-4
+2025-03-15T11:35:10Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-243 / Starlink Group 12-16,,
+2025-03-18T19:57:50Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-244 / Starlink Group 12-25,,
+2025-03-19T00:00:00Z,vandenberg,-,,,PrSM,PrSM,,
+2025-03-21T06:49:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | NROL-57 / NRO Starshield C1,RTLS,LZ-4
+2025-03-24T17:48:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | NROL-69 / INTRUDER?,RTLS,LZ-1
+2025-03-26T22:11:40Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-245 / Starlink Group 11-7,,
+2025-03-31T19:52:50Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-246 / Starlink Group 6-80,,
+2025-04-01T01:46:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Fram-2 / Dragon C207.4,,
+2025-04-04T01:02:50Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-247 / Starlink Group 11-13,,
+2025-04-06T03:07:20Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-248 / Starlink Group 6-72,,
+2025-04-07T23:06:10Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-249 / Starlink Group 11-11,,
+2025-04-12T12:25:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | NROL-192 / NRO Starshield A7,,
+2025-04-13T00:53:30Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-250 / Starlink Group 12-17,,
+2025-04-14T04:00:10Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-251 / Starlink Group 6-73,,
+2025-04-16T19:33:00Z,vandenberg,SLC-8,34.57635,-120.63245,Minotaur IV,Minotaur IV | NROL-174 / NROL-174 Asterion,,
+2025-04-20T12:29:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | NROL-145 / NRO Starshield A8,,
+2025-04-21T08:15:45Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Dragon CRS-32 / Dragon C209.5,RTLS,LZ-1
+2025-04-22T00:48:34Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Bandwagon-3,RTLS,LZ-2
+2025-04-25T01:52:40Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-252 / Starlink Group 6-74,,
+2025-04-25T12:05:20Z,cape,SLC-46,28.4584,-80.5284,CHGB Booster,CHGB Booster | LRHW AUR / Dark Eagle,,
+2025-04-28T02:09:40Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-253 / Starlink Group 12-23,,
+2025-04-28T20:42:20Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-254 / Starlink Group 11-9,,
+2025-04-28T23:01:00Z,cape,SLC-41,28.58341,-80.583036,Atlas V 551,Atlas V 551 | Kuiper KA-01 / KA-01,,
+2025-04-29T02:34:10Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-255 / Starlink Group 12-10,,
+2025-04-29T13:37:47Z,vandenberg,SLC-2W,34.7556,-120.6224,Firefly Alpha,Firefly Alpha | Message in a Booster / LM-400 Tech Demo,,
+2025-05-02T01:51:10Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-256 / Starlink Group 6-75,,
+2025-05-04T08:54:40Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-257 / Starlink Group 6-84,,
+2025-05-07T01:17:20Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-258 / Starlink Group 6-93,,
+2025-05-10T00:19:50Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-259 / Starlink Group 15-3,,
+2025-05-10T06:28:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-260 / Starlink Group 6-91,,
+2025-05-13T01:15:10Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-261 / Starlink Group 15-4,,
+2025-05-13T05:02:20Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-262 / Starlink Group 6-83,,
+2025-05-14T16:38:50Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-263 / Starlink Group 6-67,,
+2025-05-16T13:43:50Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-264 / Starlink Group 15-5,,
+2025-05-21T03:19:10Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-265 / Starlink Group 12-15,,
+2025-05-21T07:01:00Z,vandenberg,LF10,34.8505,-120.5942,Minuteman 3,Minuteman 3 | Mk 12/21 RV? / GT253,,
+2025-05-23T22:32:20Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-266 / Starlink Group 11-16,,
+2025-05-24T17:19:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-267 / Starlink Group 12-22,,
+2025-05-27T16:57:15Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-268 / Starlink Group 17-1,,
+2025-05-28T13:30:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-269 / Starlink Group 10-32,,
+2025-05-30T17:37:59Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | GPS III SV08,,
+2025-05-31T20:10:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-270 / Starlink Group 11-18,,
+2025-06-03T04:43:40Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-271 / Starlink Group 12-19,,
+2025-06-04T23:40:30Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-272 / Starlink Group 11-22,,
+2025-06-07T04:54:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | SXM-10,,
+2025-06-08T14:20:10Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-273 / Starlink Group 15-8,,
+2025-06-10T13:05:40Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-274 / Starlink Group 12-24,,
+2025-06-13T01:54:50Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-275 / Starlink Group 15-6,,
+2025-06-13T15:29:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-276 / Starlink Group 12-26,,
+2025-06-17T03:36:50Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-277 / Starlink Group 15-9,,
+2025-06-18T05:55:10Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-278 / Starlink Group 10-18,,
+2025-06-23T05:58:30Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-279 / Starlink Group 10-23,,
+2025-06-23T10:54:30Z,cape,SLC-41,28.58341,-80.583036,Atlas V 551,Atlas V 551 | Kuiper KA-02 / KA-02,,
+2025-06-23T21:25:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Transporter-14,,
+2025-06-25T06:31:53Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Axiom Ax-4 / Dragon C213.1,RTLS,LZ-1
+2025-06-25T19:54:50Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-280 / Starlink Group 10-16,,
+2025-06-28T04:26:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-281 / Starlink Group 10-34,,
+2025-06-28T17:13:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-282 / Starlink Group 15-7,,
+2025-07-01T21:04:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Meteosat-13 / MTG-S1,,
+2025-07-02T06:28:10Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-283 / Starlink Group 10-25,,
+2025-07-08T08:21:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-284 / Starlink Group 10-28,,
+2025-07-13T05:04:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Dror-1,,
+2025-07-16T02:05:20Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-285 / Starlink Group 15-2,,
+2025-07-16T06:30:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Kuiper KF01 / Kuiper KF-01,,
+2025-07-19T03:52:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-286 / Starlink Group 17-3,,
+2025-07-22T21:12:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | O3b mPOWER 9/10,,
+2025-07-23T18:13:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | TRACERS,RTLS,LZ-4
+2025-07-26T09:01:40Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-287 / Starlink Group 10-26,,
+2025-07-27T04:30:50Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-288 / Starlink Group 17-2,,
+2025-07-30T03:37:50Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-289 / Starlink Group 10-29,,
+2025-07-31T18:35:09Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-290 / Starlink Group 13-4,,
+2025-08-01T15:43:42Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Dragon Crew-11 / Dragon C206.6,RTLS,LZ-1
+2025-08-04T07:57:50Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-291 / Starlink Group 10-30,,
+2025-08-11T12:35:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Kuiper KF02 / Kuiper KF-02,,
+2025-08-13T00:56:00Z,cape,SLC-41,28.58341,-80.583036,Vulcan Centaur VC4S,Vulcan Centaur VC4S | USSF-106 / NTS-3,,
+2025-08-14T05:05:37Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-292 / Starlink Group 17-4,,
+2025-08-14T12:29:30Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-293 / Starlink Group 10-20,,
+2025-08-18T16:26:49Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-294 / Starlink Group 17-5,,
+2025-08-22T03:50:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | X-37B OTV FLT-8 / X-37B No. 1/USSF-36,RTLS,LZ-2
+2025-08-22T17:04:49Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-295 / Starlink Group 17-6,,
+2025-08-24T06:45:36Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Dragon CRS-33 / Dragon C211.3,,
+2025-08-26T18:53:41Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | NAOS,RTLS,LZ-4
+2025-08-27T11:10:40Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-296 / Starlink Group 10-56,,
+2025-08-28T08:12:00Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-297 / Starlink Group 10-11,,
+2025-08-30T04:59:30Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-298 / Starlink Group 17-7,,
+2025-08-31T11:49:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-299 / Starlink Group 10-14,,
+2025-09-03T03:51:26Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-300 / Starlink Group 17-8,,
+2025-09-03T11:56:10Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-301 / Starlink Group 10-22,,
+2025-09-05T12:32:30Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-302 / Starlink Group 10-57,,
+2025-09-06T18:06:40Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-303 / Starlink Group 17-9,,
+2025-09-10T14:12:10Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | SDA T1TL-B / Tranche 1 TL-B,,
+2025-09-12T01:56:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Nusantara-5 / Nusantara Lima,,
+2025-09-13T17:55:49Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-304 / Starlink Group 17-10,,
+2025-09-14T22:11:49Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Cygnus NG-23,RTLS,LZ-2
+2025-09-18T09:30:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-305 / Starlink Group 10-61,,
+2025-09-19T16:31:39Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-306 / Starlink Group 17-12,,
+2025-09-21T10:53:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-307 / Starlink Group 10-27,,
+2025-09-22T17:38:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | NROL-48 / NRO Starshield C2,RTLS,LZ-4
+2025-09-24T11:30:50Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | IMAP,,
+2025-09-25T08:39:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-308 / Starlink Group 10-15,,
+2025-09-25T12:09:00Z,cape,SLC-41,28.58341,-80.583036,Atlas V 551,Atlas V 551 | Kuiper KA-03 / KA-03,,
+2025-09-26T04:26:29Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-309 / Starlink Group 17-11,,
+2025-09-29T02:04:50Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-310 / Starlink Group 11-20,,
+2025-10-03T14:06:50Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-311 / Starlink Group 11-39,,
+2025-10-07T06:46:10Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-312 / Starlink Group 10-59,,
+2025-10-08T03:54:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-313 / Starlink Group 11-17,,
+2025-10-14T01:58:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Kuiper KF03 / Kuiper KF-03,,
+2025-10-15T23:06:06Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | SDA T1TL-C / Tranche 1 TL-C,,
+2025-10-16T09:27:10Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-314 / Starlink Group 10-52,,
+2025-10-19T17:39:40Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-315 / Starlink Group 10-17,,
+2025-10-19T19:24:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-316 / Starlink Group 11-19,,
+2025-10-22T14:16:20Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-317 / Starlink Group 11-5,,
+2025-10-24T01:30:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Spainsat NG-II,,
+2025-10-25T14:20:50Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-318 / Starlink Group 11-12,,
+2025-10-26T15:00:40Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-319 / Starlink Group 10-21,,
+2025-10-28T00:43:49Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-320 / Starlink Group 11-21,,
+2025-10-29T16:35:20Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-321 / Starlink Group 10-37,,
+2025-10-31T20:41:10Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-322 / Starlink Group 11-23,,
+2025-11-02T05:09:59Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Bandwagon-4,RTLS,LZ-2
+2025-11-05T09:35:00Z,vandenberg,LF09?,34.8784,-120.6337,Minuteman 3,Minuteman 3 | Mk 12/21 RV? / GT254,,
+2025-11-06T01:31:10Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-323 / Starlink Group 6-81,,
+2025-11-06T21:13:50Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-324 / Starlink Group 11-14,,
+2025-11-09T08:10:10Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-325 / Starlink Group 10-51,,
+2025-11-11T03:21:30Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-326 / Starlink Group 6-87,,
+2025-11-13T20:55:00Z,cape,LC-36A,28.470556,-80.542194,New Glenn 7x2,New Glenn 7x2 | ESCAPADE,,
+2025-11-14T03:04:00Z,cape,SLC-41,28.58341,-80.583036,Atlas V 551,Atlas V 551 | Viasat-3 F2,,
+2025-11-15T03:08:10Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-327 / Starlink Group 6-89,,
+2025-11-15T06:44:20Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-328 / Starlink Group 6-85,,
+2025-11-17T05:21:32Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Sentinel-6B,RTLS,LZ-4
+2025-11-19T00:12:20Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-329 / Starlink Group 6-94,,
+2025-11-21T03:39:30Z,cape,LC-39A,28.608227,-80.604282,Falcon 9,Falcon 9 | Starlink-330 / Starlink Group 6-78,,
+2025-11-22T07:53:50Z,cape,SLC-40,28.561941,-80.577357,Falcon 9,Falcon 9 | Starlink-331 / Starlink Group 6-79,,
+2025-11-23T08:48:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Starlink-332 / Starlink Group 11-30,,
+2025-11-28T18:44:30Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9,Falcon 9 | Transporter-15,,
+2025-12-01T07:44:10Z,cape,LC-39A,28.608227,-80.604282,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 6-86,ASDS,JRTI
+2025-12-02T05:28:20Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 15-10,ASDS,OCISLY
+2025-12-02T22:18:50Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 6-95,ASDS,ASOG
+2025-12-04T20:42:20Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 11-25,ASDS,OCISLY
+2025-12-07T17:58:30Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 11-15,ASDS,OCISLY
+2025-12-08T22:26:10Z,cape,LC-39A,28.608227,-80.604282,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 6-92,ASDS,ASOG
+2025-12-09T19:16:25Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | NROL-77,RTLS,LZ-2
+2025-12-10T11:40:30Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 15-11,ASDS,OCISLY
+2025-12-11T22:01:20Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 6-90,ASDS,JRTI
+2025-12-14T05:49:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 15-12,ASDS,OCISLY
+2025-12-15T05:25:10Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 6-82,ASDS,ASOG
+2025-12-16T08:28:00Z,cape,SLC-41,28.58341,-80.583036,Atlas V 551,Atlas V 551 | Amazon Leo (LA-04),,
+2025-12-17T13:42:10Z,cape,LC-39A,28.608227,-80.604282,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 6-99,ASDS,JRTI
+2025-12-17T15:27:50Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 15-13,ASDS,OCISLY
+2026-01-03T02:09:16Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | CSG-3,RTLS,LZ-4
+2026-01-04T06:48:10Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 6-88,ASDS,JRTI
+2026-01-09T21:41:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 6-96,ASDS,ASOG
+2026-01-11T13:44:50Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Pandora / Twilight rideshare mission,RTLS,LZ-4
+2026-01-12T21:08:20Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 6-97,ASDS,JRTI
+2026-01-14T18:08:20Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 6-98,ASDS,ASOG
+2026-01-17T04:39:51Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | NROL-105,RTLS,LZ-4
+2026-01-18T23:31:40Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 6-100,ASDS,ASOG
+2026-01-22T05:47:29Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 17-30,ASDS,OCISLY
+2026-01-25T17:30:39Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 17-20,ASDS,OCISLY
+2026-01-28T04:53:16Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | GPS III SV09,ASDS,ASOG
+2026-01-29T17:53:20Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 17-19,ASDS,OCISLY
+2026-01-30T07:22:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 6-101,ASDS,JRTI
+2026-02-02T15:47:11Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 17-32,ASDS,OCISLY
+2026-02-07T20:58:09Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 17-33,ASDS,OCISLY
+2026-02-11T17:11:29Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 17-34,ASDS,OCISLY
+2026-02-12T09:22:00Z,cape,SLC-41,28.58341,-80.583036,Vulcan VC4S,Vulcan VC4S | USSF-87,,
+2026-02-13T10:15:56Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Crew-12,RTLS,LZ-40
+2026-02-15T01:59:59Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 17-13,ASDS,OCISLY
+2026-02-16T07:59:40Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 6-103,ASDS,ASOG
+2026-02-20T01:41:40Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 10-36,ASDS,JRTI
+2026-02-21T09:04:19Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 17-25,ASDS,OCISLY
+2026-02-22T03:47:10Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 6-104,ASDS,ASOG
+2026-02-24T23:04:10Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 6-110,ASDS,JRTI
+2026-02-25T14:17:49Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 17-26,ASDS,OCISLY
+2026-02-27T12:16:10Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 6-108,ASDS,ASOG
+2026-03-01T10:10:39Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 17-23,ASDS,OCISLY
+2026-03-02T02:56:40Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 10-41,ASDS,JRTI
+2026-03-04T07:01:00Z,vandenberg,LF10?,34.8505,-120.5942,Minuteman 3,Minuteman 3 | Mk 12/21 RV? / GT255,,
+2026-03-04T10:52:20Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 10-40,ASDS,ASOG
+2026-03-08T11:00:19Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 17-18,ASDS,OCISLY
+2026-03-10T04:19:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | EchoStar 25,ASDS,ASOG
+2026-03-12T00:50:00Z,vandenberg,SLC-2W,34.7556,-120.6224,Firefly Alpha,Firefly Alpha | Stairway to Seven,,
+2026-03-13T14:57:59Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 17-31,ASDS,OCISLY
+2026-03-14T12:37:10Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 10-48,ASDS,JRTI
+2026-03-17T05:19:09Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 17-24,ASDS,OCISLY
+2026-03-17T13:27:34Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 10-46,ASDS,ASOG
+2026-03-19T14:20:10Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 10-33,ASDS,JRTI
+2026-03-20T21:51:49Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 17-15,ASDS,OCISLY
+2026-03-22T14:47:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 10-62,ASDS,ASOG
+2026-03-26T16:30:00Z,cape,SLC-46,28.4584,-80.5284,CHGB Booster,CHGB Booster | LRHW AUR / Dark Eagle,,
+2026-03-26T23:03:19Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 17-17,ASDS,OCISLY
+2026-03-30T11:02:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Transporter 16 (Dedicated SSO Rideshare),ASDS,OCISLY
+2026-03-30T21:15:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 10-44,ASDS,JRTI
+2026-04-01T22:35:12Z,cape,LC-39B,28.627112,-80.621015,Space Launch System Block 1,SLS Block 1 | Artemis II,,
+2026-04-02T11:55:10Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 10-58,ASDS,ASOG
+2026-04-04T05:46:00Z,cape,SLC-41,28.58341,-80.583036,Atlas V 551,Atlas V 551 | Amazon Leo (LA-05),,
+2026-04-07T02:50:39Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 17-35,ASDS,OCISLY
+2026-04-07T11:33:00Z,vandenberg,SLC-8,34.57635,-120.63245,Minotaur IV,Minotaur IV | STP-S29A,,
+2026-04-11T05:04:19Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 17-21,ASDS,OCISLY
+2026-04-11T11:41:21Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Cygnus CRS-2 NG-24 (S.S. Steven R. Nagel),RTLS,LZ-40
+2026-04-14T09:33:10Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 10-24,ASDS,JRTI
+2026-04-15T04:29:49Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 17-27,ASDS,OCISLY
+2026-04-19T11:25:00Z,cape,LC-36A,28.470556,-80.542194,New Glenn,New Glenn | BlueBird 7 (Block 2 #2),ASDS,LPV1
+2026-04-19T16:03:09Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 17-22,ASDS,OCISLY
+2026-04-21T06:53:25Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | GPS III SV10,ASDS,JRTI
+2026-04-23T03:23:09Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 17-14,ASDS,OCISLY
+2026-04-26T14:37:09Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 17-16,ASDS,OCISLY
+2026-04-28T00:53:30Z,cape,SLC-41,28.58341,-80.583036,Atlas V 551,Atlas V 551 | Amazon Leo (LA-06),,
+2026-04-29T14:13:00Z,cape,LC-39A,28.608227,-80.604282,Falcon Heavy,Falcon Heavy | ViaSat-3 F3 (ViaSat-3 Asia-Pacific),EXP;RTLS;RTLS,ATL;LZ-40;LZ-2
+2026-04-30T02:42:49Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 17-36,ASDS,OCISLY
+2026-05-01T18:06:10Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 10-38,ASDS,ASOG
+2026-05-03T07:00:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | CAS500-2 & Others,RTLS,LZ-4
+2026-05-06T03:59:19Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 17-29,ASDS,OCISLY
+2026-05-12T02:13:50Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | NROL-172,ASDS,OCISLY
+2026-05-15T22:05:41Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Dragon CRS-2 SpX-34,RTLS,LZ-40
+2026-05-20T02:46:19Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 17-42,ASDS,OCISLY
+2026-05-20T07:01:00Z,vandenberg,LF09?,34.8784,-120.6337,Minuteman 3,Minuteman 3 | Mk 12/21 RV? / GT256,,
+2026-05-21T10:04:20Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 10-31,ASDS,ASOG
+2026-05-25T11:48:04Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 10-47,ASDS,ASOG
+2026-05-26T14:50:34Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 17-37,ASDS,OCISLY
+2026-05-29T12:57:15Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 10-53,ASDS,ASOG
+2026-05-29T23:53:00Z,cape,SLC-41,28.58341,-80.583036,Atlas V 551,Atlas V 551 | Amazon Leo (LA-07),,
+2026-05-30T15:25:10Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 17-41,ASDS,OCISLY
+2026-06-03T15:40:39Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 17-47,ASDS,OCISLY
+2026-06-04T10:26:30Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 10-43,ASDS,ASOG
+2026-06-07T04:24:45Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 17-43,ASDS,OCISLY
+2026-06-08T10:13:50Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 10-35,ASDS,ASOG
+2026-06-11T15:05:59Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 17-44,ASDS,OCISLY
+2026-06-12T12:37:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 10-54,ASDS,ASOG
+2026-06-15T15:34:35Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 17-54,ASDS,OCISLY
+2026-06-17T06:39:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | BlueBird 8-10 (Block 2 #3-5),ASDS,ASOG
+2026-06-19T08:50:45Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | NROL-179,RTLS,LZ-4
+2026-06-21T16:39:06Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 17-28,ASDS,OCISLY
+2026-06-23T10:53:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Project Starfall Demonstration Mission,ASDS,ASOG
+2026-06-25T03:30:38Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 17-45,ASDS,OCISLY
+2026-06-28T16:09:18Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 17-40,ASDS,OCISLY
+2026-06-29T02:25:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Sirius SXM-11,ASDS,ASOG
+2026-07-02T02:58:19Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 17-46,ASDS,OCISLY
+2026-07-02T04:30:15Z,cape,SLC-41,28.58341,-80.583036,Atlas V 551,Atlas V 551 | Amazon Leo (LA-08),,
+2026-07-05T10:50:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 10-50,ASDS,ASOG
+2026-07-07T07:12:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Transporter 17 (Dedicated SSO Rideshare),ASDS,OCISLY
+2026-07-09T09:25:43Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 10-42,ASDS,ASOG
+2026-07-11T03:01:57Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 17-48,ASDS,OCISLY
+2026-07-14T01:28:17Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 15-14,ASDS,OCISLY
+2026-07-14T09:10:12Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 10-45,ASDS,ASOG
+2026-07-16T20:32:36Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | SDA Tranche 1 Transport Layer E,ASDS,OCISLY
+2026-07-21T14:49:34Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 17-39,ASDS,OCISLY
+2026-07-21T21:15:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | MRV-1,EXP,ATL
+2026-07-25T15:51:55Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 17-51,ASDS,OCISLY
+2026-07-30T07:10:19Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | NROL-95,RTLS,LZ-2
+2026-08-01T03:08:43Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 17-52,ASDS,OCISLY
+2026-08-04T17:05:03Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 17-53,ASDS,OCISLY
+2026-08-05T07:49:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | BlueBird 11-13 (Block 2 #6-8),ASDS,ASOG
+2026-08-08T16:35:02Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 17-38,ASDS,OCISLY
+2026-08-11T15:58:26Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 10-19,ASDS,ASOG
+2026-08-12T04:46:47Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 17-49,ASDS,OCISLY
+2026-08-16T01:12:14Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Globalstar 2-R Mission 1 (x 8),RTLS,LZ-40
+2026-08-16T01:50:45Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | USSF-366,ASDS,OCISLY
+2026-08-19T04:01:07Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 17-50,ASDS,OCISLY
+2026-08-21T15:14:22Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 10-39,ASDS,ASOG
+2026-08-22T07:25:16Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 15-20,ASDS,OCISLY
+2026-08-25T09:33:38Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 10-49,ASDS,ASOG
+2026-08-26T09:35:11Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 15-22,ASDS,OCISLY
+2026-08-30T11:26:04Z,cape,LC-39A,28.608227,-80.604282,Falcon Heavy,Falcon Heavy | Nancy Grace Roman Space Telescope,EXP;RTLS;RTLS,ATL;LZ-40;LZ-2
+2026-09-02T08:42:12Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 15-23,ASDS,OCISLY
+2026-09-06T14:26:54Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 15-24,ASDS,OCISLY
+2026-09-10T15:42:30Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | USSF-153,ASDS,OCISLY
+2026-09-13T18:49:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | O3b mPower 11-13,ASDS,ASOG
+2026-09-17T01:07:56Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | USSF-259,ASDS,OCISLY
+2026-09-20T01:47:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 15-27,ASDS,OCISLY
+2026-09-26T14:00:54Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | USSF-385,ASDS,OCISLY
+2026-10-01T15:10:06Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Crew-13,RTLS,LZ-40
+2026-10-01T18:32:00Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Transporter 18 (Dedicated SSO Rideshare),RTLS,LZ-4
+2026-10-02T03:54:00Z,cape,LC-39A,28.608227,-80.604282,Falcon Heavy,Falcon Heavy | NROL-97,EXP;RTLS;RTLS,ATL;LZ-1;LZ-2
+2026-10-10T07:39:44Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | SDA Tranche 1 Transport Layer A,RTLS,LZ-4
+2026-10-10T07:43:00Z,vandenberg,TP-01?,34.8043,-120.5891,Minotaur I Lite,Minotaur I Lite | Mk 21-2B RV,,
+2026-10-13T00:28:11Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 15-25,ASDS,OCISLY
+2026-10-13T10:33:44Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Dragon CRS-2 SpX-35,RTLS,LZ-40
+2026-10-16T00:01:05Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | USSF-481,ASDS,OCISLY
+2026-10-20T11:04:00Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Bandwagon 5 (Dedicated Mid-Inclination Rideshare),ASDS,ASOG
+2026-10-23T22:48:44Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 15-15,ASDS,OCISLY
+2026-10-27T07:25:51Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 15-16,ASDS,OCISLY
+2026-10-31T04:04:34Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | Starlink Group 15-18,ASDS,OCISLY
+2026-11-07T00:48:42Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | USSF-432,ASDS,OCISLY
+2026-11-12T04:36:30Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | USSF-627,ASDS,OCISLY
+2026-11-15T17:40:30Z,cape,SLC-41,28.58341,-80.583036,Vulcan VC6L,Vulcan VC6L | Amazon Leo (LV-01),,
+2026-11-18T07:01:00Z,vandenberg,LF10?,34.8505,-120.5942,Minuteman 3,Minuteman 3 | Mk 12/21 RV? / GT257,,
+2026-11-21T04:20:35Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | USSF-317,ASDS,OCISLY
+2026-11-22T12:23:56Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | NROL-136,RTLS,LZ-4
+2026-11-24T16:08:59Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | USSF-266,ASDS,OCISLY
+2026-11-29T15:47:23Z,cape,SLC-40,28.561941,-80.577357,Falcon 9 Block 5,Falcon 9 Block 5 | Cygnus CRS-2 NG-25 (S.S. James “Jim” A. Lovell),RTLS,LZ-40
+2026-11-30T04:22:05Z,vandenberg,SLC-4E,34.632,-120.611,Falcon 9 Block 5,Falcon 9 Block 5 | USSF-380,ASDS,OCISLY
