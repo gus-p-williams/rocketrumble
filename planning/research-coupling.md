@@ -1,0 +1,270 @@
+# Research plan: air-to-ground coupling near Vandenberg (D11)
+
+How much of a rocket's sound gets into the ground, and how that changes from place to place
+and with the ground's wetness. Written by session P1-coupling-proposal, 2026-11-30.
+Background: `collaboration.md`. Sources: `literature.md` (cited below as "lit. N", its entry
+numbers). Stage 0 results: `stage0-report.md` §5–7. This file is public: it names groups,
+not people (D12), and holds no data from the acoustics group.
+
+**Status:** a proposal asking the BYU acoustics group to share its microphone data (PASCAL)
+is with Gus (a private Claude Doc, outside the repo). Nothing has been received yet. The
+work that needs only public data (§6) does not depend on it.
+
+## 1. Questions and hypotheses
+
+The acoustics group's caution, from `collaboration.md`: seismic networks detect booms well,
+but how strongly the air wave couples into the ground varies with the surface and its state
+(recent rain, for example), so a seismic record is hard to turn into a sound level. The
+questions turn that caution into something to measure.
+
+- **Q1. How much does coupling vary?** Coupling here is ground velocity divided by
+  overpressure, in µm/s per Pa, for the same boom at a seismometer and a nearby microphone.
+  How much does it change between sites, between launches at one site, and with ground
+  wetness?
+- **Q2. Where coupling is stable, can the seismic networks fill in?** If a station's
+  coupling holds across launches, its records give boom levels between the microphones and
+  out to the edge of the footprint, where there are many seismometers and few microphones.
+- **Q3. How does coupling depend on frequency?** Is a ratio in a band more stable than a
+  ratio of peaks, and does its shape say something about the ground under the station?
+
+Hypotheses, to test in the pilot (§8) and then on the whole season:
+
+- **H1, site dominates.** Coupling differs by more than a factor of 10 between stations, and
+  the differences follow the near-surface geology: high on alluvium and soft sediment, low on
+  bedrock (lit. 3, 36).
+- **H2, wetness matters.** At one station, coupling after significant rain differs from
+  coupling in dry weather by more than its scatter between dry launches. The sign is open:
+  the moisture results so far are at higher frequencies (lit. 29, 32).
+- **H3, stable stations can stand in.** At stations whose coupling scatters by less than
+  about a factor of 2 between dry launches, overpressure estimated from the seismometer
+  matches the microphones within that factor. The threshold is a first guess, to be set
+  from the pilot.
+- **H4, bands beat peaks.** A coupling ratio averaged over a frequency band varies less
+  between launches than the ratio of peak values, because the site acts as a filter
+  (lit. 31).
+
+## 2. What is known
+
+- **Seismic networks record booms.** Southern California's networks recorded Space Shuttle
+  booms from 1989 (lit. 1–4) and mapped primary and secondary boom carpets (lit. 5). A 2026
+  study used them to find how far aircraft booms reach: primary booms to about 52–55 km,
+  secondary booms at about 100–250 km (lit. 8). Microphones were used there only for
+  comparison.
+- **Coupling values.** Published measurements of booms and blasts give about 2 to 7 µm/s
+  per Pa (lit. 28, 30, 33). But one blast recorded at 105 sites gave 0.09 to 50 µm/s per Pa,
+  more than two orders of magnitude, high on alluvium and low on weathered bedrock (lit. 36).
+  Shuttle booms showed the same site dependence (lit. 3). Stage 0 gives about 0.3 µm/s per
+  Pa at SB.CPSLO and about 1 at N4.060A (`stage0-report.md` §5, finding 4): within the
+  range, at its low end.
+- **Wetness.** Coupling follows surface moisture in the landmine band, tens to hundreds of
+  Hz (lit. 29, 32); snow changes it too (lit. 28; Reed and Manga 2023). **No study found
+  follows coupling at one station through wet and dry spells at 1–20 Hz**, the band of booms
+  on seismometers. This is the gap the project can fill.
+- **Theory and design.** The ground is a porous layer over an elastic half-space (lit. 26);
+  coupling happens in a thin low-velocity layer at the surface (lit. 27); the site acts as a
+  frequency filter, and converting seismic records to pressure is unreliable without site
+  knowledge (lit. 31). The coupling estimate's uncertainty grows with the distance between
+  microphone and seismometer, so they should be co-located (lit. 35). Reviews: lit. 25, 39.
+- **Rocket booms near Vandenberg.** Booster flyback booms from LZ-4 are louder than the
+  launch beyond about 2 km and come as a triple boom (lit. 12–15). Ascent booms reach about
+  100 km, to Ventura County, depending on upper winds and launch azimuth, more often in
+  winter (lit. 17, 19, 21). Vandenberg has monitored them with BYU and CSU Bakersfield since
+  June 2024 (lit. 21, 22). The group's microphone data cards cut off at 0.43 Hz and 0.13 Hz,
+  and the group restores low frequencies by filtering (lit. 16, 20).
+
+## 3. What the seismic traces show at Vandenberg (Stage 0 §7)
+
+From `tools/stage0/envelopes.py`: SDA T1TL-A, NROL-179 and CSG-3 at CI.GATR, CI.LOC,
+SB.VAFB2, CI.LCP and CI.NJQ (13–41 km from the pad), 1–10 Hz, 5 s RMS envelopes on a log
+scale.
+
+- The ascent noise arrives on the sound-speed line from the pad: about 40 s after liftoff
+  at 13 km.
+- It peaks 95–110 s after liftoff at the nearest stations, whatever their distance, so the
+  loudest sound comes from the rocket a few kilometers up, not from the pad.
+- The apparent plateau in the record sections is mostly their scaling. On a log scale it is
+  a rounded peak, above half its maximum for 30–70 s.
+- It then decays exponentially, about 4–7 dB per minute.
+- The rumble ends fairly abruptly 6–7 minutes after liftoff at every station: probably the
+  last engine noise from far up and downrange. A trajectory would confirm it.
+- The sharp later arrivals are the booster's landing boom, 7.5–10 minutes after liftoff, in
+  order of distance from LZ-4. It is the strongest signal, 1.2 to 6.4 times the launch peak
+  in 5 s RMS and far more in peak amplitude, and the ground rings for 30–60 s after it.
+
+**Why it matters here.** The boom is a short, repeatable pulse, close to an ideal test
+signal for coupling. The spread in the boom-to-launch ratio between stations and launches is
+the variability that calibrated pressure records could explain (§6).
+
+## 4. Data
+
+### 4.1 The acoustics group's microphones (requested)
+
+What `collaboration.md` records: the group's PASCAL stations measured virtually all Falcon 9
+launches from Vandenberg in fall 2026, at several stations from Santa Maria to Oxnard. The
+requests, smallest first: the launch list with times; microphone coordinates and operating
+dates; peak overpressure per station per launch; waveforms and channel responses for a
+pilot of 3 to 5 launches.
+
+Handling (D12, and the proposal's terms): their data stay out of this repo and off the
+site, are not redistributed, and are used only for this study. Results that use them are
+shown to the group before they go anywhere. Only results the group agrees to publish may
+enter `planning/` or the site.
+
+### 4.2 Launches
+
+`tools/stage0/data/launches.csv` (D10). From 2026-09-01 to 2026-11-30 there were 19 Falcon 9
+launches from Vandenberg; only 3 had a booster landing at LZ-4 (Transporter 18 on 10-01,
+SDA T1TL-A on 10-10, NROL-136 on 11-22). The rest landed on a droneship. So **most of the
+fall's microphone records will be ascent booms**, not flyback booms, and the plan must treat
+both. LZ-4 landings since 2016: 38, of which 36 since SB.CPSLO began recording (2020-01).
+
+### 4.3 The coastal seismic corridor, Santa Maria to Oxnard
+
+A first count from the FDSN station services of EarthScope, SCEDC and NCEDC (2026-11-30;
+box 34.0–35.1 N, 118.9–120.8 W; channels HH, BH, EH, HN and pressure; operating on
+2026-09-01; station metadata only, data not yet checked):
+
+- about 110 stations, of which 51 have velocity sensors: 46 CI, 2 PG, 2 SB, 1 NP;
+- the rest are accelerometers (mostly CE, the California Strong Motion Instrumentation
+  Program, and NP, RE), probably too insensitive for distant booms;
+- no infrasound channel in the box. SB.CPSLO (Cal Poly San Luis Obispo, 74 km from SLC-4E,
+  just north of the box) is the only open co-located pressure and seismic pair near
+  Vandenberg.
+
+Raspberry Shake stations (AM) are excluded, even where they sit near a microphone (D5). The
+Stage 0 inventory (`sensors.md`) stops 60 km from the pads; the corridor inventory, with
+data-availability checks, is the first public-data task (§6). Once the microphone
+coordinates arrive, each microphone is paired with its nearest velocity seismometers, and
+the separation is kept as a variable (lit. 35).
+
+### 4.4 Site and wetness data
+
+Open sources, checked 2026-11-30 by opening the official page or data server (status in the
+last column). Cite each as its provider asks.
+
+| Need | Source | What it gives here | Status |
+| --- | --- | --- | --- |
+| Rain, daily at gauges | [NOAA NCEI GHCN-Daily](https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily) (doi:10.7289/V5D21VHZ) | 16 stations in the box with 2026 rain, including the Santa Maria, Lompoc, Santa Barbara, Oxnard and Camarillo airports; about a week behind; no current gauge on the base | verified |
+| Rain, daily grid | [PRISM, Oregon State University](https://prism.oregonstate.edu/) | 4 km and 800 m daily grids, first version a day after; credit line required | verified |
+| Rain, hourly | [CIMIS, California DWR](https://cimis.water.ca.gov/) | hourly rain at Lompoc, Santa Maria, Santa Ynez, Nipomo and Camarillo stations; free API key. Its soil sensors sit under irrigated turf: not a measure of natural wetness | verified; station list unverified |
+| Soil moisture, grid | [SMAP L4 SPL4SMGP v8, NSIDC](https://nsidc.org/data/spl4smgp) (doi:10.5067/T5RUATAQREF8) | surface and root-zone soil moisture, 9 km, every 3 h, since 2015; free Earthdata login. A cell mixes coast and hills: use it for the timing of wetting | verified |
+| Soil moisture, in situ | [U.S. Climate Reference Network](https://www.ncei.noaa.gov/access/crn/), "CA Santa Barbara 11 W" (Coal Oil Point, WBAN 53152) | soil moisture and temperature at 5 to 100 cm, hourly, hours behind; the only in-situ site near the coast. NRCS SCAN sites are about 100 km inland | verified |
+| Vs30, map | [USGS Vs30 map for California, v2.0](https://doi.org/10.5066/F7JQ108S) (Thompson 2018, updated 2022) | Vs30 at about 90 m, with its uncertainty | verified |
+| Vs30, measured | [USGS Vs30 compilation](https://earthquake.usgs.gov/data/vs30/us/) (McPhillips et al. 2020, doi:10.5066/P9H5QEAC) | measured Vs30 at 17 CI stations in the box, for example GATR 338, LCP 259, NJQ 297 and SMW 676 m/s | verified |
+| Geology | [CGS Geologic Map of California, 2010](https://www.conservation.ca.gov/cgs/publications/gmc) (1:750,000); [USGS NGMDB](https://ngmdb.usgs.gov/) 1:24,000 quadrangles | regional geology; quadrangle maps for station scale | verified; NGMDB unverified |
+| Upper air, soundings | [NOAA IGRA 2.2](https://www.ncei.noaa.gov/products/weather-balloon/integrated-global-radiosonde-archive), Vandenberg USM00072393 (doi:10.7289/V5X63K0Q) | soundings at 00 and 12 UTC since 1958, about a week behind; none in April and May 2026 | verified |
+| Upper air, grid | [ERA5 on pressure levels, Copernicus CDS](https://cds.climate.copernicus.eu/datasets/reanalysis-era5-pressure-levels) (CC-BY 4.0, doi:10.24381/cds.bd0915c6) | hourly winds and temperature, 0.25°, up to 1 hPa; free account | verified |
+
+Uses: measured Vs30 for comparing stations (H1); gauge and PRISM rain for the days before
+each launch, and SMAP and Coal Oil Point for soil moisture (H2); the Vandenberg soundings and
+ERA5 for ascent-boom paths and the late arrivals in Stage 0.
+
+## 5. Methods
+
+1. **The boom as the test pulse.** For each launch, find the boom on each microphone and on
+   each paired seismometer: the flyback boom from LZ-4 (onset about 40 s before landing time
+   + distance / 0.34 km/s, `stage0-report.md` §5) and the ascent boom at the far
+   microphones (time from the microphone record; a trajectory later). Windows start a few
+   seconds before the onset and include the 30–60 s of ringing.
+2. **Peak coupling.** Peak vertical ground velocity divided by peak overpressure, after
+   removing both instrument responses, in a common band (first 1–10 Hz, as in Stage 0). Also
+   the ratio of 5 s RMS values, which is less sensitive to sampling and to the exact pulse
+   shape.
+3. **Frequency-dependent coupling.** The spectral ratio of ground velocity to pressure over
+   the boom window, with the noise spectrum before the boom as a floor and the coherence
+   between the two records as a quality check (co-located pairs only). The microphone's low
+   frequencies are restored first if needed (lit. 20); bands below the data cards' cutoffs
+   are left out.
+4. **Variation by site.** Per station, the median and scatter of log coupling over launches.
+   Between stations, compare with the near-surface properties (Vs30, geology; §4.4) to test
+   H1.
+5. **Variation in time.** At each station, regress log coupling on wetness: rain in the 3,
+   7 and 14 days before the launch, and soil moisture where available (§4.4). Test H2 with
+   the scatter between dry launches as the null.
+6. **Separation.** Where microphone and seismometer are not co-located, the boom differs
+   between them. Treat separation as a covariate, prefer the nearest pairs, and calibrate the
+   effect at SB.CPSLO, where the pair is co-located, and at any pair within a few hundred
+   meters.
+7. **Filling in (Q2).** For stations with stable coupling, predict overpressure from the
+   seismometer and compare with the microphones, leaving one microphone out at a time.
+   Then map predicted levels across the seismic network, and how far out each boom is
+   detected (as lit. 8 did for aircraft).
+8. **The launch noise as a second signal.** The ascent rumble (§3) reaches the same
+   stations before the boom. The boom-to-launch ratio at a station cancels the station's
+   own coupling to first order, if both signals have similar frequencies there. Where it
+   still varies between launches, the source or the path changed, not the ground; this
+   separates source and propagation effects from coupling.
+
+## 6. What public data alone can do first
+
+These need no data from the acoustics group:
+
+1. **The corridor inventory.** Extend `sensors.md` from 60 km to the whole corridor, with a
+   short data request per station (as Stage 0 did), and note each station's site class.
+2. **Coupling over time at SB.CPSLO.** Its pressure sensor and seismometer are co-located,
+   and it has recorded since 2020-01: up to 36 LZ-4 flyback booms (fewer where it has gaps
+   or the boom is weak; Stage 0 saw it on all three tested). Measuring coupling for each
+   gives the first time series of coupling at one site, to test H2 against rainfall at San
+   Luis Obispo.
+3. **Boom-to-launch ratios across the network.** For every LZ-4 launch, the ratio at every
+   station within about 60 km. Its scatter at one station over launches, and its relation to
+   rain, bounds how much the ground can change; its pattern between stations shows the site
+   effect without any microphone.
+4. **Footprint of flyback booms.** For each LZ-4 landing, how far out the boom is detected on
+   the network, and in which directions.
+5. **Ascent booms on the far stations.** For fall 2026 launches, look for impulsive arrivals
+   on CI stations near Ventura and Oxnard, about 100 km from the pad, at times consistent
+   with an ascent boom. This prepares the pairing with the far microphones.
+
+## 7. Risks
+
+- **No data, late data, or narrow terms.** §6 stands on its own and still answers part of
+  Q1 and H2 at SB.CPSLO.
+- **Pairs are not co-located.** Separation can swamp the coupling differences (lit. 35).
+  Mitigation: nearest pairs, the separation covariate, and SB.CPSLO as the anchor. A
+  seismometer placed beside one microphone would settle it; whether to offer one is open
+  (§9).
+- **Little rain in fall 2026.** California's wet season starts about November, so the wet
+  and dry contrast may be small. Mitigation: extend into winter 2026–27, and use SB.CPSLO's
+  six years.
+- **Few flyback booms.** Only 3 LZ-4 landings this fall (§4.2); the season is mostly ascent
+  booms, which are weaker, longer and less predictable in place (lit. 17).
+- **Weak signals at far stations.** Ascent booms are mostly below 0.5 psf (24 Pa) (lit. 17).
+  A boom of a few pascals at the Stage 0 couplings (0.3–1 µm/s per Pa) gives about
+  1–5 µm/s, which may be near the background at noisy coastal stations (ocean, wind,
+  traffic).
+- **Microphone low frequencies.** The data cards' cutoffs and the restoring filter (lit. 16,
+  20) must be in the responses we receive; otherwise use only higher bands.
+- **Gaps.** Stage 0 found missing data at CI.NJQ and SB.CPSLO on some dates
+  (`stage0-report.md` §6). Every analysis reports which pairs were missing.
+- **Source and path vary.** Boom strength and footprint change with each launch's
+  trajectory and the winds, so ratios are always taken for the same boom at the same
+  moment, never across launches.
+
+## 8. The pilot
+
+Scope only: this plan sets no schedule or effort. The next step is a first meeting with the
+acoustics group to talk it over.
+
+- **Launches:** 3 to 5 from fall 2026, chosen with the acoustics group: some of the 3 LZ-4
+  flyback booms, and some ascent booms that reached Ventura County.
+- **Data from the group:** for those launches, the times, the coordinates of the microphones
+  that recorded them, peak overpressure per microphone, and waveforms with each channel's
+  response.
+- **Public data:** the paired seismic stations' records (§4.3), and rainfall and soil
+  moisture for the days before each launch (§4.4).
+- **Analysis:** pick the booms on both; peak, RMS and spectral coupling (§5, items 1–3);
+  separation as a covariate (item 6); set beside wetness (item 5).
+- **Done when:** coupling is measured at every pair where the boom clears the noise (SNR10
+  at least 3, as in Stage 0), with its scatter, and the group has seen the results.
+- **Kept private:** tables that contain the group's values stay outside the repo (D12)
+  until the group agrees otherwise.
+
+## 9. Open questions
+
+- What "QUIETBASE filters" are, and how the seismic network could help (ask the BYU Civil and
+  Construction Engineering colleague; `collaboration.md` ask 4).
+- Whether PASCAL is the network behind ECOBOOM (`collaboration.md` ask 6).
+- Whether to offer a co-located seismometer beside one microphone (§7).
+- The 6.5–8.5 min energy on SB.CPSLO at launches with an LZ-4 landing (`stage0-report.md`
+  §5, finding 3) and the abrupt end of the rumble (§3): both need the trajectory.
