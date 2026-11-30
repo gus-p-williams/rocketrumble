@@ -33,9 +33,28 @@ landing: attempt, success, type (ASDS = droneship, RTLS = back to land) and the 
 location. The dev server lags production: on 2026-11-30 its newest "previous" launch still
 had status "Go".
 
-## 3. Station inventory
+## 3. Station inventory, 2026-11-30
 
-Pending (`tools/stage0/inventory.py` → `planning/sensors.md`).
+`tools/stage0/inventory.py` → `tools/stage0/data/inventory.json` and `planning/sensors.md`
+(the verified list, with corrections to the first one).
+
+- **Infrasound: one open sensor per site.** Vandenberg: SB.CPSLO (HDF 100 samples/s, with
+  HHZ), 61 km from SLC-2W and 75 km from SLC-4E, 2020 to now. Cape: IU.DWPF (BDF 40, with
+  HH), 96 to 98 km, 2018-12 to now; then N4.060A (BDF, 160 to 179 km) and N4.656A (BDF,
+  204 to 218 km). Other pressure channels are 1 sample/s barometers 110 km or more away.
+- **Gaps to check per launch:** SB.CPSLO and N4.060A returned no data on 2026-10-21.
+- **Seismic, Vandenberg:** many open stations near the pads: SB.VAFB1 and VAFB2 on the base
+  (200 samples/s, since 2020-12), CI.GATR 12 to 13 km, CI.LOC 16 km, then CI and NCEDC
+  stations at 30 to 60 km. NC.PTQ (5 km) ended 2025-04.
+- **Seismic, Cape:** sparse. IU.DWPF (96 km) and N4.060A (160 km) now; in 2018 to 2021 also
+  seven 1R stations 1 to 7 km from the pads (BHP1 to BHP4, BHP6, FIREP, TANKP; EH 200).
+- **Network 1R's pressure sensors at the pads, including S39A1 to S39A3 at pad 39A in
+  2022, returned no data** at any time tried, though the metadata mark them open. Either
+  they were never archived or they are held back: ask EarthScope or the principal
+  investigator. A new 1R "Kennedy Space Center Seismo-Acoustic Network" (2026 to 2027,
+  DOI 10.7914/js1e-s768) is registered but has no stations yet: watch it.
+- EarthScope answers "no data" (HTTP 204), not "restricted", when it sends nothing. NCEDC
+  needs the `certifi` certificate bundle in Python.
 
 ## 4. Launch history since 2016, 2026-11-30
 

@@ -65,8 +65,8 @@ method works at the first two, and needs its own station search (Gus, 2026-11-30
 (Gus, 2026-11-30). Public is also what lets GitHub Pages run on a free account.
 
 **D2. Data sources: open FDSN data centers only.** Stations and waveforms come from FDSN web
-services: SCEDC (Caltech) for network CI, NCEDC (Berkeley) for BK, and EarthScope for the
-rest (IU, N4, SB, and the temporary networks 1R and 2U if their data are open). All three
+services: SCEDC (Caltech) for network CI; NCEDC (Berkeley) for BK, NC, PG and CE; and
+EarthScope for the rest (IU, N4, SB, and the temporary network 1R where its data are open). All three
 allow browser requests (CORS `*` on station and dataselect, checked 2026-11-30), so the apps
 need no server of our own. Every page that shows data cites each network (with its DOI) and
 LL2.

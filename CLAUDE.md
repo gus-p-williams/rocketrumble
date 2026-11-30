@@ -25,7 +25,7 @@ Space Force Base** (California) and **Cape Canaveral / Kennedy Space Center** (F
 1. **No Raspberry Shake data (D5).** Raspberry Shake & Boom stations (network AM) are not
    fetched, bundled or used by the apps or scripts.
 2. **Open data only, cited (D2).** Stations and waveforms from FDSN data centers: SCEDC for
-   network CI, NCEDC for BK, EarthScope for the rest. Every page that shows data cites each
+   network CI; NCEDC for BK, NC, PG and CE; EarthScope for the rest. Every page that shows data cites each
    network (with its DOI) and the launch list (Launch Library 2). Outside sources behind a
    claim go in a source log in `planning/` with link and access date.
 3. **Launch Library 2 is rate-limited (D8, D10).** Apps never call it per visitor: the Pages
@@ -110,6 +110,9 @@ tools/
 
 ## Next steps
 
-1. Finish the Stage 0 checks (`planning/stage0-report.md`): station inventory, launch
-   history, proof-of-concept record sections, then the go/no-go (D9).
+1. Finish Stage 0 (`planning/stage0-report.md`): the proof-of-concept record sections
+   (session D1-stage0-proof), then the go/no-go (D9).
+   - For Gus: ask EarthScope (or 1R's principal investigator) whether 1R's pad microphones,
+     including S39A1 to S39A3 at pad 39A in 2022, were archived. EarthScope returns no data.
+   - Watch the new 1R Kennedy Space Center Seismo-Acoustic Network (2026 to 2027).
 2. Stage 1 (roadmap), if Stage 0 says go.
