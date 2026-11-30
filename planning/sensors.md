@@ -119,7 +119,7 @@ open infrasound is IU.DWPF, about 97 km away.
 | 1R.DVEL, DVEL1 to DVEL3 | DD 250, HD 100 | 2 to 3 SLC-41 | 2017-02 to 2020-01 | EarthScope | no data |
 | 1R.FIRE, TANK, RBLAB, RB166, RB268, RB383, JPK1, JPK2 | DD 250, HD 100, DDF 250 | 4 to 9 SLC-40, SLC-37B, LC-36 | 2016 to 2021, days to months | EarthScope | no data |
 | IU.DWPF (Disney Wilderness Preserve) | BDF 40 (Hyperion 3113), LDO 1 | 96 LC-36 (98 LC-39A) | BDF 2018-12 to now; LDO 2010 to now | EarthScope | yes |
-| N4.060A (Indiantown) | BDF 40, BDO 40, LDF 1, LDO 1 | 160 LC-36 (176 LC-39A) | 2014-02 to now | EarthScope | yes (no data on 2026-10-21; data in 2025) |
+| N4.060A (Indiantown) | BDF 40, BDO 40, LDF 1, LDO 1 | 160 LC-36 (176 LC-39A) | 2014-02 to now | EarthScope | yes, with gaps: no data on 2026-08-30 or 2026-10-21; BDF looks dead in 2026-02 (noise about 100 times below IU.DWPF's) (D1) |
 | N4.656A (Williston) | BDF 40, BDO 40, LDF 1, LDO 1 | 204 LC-39B | 2013-12 to now | EarthScope | yes |
 
 Network 1V had 11 sea-floor hydrophones (EDH 200) 237 to 274 km offshore for one week in
@@ -133,12 +133,13 @@ Coverage is sparse: the 1R campaign stations at the pads, then IU.DWPF and N4.06
 | --- | --- | --- | --- | --- | --- |
 | 1R.S39A1, S39A2, S39A3 | HH 100 | 0.5 LC-39A | 2022-03-30 to 2022-12-05 | EarthScope | no data |
 | 1R.BHP1 to BHP4, BHP6 | EH 200 | 1 SLC-40 | 2018-08/10 to 2019-02, 2020-01 or 2021-02 | EarthScope | yes |
-| 1R.BHP5, BHP7, BHP8 | EH 200 | 1 SLC-40 | 2018-10 to 2019-06, 2019-07 or 2021-02 | EarthScope | no data |
+| 1R.BHP5 | EH 200 | 1 SLC-40 | 2018-10 to 2019-06, 2019-07 or 2021-02 | EarthScope | no data |
+| 1R.BHP7 (location 10), BHP8 | EH 200 | 1 SLC-40 | 2018-10 to 2021-02 | EarthScope | data at the 2019 launches, but the two records are identical and show no launch at STP-2 (D1) |
 | 1R.BCHHB, BCHH3, BCHH4 | HH 100 | 1 SLC-40 | 2017 and 2022, months | EarthScope | no data |
 | 1R.FIREP | EH 200 | 4 SLC-40 | 2019-02 to 2021-02 | EarthScope | yes |
 | 1R.TANKP | EH 200 | 7 SLC-37B | 2019-02 to 2021-02 | EarthScope | yes |
 | 1R.RB166, RB383 | HH 100 | 8 SLC-37B | 2021-10, one day | EarthScope | no data |
-| IU.DWPF | HH 100, BH 40, HN 100 | 96 LC-36 (98 LC-39A) | 1999 to now | EarthScope | yes |
+| IU.DWPF | HH 100, BH 40, HN 100 | 96 LC-36 (98 LC-39A) | 1999 to now | EarthScope | yes; HHZ is patchy at the 2026 launches, BHZ works. Location 00 is an STS-6A in a 162 m borehole; location 10 a T120 at 20 m (D1) |
 | N4.060A | HH 100, BH 40 | 160 LC-36 (176 LC-39A) | 2014-02 to now | EarthScope | yes |
 
 ### The 1R network (Rocket Seis)
