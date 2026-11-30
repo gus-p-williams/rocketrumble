@@ -4,6 +4,23 @@ Newest first. Each entry: date, decision, why, consequences. Numbers are never r
 
 ## 2026-11-30
 
+**D12. The public repo names groups, not people; outside files stay in `Incoming/`.** Files in
+this repo name outside collaborators by group (for example "the BYU acoustics group"), never
+by person, and carry no contact details and no student names (Gus, 2026-11-30). Emails,
+spreadsheets and other files from collaborators go in `Incoming/`, which git ignores. The
+managing session reads them, summarizes what the project needs in `planning/` under this
+rule, and copies data in only when its source and terms are known.
+
+**D11. Second goal: air-to-ground coupling, with the BYU acoustics group's microphones.**
+Besides onboarding students (D1), the project studies how a launch's sound (ascent noise and
+booster sonic booms) shakes the ground near Vandenberg (Gus, 2026-11-30). The BYU acoustics
+group (PASCAL) measured almost every Falcon 9 launch from Vandenberg in fall 2026 at
+microphones from Santa Maria to Oxnard. Comparing its calibrated pressure records with
+nearby seismometers asks how much the coupling varies with the site and with the ground's
+state (recent rain, for example), which the acoustics group names as the reason seismic
+records are hard to turn into sound levels. Background: `planning/collaboration.md`.
+Plan: `planning/research-coupling.md` (session P1-coupling-plan).
+
 **D10. Launch history before the last year comes from GCAT (amends D8).** The LL2
 development server holds only a rolling window of about one year (its oldest launch on
 2026-11-30 was 2025-11-30), and the production server allows about 15 requests an hour. So

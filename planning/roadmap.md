@@ -63,6 +63,16 @@ Each stage ends with working apps and guides deployed to GitHub Pages.
       notebooks that remake the apps' plots in ObsPy).
 - [ ] Many launches at one station: amplitude by vehicle, season, wind.
 
+## Research track: air-to-ground coupling (D11)
+
+- [ ] Literature log and research plan (session P1-coupling-plan:
+      `planning/literature.md`, `planning/research-coupling.md`).
+- [ ] From the BYU acoustics group: the launches PASCAL measured (times), microphone
+      locations, and peak pressures or recordings if they can be shared.
+- [ ] Seismic stations along the coast from Santa Maria to Oxnard, near the microphones
+      (extends the Stage 0 inventory, which stops 60 km from the pads).
+- [ ] First comparison: microphone pressure against ground motion for fall 2026 launches.
+
 ## Later
 
 - [ ] **Starbase, Texas (D4):** only if the method works at Vandenberg and the Cape; needs

@@ -11,6 +11,9 @@ Space Force Base** (California) and **Cape Canaveral / Kennedy Space Center** (F
 
 - Audience (D1): **new students joining a university research group**. The site onboards
   them. Readers know college physics, not seismology or infrasound.
+- Second goal (D11): **air-to-ground coupling**: compare the BYU acoustics group's
+  microphone records (PASCAL, fall 2026 Vandenberg launches) with nearby seismometers.
+  Background `planning/collaboration.md`; plan `planning/research-coupling.md`.
 - Modeled on the Shake project (UHSN student apps): `G:\GIT_Repo\2026_11_Shake`,
   github.com/gus-p-williams/utahshake. Its code is copied in as needed, at a recorded
   commit (D7, `planning/upstream.md`).
@@ -34,6 +37,10 @@ Space Force Base** (California) and **Cape Canaveral / Kennedy Space Center** (F
    come from GCAT (CC-BY 4.0: cite it wherever its launches appear).
 4. **Uploaded launch lists stay in the browser (D8).** Never send them to a server.
 5. **Browser-only apps.** No install for the apps; Python is for checks and data scripts.
+6. **Groups, not people (D12).** The repo is public: name outside collaborators by group,
+   never by person; no contact details, no student names. Files from collaborators arrive in
+   `Incoming/` (git-ignored); only the managing session reads them and summarizes them in
+   `planning/`. Other sessions do not read `Incoming/`.
 
 ## Stack and layout (decided, D6)
 
@@ -103,6 +110,7 @@ tools/
 | ID | Job | Where | Status |
 | --- | --- | --- | --- |
 | M1-master | Plan, set up the repo, run Stage 0, write prompts, review, integrate | main | active |
+| P1-coupling-plan | Literature log and research plan for the coupling goal (D11) | main folder: `planning/literature.md`, `planning/research-coupling.md` | prompt written 2026-11-30 |
 | D1-stage0-proof | Stage 0 proof of concept: record sections for recent launches at both sites and a 2019 Falcon Heavy at the pads; a go/no-go recommendation (report sections 5–6) | main folder: `tools/stage0/proof.py`, `planning/img/stage0/`, `planning/stage0-report.md` §5–6 | running (started 2026-11-30; interim update sent: group C required, subagents) |
 
 ## Status
@@ -119,3 +127,8 @@ tools/
      including S39A1 to S39A3 at pad 39A in 2022, were archived. EarthScope returns no data.
    - Watch the new 1R Kennedy Space Center Seismo-Acoustic Network (2026 to 2027).
 2. Stage 1 (roadmap), if Stage 0 says go.
+3. Research track (D11): P1-coupling-plan writes the literature log and the plan. For Gus:
+   ask the BYU acoustics group for the launches PASCAL measured, microphone locations and
+   what data can be shared; ask what "QUIETBASE" is; get the exact citation of the JASA
+   paper on sonic boom footprints from California seismic networks; confirm whether PASCAL
+   is the network behind Vandenberg's ECOBOOM monitoring.
