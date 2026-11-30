@@ -114,7 +114,7 @@ tools/
 | ID | Job | Where | Status |
 | --- | --- | --- | --- |
 | M1-master | Plan, set up the repo, run Stage 0, write prompts, review, integrate | main | active |
-| P1-coupling-proposal | A short research proposal asking the BYU acoustics group to share PASCAL data (`Outgoing/coupling-proposal.md` and `.docx`, built with Shake's `tools/planning-docx/md_to_docx.py`); behind it, the literature log and the research plan (D11) | main folder: `planning/literature.md`, `planning/research-coupling.md` | running (started 2026-11-30; update sent: Markdown + .docx, no Claude Doc) |
+| P1-coupling-proposal | A short research proposal asking the BYU acoustics group to share PASCAL data (`Outgoing/coupling-proposal.md` and `.docx`, built with Shake's `tools/planning-docx/md_to_docx.py`); behind it, the literature log and the research plan (D11) | main folder: `planning/literature.md`, `planning/research-coupling.md` | proposal drafted (private Claude Doc, master; `.docx` in `Outgoing/`); literature log and research plan committed (ccab34a, f87dd95, a9f2b85); Gus revising the proposal with P1 |
 | D2-stage1-apps | Stage 1: Launch List and Launch Explorer, seven samples, guides, tests (D13) | worktree `-stage1`, branch `stage1` | running (started 2026-11-30) |
 | D1-stage0-proof | Stage 0 proof of concept: record sections for recent launches at both sites and a 2019 Falcon Heavy at the pads; a go/no-go recommendation (report sections 5–6) | main folder: `tools/stage0/proof.py`, `planning/img/stage0/`, `planning/stage0-report.md` §5–6 | done 2026-11-30 (9e613c2, 808947c): recommends go; reviewed by M1 |
 
@@ -138,8 +138,10 @@ tools/
    - For Gus: ask EarthScope (or 1R's principal investigator) whether 1R's pad microphones,
      including S39A1 to S39A3 at pad 39A in 2022, were archived. EarthScope returns no data.
    - Watch the new 1R Kennedy Space Center Seismo-Acoustic Network (2026 to 2027).
-3. Research track (D11): P1-coupling-proposal writes the proposal for the acoustics group
-   (to share PASCAL data), the literature log and the plan. For Gus:
+3. Research track (D11): proposal drafted (P1-coupling-proposal; Gus revising, then sends
+   it); plan in `planning/research-coupling.md`. Before the first meeting: check that the
+   51 seismometers in the Santa Maria to Oxnard corridor have data at the fall 2026
+   launches (most fall launches made ascent booms; only 3 of 19 landed at LZ-4). For Gus:
    ask the BYU acoustics group for the launches PASCAL measured, microphone locations and
    what data can be shared; ask what "QUIETBASE" is; get the exact citation of the JASA
    paper on sonic boom footprints from California seismic networks; confirm whether PASCAL
