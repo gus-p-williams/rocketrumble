@@ -4,6 +4,23 @@ Newest first. Each entry: date, decision, why, consequences. Numbers are never r
 
 ## 2026-11-30
 
+**D13. Stage 0 says go; Stage 1's samples and scope.** Gus, 2026-11-30, on D1-stage0-proof's
+recommendation (`planning/stage0-report.md` sections 5–6).
+- **Go.** Vandenberg: every launch and every booster boom is clear on six open seismic
+  stations 13–59 km away, and on SB.CPSLO's pressure sensor at 75 km. Cape: there is no open
+  seismometer near the pads today, so the scope there is **pressure first, and not every
+  launch is seen** (three of five launches were seen, 98–211 km away).
+- **Seven offline samples for Stage 1:** SDA T1TL-A, NROL-179, Starlink 17-45 (droneship,
+  no boom), Crew-12, Falcon Heavy STP-2 (2019, with network 1R's pad seismometers; T0 taken
+  from them, GCAT gives only the minute), Falcon Heavy Nancy Grace Roman, and Artemis II, a
+  big launch the far stations did not see (the atmosphere matters).
+- **Boom markers** use landing − 40 s + distance / 0.34 km/s: the boom is made during the
+  booster's supersonic descent, before touchdown.
+- **Late arrivals at far stations are shown, not explained, for now.** Their slow apparent
+  speeds (0.16–0.24 km/s) come from sound made high up and downrange and bent by the
+  atmosphere; explaining them needs rocket trajectories and an atmosphere model. The app
+  and guide say so, and the work is planned for later (roadmap, Stage 3).
+
 **D12. The public repo names groups, not people; outside files stay in `Incoming/`.** Files in
 this repo name outside collaborators by group (for example "the BYU acoustics group"), never
 by person, and carry no contact details and no student names (Gus, 2026-11-30). Emails,

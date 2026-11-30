@@ -113,6 +113,7 @@ tools/
 | --- | --- | --- | --- |
 | M1-master | Plan, set up the repo, run Stage 0, write prompts, review, integrate | main | active |
 | P1-coupling-proposal | A short research proposal asking the BYU acoustics group to share PASCAL data (`Outgoing/coupling-proposal.md` and `.docx`, built with Shake's `tools/planning-docx/md_to_docx.py`); behind it, the literature log and the research plan (D11) | main folder: `planning/literature.md`, `planning/research-coupling.md` | running (started 2026-11-30; update sent: Markdown + .docx, no Claude Doc) |
+| D2-stage1-apps | Stage 1: Launch List and Launch Explorer, seven samples, guides, tests (D13) | worktree `-stage1`, branch `stage1` | prompt written 2026-11-30 |
 | D1-stage0-proof | Stage 0 proof of concept: record sections for recent launches at both sites and a 2019 Falcon Heavy at the pads; a go/no-go recommendation (report sections 5–6) | main folder: `tools/stage0/proof.py`, `planning/img/stage0/`, `planning/stage0-report.md` §5–6 | done 2026-11-30 (9e613c2, 808947c): recommends go; reviewed by M1 |
 
 ## Status
@@ -120,15 +121,21 @@ tools/
 - 2026-11-30: Plan agreed (audience, public repo, MIT, Vandenberg and the Cape, no Raspberry
   Shake: D1–D9). Repo created with the planning files and the site skeleton. Stage 0 checks
   started: all three FDSN data centers and LL2 allow browser requests (CORS `*`); GCAT does not.
+- 2026-11-30 (later): **Stage 0 done: go (D13).** Inventory (`planning/sensors.md`), launch
+  history (D10), proof of concept (D1-stage0-proof): launches and booster booms are clear on
+  Vandenberg's seismic stations and SB.CPSLO; at the Cape, pressure sensors 98–211 km away
+  saw three of five launches. Second goal added: air-to-ground coupling with the BYU
+  acoustics group (D11, D12); P1-coupling-proposal running.
 
 ## Next steps
 
-1. Finish Stage 0 (`planning/stage0-report.md`): the proof-of-concept record sections
-   (session D1-stage0-proof), then the go/no-go (D9).
+1. Stage 1 (D13): session D2-stage1-apps builds the Launch List and Launch Explorer in the
+   worktree `G:\GIT_Repo6_11_RocketRumble-stage1` (branch `stage1`); M1 reviews and
+   merges.
+   - Open from Stage 0:
    - For Gus: ask EarthScope (or 1R's principal investigator) whether 1R's pad microphones,
      including S39A1 to S39A3 at pad 39A in 2022, were archived. EarthScope returns no data.
    - Watch the new 1R Kennedy Space Center Seismo-Acoustic Network (2026 to 2027).
-2. Stage 1 (roadmap), if Stage 0 says go.
 3. Research track (D11): P1-coupling-proposal writes the proposal for the acoustics group
    (to share PASCAL data), the literature log and the plan. For Gus:
    ask the BYU acoustics group for the launches PASCAL measured, microphone locations and

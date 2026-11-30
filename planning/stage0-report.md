@@ -295,6 +295,10 @@ The others: [CSG-3](img/stage0/vafb-csg3_section.png),
 
 ## 6. Go/no-go
 
+**Decision (Gus, 2026-11-30): go, as recommended below (D13).** Stage 1 uses the seven
+samples listed in D13; the late far arrivals are deferred until trajectories and an
+atmosphere model are in hand.
+
 **Recommendation (D1-stage0-proof; M1 and Gus decide): go.** At the Cape, set the scope
 to "pressure first, and not every launch is seen".
 

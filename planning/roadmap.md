@@ -2,52 +2,57 @@
 
 What it is: browser apps and guides that show new research-group students what rocket
 launches, and booster-landing sonic booms, look like on seismometers and infrasound (pressure)
-sensors near Vandenberg and Cape Canaveral (D1, D4). Modeled on the Shake project
+sensors near Vandenberg and Cape Canaveral (D1, D4), and a research track on how that sound
+couples into the ground (D11). Modeled on the Shake project
 (github.com/gus-p-williams/utahshake), whose code is copied in as needed (D7).
 
 Each stage ends with working apps and guides deployed to GitHub Pages.
 
-## Stage 0: repo, skeleton and the go/no-go checks
+## Stage 0: repo, skeleton and the go/no-go checks (done 2026-11-30)
 
 - [x] Local repo, `.gitignore`, `.gitattributes`, MIT license (D3).
-- [x] Planning files: this roadmap, decisions, upstream copies, the sensor list (first
-      version), the Stage 0 report (started).
+- [x] Planning files: this roadmap, decisions, upstream copies, the sensor list, the Stage 0
+      report.
 - [x] GitHub repo `gus-p-williams/rocketrumble` (public) and Pages from GitHub Actions.
 - [x] MkDocs skeleton (Start here, Apps, The Science, Stations and data, Developers), a
       placeholder app, `npm test`, the Pages workflow.
 - [x] Browser access (CORS) to SCEDC, NCEDC, EarthScope and LL2 (D2, D8).
-- [ ] Station inventory from the station services: codes, coordinates, channels (pressure
-      `?DF`/`?DH`; seismic `HH?`/`BH?`/`EH?`/`HN?`), dates, distance to each pad, open or
-      restricted. Confirms or corrects the first list (`planning/sensors.md`).
-- [x] Launch history for the three LL2 locations, with pads, liftoff times and booster
-      landings (D10; recent launches matter, older history is not kept comprehensive).
-- [ ] Proof of concept: record sections for a few recent launches with clear liftoff times
-      (a Vandenberg Falcon 9 landing at LZ-4; a Cape launch seen at DWPF or N4 stations).
-      Also a 2019 Falcon Heavy from pad 39A (Arabsat-6A or STP-2), recorded by network 1R's
-      seismometers 1 to 7 km from the pads (Gus, 2026-11-30). The 2022 Falcon Heavy USSF-44
-      is out: 1R's pad microphones, S39A included, returned no data.
-- [ ] **Go/no-go (D9):** are launches visible on the permanent stations?
+- [x] Station inventory (`planning/sensors.md`, `tools/stage0/inventory.py`).
+- [x] Launch history (D10; recent launches matter, older history is not kept comprehensive).
+- [x] Proof of concept: record sections for four Vandenberg and five Cape launches, including
+      the 2019 Falcon Heavy launches at network 1R's pad seismometers (session
+      D1-stage0-proof; `tools/stage0/proof.py`, report section 5). The 2022 Falcon Heavy
+      USSF-44 is out: 1R's pad microphones returned no data.
+- [x] **Go/no-go (D9): go** (D13). At the Cape: pressure first, and not every launch is seen.
 
-**Done when:** the empty site is live, and the Stage 0 report answers the go/no-go question.
+## Stage 1: Launch List and Launch Explorer (D13)
 
-## Stage 1: Launch List and Launch Explorer
+Session D2-stage1-apps, worktree `G:\GIT_Repo\2026_11_RocketRumble-stage1`, branch `stage1`.
 
-- [ ] Copy the Shake modules needed (D7; record them in `planning/upstream.md`): fdsn, geo,
-      signal, spectral, psd, response, units, record-section, audify; data/mseed, filters
-      and the DataSource pattern; ui/page, trace-view, map-view; the seisplotjs and Leaflet
-      bundles; `tools/serve.mjs`, `tools/site-check.mjs`.
-- [ ] Units and response in pascals as well as m/s; a DataSource that sends each network to
-      its data center (CI → SCEDC, BK → NCEDC, others → EarthScope).
-- [ ] **Launch List:** recent launches from both sites (from the build-time LL2 file, D8),
-      filters (site, vehicle, date, "booster lands on land"), upload a CSV or JSON list
-      (template to download; read in the browser only), export; each row opens the Explorer.
-- [ ] **Launch Explorer:** for one launch, a map (pad, landing zone, stations by sensor
-      type), a record section aligned on liftoff with pressure and ground motion side by
-      side and a sound-speed line to fit, a spectrogram, infrasound made audible, paired
-      pressure and seismic sensors at one site, and the booster's sonic boom from the
-      landing zone.
-- [ ] Offline samples: 4–6 launches bundled for tests and blocked networks.
-- [ ] Guides for both apps.
+- [ ] Copy the Shake modules needed (D7; record them in `planning/upstream.md`), the shared
+      page style and the seisplotjs and Leaflet bundles; `tools/site-check.mjs`.
+- [ ] Data layer: a DataSource that sends each network to its data center (CI → SCEDC;
+      BK, NC, PG → NCEDC; others → EarthScope); pressure in pascals and ground motion in m/s
+      (a single gain if it matches the full response at 0.5–10 Hz); an offline sample
+      source.
+- [ ] **Seven offline samples** (D13): SDA T1TL-A, NROL-179, Starlink 17-45 (droneship, no
+      boom), Crew-12, Falcon Heavy STP-2 (2019, pad seismometers; T0 from them), Falcon Heavy
+      Nancy Grace Roman, Artemis II (a big launch not seen at the far stations).
+- [ ] **Launch List:** recent launches from both sites, fetched from LL2 when the site
+      builds (D8; daily rebuild), plus the samples; filters (site, vehicle, date, "booster
+      lands on land"); upload a CSV or JSON list (template; read in the browser only),
+      including local times with a zone and site names instead of pads; export; each row
+      opens the Explorer.
+- [ ] **Launch Explorer:** a map (pad, landing zones, stations by sensor type); a record
+      section aligned on liftoff with pressure and ground motion side by side, sound-speed
+      lines from the pad (0.34, 0.31, 0.28 km/s) and boom markers (landing − 40 s +
+      d / 0.34 km/s); a spectrogram; the sound made audible; pressure and seismic side by side
+      at one site (coupling); missing channels named. Notes in the app and guide: not every
+      Cape launch is seen; late arrivals at far stations need the rocket's trajectory to
+      explain, planned for later.
+- [ ] Guides for both apps (for new research students); Stations and data credits; developer
+      pages.
+- [ ] Tests (`npm test`), strict MkDocs build, site check at three widths.
 
 ## Stage 2: Station Day Viewer
 
@@ -62,6 +67,10 @@ Each stage ends with working apps and guides deployed to GitHub Pages.
 - [ ] Start here: an onboarding path from the apps to the group's own tools (proposed:
       notebooks that remake the apps' plots in ObsPy).
 - [ ] Many launches at one station: amplitude by vehicle, season, wind.
+- [ ] **Late arrivals at far stations (D13):** the sound comes from the rocket high up and
+      downrange, not from the pad, and bends through the atmosphere. Explaining the slow
+      apparent speeds (0.16–0.24 km/s at 100–200 km) needs rocket trajectories and an
+      atmosphere model (temperature and wind profiles). Deferred from Stage 1.
 
 ## Research track: air-to-ground coupling (D11)
 
