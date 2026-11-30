@@ -71,6 +71,10 @@ Session D2-stage1-apps, worktree `G:\GIT_Repo\2026_11_RocketRumble-stage1`, bran
       downrange, not from the pad, and bends through the atmosphere. Explaining the slow
       apparent speeds (0.16–0.24 km/s at 100–200 km) needs rocket trajectories and an
       atmosphere model (temperature and wind profiles). Deferred from Stage 1.
+- [ ] **Read the flight from the seismogram:** compare the launch envelope (onset, peak
+      95–110 s after liftoff, exponential decay of 4–7 dB per minute, an abrupt end 6–7
+      minutes after liftoff) with the rocket's trajectory and engine events
+      (`stage0-report.md` section 7). Its own session when trajectories are in hand.
 
 ## Research track: air-to-ground coupling (D11)
 

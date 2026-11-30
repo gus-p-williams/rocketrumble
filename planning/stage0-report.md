@@ -364,3 +364,27 @@ matters.
   N4.060A BDF looks dead in 2026-02. IU.DWPF location 00 is an STS-6A in a 162 m borehole;
   location 10 is a T120 at 20 m.
 - The 2019 1R launches need T0 from the pad stations, since GCAT gives only the minute.
+
+## 7. Follow-up: the shape of the traces at Vandenberg (M1, 2026-11-30)
+
+Gus noticed that the seismic traces share one shape: an onset, a short steady part, a
+straight-line die-off, then sharp late arrivals. `tools/stage0/envelopes.py` measured it on
+a log scale for SDA T1TL-A, NROL-179 and CSG-3 at GATR, LOC, VAFB2, LCP and NJQ (13–41 km),
+1–10 Hz, 5 s RMS envelopes (`planning/img/stage0/vafb-envelopes.png`).
+
+- **Onset:** on the sound-speed line from the pad (GATR at 13 km: about 40 s after liftoff).
+- **Peak:** 95–110 s after liftoff at the nearest stations, whatever their distance, so the
+  loudest sound comes from the rocket a few kilometers up, not from the pad.
+- **The steady part** is mostly the plots' scaling (each trace scaled to its launch peak).
+  On a log scale it is a rounded peak, above half its maximum for 30–70 s.
+- **The die-off is exponential:** 4–7 dB per minute. Log-linear fits beat linear ones at
+  the nearest stations (R² 0.89–0.96 against about 0.7).
+- **The rumble ends** fairly abruptly 6–7 minutes after liftoff at every station: probably
+  the last engine sound from far up and downrange. A trajectory would confirm it (Stage 3).
+- **The sharp late arrivals are the booster's landing boom**, 7.5–10 minutes after liftoff,
+  in order of distance from LZ-4. It is the strongest signal: 1.2 to 6.4 times the launch
+  peak in 5 s RMS, and far more in peak amplitude. The ground rings for 30–60 s after it. A
+  smaller hump that sometimes follows may be the landing burn (not checked).
+- **Why it matters:** the boom is a short, repeatable pulse, close to an ideal test signal
+  for coupling (D11). The spread in boom-to-launch ratio between stations and launches is
+  the variability the acoustics group's calibrated pressure could explain.
