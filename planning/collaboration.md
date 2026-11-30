@@ -52,7 +52,13 @@ acoustics group (Physics and Astronomy). It led to decision D11.
 1. The launches PASCAL measured: dates and times.
 2. Microphone locations (coordinates), and how long each station has run.
 3. Whether peak pressures, or the recordings, can be shared, and on what terms (citation,
-   public or not).
-4. What QUIETBASE is.
-5. The exact citation of the JASA paper on sonic boom footprints from seismic networks.
-6. Whether PASCAL is the network behind ECOBOOM.
+   public or not); each microphone channel's frequency response.
+4. What QUIETBASE is. Still open: no published or public source mentions it (P1).
+5. ~~The exact citation of the JASA paper.~~ Answered (P1): Rathnayaka, Riegel, Nyblade and
+   Sparrow, JASA 160(4):3148–3160 (2026), doi:10.1121/10.0046888 (`literature.md` entry 8).
+6. Whether PASCAL is the network behind ECOBOOM. Probably the same effort, but no source
+   says so (P1). On BYU's physics site, "PASCAL" is the acoustics group's student-team name
+   (Physics and Aerospace Student-Centered Acoustics Laboratory), not a network name.
+
+The proposal to the acoustics group (session P1-coupling-proposal) is a private Claude Doc,
+outside the repo (D12).
