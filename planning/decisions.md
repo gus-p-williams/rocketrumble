@@ -9,7 +9,9 @@ this repo name outside collaborators by group (for example "the BYU acoustics gr
 by person, and carry no contact details and no student names (Gus, 2026-11-30). Emails,
 spreadsheets and other files from collaborators go in `Incoming/`, which git ignores. The
 managing session reads them, summarizes what the project needs in `planning/` under this
-rule, and copies data in only when its source and terms are known.
+rule, and copies data in only when its source and terms are known. Drafts written for
+collaborators that name them (letters, proposals) are kept out of the repo: private Claude
+Docs, or the git-ignored `Outgoing/` folder.
 
 **D11. Second goal: air-to-ground coupling, with the BYU acoustics group's microphones.**
 Besides onboarding students (D1), the project studies how a launch's sound (ascent noise and
@@ -19,7 +21,8 @@ microphones from Santa Maria to Oxnard. Comparing its calibrated pressure record
 nearby seismometers asks how much the coupling varies with the site and with the ground's
 state (recent rain, for example), which the acoustics group names as the reason seismic
 records are hard to turn into sound levels. Background: `planning/collaboration.md`.
-Plan: `planning/research-coupling.md` (session P1-coupling-plan).
+Plan: `planning/research-coupling.md`; a short proposal to the acoustics group asking it to
+share PASCAL data is kept outside the repo (D12) (session P1-coupling-proposal).
 
 **D10. Launch history before the last year comes from GCAT (amends D8).** The LL2
 development server holds only a rolling window of about one year (its oldest launch on

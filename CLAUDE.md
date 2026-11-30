@@ -40,7 +40,9 @@ Space Force Base** (California) and **Cape Canaveral / Kennedy Space Center** (F
 6. **Groups, not people (D12).** The repo is public: name outside collaborators by group,
    never by person; no contact details, no student names. Files from collaborators arrive in
    `Incoming/` (git-ignored); only the managing session reads them and summarizes them in
-   `planning/`. Other sessions do not read `Incoming/`.
+   `planning/`. Other sessions do not read `Incoming/`. Drafts for collaborators that name
+   people (proposals, letters) stay out of the repo: private Claude Docs or `Outgoing/`
+   (git-ignored).
 
 ## Stack and layout (decided, D6)
 
@@ -110,7 +112,7 @@ tools/
 | ID | Job | Where | Status |
 | --- | --- | --- | --- |
 | M1-master | Plan, set up the repo, run Stage 0, write prompts, review, integrate | main | active |
-| P1-coupling-plan | Literature log and research plan for the coupling goal (D11) | main folder: `planning/literature.md`, `planning/research-coupling.md` | prompt written 2026-11-30 |
+| P1-coupling-proposal | A short research proposal asking the BYU acoustics group to share PASCAL data (private Claude Doc or `Outgoing/`); behind it, the literature log and the research plan (D11) | main folder: `planning/literature.md`, `planning/research-coupling.md` | prompt written 2026-11-30 |
 | D1-stage0-proof | Stage 0 proof of concept: record sections for recent launches at both sites and a 2019 Falcon Heavy at the pads; a go/no-go recommendation (report sections 5–6) | main folder: `tools/stage0/proof.py`, `planning/img/stage0/`, `planning/stage0-report.md` §5–6 | running (started 2026-11-30; interim update sent: group C required, subagents) |
 
 ## Status
@@ -127,7 +129,8 @@ tools/
      including S39A1 to S39A3 at pad 39A in 2022, were archived. EarthScope returns no data.
    - Watch the new 1R Kennedy Space Center Seismo-Acoustic Network (2026 to 2027).
 2. Stage 1 (roadmap), if Stage 0 says go.
-3. Research track (D11): P1-coupling-plan writes the literature log and the plan. For Gus:
+3. Research track (D11): P1-coupling-proposal writes the proposal for the acoustics group
+   (to share PASCAL data), the literature log and the plan. For Gus:
    ask the BYU acoustics group for the launches PASCAL measured, microphone locations and
    what data can be shared; ask what "QUIETBASE" is; get the exact citation of the JASA
    paper on sonic boom footprints from California seismic networks; confirm whether PASCAL

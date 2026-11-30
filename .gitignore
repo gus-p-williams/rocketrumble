@@ -15,3 +15,5 @@ tools/stage0/.cache/
 
 # Gus drops files here for review (emails, spreadsheets); never tracked
 /Incoming/
+# Drafts for Gus to send to collaborators (they name people); never tracked
+/Outgoing/

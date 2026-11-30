@@ -65,8 +65,9 @@ Each stage ends with working apps and guides deployed to GitHub Pages.
 
 ## Research track: air-to-ground coupling (D11)
 
-- [ ] Literature log and research plan (session P1-coupling-plan:
-      `planning/literature.md`, `planning/research-coupling.md`).
+- [ ] A short proposal asking the BYU acoustics group to share PASCAL data (kept outside
+      the repo, D12), with the literature log and research plan behind it (session
+      P1-coupling-proposal: `planning/literature.md`, `planning/research-coupling.md`).
 - [ ] From the BYU acoustics group: the launches PASCAL measured (times), microphone
       locations, and peak pressures or recordings if they can be shared.
 - [ ] Seismic stations along the coast from Santa Maria to Oxnard, near the microphones
