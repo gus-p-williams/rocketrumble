@@ -22,13 +22,13 @@ docs/app/
       arrivals.js            distances, sound lines, boom markers, launch and boom windows, peaks
       fdsn.js                FDSN station text, dataselect requests, data-center routing (D2)
       units.js               counts -> Pa or m/s with the channel's sensitivity (one gain)
-      response.js            instrument response from poles and zeros (for checks)
-      geo.js, signal.js, spectral.js, record-section.js, audify.js   from Shake
+      response.js            instrument response from poles and zeros: is a sensor flat in the band?
+      geo.js, signal.js, spectral.js, audify.js   from Shake
     data/
       datasource.js          the DataSource interface; picks a source from the address
       fdsn-source.js         live source: SCEDC, NCEDC and EarthScope, one request per center
       sample-source.js       offline source: data/samples/<slug>/
-      mseed.js, filters.js   miniSEED -> traces; Butterworth band-pass (vendored seisplotjs)
+      mseed.js               miniSEED -> traces (vendored seisplotjs)
     ui/
       page.js                page helpers: credits, source badge, esc, CSV and text downloads
       map-view.js            Leaflet map: pad, landing zones, stations by sensor type
@@ -112,7 +112,9 @@ registers a web component when it loads, so code that imports it in Node must fi
 - **One gain, checked.** Counts become Pa or m/s with the sensor's overall sensitivity. For
   every sample channel, `tests/response-check.test.js` compares the result with ObsPy's full
   response removal at 0.5–10 and 1–10 Hz: RMS within 12% (most within 5%). The 2 Hz
-  geophones of the 2019 pad stations are the weak spot below 2 Hz.
+  geophones of the 2019 pad stations are the weak spot below 2 Hz: the station table says
+  so when the band reaches below their flat range (`bandResponse` in `lib/response.js`, from
+  the poles and zeros stored with each sample).
 - **Causal filter.** The band-pass runs forward in time only, so it never smears energy to
   before an arrival.
 - **Nothing missing silently.** A station with no data, gaps, odd units or a suspiciously

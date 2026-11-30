@@ -266,7 +266,7 @@ function firAt(data, h, i, a, b) {
 /**
  * Low-pass filter (windowed sinc, see lowpassKernel). Zero-phase: the kernel
  * is centred on each sample, so nothing is delayed or shifted. Unlike the
- * causal Butterworth used for display (data/filters.js), a little ringing can appear just before
+ * causal Butterworth used for display (launch-explorer/process.js), a little ringing can appear just before
  * a sharp arrival (up to half the kernel length), so use this for
  * downsampling, spectra and sound, not for timing first arrivals.
  * Each gap-free run is filtered on its own; gaps stay NaN.

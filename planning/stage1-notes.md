@@ -53,3 +53,27 @@ when merging Stage 1 (D13). The work itself is described in `docs/developers/` a
 - The Pages workflow now fetches recent launches from LL2 production on every build (at most
   3 requests) and rebuilds daily at 09:17 UTC (cron). If GitHub's shared runners hit LL2's
   rate limit, the committed snapshot (from the dev server, 2026-11-30) is used.
+
+## Independent review (before reporting)
+
+A read-only review subagent, given only the code and the build prompt, found no serious
+correctness bugs (routing, the D8 upload rule, escaping, physics, samples and credits all
+checked). Its seven smaller findings were all fixed:
+
+1. The live Explorer's status stayed on "Asking the data centers…" when nothing could load;
+   it now says why (unreachable, or no default station has data), and the missing-stations
+   note no longer blames the data centers when they could not be reached.
+2. Spreadsheet uploads without a year put every row in one year, so a list across New Year
+   had future dates. Now the Year box is "the year of the newest launch", and a row that
+   would fall after today goes in the year before.
+3. The Explorer guide said distance runs up the page; it runs down (nearest at the top).
+4. CSV and JSON uploads accepted a pad from the other site (SLC-40 for a Vandenberg row) or
+   coordinates far away; such rows are now errors.
+5. The STP-2 sample left N4.656A out without naming it; it is now in `missing` ("Stage 0 did
+   not request it for 2019").
+6. `lib/record-section.js` and `data/filters.js` were copied but unused: removed.
+   `lib/response.js` is now used: from the poles and zeros stored with each sample, the
+   station table warns when the band reaches below a sensor's flat range (the 2 Hz
+   geophones of 2019: 24% at 1 Hz).
+7. More time formats in the spreadsheet form: AKST/AKDT/HST, PT/MT/CT/ET with the US
+   daylight-time dates, a weekday in front, and "29-Nov".

@@ -1,4 +1,5 @@
-// miniSEED parsing (data/mseed.js) and the display filter (data/filters.js) on made-up records.
+// miniSEED parsing (data/mseed.js) and the Launch Explorer's band-pass (launch-explorer/process.js)
+// on made-up records.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { miniseedBuffer } from './helpers/mseed.js';
@@ -7,7 +8,7 @@ import { miniseedBuffer } from './helpers/mseed.js';
 globalThis.HTMLElement ??= class {};
 globalThis.customElements ??= { define() {}, get() {} };
 const { parseMiniseed } = await import('../docs/app/js/data/mseed.js');
-const { filteredData } = await import('../docs/app/js/data/filters.js');
+const { bandpass } = await import('../docs/app/js/launch-explorer/process.js');
 
 const T0 = Date.UTC(2026, 9, 10, 7, 39, 44);
 
@@ -29,15 +30,19 @@ test('parseMiniseed: one trace per channel, cut and padded to a window', () => {
   assert.deepEqual(parseMiniseed(new ArrayBuffer(0)), []);
 });
 
-test('filteredData: band-pass removes a steady offset and keeps gaps as gaps', () => {
+test('bandpass: removes a steady offset and a trend, passes the band, keeps gaps as gaps', () => {
   const sr = 100;
-  const data = Float32Array.from({ length: 3000 }, (_, i) => 5000 + 100 * Math.sin(2 * Math.PI * 3 * (i / sr)));
+  const n = 12000; // 2 min
+  const data = Float32Array.from({ length: n }, (_, i) => 5000 + 3 * i + 100 * Math.sin(2 * Math.PI * 3 * (i / sr)));
   for (let i = 1000; i < 1100; i++) data[i] = NaN;
-  const out = filteredData({ sampleRate: sr, data }, { lo: 1, hi: 10 });
-  assert.ok(Number.isNaN(out[1050]));
+  const out = bandpass(data, sr, { lo: 1, hi: 10 });
+  assert.ok(Number.isNaN(out[1050]), 'the gap stays a gap');
   let peak = 0;
-  for (let i = 1500; i < 2900; i++) peak = Math.max(peak, Math.abs(out[i]));
+  for (let i = 5000; i < 9000; i++) peak = Math.max(peak, Math.abs(out[i]));
   assert.ok(peak > 80 && peak < 120, `3 Hz passes at about its size: ${peak}`);
-  const demeaned = filteredData({ sampleRate: sr, data }, {});
-  assert.ok(Math.abs(demeaned[2000]) < 200, 'no band: mean removed only');
+  const slow = Float32Array.from({ length: n }, (_, i) => 100 * Math.sin(2 * Math.PI * 0.05 * (i / sr)));
+  let left = 0;
+  const outSlow = bandpass(slow, sr, { lo: 1, hi: 10 });
+  for (let i = 5000; i < 9000; i++) left = Math.max(left, Math.abs(outSlow[i]));
+  assert.ok(left < 2, `0.05 Hz is removed: ${left}`);
 });

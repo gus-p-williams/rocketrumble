@@ -16,6 +16,7 @@ import fs from 'node:fs';
 import { loadSample } from './support/samples.js';
 import { processTrace } from '../docs/app/js/launch-explorer/process.js';
 import { rmsIn, peakIn } from '../docs/app/js/lib/arrivals.js';
+import { bandResponse } from '../docs/app/js/lib/response.js';
 
 const fixture = JSON.parse(fs.readFileSync(new URL('./fixtures/response-check.json', import.meta.url), 'utf8'));
 const bySample = new Map();
@@ -58,3 +59,16 @@ for (const [slug, entries] of bySample) {
     }
   });
 }
+
+test('bandResponse flags the 2 Hz geophones below 2 Hz and passes the broadband sensors', async () => {
+  const stp2 = await loadSample('fh-stp-2');
+  const firep = bandResponse(stp2.channel('1R.FIREP.00.EHZ').response, 0.5, 10);
+  assert.equal(firep.worstHz, 0.5);
+  assert.ok(firep.worst < 0.1, `FIREP at 0.5 Hz: ${firep.worst}`);
+  assert.ok(bandResponse(stp2.channel('1R.FIREP.00.EHZ').response, 1, 10).worst < 0.4, 'FIREP at 1 Hz');
+  const sda = await loadSample('sda-t1tl-a');
+  for (const id of ['CI.LOC..HHZ', 'CI.GATR..HHZ', 'SB.CPSLO.00.HDF', 'SB.CPSLO.01.HHZ']) {
+    const b = bandResponse(sda.channel(id).response, 0.5, 10);
+    assert.ok(b.worst > 0.85 && b.worst < 1.2, `${id}: ${b.worst} at ${b.worstHz} Hz`);
+  }
+});

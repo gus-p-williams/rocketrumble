@@ -3,7 +3,7 @@
 // so they run in node tests.
 //
 // Routing (decision D2): SCEDC serves network CI; NCEDC serves BK, NC, PG and CE; EarthScope
-// serves the rest. Network AM (Raspberry Shake) is refused (decision D5).
+// serves the rest. Network AM is refused (decision D5).
 import { gapFraction } from './signal.js';
 
 /**

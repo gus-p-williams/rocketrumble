@@ -71,3 +71,19 @@ function shape(stages, f) {
 export function responseAmplitude(resp, freqHz) {
   return (resp.sensitivity * shape(resp.stages, freqHz)) / shape(resp.stages, resp.sensitivityFreq);
 }
+
+/**
+ * How a sensor's response compares with its stated sensitivity at the edges of a band:
+ * 1 is flat. The Launch Explorer converts counts with the sensitivity alone, so a value well
+ * below 1 (a 2 Hz geophone at 0.5 Hz: about 0.06) means the record looks too small there.
+ * @param {ReturnType<typeof parseResponse>} resp
+ * @param {number} loHz
+ * @param {number} hiHz
+ * @returns {{lo:number, hi:number, worst:number, worstHz:number}}
+ */
+export function bandResponse(resp, loHz, hiHz) {
+  const lo = responseAmplitude(resp, loHz) / resp.sensitivity;
+  const hi = responseAmplitude(resp, hiHz) / resp.sensitivity;
+  const off = (x) => Math.abs(Math.log(x));
+  return off(lo) >= off(hi) ? { lo, hi, worst: lo, worstHz: loHz } : { lo, hi, worst: hi, worstHz: hiHz };
+}

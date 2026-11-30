@@ -16,6 +16,7 @@ import { MapView } from '../ui/map-view.js';
 import { esc, showCredits, showSourceBadge, csvRow, downloadCsv } from '../ui/page.js';
 import * as launchLib from '../lib/launch.js';
 import { allowedSpeedUps } from '../lib/audify.js';
+import { bandResponse } from '../lib/response.js';
 import {
   stationsAt, STATIONS, BANDS, bandFor, EXPLORER, COUPLING_PAIRS, creditItems,
 } from '../config.js';
@@ -178,6 +179,7 @@ async function start() {
   const load = [...S.selected];
   for (const k of couplingPartners()) if (!load.includes(k)) load.push(k);
   await loadWaveforms(S.live ? load : [...S.chans.keys()]);
+  finishStatus();
   render();
   let lastWidth = $('workspace').clientWidth;
   new ResizeObserver(debounce(() => {
@@ -320,6 +322,23 @@ function acceptTrace(ch, tr) {
   }
 }
 
+/** After the first load: say so plainly when nothing could be shown. */
+function finishStatus() {
+  const all = [...S.chans.values()];
+  if (all.some((ch) => ch.status === 'shown')) return;
+  if (unreachable(all)) {
+    setStatus('No records could be loaded: a data center could not be reached (network blocked or offline?). Try again later, or open an offline sample from the Launch List.', true);
+  } else if (all.some((ch) => ch.status === 'available')) {
+    setStatus('None of the default stations has data for this launch. Tick other stations in the list beside the map.', true);
+  } else {
+    setStatus('No station has data for this launch. The offline samples in the Launch List always work.', true);
+  }
+}
+
+function unreachable(chans) {
+  return chans.some((ch) => /could not be reached|no answer|took too long/.test(ch.reason || ''));
+}
+
 function windowIndexes(tr) {
   const at = (ms) => Math.round(((ms - tr.startMs) / 1000) * tr.sampleRate);
   const a = Math.max(0, at(S.t0Ms - S.preSec * 1000));
@@ -443,12 +462,28 @@ function statusText(ch) {
       if (ch.gap > 0.005) bits.push(`<span class="le-warn">gaps: ${(100 * ch.gap).toFixed(0)}% missing</span>`);
       if (ch.quiet) bits.push('<span class="le-warn">very quiet before liftoff: the sensor may not be working</span>');
       if (ch.phys?.approx) bits.push('<span class="le-warn">units approximate</span>');
+      const flat = flatnessNote(ch);
+      if (flat) bits.push(`<span class="le-warn">${esc(flat)}</span>`);
       return bits.join('; ');
     }
   }
 }
 
 /** Channels nearest first; those without data after the rest. */
+/**
+ * When the sensor's response (from the sample's poles and zeros) is far from flat in the
+ * current band, a note: the single gain makes those notes look too small or too big.
+ * Live channels carry no poles and zeros, so they get no note.
+ */
+function flatnessNote(ch) {
+  const r = ch.meta.response;
+  if (!r?.stages || !(r.sensitivity > 0)) return '';
+  const band = bandOf(ch.kind);
+  const b = bandResponse(r, band.lo, band.hi);
+  if (b.worst >= 0.7 && b.worst <= 1.4) return '';
+  return `at ${b.worstHz} Hz this sensor gives ${Math.round(100 * b.worst)}% of its stated sensitivity, so notes there look too ${b.worst < 1 ? 'small' : 'big'}`;
+}
+
 function sortedChans() {
   const rank = (ch) => (ch.status === 'missing' ? 1 : 0);
   return [...S.chans.values()].sort((a, b) => rank(a) - rank(b)
@@ -473,8 +508,10 @@ function fillStationTable() {
   const miss = sortedChans().filter((ch) => ch.status === 'missing');
   const note = $('missing-note');
   note.hidden = !miss.length;
+  let why = 'Stations go quiet for many reasons (power, a full disk, maintenance); the data centers simply have no record for these times.';
+  if (unreachable(miss)) why = 'Some data centers could not be reached: the reasons are in the table. Try again later.';
   note.textContent = miss.length
-    ? `Not available for this launch: ${miss.map((ch) => labelOf(ch.meta)).join(', ')}. Stations go quiet for many reasons (power, a full disk, maintenance); the data centers simply have no record for these times.`
+    ? `Not available for this launch: ${miss.map((ch) => labelOf(ch.meta)).join(', ')}. ${why}`
     : '';
 }
 
@@ -519,7 +556,7 @@ function chooseStation(staKey) {
 function setupControls() {
   $('band').innerHTML = BANDS.map((b) => `<option value="${esc(b.id)}">${esc(b.label)}</option>`).join('');
   $('band').value = S.bandId;
-  $('band').addEventListener('change', () => { S.bandId = $('band').value; render(); });
+  $('band').addEventListener('change', () => { S.bandId = $('band').value; fillStationTable(); render(); });
   $('scale').addEventListener('change', () => { S.scaleMode = $('scale').value; render(); });
   $('station-table').addEventListener('change', async (e) => {
     const key = e.target?.dataset?.key;

@@ -41,8 +41,8 @@ than it should be.
 ## The record section
 
 Every sensor's record, side by side: pressure on the left, ground motion on the right. Each
-trace is drawn at its distance from the pad (up the page) against minutes since liftoff
-(across). The two panels share the distance axis, so a pressure sensor and a seismometer at
+trace is drawn at its distance from the pad (nearest at the top, farther down the page)
+against minutes since liftoff (across). The two panels share the distance axis, so a pressure sensor and a seismometer at
 the same site sit at the same height.
 
 - **Gray lines** show when sound leaving the pad at liftoff would arrive, at 0.34 km/s
@@ -109,8 +109,9 @@ the ground (recent rain, for example)?
   arrives at a sensible time at every station in turn.
 - **Units.** The app turns the sensor's counts into Pa or m/s with one number, the
   sensor's sensitivity. That is accurate in 0.5–10 Hz for these sensors (checked against a
-  full correction in the test suite); in 0.05–1 Hz it is approximate for the short-period
-  seismometers.
+  full correction in the test suite). The 2019 pad seismometers are 2 Hz geophones, whose
+  output falls below 2 Hz; in the samples the station table warns when the band reaches
+  that low.
 
 ## Downloading
 
