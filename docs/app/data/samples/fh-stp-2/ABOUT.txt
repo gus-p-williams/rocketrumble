@@ -1,0 +1,72 @@
+RocketRumble offline sample: fh-stp-2
+
+Falcon Heavy STP-2 (2019). In 2019 seismometers stood near the pads: textbook records of
+the launch and the two side boosters' sonic booms at 7 and 11 km. Pressure sensors 98 and
+176 km away recorded the strongest far arrivals of all the samples.
+
+What this is
+  Raw records from seismometers and pressure (infrasound) sensors around one launch,
+  for the Launch Explorer to use without asking the data centers. waveforms.mseed
+  holds counts as the data centers sent them (no instrument response removed), gaps
+  left as gaps, miniSEED 2 with STEIM2 compression in 4096-byte records.
+  stations.json gives each channel's place, sensor, sensitivity and response (poles
+  and zeros), and the channels with no data. launch.json describes the launch.
+  The 1R records arrive as 32-bit floats holding whole numbers of counts; they
+  are stored here as 32-bit integers, without loss.
+
+Window
+  T0 - 6 min to T0 + 26 min. The app shows T0 - 5 to T0 + 25 min; the extra
+  minute at each end lets its filters settle.
+
+Launch
+  Falcon Heavy | STP-2 (Falcon Heavy, SpaceX), pad Launch Complex 39A.
+  Liftoff (T0): 2019-06-25T06:29:55.6Z.
+  Launch time from GCAT (J. McDowell, planet4589.org/space/gcat), CC-BY 4.0:
+  2019-06-25T06:30:00Z, to the minute.
+  GCAT gives liftoff only to the minute (06:30 UTC). T0 is taken from the 1R pad
+  seismometers (FIREP and TANKP): at each, the onset of the air wave minus the travel time
+  of sound from the pad (distance / 0.34 km/s); T0 is the median, the GCAT minute -4.4 s
+  (the stations give -6.3 to -2.6 s). The air wave builds up slowly, so T0 is good to
+  about 5 s.
+  Booster landings (zones) from The Space Devs' Launch Library 2
+  (thespacedevs.com), which lists this launch's landings.
+  Booster on land at LZ-1, touchdown time unknown.
+  Booster on land at LZ-2, touchdown time unknown.
+  No landing time is known for this launch: the app assumes T0 + 7.5 min. The booms
+  reached the pad seismometers about 8.9 min after T0, which suggests the side boosters
+  landed about a minute later than that (Stage 0).
+
+Channels
+  1R.FIREP.00.EHZ  seismic, 200 samples/s, not named in the metadata; its poles are those
+      of a 2.0 Hz geophone
+  1R.TANKP.00.EHZ  seismic, 200 samples/s, not named in the metadata; its poles are those
+      of a 2.0 Hz geophone
+  IU.DWPF.32.BDF  pressure, 40 samples/s, Hyperion 3113 infrasound sensor
+  IU.DWPF.00.BHZ  seismic, 40 samples/s, Streckeisen STS-6A VBB Seismometer; borehole
+      sensor, 162 m deep; used instead of IU.DWPF.10.HHZ and IU.DWPF.00.HHZ (gaps or no
+      data at this time)
+  N4.060A.32.BDF  pressure, 40 samples/s, HYPERION IFS-4000 (pressure)
+  N4.060A.00.HHZ  seismic, 100 samples/s, NANOMETRICS TRILLIUM 120PA (velocity sensor)
+  1R.BHP1.00.EHZ  missing: no data: EarthScope returned none for this time
+  1R.BHP2.00.EHZ  missing: no data: EarthScope returned none for this time
+  1R.BHP3.00.EHZ  missing: no data: the station's metadata ends 2019-02-05, before this
+      launch
+  1R.BHP4.00.EHZ  missing: no data: EarthScope returned none for this time
+  1R.BHP6.00.EHZ  missing: no data: EarthScope returned none for this time
+  1R.BHP7.10.EHZ  missing: left out: the two records are identical and show no launch
+      (Stage 0)
+  1R.BHP8.00.EHZ  missing: left out: the two records are identical and show no launch
+      (Stage 0)
+
+Networks (please cite)
+  1R  Seismo Acoustic Study of Rocket Launches from KSC (2016 to 2023).
+      https://doi.org/10.7914/SN/1R_2018. Data from EarthScope
+      (https://service.earthscope.org).
+  IU  Global Seismograph Network (GSN, IRIS/USGS). https://doi.org/10.7914/SN/IU. Data
+      from EarthScope (https://service.earthscope.org).
+  N4  Central and Eastern US Network. https://doi.org/10.7914/SN/N4. Data from EarthScope
+      (https://service.earthscope.org).
+
+Made with
+  python tools/samples/make_sample.py --only fh-stp-2
+  on 2026-11-30

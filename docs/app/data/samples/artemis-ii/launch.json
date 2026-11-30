@@ -1,0 +1,23 @@
+{
+ "id": "41699701-2ef4-4b0c-ac9d-6757820cde87",
+ "name": "SLS Block 1 | Artemis II",
+ "t0": "2026-04-01T22:35:12Z",
+ "t0Precision": "SEC",
+ "site": "cape",
+ "pad": {
+  "name": "Launch Complex 39B",
+  "code": "LC-39B",
+  "lat": 28.627112,
+  "lon": -80.621015
+ },
+ "vehicle": "Space Launch System Block 1",
+ "provider": "National Aeronautics and Space Administration",
+ "landings": [],
+ "source": "ll2",
+ "sample": "artemis-ii",
+ "title": "Artemis II",
+ "blurb": "A big launch the far stations did not see: SLS is the most powerful rocket here, yet no station 98 to 204 km away clearly recorded it. Wind noise and the high winds of spring, which can steer sound away, are likely reasons.",
+ "credits": [
+  "ll2"
+ ]
+}

@@ -1,0 +1,1237 @@
+{
+ "note": "Made by tools/samples/make_sample.py from the samples' waveforms.mseed and stations.json responses (ObsPy). Each channel: gaps filled with the median, demean, linear detrend, 5% Hann taper. Full: ObsPy remove_response to Pa (pressure) or m/s (seismic) with pre_filt (0.01, 0.02, 0.8 x Nyquist, 0.9 x Nyquist) Hz and no water level, as tools/stage0/proof.py does. Gain: counts / the overall sensitivity (InstrumentSensitivity). Both then band-passed with ObsPy filter('bandpass', corners=4, zerophase=False): a causal Butterworth band-pass from a 4-pole low-pass prototype (scipy iirfilter N=4, second-order sections), run once forward from the start of the sample. RMS and peak (largest absolute value) over windowStart..windowEnd (T0 - 4 min to T0 + 19 min at Vandenberg, T0 + 24 min at the Cape), in Pa or m/s.",
+ "entries": [
+  {
+   "sample": "sda-t1tl-a",
+   "id": "CI.GATR..HHZ",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2026-10-10T07:35:44Z",
+   "windowEnd": "2026-10-10T07:58:44Z",
+   "rmsFull": 4.69244e-06,
+   "peakFull": 0.00030614,
+   "rmsGain": 4.67924e-06,
+   "peakGain": 0.000306808
+  },
+  {
+   "sample": "sda-t1tl-a",
+   "id": "CI.GATR..HHZ",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2026-10-10T07:35:44Z",
+   "windowEnd": "2026-10-10T07:58:44Z",
+   "rmsFull": 4.6858e-06,
+   "peakFull": 0.000287363,
+   "rmsGain": 4.67257e-06,
+   "peakGain": 0.00028688
+  },
+  {
+   "sample": "sda-t1tl-a",
+   "id": "CI.LOC..HHZ",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2026-10-10T07:35:44Z",
+   "windowEnd": "2026-10-10T07:58:44Z",
+   "rmsFull": 5.65036e-06,
+   "peakFull": 0.000360692,
+   "rmsGain": 5.75432e-06,
+   "peakGain": 0.00036889
+  },
+  {
+   "sample": "sda-t1tl-a",
+   "id": "CI.LOC..HHZ",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2026-10-10T07:35:44Z",
+   "windowEnd": "2026-10-10T07:58:44Z",
+   "rmsFull": 5.64155e-06,
+   "peakFull": 0.000370003,
+   "rmsGain": 5.74555e-06,
+   "peakGain": 0.000380135
+  },
+  {
+   "sample": "sda-t1tl-a",
+   "id": "SB.VAFB2.01.HHZ",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2026-10-10T07:35:44Z",
+   "windowEnd": "2026-10-10T07:58:44Z",
+   "rmsFull": 7.56266e-07,
+   "peakFull": 4.22513e-05,
+   "rmsGain": 7.52558e-07,
+   "peakGain": 4.19029e-05
+  },
+  {
+   "sample": "sda-t1tl-a",
+   "id": "SB.VAFB2.01.HHZ",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2026-10-10T07:35:44Z",
+   "windowEnd": "2026-10-10T07:58:44Z",
+   "rmsFull": 7.23529e-07,
+   "peakFull": 4.44113e-05,
+   "rmsGain": 7.19696e-07,
+   "peakGain": 4.40855e-05
+  },
+  {
+   "sample": "sda-t1tl-a",
+   "id": "CI.LCP..HHZ",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2026-10-10T07:35:44Z",
+   "windowEnd": "2026-10-10T07:58:44Z",
+   "rmsFull": 1.33516e-06,
+   "peakFull": 6.5805e-05,
+   "rmsGain": 1.34051e-06,
+   "peakGain": 6.6217e-05
+  },
+  {
+   "sample": "sda-t1tl-a",
+   "id": "CI.LCP..HHZ",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2026-10-10T07:35:44Z",
+   "windowEnd": "2026-10-10T07:58:44Z",
+   "rmsFull": 1.32594e-06,
+   "peakFull": 6.72267e-05,
+   "rmsGain": 1.33138e-06,
+   "peakGain": 6.72804e-05
+  },
+  {
+   "sample": "sda-t1tl-a",
+   "id": "CI.NJQ..HHZ",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2026-10-10T07:35:44Z",
+   "windowEnd": "2026-10-10T07:58:44Z",
+   "rmsFull": 8.08878e-07,
+   "peakFull": 2.99983e-05,
+   "rmsGain": 8.41906e-07,
+   "peakGain": 3.13215e-05
+  },
+  {
+   "sample": "sda-t1tl-a",
+   "id": "CI.NJQ..HHZ",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2026-10-10T07:35:44Z",
+   "windowEnd": "2026-10-10T07:58:44Z",
+   "rmsFull": 8.01842e-07,
+   "peakFull": 2.95683e-05,
+   "rmsGain": 8.35406e-07,
+   "peakGain": 3.09274e-05
+  },
+  {
+   "sample": "sda-t1tl-a",
+   "id": "BK.PABC.00.HHZ",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2026-10-10T07:35:44Z",
+   "windowEnd": "2026-10-10T07:58:44Z",
+   "rmsFull": 1.89946e-07,
+   "peakFull": 3.68509e-06,
+   "rmsGain": 1.90386e-07,
+   "peakGain": 3.70368e-06
+  },
+  {
+   "sample": "sda-t1tl-a",
+   "id": "BK.PABC.00.HHZ",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2026-10-10T07:35:44Z",
+   "windowEnd": "2026-10-10T07:58:44Z",
+   "rmsFull": 1.5618e-07,
+   "peakFull": 3.47398e-06,
+   "rmsGain": 1.56735e-07,
+   "peakGain": 3.46589e-06
+  },
+  {
+   "sample": "sda-t1tl-a",
+   "id": "SB.CPSLO.00.HDF",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2026-10-10T07:35:44Z",
+   "windowEnd": "2026-10-10T07:58:44Z",
+   "rmsFull": 0.0490934,
+   "peakFull": 0.746395,
+   "rmsGain": 0.0492008,
+   "peakGain": 0.745753
+  },
+  {
+   "sample": "sda-t1tl-a",
+   "id": "SB.CPSLO.00.HDF",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2026-10-10T07:35:44Z",
+   "windowEnd": "2026-10-10T07:58:44Z",
+   "rmsFull": 0.0404204,
+   "peakFull": 0.838204,
+   "rmsGain": 0.0405209,
+   "peakGain": 0.838483
+  },
+  {
+   "sample": "sda-t1tl-a",
+   "id": "SB.CPSLO.01.HHZ",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2026-10-10T07:35:44Z",
+   "windowEnd": "2026-10-10T07:58:44Z",
+   "rmsFull": 1.9097e-07,
+   "peakFull": 4.23319e-06,
+   "rmsGain": 1.9247e-07,
+   "peakGain": 4.34871e-06
+  },
+  {
+   "sample": "sda-t1tl-a",
+   "id": "SB.CPSLO.01.HHZ",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2026-10-10T07:35:44Z",
+   "windowEnd": "2026-10-10T07:58:44Z",
+   "rmsFull": 1.80515e-07,
+   "peakFull": 4.18325e-06,
+   "rmsGain": 1.81978e-07,
+   "peakGain": 4.14271e-06
+  },
+  {
+   "sample": "nrol-179",
+   "id": "CI.GATR..HHZ",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2026-06-19T08:46:45Z",
+   "windowEnd": "2026-06-19T09:09:45Z",
+   "rmsFull": 3.20664e-06,
+   "peakFull": 0.000191234,
+   "rmsGain": 3.19751e-06,
+   "peakGain": 0.000192236
+  },
+  {
+   "sample": "nrol-179",
+   "id": "CI.GATR..HHZ",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2026-06-19T08:46:45Z",
+   "windowEnd": "2026-06-19T09:09:45Z",
+   "rmsFull": 3.20227e-06,
+   "peakFull": 0.00017375,
+   "rmsGain": 3.19315e-06,
+   "peakGain": 0.000173772
+  },
+  {
+   "sample": "nrol-179",
+   "id": "CI.LOC..HHZ",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2026-06-19T08:46:45Z",
+   "windowEnd": "2026-06-19T09:09:45Z",
+   "rmsFull": 4.52392e-06,
+   "peakFull": 0.000280662,
+   "rmsGain": 4.58631e-06,
+   "peakGain": 0.000286291
+  },
+  {
+   "sample": "nrol-179",
+   "id": "CI.LOC..HHZ",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2026-06-19T08:46:45Z",
+   "windowEnd": "2026-06-19T09:09:45Z",
+   "rmsFull": 4.51153e-06,
+   "peakFull": 0.000266106,
+   "rmsGain": 4.57393e-06,
+   "peakGain": 0.000268734
+  },
+  {
+   "sample": "nrol-179",
+   "id": "SB.VAFB2.01.HHZ",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2026-06-19T08:46:45Z",
+   "windowEnd": "2026-06-19T09:09:45Z",
+   "rmsFull": 8.48607e-07,
+   "peakFull": 4.46775e-05,
+   "rmsGain": 8.44625e-07,
+   "peakGain": 4.43683e-05
+  },
+  {
+   "sample": "nrol-179",
+   "id": "SB.VAFB2.01.HHZ",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2026-06-19T08:46:45Z",
+   "windowEnd": "2026-06-19T09:09:45Z",
+   "rmsFull": 8.32166e-07,
+   "peakFull": 4.21651e-05,
+   "rmsGain": 8.28192e-07,
+   "peakGain": 4.20687e-05
+  },
+  {
+   "sample": "nrol-179",
+   "id": "CI.LCP..HHZ",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2026-06-19T08:46:45Z",
+   "windowEnd": "2026-06-19T09:09:45Z",
+   "rmsFull": 1.52524e-06,
+   "peakFull": 6.20588e-05,
+   "rmsGain": 1.5318e-06,
+   "peakGain": 6.14648e-05
+  },
+  {
+   "sample": "nrol-179",
+   "id": "CI.LCP..HHZ",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2026-06-19T08:46:45Z",
+   "windowEnd": "2026-06-19T09:09:45Z",
+   "rmsFull": 1.52304e-06,
+   "peakFull": 5.38542e-05,
+   "rmsGain": 1.5297e-06,
+   "peakGain": 5.38225e-05
+  },
+  {
+   "sample": "nrol-179",
+   "id": "BK.PABC.00.HHZ",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2026-06-19T08:46:45Z",
+   "windowEnd": "2026-06-19T09:09:45Z",
+   "rmsFull": 2.34424e-07,
+   "peakFull": 7.55638e-06,
+   "rmsGain": 2.35272e-07,
+   "peakGain": 7.60703e-06
+  },
+  {
+   "sample": "nrol-179",
+   "id": "BK.PABC.00.HHZ",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2026-06-19T08:46:45Z",
+   "windowEnd": "2026-06-19T09:09:45Z",
+   "rmsFull": 2.17427e-07,
+   "peakFull": 7.39144e-06,
+   "rmsGain": 2.1833e-07,
+   "peakGain": 7.4649e-06
+  },
+  {
+   "sample": "nrol-179",
+   "id": "SB.CPSLO.00.HDF",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2026-06-19T08:46:45Z",
+   "windowEnd": "2026-06-19T09:09:45Z",
+   "rmsFull": 0.0802163,
+   "peakFull": 1.61956,
+   "rmsGain": 0.0803983,
+   "peakGain": 1.63042
+  },
+  {
+   "sample": "nrol-179",
+   "id": "SB.CPSLO.00.HDF",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2026-06-19T08:46:45Z",
+   "windowEnd": "2026-06-19T09:09:45Z",
+   "rmsFull": 0.0690868,
+   "peakFull": 1.6501,
+   "rmsGain": 0.0692595,
+   "peakGain": 1.6561
+  },
+  {
+   "sample": "nrol-179",
+   "id": "SB.CPSLO.01.HHZ",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2026-06-19T08:46:45Z",
+   "windowEnd": "2026-06-19T09:09:45Z",
+   "rmsFull": 1.66143e-07,
+   "peakFull": 3.839e-06,
+   "rmsGain": 1.67249e-07,
+   "peakGain": 3.9093e-06
+  },
+  {
+   "sample": "nrol-179",
+   "id": "SB.CPSLO.01.HHZ",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2026-06-19T08:46:45Z",
+   "windowEnd": "2026-06-19T09:09:45Z",
+   "rmsFull": 1.61677e-07,
+   "peakFull": 3.69998e-06,
+   "rmsGain": 1.62756e-07,
+   "peakGain": 3.74554e-06
+  },
+  {
+   "sample": "starlink-17-45",
+   "id": "CI.GATR..HHZ",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2026-06-25T03:26:38Z",
+   "windowEnd": "2026-06-25T03:49:38Z",
+   "rmsFull": 1.95252e-06,
+   "peakFull": 3.7658e-05,
+   "rmsGain": 1.94454e-06,
+   "peakGain": 3.7332e-05
+  },
+  {
+   "sample": "starlink-17-45",
+   "id": "CI.GATR..HHZ",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2026-06-25T03:26:38Z",
+   "windowEnd": "2026-06-25T03:49:38Z",
+   "rmsFull": 1.93807e-06,
+   "peakFull": 3.63343e-05,
+   "rmsGain": 1.9301e-06,
+   "peakGain": 3.57963e-05
+  },
+  {
+   "sample": "starlink-17-45",
+   "id": "CI.LOC..HHZ",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2026-06-25T03:26:38Z",
+   "windowEnd": "2026-06-25T03:49:38Z",
+   "rmsFull": 2.85919e-06,
+   "peakFull": 5.49384e-05,
+   "rmsGain": 2.95403e-06,
+   "peakGain": 5.95569e-05
+  },
+  {
+   "sample": "starlink-17-45",
+   "id": "CI.LOC..HHZ",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2026-06-25T03:26:38Z",
+   "windowEnd": "2026-06-25T03:49:38Z",
+   "rmsFull": 2.84888e-06,
+   "peakFull": 5.77922e-05,
+   "rmsGain": 2.94395e-06,
+   "peakGain": 6.15876e-05
+  },
+  {
+   "sample": "starlink-17-45",
+   "id": "SB.VAFB2.01.HHZ",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2026-06-25T03:26:38Z",
+   "windowEnd": "2026-06-25T03:49:38Z",
+   "rmsFull": 5.00033e-07,
+   "peakFull": 7.59618e-06,
+   "rmsGain": 4.98531e-07,
+   "peakGain": 7.55263e-06
+  },
+  {
+   "sample": "starlink-17-45",
+   "id": "SB.VAFB2.01.HHZ",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2026-06-25T03:26:38Z",
+   "windowEnd": "2026-06-25T03:49:38Z",
+   "rmsFull": 4.52537e-07,
+   "peakFull": 7.94085e-06,
+   "rmsGain": 4.50906e-07,
+   "peakGain": 7.91742e-06
+  },
+  {
+   "sample": "starlink-17-45",
+   "id": "CI.LCP..HHZ",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2026-06-25T03:26:38Z",
+   "windowEnd": "2026-06-25T03:49:38Z",
+   "rmsFull": 1.00543e-06,
+   "peakFull": 1.87155e-05,
+   "rmsGain": 1.00777e-06,
+   "peakGain": 1.83332e-05
+  },
+  {
+   "sample": "starlink-17-45",
+   "id": "CI.LCP..HHZ",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2026-06-25T03:26:38Z",
+   "windowEnd": "2026-06-25T03:49:38Z",
+   "rmsFull": 9.90451e-07,
+   "peakFull": 1.80707e-05,
+   "rmsGain": 9.93102e-07,
+   "peakGain": 1.78896e-05
+  },
+  {
+   "sample": "starlink-17-45",
+   "id": "BK.PABC.00.HHZ",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2026-06-25T03:26:38Z",
+   "windowEnd": "2026-06-25T03:49:38Z",
+   "rmsFull": 2.0155e-07,
+   "peakFull": 2.17842e-06,
+   "rmsGain": 2.0215e-07,
+   "peakGain": 2.25397e-06
+  },
+  {
+   "sample": "starlink-17-45",
+   "id": "BK.PABC.00.HHZ",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2026-06-25T03:26:38Z",
+   "windowEnd": "2026-06-25T03:49:38Z",
+   "rmsFull": 1.65223e-07,
+   "peakFull": 2.11479e-06,
+   "rmsGain": 1.65949e-07,
+   "peakGain": 2.10751e-06
+  },
+  {
+   "sample": "starlink-17-45",
+   "id": "SB.CPSLO.00.HDF",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2026-06-25T03:26:38Z",
+   "windowEnd": "2026-06-25T03:49:38Z",
+   "rmsFull": 0.0568042,
+   "peakFull": 0.759562,
+   "rmsGain": 0.0569229,
+   "peakGain": 0.764298
+  },
+  {
+   "sample": "starlink-17-45",
+   "id": "SB.CPSLO.00.HDF",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2026-06-25T03:26:38Z",
+   "windowEnd": "2026-06-25T03:49:38Z",
+   "rmsFull": 0.045524,
+   "peakFull": 0.716373,
+   "rmsGain": 0.0456361,
+   "peakGain": 0.718282
+  },
+  {
+   "sample": "starlink-17-45",
+   "id": "SB.CPSLO.01.HHZ",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2026-06-25T03:26:38Z",
+   "windowEnd": "2026-06-25T03:49:38Z",
+   "rmsFull": 5.57232e-07,
+   "peakFull": 1.86304e-05,
+   "rmsGain": 5.61698e-07,
+   "peakGain": 1.92157e-05
+  },
+  {
+   "sample": "starlink-17-45",
+   "id": "SB.CPSLO.01.HHZ",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2026-06-25T03:26:38Z",
+   "windowEnd": "2026-06-25T03:49:38Z",
+   "rmsFull": 5.48477e-07,
+   "peakFull": 1.83597e-05,
+   "rmsGain": 5.52829e-07,
+   "peakGain": 1.90272e-05
+  },
+  {
+   "sample": "crew-12",
+   "id": "IU.DWPF.32.BDF",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2026-02-13T10:11:56Z",
+   "windowEnd": "2026-02-13T10:39:56Z",
+   "rmsFull": 0.117338,
+   "peakFull": 3.27642,
+   "rmsGain": 0.119585,
+   "peakGain": 3.20417
+  },
+  {
+   "sample": "crew-12",
+   "id": "IU.DWPF.32.BDF",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2026-02-13T10:11:56Z",
+   "windowEnd": "2026-02-13T10:39:56Z",
+   "rmsFull": 0.115952,
+   "peakFull": 3.13028,
+   "rmsGain": 0.118219,
+   "peakGain": 3.25871
+  },
+  {
+   "sample": "crew-12",
+   "id": "IU.DWPF.00.BHZ",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2026-02-13T10:11:56Z",
+   "windowEnd": "2026-02-13T10:39:56Z",
+   "rmsFull": 9.8704e-08,
+   "peakFull": 3.8874e-07,
+   "rmsGain": 1.01998e-07,
+   "peakGain": 4.02579e-07
+  },
+  {
+   "sample": "crew-12",
+   "id": "IU.DWPF.00.BHZ",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2026-02-13T10:11:56Z",
+   "windowEnd": "2026-02-13T10:39:56Z",
+   "rmsFull": 2.32246e-08,
+   "peakFull": 1.19527e-07,
+   "rmsGain": 2.45705e-08,
+   "peakGain": 1.31845e-07
+  },
+  {
+   "sample": "crew-12",
+   "id": "N4.060A.32.BDF",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2026-02-13T10:11:56Z",
+   "windowEnd": "2026-02-13T10:39:56Z",
+   "rmsFull": 0.000646473,
+   "peakFull": 0.00296424,
+   "rmsGain": 0.000646525,
+   "peakGain": 0.00295905
+  },
+  {
+   "sample": "crew-12",
+   "id": "N4.060A.32.BDF",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2026-02-13T10:11:56Z",
+   "windowEnd": "2026-02-13T10:39:56Z",
+   "rmsFull": 0.000602464,
+   "peakFull": 0.00287684,
+   "rmsGain": 0.000602516,
+   "peakGain": 0.00287801
+  },
+  {
+   "sample": "crew-12",
+   "id": "N4.060A.00.HHZ",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2026-02-13T10:11:56Z",
+   "windowEnd": "2026-02-13T10:39:56Z",
+   "rmsFull": 3.27717e-07,
+   "peakFull": 1.58523e-06,
+   "rmsGain": 3.39852e-07,
+   "peakGain": 1.65906e-06
+  },
+  {
+   "sample": "crew-12",
+   "id": "N4.060A.00.HHZ",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2026-02-13T10:11:56Z",
+   "windowEnd": "2026-02-13T10:39:56Z",
+   "rmsFull": 2.02989e-07,
+   "peakFull": 1.07759e-06,
+   "rmsGain": 2.14086e-07,
+   "peakGain": 1.12646e-06
+  },
+  {
+   "sample": "crew-12",
+   "id": "N4.656A.32.BDF",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2026-02-13T10:11:56Z",
+   "windowEnd": "2026-02-13T10:39:56Z",
+   "rmsFull": 0.017416,
+   "peakFull": 0.888608,
+   "rmsGain": 0.0174168,
+   "peakGain": 0.889633
+  },
+  {
+   "sample": "crew-12",
+   "id": "N4.656A.32.BDF",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2026-02-13T10:11:56Z",
+   "windowEnd": "2026-02-13T10:39:56Z",
+   "rmsFull": 0.0123316,
+   "peakFull": 0.576224,
+   "rmsGain": 0.0123326,
+   "peakGain": 0.577237
+  },
+  {
+   "sample": "crew-12",
+   "id": "N4.656A.00.HHZ",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2026-02-13T10:11:56Z",
+   "windowEnd": "2026-02-13T10:39:56Z",
+   "rmsFull": 6.90684e-08,
+   "peakFull": 7.35212e-07,
+   "rmsGain": 7.19928e-08,
+   "peakGain": 8.02375e-07
+  },
+  {
+   "sample": "crew-12",
+   "id": "N4.656A.00.HHZ",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2026-02-13T10:11:56Z",
+   "windowEnd": "2026-02-13T10:39:56Z",
+   "rmsFull": 3.66533e-08,
+   "peakFull": 7.48188e-07,
+   "rmsGain": 4.00083e-08,
+   "peakGain": 8.04069e-07
+  },
+  {
+   "sample": "fh-stp-2",
+   "id": "1R.FIREP.00.EHZ",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2019-06-25T06:25:55.6Z",
+   "windowEnd": "2019-06-25T06:53:55.6Z",
+   "rmsFull": 0.000968324,
+   "peakFull": 0.0216459,
+   "rmsGain": 0.000953096,
+   "peakGain": 0.0254396
+  },
+  {
+   "sample": "fh-stp-2",
+   "id": "1R.FIREP.00.EHZ",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2019-06-25T06:25:55.6Z",
+   "windowEnd": "2019-06-25T06:53:55.6Z",
+   "rmsFull": 0.000964001,
+   "peakFull": 0.0235019,
+   "rmsGain": 0.00094872,
+   "peakGain": 0.0261555
+  },
+  {
+   "sample": "fh-stp-2",
+   "id": "1R.TANKP.00.EHZ",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2019-06-25T06:25:55.6Z",
+   "windowEnd": "2019-06-25T06:53:55.6Z",
+   "rmsFull": 0.00044107,
+   "peakFull": 0.0149358,
+   "rmsGain": 0.000435953,
+   "peakGain": 0.0131501
+  },
+  {
+   "sample": "fh-stp-2",
+   "id": "1R.TANKP.00.EHZ",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2019-06-25T06:25:55.6Z",
+   "windowEnd": "2019-06-25T06:53:55.6Z",
+   "rmsFull": 0.000441379,
+   "peakFull": 0.0143753,
+   "rmsGain": 0.000436297,
+   "peakGain": 0.0146939
+  },
+  {
+   "sample": "fh-stp-2",
+   "id": "IU.DWPF.32.BDF",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2019-06-25T06:25:55.6Z",
+   "windowEnd": "2019-06-25T06:53:55.6Z",
+   "rmsFull": 0.751105,
+   "peakFull": 47.2498,
+   "rmsGain": 0.756519,
+   "peakGain": 48.9426
+  },
+  {
+   "sample": "fh-stp-2",
+   "id": "IU.DWPF.32.BDF",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2019-06-25T06:25:55.6Z",
+   "windowEnd": "2019-06-25T06:53:55.6Z",
+   "rmsFull": 0.52315,
+   "peakFull": 48.0967,
+   "rmsGain": 0.52967,
+   "peakGain": 51.0133
+  },
+  {
+   "sample": "fh-stp-2",
+   "id": "IU.DWPF.00.BHZ",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2019-06-25T06:25:55.6Z",
+   "windowEnd": "2019-06-25T06:53:55.6Z",
+   "rmsFull": 7.59102e-08,
+   "peakFull": 2.51869e-06,
+   "rmsGain": 7.91812e-08,
+   "peakGain": 2.66807e-06
+  },
+  {
+   "sample": "fh-stp-2",
+   "id": "IU.DWPF.00.BHZ",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2019-06-25T06:25:55.6Z",
+   "windowEnd": "2019-06-25T06:53:55.6Z",
+   "rmsFull": 5.44765e-08,
+   "peakFull": 2.51891e-06,
+   "rmsGain": 5.76461e-08,
+   "peakGain": 2.63895e-06
+  },
+  {
+   "sample": "fh-stp-2",
+   "id": "N4.060A.32.BDF",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2019-06-25T06:25:55.6Z",
+   "windowEnd": "2019-06-25T06:53:55.6Z",
+   "rmsFull": 0.14975,
+   "peakFull": 10.22,
+   "rmsGain": 0.149759,
+   "peakGain": 10.1927
+  },
+  {
+   "sample": "fh-stp-2",
+   "id": "N4.060A.32.BDF",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2019-06-25T06:25:55.6Z",
+   "windowEnd": "2019-06-25T06:53:55.6Z",
+   "rmsFull": 0.115366,
+   "peakFull": 9.87063,
+   "rmsGain": 0.115375,
+   "peakGain": 9.884
+  },
+  {
+   "sample": "fh-stp-2",
+   "id": "N4.060A.00.HHZ",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2019-06-25T06:25:55.6Z",
+   "windowEnd": "2019-06-25T06:53:55.6Z",
+   "rmsFull": 3.31229e-07,
+   "peakFull": 1.72382e-05,
+   "rmsGain": 3.50004e-07,
+   "peakGain": 2.07868e-05
+  },
+  {
+   "sample": "fh-stp-2",
+   "id": "N4.060A.00.HHZ",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2019-06-25T06:25:55.6Z",
+   "windowEnd": "2019-06-25T06:53:55.6Z",
+   "rmsFull": 3.13879e-07,
+   "peakFull": 1.75697e-05,
+   "rmsGain": 3.32596e-07,
+   "peakGain": 2.06742e-05
+  },
+  {
+   "sample": "fh-roman",
+   "id": "IU.DWPF.32.BDF",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2026-08-30T11:22:04Z",
+   "windowEnd": "2026-08-30T11:50:04Z",
+   "rmsFull": 0.0812697,
+   "peakFull": 2.39036,
+   "rmsGain": 0.0821271,
+   "peakGain": 2.42025
+  },
+  {
+   "sample": "fh-roman",
+   "id": "IU.DWPF.32.BDF",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2026-08-30T11:22:04Z",
+   "windowEnd": "2026-08-30T11:50:04Z",
+   "rmsFull": 0.0732501,
+   "peakFull": 1.96032,
+   "rmsGain": 0.074141,
+   "peakGain": 1.92084
+  },
+  {
+   "sample": "fh-roman",
+   "id": "IU.DWPF.00.BHZ",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2026-08-30T11:22:04Z",
+   "windowEnd": "2026-08-30T11:50:04Z",
+   "rmsFull": 2.24536e-07,
+   "peakFull": 9.91305e-07,
+   "rmsGain": 2.31572e-07,
+   "peakGain": 1.02694e-06
+  },
+  {
+   "sample": "fh-roman",
+   "id": "IU.DWPF.00.BHZ",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2026-08-30T11:22:04Z",
+   "windowEnd": "2026-08-30T11:50:04Z",
+   "rmsFull": 3.66289e-08,
+   "peakFull": 2.4082e-07,
+   "rmsGain": 3.84779e-08,
+   "peakGain": 2.60175e-07
+  },
+  {
+   "sample": "fh-roman",
+   "id": "N4.656A.32.BDF",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2026-08-30T11:22:04Z",
+   "windowEnd": "2026-08-30T11:50:04Z",
+   "rmsFull": 0.0237709,
+   "peakFull": 0.32764,
+   "rmsGain": 0.0237725,
+   "peakGain": 0.326647
+  },
+  {
+   "sample": "fh-roman",
+   "id": "N4.656A.32.BDF",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2026-08-30T11:22:04Z",
+   "windowEnd": "2026-08-30T11:50:04Z",
+   "rmsFull": 0.0193069,
+   "peakFull": 0.278613,
+   "rmsGain": 0.0193085,
+   "peakGain": 0.278265
+  },
+  {
+   "sample": "fh-roman",
+   "id": "N4.656A.00.HHZ",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2026-08-30T11:22:04Z",
+   "windowEnd": "2026-08-30T11:50:04Z",
+   "rmsFull": 1.48476e-07,
+   "peakFull": 1.23393e-06,
+   "rmsGain": 1.54622e-07,
+   "peakGain": 1.32667e-06
+  },
+  {
+   "sample": "fh-roman",
+   "id": "N4.656A.00.HHZ",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2026-08-30T11:22:04Z",
+   "windowEnd": "2026-08-30T11:50:04Z",
+   "rmsFull": 7.8344e-08,
+   "peakFull": 1.07707e-06,
+   "rmsGain": 8.51041e-08,
+   "peakGain": 1.17382e-06
+  },
+  {
+   "sample": "artemis-ii",
+   "id": "IU.DWPF.32.BDF",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2026-04-01T22:31:12Z",
+   "windowEnd": "2026-04-01T22:59:12Z",
+   "rmsFull": 0.0754145,
+   "peakFull": 0.737838,
+   "rmsGain": 0.0761909,
+   "peakGain": 0.763814
+  },
+  {
+   "sample": "artemis-ii",
+   "id": "IU.DWPF.32.BDF",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2026-04-01T22:31:12Z",
+   "windowEnd": "2026-04-01T22:59:12Z",
+   "rmsFull": 0.061372,
+   "peakFull": 0.582579,
+   "rmsGain": 0.0622449,
+   "peakGain": 0.599197
+  },
+  {
+   "sample": "artemis-ii",
+   "id": "IU.DWPF.00.BHZ",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2026-04-01T22:31:12Z",
+   "windowEnd": "2026-04-01T22:59:12Z",
+   "rmsFull": 1.87418e-07,
+   "peakFull": 7.52899e-07,
+   "rmsGain": 1.93277e-07,
+   "peakGain": 7.76063e-07
+  },
+  {
+   "sample": "artemis-ii",
+   "id": "IU.DWPF.00.BHZ",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2026-04-01T22:31:12Z",
+   "windowEnd": "2026-04-01T22:59:12Z",
+   "rmsFull": 3.72197e-08,
+   "peakFull": 1.62203e-07,
+   "rmsGain": 3.92953e-08,
+   "peakGain": 1.71618e-07
+  },
+  {
+   "sample": "artemis-ii",
+   "id": "N4.060A.32.BDF",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2026-04-01T22:31:12Z",
+   "windowEnd": "2026-04-01T22:59:12Z",
+   "rmsFull": 0.00196706,
+   "peakFull": 0.0500874,
+   "rmsGain": 0.00196713,
+   "peakGain": 0.0499347
+  },
+  {
+   "sample": "artemis-ii",
+   "id": "N4.060A.32.BDF",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2026-04-01T22:31:12Z",
+   "windowEnd": "2026-04-01T22:59:12Z",
+   "rmsFull": 0.00103835,
+   "peakFull": 0.0437856,
+   "rmsGain": 0.00103843,
+   "peakGain": 0.0438129
+  },
+  {
+   "sample": "artemis-ii",
+   "id": "N4.060A.00.HHZ",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2026-04-01T22:31:12Z",
+   "windowEnd": "2026-04-01T22:59:12Z",
+   "rmsFull": 7.13793e-07,
+   "peakFull": 8.54198e-06,
+   "rmsGain": 7.33936e-07,
+   "peakGain": 9.10556e-06
+  },
+  {
+   "sample": "artemis-ii",
+   "id": "N4.060A.00.HHZ",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2026-04-01T22:31:12Z",
+   "windowEnd": "2026-04-01T22:59:12Z",
+   "rmsFull": 3.02137e-07,
+   "peakFull": 6.53442e-06,
+   "rmsGain": 3.15082e-07,
+   "peakGain": 6.89434e-06
+  },
+  {
+   "sample": "artemis-ii",
+   "id": "N4.656A.32.BDF",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2026-04-01T22:31:12Z",
+   "windowEnd": "2026-04-01T22:59:12Z",
+   "rmsFull": 0.15849,
+   "peakFull": 1.68606,
+   "rmsGain": 0.158495,
+   "peakGain": 1.69349
+  },
+  {
+   "sample": "artemis-ii",
+   "id": "N4.656A.32.BDF",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2026-04-01T22:31:12Z",
+   "windowEnd": "2026-04-01T22:59:12Z",
+   "rmsFull": 0.0748313,
+   "peakFull": 0.792582,
+   "rmsGain": 0.0748368,
+   "peakGain": 0.792646
+  },
+  {
+   "sample": "artemis-ii",
+   "id": "N4.656A.00.HHZ",
+   "band": [
+    0.5,
+    10.0
+   ],
+   "windowStart": "2026-04-01T22:31:12Z",
+   "windowEnd": "2026-04-01T22:59:12Z",
+   "rmsFull": 1.11417e-07,
+   "peakFull": 9.24821e-07,
+   "rmsGain": 1.17597e-07,
+   "peakGain": 1.01313e-06
+  },
+  {
+   "sample": "artemis-ii",
+   "id": "N4.656A.00.HHZ",
+   "band": [
+    1.0,
+    10.0
+   ],
+   "windowStart": "2026-04-01T22:31:12Z",
+   "windowEnd": "2026-04-01T22:59:12Z",
+   "rmsFull": 7.14421e-08,
+   "peakFull": 1.02549e-06,
+   "rmsGain": 7.84188e-08,
+   "peakGain": 1.11343e-06
+  }
+ ]
+}

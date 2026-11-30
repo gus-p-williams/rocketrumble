@@ -1,0 +1,31 @@
+{
+ "id": "a4fb0d1a-2655-4552-b950-f2f6340ef85a",
+ "name": "Falcon 9 Block 5 | Starlink Group 17-45",
+ "t0": "2026-06-25T03:30:38Z",
+ "t0Precision": "SEC",
+ "site": "vandenberg",
+ "pad": {
+  "name": "Space Launch Complex 4E",
+  "code": "SLC-4E",
+  "lat": 34.632,
+  "lon": -120.611
+ },
+ "vehicle": "Falcon 9 Block 5",
+ "provider": "SpaceX",
+ "landings": [
+  {
+   "type": "ASDS",
+   "zone": "OCISLY",
+   "lat": null,
+   "lon": null,
+   "time": null
+  }
+ ],
+ "source": "ll2",
+ "sample": "starlink-17-45",
+ "title": "Starlink 17-45",
+ "blurb": "The booster landed on a droneship far out at sea, so there is no sonic boom near the base: compare it with SDA T1TL-A. The launch itself shows on the seismometers around the base and on the pressure sensor at 74 km.",
+ "credits": [
+  "ll2"
+ ]
+}
