@@ -60,7 +60,8 @@ test('parseLocalTime: readable errors', () => {
 // -------------------------------------------------------------- spreadsheet form
 
 test('spreadsheet form: format, year asked, rows matched to known launches', () => {
-  const r = parseUpload(fixture('upload-spreadsheet.csv'), { filename: 'list.csv', year: 2026, known });
+  const now = new Date('2026-11-30T12:00:00Z');
+  const r = parseUpload(fixture('upload-spreadsheet.csv'), { filename: 'list.csv', year: 2026, known, now });
   assert.equal(r.format, 'spreadsheet');
   assert.equal(r.needsYear, true);
   assert.equal(r.year, 2026);
@@ -101,7 +102,7 @@ test('spreadsheet form: format, year asked, rows matched to known launches', () 
   assert.equal(row(10).padAssumed, true);
   assert.match(row(10).landingNote, /assumed to be SLC-4E/);
   assert.equal(row(11).pad.name, 'LC-39A'); // Kennedy Space Center
-  assert.equal(row(11).t0, '2026-12-06T02:00:00Z');
+  assert.equal(row(11).t0, '2025-12-06T02:00:00Z'); // 5 Dec: after "today", so the year before
   assert.equal(row(11).padAssumed, true);
 
   // Other site skipped; bad rows reported by line.
@@ -121,7 +122,8 @@ test('spreadsheet form: no year given uses the current year and asks', () => {
   const r = parseUpload(fixture('upload-spreadsheet.csv'), { known, now });
   assert.equal(r.needsYear, true);
   assert.equal(r.year, 2031);
-  assert.equal(r.launches[0].t0, '2031-11-29T15:47:00Z');
+  assert.equal(r.launches[0].t0, '2030-11-29T15:47:00Z'); // 29 Nov 2031 is after "today"
+  assert.equal(r.launches.find((l) => l.name === 'Test Flight X').t0, '2031-03-15T17:00:00Z');
   assert.equal(r.launches.filter((l) => l.matchedId).length, 0);
   const thisYear = parseUpload(fixture('upload-spreadsheet.csv'), { known });
   assert.equal(thisYear.year, new Date().getUTCFullYear());
@@ -248,4 +250,54 @@ test('export round trip: JSON, with uploaded rows and notes', () => {
   const csvBack = parseUpload(toCsv(up), {}).launches;
   assert.equal(csvBack.at(-1).padAssumed, true);
   assert.deepEqual(csvBack.map((l) => l.t0), up.map((l) => l.t0));
+});
+
+// -------------------------------------------------- review fixes (D2 review, 2026-11-30)
+
+test('parseLocalTime: generic zones (PT, ET) follow the US daylight-time dates', () => {
+  // 2026: daylight time from 2:00 on 8 March to 2:00 on 1 November.
+  assert.equal(parseLocalTime('4 Jul, 9:00pm PT', 2026).t0, '2026-07-05T04:00:00Z');
+  assert.equal(parseLocalTime('4 Jan, 9:00pm PT', 2026).t0, '2026-01-05T05:00:00Z');
+  assert.equal(parseLocalTime('8 Mar, 1:30am ET', 2026).t0, '2026-03-08T06:30:00Z');
+  assert.equal(parseLocalTime('8 Mar, 3:30am ET', 2026).t0, '2026-03-08T07:30:00Z');
+  assert.equal(parseLocalTime('1 Nov, 2:30am ET', 2026).t0, '2026-11-01T07:30:00Z');
+  assert.equal(parseLocalTime('15 Jan, 10:00am MT', 2026).t0, '2026-01-15T17:00:00Z');
+  assert.equal(parseLocalTime('15 Jul, 10:00am CT', 2026).t0, '2026-07-15T15:00:00Z');
+});
+
+test('parseLocalTime: Alaska and Hawaii, a weekday in front, and 29-Nov', () => {
+  assert.equal(parseLocalTime('15 Jan, 10:00am HST', 2026).t0, '2026-01-15T20:00:00Z');
+  assert.equal(parseLocalTime('15 Jan, 10:00am AKST', 2026).t0, '2026-01-15T19:00:00Z');
+  assert.equal(parseLocalTime('Sat 29 Nov, 8:47am MST', 2026).t0, '2026-11-29T15:47:00Z');
+  assert.equal(parseLocalTime('Saturday, 29 Nov, 8:47am MST', 2026).t0, '2026-11-29T15:47:00Z');
+  assert.equal(parseLocalTime('29-Nov, 8:47am MST', 2026).t0, '2026-11-29T15:47:00Z');
+  assert.equal(parseLocalTime('29-Nov-2025 8:47am MST').t0, '2025-11-29T15:47:00Z');
+});
+
+test('spreadsheet form: a list across New Year puts December rows in the year before', () => {
+  const sheet = 'Date & time,Mission,Provider,Result,Launch site,Rocket\n'
+    + '"28 Dec, 4:21pm PST",Late,SpaceX,Success,Vandenberg SFB,Falcon 9\n'
+    + '"3 Jan, 9:00am PST",Early,SpaceX,Success,Vandenberg SFB,Falcon 9\n';
+  const now = new Date('2026-01-10T00:00:00Z');
+  const r = parseUpload(sheet, { now });
+  assert.equal(r.year, 2026);
+  assert.deepEqual(r.launches.map((l) => l.t0), ['2025-12-29T00:21:00Z', '2026-01-03T17:00:00Z']);
+  // An explicit earlier year: every row in it (no row can be after today).
+  const r2 = parseUpload(sheet, { now, year: 2024 });
+  assert.deepEqual(r2.launches.map((l) => l.t0), ['2024-12-29T00:21:00Z', '2024-01-03T17:00:00Z']);
+});
+
+test('uploads: a pad from the other site, or coordinates far away, is an error for that row', () => {
+  const csv = 'time_utc,site,pad,pad_lat,pad_lon\n'
+    + '2026-03-01T00:00:00Z,vandenberg,SLC-40,,\n'
+    + '2026-03-01T00:00:00Z,vandenberg,SLC-4E,28.56,-80.57\n'
+    + '2026-03-01T00:00:00Z,cape,SLC-40,,\n';
+  const r = parseUpload(csv, {});
+  assert.deepEqual(r.errors.map((e) => e.row), [2, 3]);
+  assert.match(r.errors[0].message, /SLC-40 is not at Vandenberg/);
+  assert.match(r.errors[1].message, /km from Vandenberg/);
+  assert.equal(r.launches.length, 1);
+  const json = parseUpload(JSON.stringify([{ t0: '2026-03-01T00:00:00Z', site: 'cape', pad: { name: 'SLC-4E' } }]), {});
+  assert.equal(json.launches.length, 0);
+  assert.match(json.errors[0].message, /SLC-4E is not at/);
 });

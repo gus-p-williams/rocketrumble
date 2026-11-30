@@ -65,10 +65,13 @@ Three kinds of list work:
    Rocket, saved as CSV or copied and pasted (tab-separated). Times are local, like
    `29 Nov, 8:47am MST`:
     - The **time zone abbreviation** sets the offset from UTC (PST = UTC−8, PDT = UTC−7,
-      MST = UTC−7, MDT = UTC−6, CST = UTC−6, CDT = UTC−5, EST = UTC−5, EDT = UTC−4; UTC and
-      GMT also work), so a time in Mountain time still works for a Florida launch.
-    - The dates have **no year**, so the page asks for it, starting with the current year.
-      Change it if your list is from another year.
+      MST = UTC−7, MDT = UTC−6, CST = UTC−6, CDT = UTC−5, EST = UTC−5, EDT = UTC−4; also
+      AKST, AKDT, HST, UTC and GMT), so a time in Mountain time still works for a Florida
+      launch. PT, MT, CT and ET without "S" or "D" follow the US daylight-time dates.
+    - The dates have **no year**, so the page asks for the year of the newest launch,
+      starting with the current year. A row that would fall after today goes in the year
+      before, so a list that runs across New Year works. Change the year if your list is
+      older.
     - Launch sites are names: Vandenberg SFB, Cape Canaveral Space Force Station or Kennedy
       Space Center. **Rows from other sites are skipped**, and the page lists them.
 

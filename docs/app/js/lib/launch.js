@@ -112,7 +112,26 @@ export const TIME_ZONES = {
   MST: -7, MDT: -6,
   CST: -6, CDT: -5,
   EST: -5, EDT: -4,
+  AKST: -9, AKDT: -8,
+  HST: -10,
 };
+
+/**
+ * Zone names without standard/daylight ("PT", "ET"): standard offset in hours; daylight time
+ * (one hour more) is decided from the date by the US rule (TIME_ZONES fixes it instead).
+ */
+export const GENERIC_ZONES = { PT: -8, MT: -7, CT: -6, ET: -5, AKT: -9 };
+
+/**
+ * Is a local wall time in US daylight saving time? Since 2007: from 2:00 on the second Sunday
+ * of March to 2:00 on the first Sunday of November.
+ * @param {number} y year @param {number} m month 0-11 @param {number} d day @param {number} h hour
+ */
+export function usDaylightTime(y, m, d, h) {
+  const nthSunday = (month, n) => 1 + ((7 - new Date(Date.UTC(y, month, 1)).getUTCDay()) % 7) + 7 * (n - 1);
+  const t = Date.UTC(y, m, d, h);
+  return t >= Date.UTC(y, 2, nthSunday(2, 2), 2) && t < Date.UTC(y, 10, nthSunday(10, 1), 2);
+}
 
 const MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
 
@@ -245,7 +264,16 @@ export function normalizeLaunch(obj, defaults = {}) {
   let lat = numOrNull(padIn.lat ?? padIn.latitude);
   let lon = numOrNull(padIn.lon ?? padIn.longitude);
   let padAssumed = obj.padAssumed === true || obj.padAssumed === 'true' || obj.padAssumed === 'yes';
+  if (padName && PADS[padName] && PADS[padName].site !== site) {
+    throw new Error(`pad ${padName} is not at ${SITES[site].name}`);
+  }
   if (padName && (lat === null || lon === null) && PADS[padName]) ({ lat, lon } = PADS[padName]);
+  if (lat !== null && lon !== null && !(lat === 0 && lon === 0)) {
+    // Coordinates must be at the site (within 60 km of its main pad).
+    const m = SITES[site].mainPad;
+    const km = Math.hypot((lat - m.lat) * 110.6, (lon - m.lon) * 111.3 * Math.cos((m.lat * Math.PI) / 180));
+    if (km > 60) throw new Error(`the pad's coordinates (${lat}, ${lon}) are ${Math.round(km)} km from ${SITES[site].name}`);
+  }
   if (lat === null || lon === null || (lat === 0 && lon === 0)) {
     const main = (found.location && SITES[site].mainPads?.[found.location]) || SITES[site].mainPad;
     padName = main.name;
@@ -480,7 +508,9 @@ const splitList = (s) => (s == null || String(s).trim() === '' ? [] : String(s).
  * @returns {{t0: string, precision: 'SEC'|'MIN', hasYear: boolean}}  throws Error if unreadable
  */
 export function parseLocalTime(text, year) {
-  const s = String(text ?? '').trim().replace(/\s+/g, ' ');
+  const s = String(text ?? '').trim().replace(/\s+/g, ' ')
+    .replace(/^(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?,?\s+/i, '') // "Sat 29 Nov, …"
+    .replace(/^(\d{1,2})-([A-Za-z]{3,9})\b-?/, '$1 $2 '); // "29-Nov, …" or "29-Nov-2026 …"
   if (!s) throw new Error('no date and time');
   // am/pm needs its "m", so the P of "PST" is not read as pm.
   const time = '(\\d{1,2})(?::(\\d{2}))?(?::(\\d{2}))?\\s*(?:([ap])\\.?\\s*m\\.?)?';
@@ -522,11 +552,15 @@ export function parseLocalTime(text, year) {
   } else if (hour > 23) throw new Error(`hour ${hour} is not 0 to 23 in "${s}"`);
   if ((minute ?? 0) > 59 || (second ?? 0) > 59) throw new Error(`cannot read the time in "${s}"`);
   if (!zoneAbbr) throw new Error(`no time zone in "${s}" (add one such as PST or EDT)`);
-  if (!(zoneAbbr in TIME_ZONES)) throw new Error(`unknown time zone "${zoneAbbr}" (use PST, PDT, MST, MDT, CST, CDT, EST, EDT or UTC)`);
+  if (!(zoneAbbr in TIME_ZONES) && !(zoneAbbr in GENERIC_ZONES)) {
+    throw new Error(`unknown time zone "${zoneAbbr}" (use PST, PDT, MST, MDT, CST, CDT, EST, EDT, PT, ET or UTC)`);
+  }
   if (new Date(Date.UTC(y, month, day)).getUTCDate() !== day || day < 1) {
     throw new Error(`no such date: ${day} ${Object.keys(MONTHS)[month] ?? month}`);
   }
-  const ms = Date.UTC(y, month, day, hour, minute ?? 0, second ?? 0) - TIME_ZONES[zoneAbbr] * 3600000;
+  const offset = zoneAbbr in TIME_ZONES ? TIME_ZONES[zoneAbbr]
+    : GENERIC_ZONES[zoneAbbr] + (usDaylightTime(y, month, day, hour) ? 1 : 0);
+  const ms = Date.UTC(y, month, day, hour, minute ?? 0, second ?? 0) - offset * 3600000;
   return { t0: toIsoUtc(ms), precision: second === null ? 'MIN' : 'SEC', hasYear };
 }
 
@@ -563,8 +597,9 @@ function fromOurCsv(get) {
  *  - 'json': an array of launches in the schema, or {launches: [...]};
  *  - 'spreadsheet': columns "Date & time", "Mission", "Provider", "Result", "Launch site",
  *    "Rocket" (comma or tab), times like "29 Nov, 8:47am MST" in local time, usually with no
- *    year: `year` is used, defaulting to the current year, and needsYear is set so the page
- *    can ask. Sites are names; rows from other sites are skipped.
+ *    year: `year` is used (rows that would fall after `now` go in the year before), defaulting
+ *    to the current year, and needsYear is set so the page can ask. Sites are names; rows
+ *    from other sites are skipped.
  * Each row is matched to a known launch (same id, or same site within toleranceSec): a
  * matched row gets its pad and landings when it lacks them, and matchedId. An unmatched row
  * without a pad gets the site's main pad (padAssumed). Every row gets source 'upload' and
@@ -579,6 +614,8 @@ export function parseUpload(text, opts = {}) {
   const { filename = '', known = [], toleranceSec = 120, now = new Date() } = opts;
   const yearGiven = opts.year !== undefined && opts.year !== null && String(opts.year).trim() !== '';
   const year = yearGiven ? Number(opts.year) : now.getUTCFullYear();
+  // The latest a launch can be: today (one day of slack for time zones), or the end of `year`.
+  const latestMs = Math.min(now.getTime() + 86400000, Date.UTC(year + 1, 0, 1) + 86400000);
   const result = { format: null, launches: [], errors: [], skipped: [], needsYear: false, year: null };
   const body = String(text ?? '').replace(/^﻿/, '');
   if (!body.trim()) {
@@ -636,7 +673,11 @@ export function parseUpload(text, opts = {}) {
         }
         let when;
         try {
-          when = parseLocalTime(get('datetime') ?? get('dateandtime'), year);
+          const text = get('datetime') ?? get('dateandtime');
+          when = parseLocalTime(text, year);
+          // No year in the text: the row goes in `year` (the year of the newest launch), or
+          // the year before if that would put it after today (a list across New Year).
+          if (!when.hasYear && Date.parse(when.t0) > latestMs) when = parseLocalTime(text, year - 1);
         } catch (e) {
           raw.push({ row: r.line, error: e.message });
           continue;

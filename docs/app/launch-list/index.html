@@ -109,8 +109,9 @@
         <button type="button" id="paste-read">Read the pasted list</button>
       </details>
       <div id="year-row" class="row-wrap year-row" hidden>
-        <label class="inline" for="upload-year">The times in this list have no year. Year:</label>
+        <label class="inline" for="upload-year">The times in this list have no year. Year of the newest launch:</label>
         <input type="number" id="upload-year" min="1957" max="2100" step="1">
+        <span class="hint">A row that would fall after today goes in the year before, so a list across New Year works.</span>
       </div>
       <div id="upload-summary" class="upload-summary" role="status" aria-live="polite"></div>
     </section>
