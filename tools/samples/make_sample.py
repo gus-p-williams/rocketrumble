@@ -492,7 +492,7 @@ def make_sample(spec, launches):
 
     # ABOUT.txt
     write_about(d, spec, L, launch, infos, missing, site)
-    size = sum(os.path.getsize(os.path.join(d, f)) for f in os.listdir(d))
+    size = sum(file_size(os.path.join(d, f)) for f in os.listdir(d))
     print(f"  {size / 1e6:.2f} MB")
     return {"slug": slug, "t0": t0, "site": site, "infos": infos, "invs": invs,
             "launch": launch}
@@ -579,6 +579,14 @@ def write_about(d, spec, L, launch, infos, missing, site):
 # ---------------------------------------------------------------- index and checks
 
 
+def file_size(path):
+    """Bytes as committed: text files counted with LF line ends, so a Windows checkout
+    (core.autocrlf, CRLF on disk) gives the same index.json."""
+    with open(path, "rb") as f:
+        data = f.read()
+    return len(data) if path.endswith(".mseed") else len(data.replace(b"\r\n", b"\n"))
+
+
 def write_index():
     entries = []
     for spec in SAMPLES:
@@ -591,7 +599,7 @@ def write_index():
             launch = json.load(f)
         entries.append({"slug": spec["slug"], "title": spec["title"], "site": launch["site"],
                         "t0": launch["t0"], "name": launch["name"], "blurb": spec["blurb"],
-                        "sizeBytes": sum(os.path.getsize(os.path.join(d, p)) for p in os.listdir(d))})
+                        "sizeBytes": sum(file_size(os.path.join(d, p)) for p in os.listdir(d))})
     path = os.path.join(OUT, "index.json")
     generated = _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     if os.path.exists(path):
