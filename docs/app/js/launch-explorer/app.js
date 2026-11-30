@@ -1,0 +1,788 @@
+// Launch Explorer: one rocket launch on the pressure sensors and seismometers around its
+// pad. Opened as
+//   ?sample=<slug>    an offline sample (docs/app/data/samples/<slug>/; always works)
+//   ?launch=<id>      a launch from the Launch List (data/launches/recent.json, or a sample's
+//                     launch record), with live data from the FDSN data centers
+//   #launch=<code>    a launch from a list uploaded in the Launch List. It is after the "#",
+//                     so it never leaves the browser (decision D8).
+// Without any of these the page offers the samples.
+//
+// Data go through a DataSource (js/data/datasource.js). Counts become pascals or m/s with a
+// single gain, then each record is band-passed (process.js). Arrival times come from
+// lib/arrivals.js. Views: record-section-view.js, detail-view.js (spectrogram), audio.js
+// (listen), coupling-view.js; the map is ui/map-view.js.
+import { FdsnSource, SampleSource } from '../data/datasource.js';
+import { MapView } from '../ui/map-view.js';
+import { esc, showCredits, showSourceBadge, csvRow, downloadCsv } from '../ui/page.js';
+import * as launchLib from '../lib/launch.js';
+import { allowedSpeedUps } from '../lib/audify.js';
+import {
+  stationsAt, STATIONS, BANDS, bandFor, EXPLORER, COUPLING_PAIRS, creditItems,
+} from '../config.js';
+import {
+  landLandings, geometry, boomTimes, phaseWindows, peakIn, rmsIn, distanceAxis, soundTime,
+} from '../lib/arrivals.js';
+import { physical, bandpass } from './process.js';
+import { RecordSectionView } from './record-section-view.js';
+import { DetailView } from './detail-view.js';
+import { CouplingView } from './coupling-view.js';
+import { TraceAudio } from './audio.js';
+import { fmtAmp, fmtSci } from './draw.js';
+
+const $ = (id) => document.getElementById(id);
+const MARGIN_SEC = 60; // fetched beyond the plot on each side, for the filters to settle
+const SITE_ZONE = { vandenberg: 'America/Los_Angeles', cape: 'America/New_York' };
+const SITE_NAME = { vandenberg: 'Vandenberg SFB, California', cape: 'Cape Canaveral and Kennedy Space Center, Florida' };
+// Pressure noise (RMS, 0.5-5 Hz, the 3 min before liftoff) below this: the sensor may not be
+// working. Working sensors in the samples read 3 to 150 mPa; N4.060A at Crew-12, dead in
+// Stage 0, reads 0.5 mPa.
+const QUIET_PA = 0.002;
+
+const S = {
+  launch: null,
+  site: null,
+  t0Ms: 0,
+  preSec: EXPLORER.preSec,
+  postSec: 1500,
+  source: null,
+  live: false,
+  sampleSlug: null,
+  samples: [], // index.json entries
+  sampleLaunches: null, // [{slug, launch}] once loaded
+  chans: new Map(), // key -> channel state (see addChannel)
+  selected: new Set(),
+  landings: [],
+  bandId: 'auto',
+  scaleMode: 'launch',
+  detailKey: null,
+  couplingIdx: 0,
+};
+
+const keyOf = (c) => `${c.net}.${c.sta}.${c.loc ?? ''}.${c.cha}`;
+const labelOf = (c) => `${c.net}.${c.sta} ${c.cha}`;
+
+let map = null;
+let rs = null;
+let detail = null;
+let coupling = null;
+const audio = new TraceAudio();
+
+// ------------------------------------------------------------------ start
+
+main().catch((err) => setStatus(`Something went wrong: ${err.message}`, true));
+
+async function main() {
+  const params = new URLSearchParams(location.search);
+  const hash = new URLSearchParams(location.hash.replace(/^#/, ''));
+  try {
+    S.samples = await SampleSource.list();
+  } catch {
+    S.samples = [];
+  }
+  fillSampleList();
+  const slug = params.get('sample');
+  const id = params.get('launch');
+  const code = hash.get('launch');
+  if (!slug && !id && !code) return; // the chooser stays
+  setStatus('Loading the launch…');
+  try {
+    if (slug) {
+      S.source = new SampleSource(slug);
+      S.launch = await S.source.getLaunch();
+      S.sampleSlug = slug;
+    } else if (id) {
+      S.launch = await findLaunch(id);
+      S.source = new FdsnSource();
+    } else {
+      S.launch = decodeHash(code);
+      S.source = new FdsnSource();
+    }
+  } catch (err) {
+    setStatus(err.message, true);
+    return;
+  }
+  S.live = !!S.source.live;
+  await start();
+}
+
+function decodeHash(code) {
+  const fn = launchLib.decodeLaunchHash;
+  if (typeof fn !== 'function') throw new Error('This page cannot read uploaded launches.');
+  const l = fn(code);
+  if (!l || !l.t0 || !l.pad) throw new Error('The launch in this address could not be read. Open it again from the Launch List.');
+  return l;
+}
+
+async function sampleLaunches() {
+  S.sampleLaunches ||= Promise.all(S.samples.map(async (s) => ({
+    slug: s.slug, launch: await new SampleSource(s.slug).getLaunch().catch(() => null),
+  })));
+  return S.sampleLaunches;
+}
+
+/** A launch by id: from the recent list, else from a sample's record. */
+async function findLaunch(id) {
+  try {
+    const res = await fetch('../data/launches/recent.json');
+    if (res.ok) {
+      const recent = await res.json();
+      const l = (recent.launches || []).find((x) => x.id === id);
+      if (l) return l;
+    }
+  } catch { /* fall through to the samples */ }
+  const s = (await sampleLaunches()).find((x) => x.launch?.id === id);
+  if (s) return s.launch;
+  throw new Error(`Launch ${id} is not in the list of recent launches. Choose one in the Launch List, or an offline sample below.`);
+}
+
+function fillSampleList() {
+  const ul = $('sample-list');
+  if (!S.samples.length) {
+    ul.innerHTML = '<li>The offline samples could not be loaded.</li>';
+    return;
+  }
+  ul.innerHTML = S.samples.map((s) => `<li><a href="?sample=${encodeURIComponent(s.slug)}"><strong>${esc(s.title)}</strong></a>
+    <span class="hint">${esc(new Date(s.t0).toISOString().slice(0, 10))}, ${s.site === 'cape' ? 'Cape Canaveral' : 'Vandenberg'}</span>
+    <br>${esc(s.blurb || '')}</li>`).join('');
+}
+
+async function start() {
+  const L = S.launch;
+  S.site = L.site;
+  S.t0Ms = Date.parse(L.t0);
+  S.postSec = EXPLORER.postSec[S.site] ?? 1500;
+  S.landings = landLandings(L, { assumedLandingSec: EXPLORER.assumedLandingSec });
+  $('chooser').hidden = true;
+  $('workspace').hidden = false;
+  showSummary();
+  await showSourceSwitch();
+
+  map = new MapView($('map'), { onStationClick: (staKey) => chooseStation(staKey) });
+  rs = new RecordSectionView({ pressure: $('rs-pressure'), seismic: $('rs-seismic') }, {
+    onSelect: (key) => setDetail(key),
+    onHover: (t) => { $('rs-readout').textContent = t || 'Point at a trace to read its time; click it to see its spectrogram below.'; },
+  });
+  detail = new DetailView($('detail-wave'), $('detail-spec'));
+  coupling = new CouplingView($('coupling-canvas'));
+  setupControls();
+
+  // Channels: what the sample holds, or the site's stations that were running at T0.
+  try {
+    if (S.live) await liveChannels(); else await sampleChannels();
+  } catch (err) {
+    setStatus(`Could not get the station list: ${err.message}`, true);
+    return;
+  }
+  drawMap();
+  fillStationTable();
+  const load = [...S.selected];
+  for (const k of couplingPartners()) if (!load.includes(k)) load.push(k);
+  await loadWaveforms(S.live ? load : [...S.chans.keys()]);
+  render();
+  let lastWidth = $('workspace').clientWidth;
+  new ResizeObserver(debounce(() => {
+    const w = $('workspace').clientWidth;
+    if (w === lastWidth) return; // heights change when traces are added; only widths matter
+    lastWidth = w;
+    map?.invalidate();
+    render();
+  }, 150)).observe($('workspace'));
+  matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => render());
+}
+
+// ------------------------------------------------------------------ channels
+
+function candidateFor(c) {
+  return (STATIONS[S.site] || []).find((x) => x.net === c.net && x.sta === c.sta && x.cha === c.cha) || null;
+}
+
+function addChannel(meta, status, reason = '') {
+  const key = keyOf(meta);
+  const cand = candidateFor(meta);
+  const lat = Number.isFinite(meta.lat) ? meta.lat : cand?.lat;
+  const lon = Number.isFinite(meta.lon) ? meta.lon : cand?.lon;
+  const kind = meta.kind || cand?.kind || (meta.cha?.[1] === 'D' ? 'pressure' : 'seismic');
+  const ch = { key, meta: { ...meta, lat, lon }, kind, cand, status, reason, raw: null, phys: null,
+    cache: new Map(), gap: 0, quiet: false, note: meta.note || cand?.note || '' };
+  ch.geom = Number.isFinite(lat) ? geometry(S.launch, { lat, lon }, S.landings) : null;
+  S.chans.set(key, ch);
+  return ch;
+}
+
+async function sampleChannels() {
+  const { channels, missing } = await S.source.getChannels();
+  for (const c of channels) {
+    const ch = addChannel(c, 'available');
+    if (!ch.cand || ch.cand.def) S.selected.add(ch.key); // e.g. IU.DWPF's borehole BHZ starts hidden
+  }
+  for (const m of missing || []) addChannel(m, 'missing', m.reason || 'no data');
+}
+
+async function liveChannels() {
+  setStatus('Asking the data centers which stations were running at liftoff…');
+  const cands = stationsAt(S.site, S.t0Ms);
+  const reqs = cands.map(({ net, sta, loc, cha }) => ({ net, sta, loc, cha }));
+  const { channels, missing } = await S.source.getChannels(reqs, S.t0Ms);
+  const got = new Set();
+  for (const c of channels) {
+    const cand = cands.find((x) => x.net === c.net && x.sta === c.sta && x.cha === c.cha);
+    if (!cand || got.has(`${c.net}.${c.sta}.${c.cha}`)) continue;
+    got.add(`${c.net}.${c.sta}.${c.cha}`);
+    const ch = addChannel(c, 'available');
+    if (cand.def) S.selected.add(ch.key);
+  }
+  for (const m of missing || []) {
+    if (got.has(`${m.net}.${m.sta}.${m.cha}`)) continue;
+    const cand = cands.find((x) => x.net === m.net && x.sta === m.sta && x.cha === m.cha);
+    got.add(`${m.net}.${m.sta}.${m.cha}`);
+    addChannel({ ...cand, ...m }, 'missing', m.reason || 'no station metadata for this time');
+  }
+  for (const c of cands) {
+    if (got.has(`${c.net}.${c.sta}.${c.cha}`)) continue;
+    addChannel(c, 'missing', 'not listed by its data center for this time');
+  }
+}
+
+/** Keys of the seismometers that pair with a shown pressure sensor (coupling panel). */
+function couplingPartners() {
+  const out = [];
+  for (const p of COUPLING_PAIRS.filter((x) => x.site === S.site)) {
+    const pr = findChan(p.station, p.pressure);
+    const se = findChan(p.station, p.seismic);
+    if (pr && se && S.selected.has(pr.key)) out.push(se.key);
+  }
+  return out;
+}
+
+function findChan(station, cha) {
+  for (const ch of S.chans.values()) {
+    if (`${ch.meta.net}.${ch.meta.sta}` === station && ch.meta.cha === cha) return ch;
+  }
+  return null;
+}
+
+async function loadWaveforms(keys) {
+  const need = keys.map((k) => S.chans.get(k)).filter((ch) => ch && ch.status === 'available');
+  if (!need.length) return;
+  for (const ch of need) ch.status = 'loading';
+  fillStationTable();
+  setStatus(S.live
+    ? `Loading ${need.length} record${need.length > 1 ? 's' : ''} from the data centers (this can take a minute)…`
+    : 'Loading the offline sample…');
+  const fromMs = S.t0Ms - (S.preSec + MARGIN_SEC) * 1000;
+  const toMs = S.t0Ms + (S.postSec + MARGIN_SEC) * 1000;
+  let result;
+  try {
+    result = await S.source.getWaveforms(need.map((ch) => ({ net: ch.meta.net, sta: ch.meta.sta, loc: ch.meta.loc ?? '', cha: ch.meta.cha })), fromMs, toMs);
+  } catch (err) {
+    for (const ch of need) { ch.status = 'missing'; ch.reason = err.message; }
+    setStatus(`The records could not be loaded: ${err.message}`, true);
+    fillStationTable();
+    return;
+  }
+  const traces = Array.isArray(result) ? result : result.traces || [];
+  const missing = Array.isArray(result) ? [] : result.missing || [];
+  for (const tr of traces) {
+    const ch = need.find((c) => keyOf(c.meta) === keyOf(tr))
+      || need.find((c) => c.meta.net === tr.net && c.meta.sta === tr.sta && c.meta.cha === tr.cha);
+    if (!ch || ch.raw) continue;
+    acceptTrace(ch, tr);
+  }
+  for (const m of missing) {
+    const ch = need.find((c) => c.meta.net === m.net && c.meta.sta === m.sta && c.meta.cha === m.cha);
+    if (ch && !ch.raw) { ch.status = 'missing'; ch.reason = m.reason || 'no data'; }
+  }
+  for (const ch of need) {
+    if (ch.status === 'loading') { ch.status = 'missing'; ch.reason = 'no data returned for this time'; }
+  }
+  const bad = need.filter((ch) => ch.status === 'missing').length;
+  setStatus(bad ? `${need.length - bad} of ${need.length} records loaded; the others are listed with the stations.` : '');
+  fillStationTable();
+  drawMap();
+}
+
+function acceptTrace(ch, tr) {
+  const [a, b] = windowIndexes(tr);
+  let nan = 0;
+  for (let i = a; i < b; i++) if (Number.isNaN(tr.data[i])) nan++;
+  const n = Math.max(1, b - a);
+  if (nan >= n) { ch.status = 'missing'; ch.reason = 'no data inside the window'; return; }
+  const phys = physical(tr, ch.meta);
+  if (!phys) { ch.status = 'missing'; ch.reason = `its units (${ch.meta.units || 'unknown'}) are not pressure or velocity`; return; }
+  ch.raw = tr;
+  ch.phys = { ...tr, data: phys.data, unit: phys.unit, approx: phys.approx };
+  ch.gap = nan / n;
+  ch.status = 'shown';
+  if (ch.kind === 'pressure') {
+    const q = bandpass(ch.phys.data, tr.sampleRate, { lo: 0.5, hi: 5 });
+    const noise = rmsIn({ ...tr, data: q }, S.t0Ms, -180, 0);
+    ch.quiet = Number.isFinite(noise) && noise < QUIET_PA;
+  }
+}
+
+function windowIndexes(tr) {
+  const at = (ms) => Math.round(((ms - tr.startMs) / 1000) * tr.sampleRate);
+  const a = Math.max(0, at(S.t0Ms - S.preSec * 1000));
+  const b = Math.min(tr.data.length, at(S.t0Ms + S.postSec * 1000));
+  return [a, b];
+}
+
+/** The band used for a channel kind (the 'auto' choice depends on site and kind). */
+function bandOf(kind) {
+  return bandFor(S.bandId, S.site, kind);
+}
+
+function processed(ch, band) {
+  if (!ch.cache.has(band.id)) {
+    ch.cache.set(band.id, { ...ch.phys, data: bandpass(ch.phys.data, ch.phys.sampleRate, band) });
+  }
+  return ch.cache.get(band.id);
+}
+
+// ------------------------------------------------------------------ summary
+
+function fmtUtc(ms) {
+  const d = new Date(ms);
+  const iso = d.toISOString();
+  const frac = d.getUTCMilliseconds() ? iso.slice(19, 21) : '';
+  return `${iso.slice(0, 10)} ${iso.slice(11, 19)}${frac} UTC`;
+}
+
+function fmtLocal(ms) {
+  try {
+    // (dateStyle and timeZoneName cannot be combined, so the fields are listed.)
+    return new Intl.DateTimeFormat('en-US', { timeZone: SITE_ZONE[S.site], year: 'numeric', month: 'short',
+      day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }).format(new Date(ms));
+  } catch {
+    return '';
+  }
+}
+
+function fmtOffset(sec) {
+  const m = Math.floor(Math.abs(sec) / 60);
+  const s = Math.round(Math.abs(sec) - 60 * m);
+  return `${m} min ${s} s`;
+}
+
+function showSummary() {
+  const L = S.launch;
+  $('launch-title').textContent = L.name;
+  document.title = `${L.title || L.name}: Launch Explorer`;
+  const rows = [];
+  let prec = '';
+  if (L.t0Note) prec = ' <span class="le-flag">refined: see the note below</span>';
+  else if (L.t0Precision && L.t0Precision !== 'SEC') {
+    prec = ` <span class="le-flag">known only to the ${esc(precisionWord(L.t0Precision))}: arrival times may be off</span>`;
+  }
+  rows.push(['Liftoff (T0)', `${esc(fmtUtc(S.t0Ms))} <span class="hint">(${esc(fmtLocal(S.t0Ms))} at the site)</span>${prec}`]);
+  const padNote = L.padAssumed ? ' <span class="le-flag">assumed: the uploaded row gave only the site</span>' : '';
+  const padName = L.pad.code && L.pad.code !== L.pad.name ? `${L.pad.code} (${L.pad.name})` : L.pad.name;
+  rows.push(['Pad', `${esc(padName)}, ${esc(SITE_NAME[S.site] || S.site)} <span class="hint">(${L.pad.lat.toFixed(3)}°, ${L.pad.lon.toFixed(3)}°)</span>${padNote}`]);
+  rows.push(['Rocket', esc([L.vehicle, L.provider].filter(Boolean).join(', ') || 'not given')]);
+  rows.push(['Booster landing', landingText(L)]);
+  const src = { ll2: 'Launch Library 2', gcat: 'GCAT', upload: 'your uploaded list', sample: 'an offline sample' }[L.source] || L.source || '';
+  rows.push(['Launch data from', esc(src) + (S.sampleSlug ? ' <span class="hint">(offline sample)</span>' : '')]);
+  const dl = $('launch-summary');
+  dl.innerHTML = rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('');
+  dl.hidden = false;
+  const notes = [L.t0Note, L.landingNote, L.blurb].filter(Boolean);
+  if (notes.length) {
+    $('launch-notes').textContent = notes.join(' ');
+    $('launch-notes').hidden = false;
+  }
+}
+
+function precisionWord(p) {
+  return { MIN: 'minute', HR: 'hour', HOUR: 'hour', DAY: 'day', M: 'month', MONTH: 'month' }[String(p).toUpperCase()] || String(p).toLowerCase();
+}
+
+function landingText(L) {
+  const all = L.landings || [];
+  if (!all.length) return 'none listed';
+  return all.map((l) => {
+    const type = { RTLS: 'on land', ASDS: 'on a droneship at sea', EXP: 'expended (not recovered)', OCEAN: 'in the ocean' }[l.type] || esc(l.type || '');
+    const land = S.landings.find((x) => x.zone === l.zone);
+    let when = '';
+    if (land) {
+      when = land.assumed
+        ? ` <span class="le-flag">time unknown: assumed ${fmtOffset(land.tSec)} after liftoff</span>`
+        : `, ${fmtOffset(land.tSec)} after liftoff`;
+    }
+    return `${l.zone ? `${esc(l.zone)} ` : ''}${type}${when}`;
+  }).join('; ');
+}
+
+async function showSourceSwitch() {
+  showSourceBadge($('source-badge'), S.source);
+  $('source-badge').hidden = false;
+  const a = $('source-switch');
+  if (S.sampleSlug && S.launch.id) {
+    a.href = `?launch=${encodeURIComponent(S.launch.id)}`;
+    a.textContent = 'Try live data';
+    a.hidden = false;
+    return;
+  }
+  const same = (await sampleLaunches()).find((x) => x.launch && (x.launch.id === S.launch.id
+    || Math.abs(Date.parse(x.launch.t0) - S.t0Ms) < 120000));
+  if (same) {
+    a.href = `?sample=${encodeURIComponent(same.slug)}`;
+    a.textContent = 'Use the offline sample';
+    a.hidden = false;
+  }
+}
+
+// ------------------------------------------------------------------ station table and map
+
+function statusText(ch) {
+  switch (ch.status) {
+    case 'missing': return `<span class="le-bad">not available: ${esc(ch.reason)}</span>`;
+    case 'loading': return 'loading…';
+    case 'available': return S.selected.has(ch.key) ? 'waiting' : 'not loaded';
+    default: {
+      const bits = [S.selected.has(ch.key) ? 'shown' : 'hidden'];
+      if (ch.gap > 0.005) bits.push(`<span class="le-warn">gaps: ${(100 * ch.gap).toFixed(0)}% missing</span>`);
+      if (ch.quiet) bits.push('<span class="le-warn">very quiet before liftoff: the sensor may not be working</span>');
+      if (ch.phys?.approx) bits.push('<span class="le-warn">units approximate</span>');
+      return bits.join('; ');
+    }
+  }
+}
+
+/** Channels nearest first; those without data after the rest. */
+function sortedChans() {
+  const rank = (ch) => (ch.status === 'missing' ? 1 : 0);
+  return [...S.chans.values()].sort((a, b) => rank(a) - rank(b)
+    || (a.geom?.dPad ?? 1e9) - (b.geom?.dPad ?? 1e9) || a.key.localeCompare(b.key));
+}
+
+function fillStationTable() {
+  const tbody = $('station-table').querySelector('tbody');
+  tbody.innerHTML = sortedChans().map((ch) => {
+    const m = ch.meta;
+    const dis = ch.status === 'missing' ? ' disabled' : '';
+    const on = S.selected.has(ch.key) && ch.status !== 'missing' ? ' checked' : '';
+    const sym = ch.kind === 'pressure' ? '<span class="le-key le-key-p" aria-hidden="true">●</span>' : '<span class="le-key le-key-s" aria-hidden="true">▲</span>';
+    const sensor = [ch.kind, m.sensor].filter(Boolean).join(': ');
+    return `<tr class="${ch.status === 'missing' ? 'le-missing' : ''}">
+      <td><input type="checkbox" data-key="${esc(ch.key)}" aria-label="Show ${esc(labelOf(m))}"${on}${dis}></td>
+      <td>${sym} <strong>${esc(labelOf(m))}</strong>${m.loc ? ` <span class="hint">loc ${esc(m.loc)}</span>` : ''}${ch.note ? `<br><span class="hint">${esc(ch.note)}</span>` : ''}</td>
+      <td class="le-sensor">${esc(sensor)}</td>
+      <td class="num">${ch.geom ? ch.geom.dPad.toFixed(0) : '–'}</td>
+      <td>${statusText(ch)}</td></tr>`;
+  }).join('');
+  const miss = sortedChans().filter((ch) => ch.status === 'missing');
+  const note = $('missing-note');
+  note.hidden = !miss.length;
+  note.textContent = miss.length
+    ? `Not available for this launch: ${miss.map((ch) => labelOf(ch.meta)).join(', ')}. Stations go quiet for many reasons (power, a full disk, maintenance); the data centers simply have no record for these times.`
+    : '';
+}
+
+function drawMap() {
+  if (!map) return;
+  const L = S.launch;
+  map.showPad({ name: L.pad.code || L.pad.name, lat: L.pad.lat, lon: L.pad.lon });
+  map.showLandingZones(S.landings.map((l) => ({ zone: l.zone, lat: l.lat, lon: l.lon,
+    label: `${l.zone}: booster landing${l.assumed ? ' (time assumed)' : ''}` })));
+  const bySta = new Map();
+  for (const ch of S.chans.values()) {
+    if (!ch.geom) continue;
+    const k = `${ch.meta.net}.${ch.meta.sta}`;
+    const s = bySta.get(k) || { key: k, label: k, lat: ch.meta.lat, lon: ch.meta.lon, kinds: new Set(), states: [] };
+    s.kinds.add(ch.kind);
+    s.states.push(ch.status === 'missing' ? 'missing' : S.selected.has(ch.key) ? 'shown' : 'hidden');
+    bySta.set(k, s);
+  }
+  const list = [...bySta.values()].map((s) => ({
+    key: s.key, label: s.label, lat: s.lat, lon: s.lon,
+    kind: s.kinds.size > 1 ? 'both' : [...s.kinds][0],
+    state: s.states.includes('shown') ? 'shown' : s.states.every((x) => x === 'missing') ? 'missing' : 'hidden',
+  }));
+  map.showStations(list);
+  if (!map._fitted) {
+    map.fitTo([{ lat: L.pad.lat, lon: L.pad.lon }, ...list.filter((s) => s.state !== 'missing')]);
+    map._fitted = true;
+  }
+}
+
+function chooseStation(staKey) {
+  const chans = sortedChans().filter((ch) => `${ch.meta.net}.${ch.meta.sta}` === staKey && ch.status === 'shown');
+  const pick = chans.find((ch) => ch.kind === 'pressure') || chans[0];
+  if (pick) {
+    setDetail(pick.key);
+    $('detail-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+// ------------------------------------------------------------------ controls
+
+function setupControls() {
+  $('band').innerHTML = BANDS.map((b) => `<option value="${esc(b.id)}">${esc(b.label)}</option>`).join('');
+  $('band').value = S.bandId;
+  $('band').addEventListener('change', () => { S.bandId = $('band').value; render(); });
+  $('scale').addEventListener('change', () => { S.scaleMode = $('scale').value; render(); });
+  $('station-table').addEventListener('change', async (e) => {
+    const key = e.target?.dataset?.key;
+    if (!key) return;
+    if (e.target.checked) S.selected.add(key); else S.selected.delete(key);
+    const ch = S.chans.get(key);
+    if (e.target.checked && ch?.status === 'available') await loadWaveforms([key, ...couplingPartners()]);
+    fillStationTable();
+    drawMap();
+    render();
+  });
+  $('detail-select').addEventListener('change', () => setDetail($('detail-select').value));
+  $('speedup').addEventListener('change', () => { audio.stop(); audioNote(); });
+  $('play').addEventListener('click', togglePlay);
+  $('coupling-select').addEventListener('change', () => { S.couplingIdx = Number($('coupling-select').value); renderCoupling(); });
+  $('download-table').addEventListener('click', downloadTable);
+}
+
+// ------------------------------------------------------------------ rendering
+
+function render() {
+  if (!S.launch || !rs) return;
+  renderSection();
+  renderDetailOptions();
+  renderDetail();
+  renderCoupling();
+  renderCredits();
+}
+
+function shownChans() {
+  return sortedChans().filter((ch) => ch.status === 'shown' && S.selected.has(ch.key) && ch.geom);
+}
+
+function rowFor(ch) {
+  const band = bandOf(ch.kind);
+  const tr = processed(ch, band);
+  const { dPad, dLz } = ch.geom;
+  const win = phaseWindows(dPad, S.landings, dLz);
+  const launchPeak = peakIn(tr, S.t0Ms, win.launch[0], win.launch[1]).peak;
+  const maxPeak = peakIn(tr, S.t0Ms, -S.preSec, S.postSec).peak;
+  const scale = S.scaleMode === 'launch' && launchPeak > 0 ? launchPeak : maxPeak;
+  const unit = ch.phys.unit;
+  const scaleNote = S.scaleMode === 'launch'
+    ? `launch ${fmtAmp(launchPeak, unit)} · max ${fmtAmp(maxPeak, unit)}`
+    : `max ${fmtAmp(maxPeak, unit)}`;
+  return { key: ch.key, label: labelOf(ch.meta), kind: ch.kind, dPad, trace: tr, unit, scale, scaleNote,
+    booms: boomTimes(S.landings, dLz, EXPLORER), band, launchPeak, maxPeak, win };
+}
+
+function renderSection() {
+  const rows = shownChans().map(rowFor);
+  const axis = distanceAxis(rows.map((r) => r.dPad));
+  rs.selected = S.detailKey;
+  rs.setData({ preSec: S.preSec, postSec: S.postSec, t0Ms: S.t0Ms, axis, speeds: EXPLORER.speeds,
+    landings: S.landings, clip: S.scaleMode === 'launch' ? EXPLORER.clip : 1, rows });
+  const n = { pressure: rows.filter((r) => r.kind === 'pressure').length, seismic: rows.filter((r) => r.kind === 'seismic').length };
+  for (const kind of ['pressure', 'seismic']) {
+    const cv = $(`rs-${kind}`);
+    const h = Math.max(240, Math.min(560, 110 + 44 * Math.max(n.pressure, n.seismic)));
+    cv.style.height = `${h}px`;
+  }
+  rs.draw();
+  const bands = [...new Set(rows.map((r) => `${r.kind} ${r.band.lo}–${r.band.hi} Hz`))];
+  let boom;
+  if (!S.landings.length) {
+    boom = 'No booster landed on land, so no sonic boom is expected near the pad.';
+  } else {
+    const assumed = S.landings.some((l) => l.assumed);
+    boom = `Red ticks: the predicted booster boom (landing − 40 s + distance to ${S.landings.map((l) => l.zone).join(' and ')} ÷ 0.34 km/s)${assumed ? `, with the landing time <strong>assumed</strong> at T0 + 7.5 min (dashed)` : ''}; red dotted lines: landing time.`;
+  }
+  $('rs-legend').innerHTML = `Gray lines: sound leaving the pad at liftoff at 0.34 (solid), 0.31 (dashed) and 0.28 km/s (dotted). ${boom}
+    Band: ${esc(bands.join('; ') || 'none')}. ${S.scaleMode === 'launch' ? `Each trace is scaled to its largest swing in its launch window; louder parts (often the boom) are clipped at ${EXPLORER.clip}×.` : 'Each trace is scaled to its largest swing in the whole window.'}`;
+}
+
+function renderDetailOptions() {
+  const sel = $('detail-select');
+  const opts = sortedChans().filter((ch) => ch.status === 'shown' && ch.geom);
+  if (!opts.length) { sel.innerHTML = ''; return; }
+  if (!S.detailKey || !opts.find((ch) => ch.key === S.detailKey)) {
+    S.detailKey = (opts.find((ch) => ch.kind === 'pressure' && S.selected.has(ch.key)) || opts.find((ch) => S.selected.has(ch.key)) || opts[0]).key;
+  }
+  sel.innerHTML = opts.map((ch) => `<option value="${esc(ch.key)}">${esc(labelOf(ch.meta))} (${ch.kind}, ${ch.geom.dPad.toFixed(0)} km)</option>`).join('');
+  sel.value = S.detailKey;
+}
+
+function setDetail(key) {
+  if (!S.chans.get(key)?.phys) return;
+  audio.stop();
+  S.detailKey = key;
+  $('detail-select').value = key;
+  rs.select(key);
+  renderDetail();
+}
+
+function renderDetail() {
+  const ch = S.chans.get(S.detailKey);
+  if (!ch?.phys) { $('detail-card').hidden = true; return; }
+  $('detail-card').hidden = false;
+  const band = bandOf(ch.kind);
+  const { dPad, dLz } = ch.geom;
+  detail.setData({
+    t0Ms: S.t0Ms, preSec: S.preSec, postSec: S.postSec,
+    label: `${labelOf(ch.meta)}, ${dPad.toFixed(0)} km from the pad`,
+    unit: ch.phys.unit, bandLabel: `${band.lo}–${band.hi} Hz`,
+    filtered: processed(ch, band), raw: ch.phys,
+    soundSec: EXPLORER.speeds.map((v) => soundTime(dPad, v)),
+    booms: boomTimes(S.landings, dLz, EXPLORER),
+  });
+  fillSpeedups(ch.phys.sampleRate);
+  audioNote();
+}
+
+function fillSpeedups(sr) {
+  const { min, max } = allowedSpeedUps(sr);
+  const choices = [50, 100, 200, 400, 800, 1600].filter((k) => k >= min && k <= max);
+  const sel = $('speedup');
+  const old = Number(sel.value) || 200;
+  sel.innerHTML = choices.map((k) => `<option value="${k}">${k}×</option>`).join('');
+  sel.value = String(choices.includes(old) ? old : choices.includes(200) ? 200 : choices[0]);
+}
+
+function audioNote() {
+  const ch = S.chans.get(S.detailKey);
+  if (!ch?.phys) return;
+  const k = Number($('speedup').value);
+  const band = bandOf(ch.kind);
+  const secs = (S.preSec + S.postSec) / k;
+  $('audio-note').textContent = `Played ${k} times faster: a ${band.lo}–${band.hi} Hz wiggle becomes a ${band.lo * k}–${band.hi * k} Hz sound, and the ${Math.round((S.preSec + S.postSec) / 60)} minutes take ${secs.toFixed(1)} s. The loudest moment is set to full volume, so turn your speakers down first.`;
+}
+
+function togglePlay() {
+  if (audio.isPlaying) { audio.stop(); return; }
+  const ch = S.chans.get(S.detailKey);
+  if (!ch?.phys) return;
+  const tr = processed(ch, bandOf(ch.kind));
+  const k = Number($('speedup').value);
+  try {
+    audio.play(tr.data, tr.sampleRate, k, {
+      dataStartSec: (tr.startMs - S.t0Ms) / 1000,
+      fromSec: -S.preSec,
+      toSec: S.postSec,
+      onTime: (sec) => { detail.setCursor(sec); rs.setCursor(sec); },
+      onEnd: () => {
+        $('play').textContent = '▶ Listen';
+        detail.setCursor(null);
+        rs.setCursor(null);
+      },
+    });
+    $('play').textContent = '■ Stop';
+  } catch (err) {
+    $('audio-note').textContent = err.message;
+  }
+}
+
+function couplingOptions() {
+  return COUPLING_PAIRS.filter((p) => p.site === S.site).map((p) => {
+    const pr = findChan(p.station, p.pressure);
+    const se = findChan(p.station, p.seismic);
+    const ok = pr?.status === 'shown' && se?.status === 'shown';
+    let why = '';
+    if (!ok) {
+      const gone = [pr, se].filter((c) => !c || c.status === 'missing');
+      why = gone.length ? 'no data' : 'not loaded: tick it in the station list';
+    }
+    return { ...p, pr, se, ok, why };
+  });
+}
+
+function renderCoupling() {
+  const opts = couplingOptions();
+  const sel = $('coupling-select');
+  if (!opts.length) {
+    $('coupling-card').hidden = true;
+    return;
+  }
+  $('coupling-card').hidden = false;
+  if (!opts[S.couplingIdx]?.ok) {
+    const first = opts.findIndex((o) => o.ok);
+    if (first >= 0) S.couplingIdx = first;
+  }
+  sel.innerHTML = opts.map((o, i) => `<option value="${i}">${esc(o.station)} (${esc(o.pressure)} + ${esc(o.seismic)})${o.ok ? '' : `: ${esc(o.why)}`}</option>`).join('');
+  sel.value = String(S.couplingIdx);
+  const o = opts[S.couplingIdx];
+  const tbody = $('coupling-table').querySelector('tbody');
+  if (!o?.ok) {
+    coupling.clear();
+    $('coupling-canvas').hidden = true;
+    $('coupling-empty').hidden = false;
+    $('coupling-empty').textContent = `${o?.station || 'This site'}: ${o?.why || 'no pair available'}.`;
+    tbody.innerHTML = '';
+    return;
+  }
+  $('coupling-canvas').hidden = false;
+  $('coupling-empty').hidden = true;
+  // One band for both sensors, so the ratio compares like with like.
+  const band = bandOf('pressure');
+  const p = processed(o.pr, band);
+  const s = processed(o.se, band);
+  const { dPad, dLz } = o.pr.geom;
+  const win = phaseWindows(dPad, S.landings, dLz);
+  const windows = [{ name: 'Launch', from: win.launch[0], to: win.launch[1] },
+    ...win.booms.map((b) => ({ name: `Boom (${b.zone})`, from: b.from, to: b.to }))];
+  coupling.setData({ t0Ms: S.t0Ms, preSec: S.preSec, postSec: S.postSec, windows,
+    pressure: { label: `${labelOf(o.pr.meta)}: pressure, ${band.lo}–${band.hi} Hz`, unit: 'Pa', trace: p },
+    seismic: { label: `${labelOf(o.se.meta)}: ground velocity, ${band.lo}–${band.hi} Hz`, unit: o.se.phys.unit, trace: s } });
+  tbody.innerHTML = windows.map((w) => {
+    const pp = peakIn(p, S.t0Ms, w.from, w.to);
+    const sp = peakIn(s, S.t0Ms, w.from, w.to);
+    const ratio = pp.peak > 0 ? sp.peak / pp.peak : NaN;
+    const range = `${(w.from / 60).toFixed(1)} to ${(w.to / 60).toFixed(1)} min`;
+    return `<tr><td>${esc(w.name)} <span class="hint">${esc(range)}</span></td>
+      <td class="num">${esc(fmtAmp(pp.peak, 'Pa'))}</td>
+      <td class="num">${esc(fmtAmp(sp.peak, 'm/s'))}</td>
+      <td class="num">${esc(fmtSci(ratio))}${Number.isFinite(ratio) ? ` <span class="hint">(${Number((ratio * 1e6).toPrecision(2))} µm/s per Pa)</span>` : ''}</td></tr>`;
+  }).join('');
+}
+
+function renderCredits() {
+  const nets = new Set();
+  for (const ch of S.chans.values()) if (ch.status === 'shown') nets.add(ch.meta.net);
+  const launchCredits = S.launch.credits || (S.launch.source === 'gcat' ? ['gcat', 'll2'] : S.launch.source === 'upload' ? [] : ['ll2']);
+  const items = creditItems([...nets], launchCredits);
+  if (S.launch.source === 'upload') items.splice(items.length - 1, 0, { text: 'Launch time and site: from your uploaded list (it stays in this browser).' });
+  showCredits($('credits'), items);
+}
+
+// ------------------------------------------------------------------ CSV
+
+function downloadTable() {
+  const zones = S.landings.map((l) => l.zone);
+  const head = ['station', 'channel', 'location', 'kind', 'km_to_pad', ...zones.map((z) => `km_to_${z}`),
+    'sound_0.34_s', ...zones.map((z) => `boom_${z}_s`), 'band_hz', 'launch_window_peak', 'max_peak', 'unit', 'status'];
+  const lines = [csvRow(head)];
+  for (const ch of sortedChans()) {
+    if (!ch.geom) continue;
+    const { dPad, dLz } = ch.geom;
+    const booms = boomTimes(S.landings, dLz, EXPLORER);
+    let peaks = ['', '', '', ''];
+    if (ch.status === 'shown') {
+      const r = rowFor(ch);
+      peaks = [`${r.band.lo}-${r.band.hi}`, r.launchPeak.toPrecision(3), r.maxPeak.toPrecision(3), r.unit];
+    }
+    lines.push(csvRow([`${ch.meta.net}.${ch.meta.sta}`, ch.meta.cha, ch.meta.loc ?? '', ch.kind, dPad.toFixed(1),
+      ...zones.map((z) => dLz[z].toFixed(1)), soundTime(dPad, 0.34).toFixed(0),
+      ...booms.map((b) => b.tSec.toFixed(0)), ...peaks,
+      ch.status === 'missing' ? `not available: ${ch.reason}` : ch.status]));
+  }
+  const day = new Date(S.t0Ms).toISOString().slice(0, 10);
+  const name = (S.launch.title || S.launch.name).replace(/[^\w-]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
+  downloadCsv(`${day}-${name}-stations.csv`, lines);
+}
+
+// ------------------------------------------------------------------ helpers
+
+function setStatus(text, isError = false) {
+  const el = $('status');
+  el.textContent = text;
+  el.classList.toggle('error', !!isError);
+  el.hidden = !text;
+}
+
+function debounce(fn, ms) {
+  let t = 0;
+  return () => { clearTimeout(t); t = setTimeout(fn, ms); };
+}
+
