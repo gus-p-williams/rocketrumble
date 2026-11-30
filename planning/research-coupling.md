@@ -257,6 +257,8 @@ acoustics group to talk it over.
   separation as a covariate (item 6); set beside wetness (item 5).
 - **Done when:** coupling is measured at every pair where the boom clears the noise (SNR10
   at least 3, as in Stage 0), with its scatter, and the group has seen the results.
+- **Go/no-go:** if coupling is usable at even a few sites, extend the study to the whole
+  season and, if the group wishes, write it up together. If not, stop there.
 - **Kept private:** tables that contain the group's values stay outside the repo (D12)
   until the group agrees otherwise.
 
