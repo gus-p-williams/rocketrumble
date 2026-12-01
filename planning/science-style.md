@@ -47,6 +47,9 @@ Intro paragraph (what this page answers and why it matters for our records).
   numbered source list. Our planning reports are sources too: link them on GitHub,
   `https://github.com/gus-p-williams/rocketrumble/blob/main/planning/stage0-report.md`,
   with the section.
+- Never start a line with a citation followed by a colon (`[4]: …`): Markdown reads it as
+  a link definition and drops the line. Raw `<a href>` in captions: use Markdown links
+  instead (the captions are `markdown="span"`).
 - Cross-links between science pages: relative, `[Sonic booms](sonic-booms.md#the-n-wave)`.
   Anchors must exist (`mkdocs build --strict` checks them).
 - App deep links (offline samples only, so no data center is called):
@@ -129,7 +132,7 @@ $$
 ```markdown
 <figure markdown="span">
   ![Alt text: what the figure shows, for someone who cannot see it.](img/name.png){ width="700" }
-  <figcaption>Caption: what to see first, then the details. Data: networks (with DOI) and sources.</figcaption>
+  <figcaption markdown="span">Caption: what to see first, then the details. Data: networks (with DOI) and sources.</figcaption>
 </figure>
 ```
 
