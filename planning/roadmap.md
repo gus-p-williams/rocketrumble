@@ -53,11 +53,13 @@ Session D2-stage1-apps, worktree `G:\GIT_Repo\2026_11_RocketRumble-stage1`, bran
 - [x] Guides for both apps (for new research students); Stations and data credits; developer
       pages.
 - [x] Tests (`npm test`), strict MkDocs build, site check at desktop widths (D14).
-- [ ] Follow-ups (`planning/stage1-notes.md`): the coupling panel says "below the seismic
-      noise" instead of a ratio when the seismic peak does not beat the noise
-      (`stage0-report.md` section 8); boom markers mark the earliest arrival, the loudest
-      second comes 9–33 s later; live channels get no low-frequency warning for 2 Hz
-      geophones (no poles and zeros in the browser).
+- [x] Follow-ups merged (c122134): the coupling panel shows a ratio only above 3 times the
+      seismic noise, with the waveform correlation; a "What you're seeing" box and a legend
+      for the record section; "Reading the record section" in the guide.
+- [ ] Follow-up: the build's LL2 fetch keeps the pages that succeed (production times out on
+      later detailed pages, so the list stays at the committed snapshot).
+- [ ] Known gaps (`planning/stage1-notes.md`): no full response correction in the browser;
+      live channels get no low-frequency warning for 2 Hz geophones.
 
 ## Stage 2: Station Day Viewer
 
