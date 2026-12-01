@@ -127,6 +127,8 @@ tools/
 | --- | --- | --- | --- |
 | M1-master | Plan, set up the repo, run Stage 0, write prompts, review, integrate | main | active |
 | P1-coupling-proposal | A short research proposal asking the BYU acoustics group to share PASCAL data (`Outgoing/coupling-proposal.md` and `.docx`, built with Shake's `tools/planning-docx/md_to_docx.py`); behind it, the literature log and the research plan (D11) | main folder: `planning/literature.md`, `planning/research-coupling.md` | proposal drafted (private Claude Doc, master; `.docx` in `Outgoing/`); literature log and research plan committed (ccab34a, f87dd95, a9f2b85, 1a0dae6); proposal has both figures (record section; corridor map, 6083d3e) and a Methods subsection for the corridor; research plan updated with D4's ascent-boom results (94a74b0); Gus finishing the proposal |
+| D5-science-pages | Stage 3: the science pages (eight pages, equations, cartoons, figures from scripts in `tools/figures/`) | worktree `-science`, branch `science` | prompt written 2026-12-01 |
+| R1-science-review | Read-only review of D5's pages: physics, numbers, clarity, figures | worktree `-science` (read only) | to start when D5 reports |
 | D3-stage2-viewer | Stage 2: Station Day Viewer (port of Shake's School Shake Viewer), plus the LL2 partial-fetch fix | worktree `-stage2`, branch `stage2` | done; merged 2026-12-01 (9a5a1c8: c499e6e LL2 fix, then 70e4c40 to a91f22d); worktree removed |
 | D4-research-booms | Research track: what the corridor seismometers record at the fall 2026 launches beyond the LZ-4 booms (ascent booms in Ventura County, the late arrival at NROL-136), first approximate trajectories, a shared map base | main folder: `tools/research/`, `tools/maps/`, `planning/research-booms-fall2026.md`, `planning/img/research/` | done 2026-12-01 (a2e1184, aada637, dda7696, b3e15ab, 37beab9; pushed); reviewed by M1; its plan updates go to P1 |
 | D2-stage1-apps | Stage 1: Launch List and Launch Explorer, seven samples, guides, tests (D13) | worktree `-stage1`, branch `stage1` | done; merged 2026-11-30 (1f44097, follow-ups c122134); worktree removed; the LL2 partial-fetch fix moved to D3 |
@@ -164,9 +166,9 @@ tools/
 
 ## Next steps
 
-1. Choose what comes next (Gus): Stage 3 (the science pages and the onboarding path), the
-   research track's winds and ray tracing, or Stage 2's follow-ups (`planning/stage2-notes.md`:
-   screenshots in the guide, full response correction in the browser).
+1. Stage 3, the science pages (D5-science-pages, worktree `-science`), then R1-science-review;
+   M1 merges. Later: the onboarding path (Start here), the research track's winds and ray
+   tracing, Stage 2's follow-ups (`planning/stage2-notes.md`, the spectrogram color scale).
 2. Open from Stage 0:
    - For Gus: ask EarthScope (or 1R's principal investigator) whether 1R's pad microphones,
      including S39A1 to S39A3 at pad 39A in 2022, were archived. EarthScope returns no data.

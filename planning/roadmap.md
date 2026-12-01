@@ -80,9 +80,12 @@ partial-fetch fix from Stage 1).
 
 ## Stage 3: the science and onboarding path
 
-- [ ] The Science: infrasound; the speed of sound, temperature and wind; why far stations
-      hear a launch late (stratospheric and thermospheric paths); sonic booms; air waves
-      shaking the ground.
+- [ ] The Science (session D5-science-pages, worktree `-science`; then R1-science-review).
+      Eight pages, quantitative and short, with equations, cartoons and figures made by
+      scripts in `tools/figures/`: overview; sound and infrasound; the rocket as a sound
+      source; sound in the atmosphere (why far stations hear late); sonic booms; ascent
+      booms and their footprints (D4's findings, exploratory); air waves that shake the
+      ground; sensors and signals. Go-ahead from the acoustics group, 2026-12-01.
 - [ ] Start here: an onboarding path from the apps to the group's own tools (proposed:
       notebooks that remake the apps' plots in ObsPy).
 - [ ] Many launches at one station: amplitude by vehicle, season, wind.
