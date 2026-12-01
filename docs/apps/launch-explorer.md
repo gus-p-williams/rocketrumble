@@ -81,11 +81,21 @@ moment is set to full volume.
 
 Where a pressure sensor and a seismometer sit together (SB.CPSLO at Vandenberg; IU.DWPF,
 N4.060A and N4.656A at the Cape), the panel draws both records on one time axis, in one
-band, with the launch and boom windows shaded. The table gives each window's peak pressure,
-peak ground velocity, and their ratio in m/s per Pa. Compare the ratio between launches and
-between sites: is it the same each time? IU.DWPF's seismometer, in a borehole 162 m deep,
-barely moves. Peaks are crude: a burst of local noise on the seismometer inside a window
-raises its peak too, so check by eye that both records show the same arrival.
+band, with the launch and boom windows shaded. For each window the table gives:
+
+- the **pressure peak** and when it came (a blue line on the plot);
+- the **ground peak** within 5 s of it, so it belongs to the same arrival, and how many times
+  bigger it is than the **ground noise** in the minute before;
+- the **coupling**, ground peak ÷ pressure peak in µm/s per Pa, but only when the ground peak
+  is at least 3 times the noise. Otherwise the seismometer did not clearly feel the air wave:
+  the table says "below the seismic noise" and gives the ratio only as an upper bound;
+- the **correlation**: how alike the two records look in those 10 s, from 0 (not at all) to
+  1 (the same shape).
+
+At SB.CPSLO, where the seismometer clearly feels the boom (NROL-179), the coupling is about
+0.4 to 1 µm/s per Pa, depending on the band; for SDA T1TL-A the boom is below the seismic
+noise. IU.DWPF's seismometer, in a borehole 162 m deep, barely moves. Compare launches and
+sites: is the coupling the same each time?
 
 This is the group's research question on **air-to-ground coupling**: how much does a push
 of air shake the ground, and how does that change from site to site and with the state of

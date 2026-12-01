@@ -20,6 +20,8 @@ docs/app/
     lib/                     pure logic, no browser APIs; tested with node --test
       launch.js              the launch schema; LL2 records; uploads (3 formats); matching; export
       arrivals.js            distances, sound lines, boom markers, launch and boom windows, peaks
+      coupling.js            air and ground at one site: ground peak within 5 s of the pressure
+                             peak, noise before, ratio only above 3 x noise, correlation
       fdsn.js                FDSN station text, dataselect requests, data-center routing (D2)
       units.js               counts -> Pa or m/s with the channel's sensitivity (one gain)
       response.js            instrument response from poles and zeros: is a sensor flat in the band?

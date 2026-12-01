@@ -17,6 +17,7 @@ import { esc, showCredits, showSourceBadge, csvRow, downloadCsv } from '../ui/pa
 import * as launchLib from '../lib/launch.js';
 import { allowedSpeedUps } from '../lib/audify.js';
 import { bandResponse } from '../lib/response.js';
+import { couplingIn, COUPLING } from '../lib/coupling.js';
 import {
   stationsAt, STATIONS, BANDS, bandFor, EXPLORER, COUPLING_PAIRS, creditItems,
 } from '../config.js';
@@ -351,11 +352,13 @@ function bandOf(kind) {
   return bandFor(S.bandId, S.site, kind);
 }
 
-function processed(ch, band) {
-  if (!ch.cache.has(band.id)) {
-    ch.cache.set(band.id, { ...ch.phys, data: bandpass(ch.phys.data, ch.phys.sampleRate, band) });
+/** A channel band-passed (cached). zeroPhase: forward and backward, for the coupling panel. */
+function processed(ch, band, { zeroPhase = false } = {}) {
+  const key = `${band.id}${zeroPhase ? '/zero-phase' : ''}`;
+  if (!ch.cache.has(key)) {
+    ch.cache.set(key, { ...ch.phys, data: bandpass(ch.phys.data, ch.phys.sampleRate, band, { zeroPhase }) });
   }
-  return ch.cache.get(band.id);
+  return ch.cache.get(key);
 }
 
 // ------------------------------------------------------------------ summary
@@ -751,27 +754,38 @@ function renderCoupling() {
   }
   $('coupling-canvas').hidden = false;
   $('coupling-empty').hidden = true;
-  // One band for both sensors, so the ratio compares like with like.
+  // One band for both sensors, so the ratio compares like with like, filtered with zero
+  // phase so neither record is shifted (as tools/stage0/coupling.py).
   const band = bandOf('pressure');
-  const p = processed(o.pr, band);
-  const s = processed(o.se, band);
+  const p = processed(o.pr, band, { zeroPhase: true });
+  const s = processed(o.se, band, { zeroPhase: true });
   const { dPad, dLz } = o.pr.geom;
   const win = phaseWindows(dPad, S.landings, dLz);
   const windows = [{ name: 'Launch', from: win.launch[0], to: win.launch[1] },
     ...win.booms.map((b) => ({ name: `Boom (${b.zone})`, from: b.from, to: b.to }))];
+  const results = windows.map((w) => ({ w, c: couplingIn(p, s, S.t0Ms, w.from, w.to) }));
   coupling.setData({ t0Ms: S.t0Ms, preSec: S.preSec, postSec: S.postSec, windows,
+    marks: results.filter((r) => Number.isFinite(r.c.tSec)).map((r) => r.c.tSec),
     pressure: { label: `${labelOf(o.pr.meta)}: pressure, ${band.lo}–${band.hi} Hz`, unit: 'Pa', trace: p },
     seismic: { label: `${labelOf(o.se.meta)}: ground velocity, ${band.lo}–${band.hi} Hz`, unit: o.se.phys.unit, trace: s } });
-  tbody.innerHTML = windows.map((w) => {
-    const pp = peakIn(p, S.t0Ms, w.from, w.to);
-    const sp = peakIn(s, S.t0Ms, w.from, w.to);
-    const ratio = pp.peak > 0 ? sp.peak / pp.peak : NaN;
+  tbody.innerHTML = results.map(({ w, c }) => {
     const range = `${(w.from / 60).toFixed(1)} to ${(w.to / 60).toFixed(1)} min`;
+    const um = (x) => Number((x * 1e6).toPrecision(2));
+    let ratio = '–';
+    if (Number.isFinite(c.ratio) && c.seen) {
+      ratio = `<strong>${um(c.ratio)} µm/s per Pa</strong> <span class="hint">(${esc(fmtSci(c.ratio))} m/s per Pa)</span>`;
+    } else if (Number.isFinite(c.ratio)) {
+      ratio = `<span class="le-bad">below the seismic noise</span> <span class="hint">(at most ${um(c.ratio)} µm/s per Pa)</span>`;
+    }
+    const snr = Number.isFinite(c.snr) ? ` <span class="hint">(${c.snr.toFixed(1)} × noise)</span>` : '';
     return `<tr><td>${esc(w.name)} <span class="hint">${esc(range)}</span></td>
-      <td class="num">${esc(fmtAmp(pp.peak, 'Pa'))}</td>
-      <td class="num">${esc(fmtAmp(sp.peak, 'm/s'))}</td>
-      <td class="num">${esc(fmtSci(ratio))}${Number.isFinite(ratio) ? ` <span class="hint">(${Number((ratio * 1e6).toPrecision(2))} µm/s per Pa)</span>` : ''}</td></tr>`;
+      <td class="num">${esc(fmtAmp(c.pPeak, 'Pa'))}${Number.isFinite(c.tSec) ? ` <span class="hint">at ${(c.tSec / 60).toFixed(2)} min</span>` : ''}</td>
+      <td class="num">${esc(fmtAmp(c.vPeak, 'm/s'))}${snr}</td>
+      <td class="num">${esc(fmtAmp(c.vNoise, 'm/s'))}</td>
+      <td>${ratio}</td>
+      <td class="num">${Number.isFinite(c.cc) ? c.cc.toFixed(2) : '–'}</td></tr>`;
   }).join('');
+  $('coupling-method').textContent = `The ground peak is the largest within ${COUPLING.halfSec} s of the pressure peak (blue lines). A ratio is given only where it is at least ${COUPLING.minSnr} times the seismic noise before it (the ${COUPLING.noisePercentile}th percentile of the ground velocity from ${-COUPLING.noiseSec[0]} to ${-COUPLING.noiseSec[1]} s before); otherwise the seismometer did not clearly feel the air wave, and the ratio is only an upper bound. Correlation: how alike the two records are in those ${2 * COUPLING.halfSec} s (1: the same shape; up to ${COUPLING.maxLagSec} s of lag allowed). Both records are band-passed at ${band.lo}–${band.hi} Hz, forward and backward, so neither is shifted in time.`;
 }
 
 function renderCredits() {
