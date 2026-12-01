@@ -78,9 +78,23 @@ EXP (expended). `time` is the touchdown in UTC, or null when unknown.
 `node tools/launches/fetch-recent.mjs` before MkDocs, on every push and once a day. It makes
 at most 3 requests to LL2 production (launches of the last ~12 months at LL2 locations 11, 12
 and 27, `mode=detailed`, which includes the pads, booster landings and the timeline that gives
-landing times) and writes `docs/app/data/launches/recent.json` with its provenance. If the
-fetch fails, the committed snapshot stays. Make a new snapshot from the development server,
-which has no rate limit but lags by days:
+landing times) and writes `docs/app/data/launches/recent.json` with its provenance. If no
+page comes back, the committed snapshot stays. Production sometimes answers page 1 and then
+times out on page 2 (HTTP 504), so:
+
+- a page that fails with HTTP 5xx or a timeout is tried once more, in pages of 50, if one of
+  the 3 requests is left (never after HTTP 429, the rate limit);
+- when the fetch stops before the last page, the pages that came back are merged into the
+  committed snapshot: fetched records win (by id) and cover the span from their oldest launch
+  to now, and the snapshot supplies the older launches inside the 12-month window.
+
+The provenance records each page (`pages`: URL, time, records), each failed request
+(`failed`), where each span of launches came from (`parts`: server, fetch time, pages) and any
+span that neither source covers (`gaps`); the Launch List names the gaps. Pages of 100 are
+kept: 3 pages of 50 would hold only 150 launches, and the two sites had 152 in the 12 months
+to 2026-11-30.
+
+Make a new snapshot from the development server, which has no rate limit but lags by days:
 
 ```bash
 node tools/launches/fetch-recent.mjs --server dev

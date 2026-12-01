@@ -143,7 +143,14 @@ function render() {
   if (kinds.sample) counts.push(`${kinds.sample} samples`);
   if (kinds.upload) counts.push(`${kinds.upload} uploaded`);
   const fetched = S.provenance?.fetched ? `, list fetched ${S.provenance.fetched.slice(0, 10)}` : '';
-  setStatus(`Showing ${S.shown.length} of ${rows.length} launches (${counts.join(', ')}${fetched}).`);
+  // A build whose fetch stopped early names the spans it could not fill (fetch-recent.mjs).
+  const gaps = (Array.isArray(S.provenance?.gaps) ? S.provenance.gaps : [])
+    .map((g) => `${String(g.from).slice(0, 10)} to ${String(g.to).slice(0, 10)}`);
+  const gapNote = gaps.length
+    ? ` Launches from ${gaps.join(' and from ')} may be missing: Launch Library 2 did not answer in full when this site was built.`
+    : '';
+  setStatus(`Showing ${S.shown.length} of ${rows.length} launches (${counts.join(', ')}${fetched}).${gapNote}`,
+    gaps.length ? 'warn' : '');
   $('export-csv').disabled = $('export-json').disabled = !S.shown.length;
   showFooter(rows);
 }

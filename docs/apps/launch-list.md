@@ -13,7 +13,8 @@ seismometers around its pad.
   [Launch Library 2](https://thespacedevs.com/llapi) (The Space Devs). The list is fetched
   when this website is built and stored with it, so the page never asks Launch Library 2
   itself. The note under the table gives the date it was fetched; the newest launches can
-  be a few days behind.
+  be a few days behind. If Launch Library 2 answered only in part during the build, the
+  note says which dates may be missing.
 - **The offline samples**, marked **Sample**. Their recordings are stored with the site, so
   they always open, even when a data center is down. They are listed even when they are
   older than a year (Falcon Heavy STP-2 is from 2019).

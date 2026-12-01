@@ -23,8 +23,9 @@ jobs:
           node-version: "24"
       - name: Unit tests (app logic)
         run: npm test
-      # Recent launches from Launch Library 2 (at most 3 requests). If the fetch fails, the
-      # committed snapshot in docs/app/data/launches/recent.json is kept (decision D8).
+      # Recent launches from Launch Library 2 (at most 3 requests). If no page comes back, the
+      # committed snapshot in docs/app/data/launches/recent.json is kept; if a later page fails,
+      # the pages that came back are merged into it (decision D8).
       - name: Fetch recent launches
         run: node tools/launches/fetch-recent.mjs
       - uses: actions/setup-python@v7
