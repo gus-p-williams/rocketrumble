@@ -1,7 +1,8 @@
 # Research plan: air-to-ground coupling near Vandenberg (D11)
 
 How much of a rocket's sound gets into the ground, and how that changes from place to place
-and with the ground's wetness. Written by session P1-coupling-proposal, 2026-11-30.
+and with the ground's wetness. Written by session P1-coupling-proposal, 2026-11-30; updated
+2026-12-01 with the ascent-boom results in `research-booms-fall2026.md`.
 Background: `collaboration.md`. Sources: `literature.md` (cited below as "lit. N", its entry
 numbers). Stage 0 results: `stage0-report.md` §5–7. This file is public: it names groups,
 not people (D12), and holds no data from the acoustics group.
@@ -31,7 +32,9 @@ Hypotheses, to test in the pilot (§8) and then on the whole season:
 
 - **H1, site dominates.** Coupling differs by more than a factor of 10 between stations, and
   the differences follow the near-surface geology: high on alluvium and soft sediment, low on
-  bedrock (lit. 3, 36).
+  bedrock (lit. 3, 36). The fall's ascent booms give the first test: low sites near the
+  coast shake about ten times more than hill sites at the same boom (§4.3). A microphone
+  beside one of each would say whether the ground causes it.
 - **H2, wetness matters.** At one station, coupling after significant rain differs from
   coupling in dry weather by more than its scatter between dry launches. The sign is open:
   the moisture results so far are at higher frequencies (lit. 29, 32).
@@ -70,7 +73,8 @@ Hypotheses, to test in the pilot (§8) and then on the whole season:
 - **Rocket booms near Vandenberg.** Booster flyback booms from LZ-4 are louder than the
   launch beyond about 2 km and come as a triple boom (lit. 12–15). Ascent booms reach about
   100 km, to Ventura County, depending on upper winds and launch azimuth, more often in
-  winter (lit. 17, 19, 21). Vandenberg has monitored them with BYU and CSU Bakersfield since
+  winter; modeled footprints shift north in winter and south in summer (lit. 17, 19, 21,
+  41). This fall the corridor seismometers recorded them too (§4.2). Vandenberg has monitored them with BYU and CSU Bakersfield since
   June 2024 (lit. 21, 22). The group's microphone data cards cut off at 0.43 Hz and 0.13 Hz,
   and the group restores low frequencies by filtering (lit. 16, 20).
 
@@ -120,6 +124,17 @@ SDA T1TL-A on 10-10, NROL-136 on 11-22). The rest landed on a droneship. So **mo
 fall's microphone records will be ascent booms**, not flyback booms, and the plan must treat
 both. LZ-4 landings since 2016: 38, of which 36 since SB.CPSLO began recording (2020-01).
 
+**The seismometers record the ascent booms too**
+([`research-booms-fall2026.md`](research-booms-fall2026.md), exploratory). From 09-20 on, 14
+of the 15 launches gave an ascent boom on 7 to 24 corridor stations, 79–164 km from the pad,
+5.8–10.5 min after liftoff, sweeping in from the west-southwest at 0.33–0.37 km/s. This
+held for droneship and LZ-4 launches alike. The four launches before 09-20 gave nothing
+coherent on the mainland. The switch matches the upper winds over Vandenberg, which turned
+from easterly to westerly at 25–31 km in late September: a guide, not a proof. Offshore,
+CI.SMI on San Miguel Island (70 km) recorded a boom at every droneship launch, whatever the
+season. A windless trajectory model puts no ascent boom on land, so winds bend the booms
+onto land.
+
 ### 4.3 The coastal seismic corridor, Santa Maria to Oxnard
 
 Checked in [`corridor-check.md`](corridor-check.md) (2026-11-30; map
@@ -138,17 +153,33 @@ seismometer in the box 34.0–35.1 N, 118.9–120.8 W, each network from its hom
   stations, out to 157–164 km in Ventura County at the two night launches. SNR10 is 300–630
   near the pad and still 10–110 at quiet stations 115–160 km out. A quiet site matters more
   than distance: the stations on the Ventura–Oxnard plain (noise 200–3200 nm/s at 1–10 Hz)
-  rarely show the boom. The ascent rumble shows at most stations out to 164 km.
+  rarely show the flyback boom. The launch rumble shows at most stations; beyond about
+  80 km its late burst, 7–10 min after liftoff, is largely the ascent boom (§4.2).
+- **Ascent-boom levels** (`research-booms-fall2026.md` §3): SNR10 10 to 525 at quiet
+  stations; peak ground velocity mostly 1–10 µm/s at the quiet hill stations and
+  10–140 µm/s at the low sites near the coast, large enough to show above those sites'
+  noise.
+- **Same boom, different ground** (the first test of H1). At similar distances (104–162 km),
+  stations below 200 m (CLO, LVY, MES, CHI, CFD, MOP, STC) give a median 11–69 µm/s per
+  station; stations at 480–2000 m (GDF, WGR, ABL, RYS, CHR, SES) give 2.5–6 µm/s, about
+  ten times less. Soft ground, a stronger boom near the coast, or the sensors (most low
+  sites are short-period, the hill sites broadband) could each explain it. Seismometers
+  alone cannot separate these; a microphone beside one low and one hill station can.
 - **No infrasound channel in the box.** SB.CPSLO (Cal Poly San Luis Obispo, 74 km from
   SLC-4E, just north of the box) is the only open co-located pressure and seismic pair near
   Vandenberg.
 - **Usable: 34 stations** (data at 16 or more launches, the boom seen at 2 or more LZ-4
   launches). **Pilot short list (11)**, from the pad to Ventura County: CI.GATR, CI.LOC,
-  SB.VAFB1, CI.NJQ, CI.SMW, CI.FIG, CI.HHL, CI.CRY, CI.RYS, CI.WGR, CI.GDF. The final pairs
-  depend on where the microphones were.
-- **An extra arrival** 15–16 min after NROL-136 at the farthest stations (139–164 km) may be
-  the flyback boom returned from the stratosphere, or an ascent boom. Worth asking whether
-  the microphones caught it.
+  SB.VAFB1, CI.NJQ, CI.SMW, CI.FIG, CI.HHL, CI.CRY, CI.RYS, CI.WGR, CI.GDF. For ascent
+  booms, add CI.ABL and CI.CHR (hills) and CI.STC and CI.CLO (low ground), each seen at 11
+  to 14 of the 15 launches from 09-20 on, as were RYS, WGR and GDF. The final pairs depend
+  on where the microphones were.
+- **A late arrival at NROL-136** (11-22), about 2 min after the flyback boom at five
+  stations 157–164 km from LZ-4: most likely the flyback boom returned from the
+  stratosphere (`research-booms-fall2026.md` §4). From LZ-4 it averaged 0.295–0.302 km/s,
+  typical of stratospheric returns; an ascent boom would need 0.22 km/s or less, and no
+  droneship launch shows it. Winds at 35–50 km (ERA5) would test it. Worth asking whether
+  the microphones caught it (§9).
 
 Raspberry Shake stations (AM) are excluded, even where they sit near a microphone (D5). Once
 the microphone coordinates arrive, each microphone is paired with its nearest usable
@@ -180,8 +211,10 @@ ERA5 for ascent-boom paths and the late arrivals in Stage 0.
 
 1. **The boom as the test pulse.** For each launch, find the boom on each microphone and on
    each paired seismometer: the flyback boom from LZ-4 (onset about 40 s before landing time
-   + distance / 0.34 km/s, `stage0-report.md` §5) and the ascent boom at the far
-   microphones (time from the microphone record; a trajectory later). Windows start a few
+   + distance / 0.34 km/s, `stage0-report.md` §5) and the ascent boom. Ascent-boom onsets
+   come from the seismic picks (`tools/research/data/ascent-booms.json`, good to 1–3 s),
+   checked against the microphone records, not from a trajectory model: without winds the
+   model puts no boom on land (`research-booms-fall2026.md` §5). Windows start a few
    seconds before the onset and include the 30–60 s of ringing.
 2. **Peak coupling.** Peak vertical ground velocity divided by peak overpressure, after
    removing both instrument responses, in a common band (first 1–10 Hz, as in Stage 0). Also
@@ -229,9 +262,10 @@ These need no data from the acoustics group:
    effect without any microphone.
 4. **Footprint of flyback booms.** Begun for the three fall LZ-4 landings (detected out to
    164 km, §4.3). Extend to all 38 LZ-4 landings and map the directions.
-5. **Ascent booms on the far stations.** The ascent rumble already shows at most corridor
-   stations. Timing the ascent boom at the 16 droneship launches needs trajectories
-   (Stage 3). This prepares the pairing with the far microphones.
+5. **Ascent booms on the far stations.** Done in first form:
+   `research-booms-fall2026.md` (picks at all 19 fall launches, approximate trajectories,
+   Vandenberg soundings to about 31 km). Still to do: winds to 1 hPa (ERA5), ray tracing
+   with winds, and the earlier years. This prepares the pairing with the far microphones.
 
 ## 7. Risks
 
@@ -245,11 +279,15 @@ These need no data from the acoustics group:
   and dry contrast may be small. Mitigation: extend into winter 2026–27, and use SB.CPSLO's
   six years.
 - **Few flyback booms.** Only 3 LZ-4 landings this fall (§4.2); the season is mostly ascent
-  booms, which are weaker, longer and less predictable in place (lit. 17).
-- **Weak signals at far stations.** Ascent booms are mostly below 0.5 psf (24 Pa) (lit. 17).
-  A boom of a few pascals at the Stage 0 couplings (about 0.4–1.6 µm/s per Pa) gives about
-  1–5 µm/s: well above the noise at quiet stations (10–60 nm/s at 1–10 Hz), but near it on
-  the Ventura–Oxnard plain (200–3200 nm/s; `corridor-check.md`).
+  booms, which are weaker, longer and less predictable in place (lit. 17). Eased: the
+  seismic side has about 15 usable ascent booms this fall (14 of 15 launches from 09-20 on,
+  §4.2).
+- **Weak signals at far stations.** Eased: measured, not feared (§4.3). Ascent booms gave
+  mostly 1–10 µm/s at the quiet hill stations (SNR10 10–525) and 10–140 µm/s at the low
+  sites near the coast, above even those sites' high noise (0.2–3.4 µm/s at 1–10 Hz).
+  Ascent booms are mostly below 0.5 psf (24 Pa) (lit. 17); at the Stage 0 couplings (about
+  0.4–1.6 µm/s per Pa) a few µm/s means a few pascals, but the low sites' values would mean
+  tens. Booms that weak may still be lost in the noise at some launches and sites.
 - **Microphone low frequencies.** The data cards' cutoffs and the restoring filter (lit. 16,
   20) must be in the responses we receive; otherwise use only higher bands.
 - **Gaps.** Stage 0 found missing data at CI.NJQ and SB.CPSLO on some dates
@@ -263,15 +301,22 @@ These need no data from the acoustics group:
 Scope only: this plan sets no schedule or effort. The next step is a first meeting with the
 acoustics group to talk it over.
 
-- **Launches:** 3 to 5 from fall 2026, chosen with the acoustics group: some of the 3 LZ-4
-  flyback booms, and some ascent booms that reached Ventura County.
+- **Launches:** 3 to 5 from fall 2026, chosen with the acoustics group. From the seismic
+  side (`research-booms-fall2026.md` §6): 11-07 USSF-432 and 11-21 USSF-317 (ascent booms
+  on 18–19 stations); 11-22 NROL-136 (an ascent boom on 24 stations, the flyback boom and
+  its stratospheric return); 10-10 SDA T1TL-A (ascent and flyback booms, at night).
+  09-06 Starlink 15-24 is the null case: no ascent boom on the mainland seismometers. If the
+  microphones in Ventura County also heard nothing, the September switch is real; if they
+  heard a boom, it measures the seismometers' detection limit.
 - **Data from the group:** for those launches, the times, the coordinates of the microphones
   that recorded them, peak overpressure per microphone, and waveforms with each channel's
   response.
 - **Public data:** the paired seismic stations' records (§4.3), and rainfall and soil
   moisture for the days before each launch (§4.4).
-- **Analysis:** pick the booms on both; peak, RMS and spectral coupling (§5, items 1–3);
-  separation as a covariate (item 6); set beside wetness (item 5).
+- **Analysis:** align the microphone records with the seismic boom onsets, then pick the
+  booms on both; peak, RMS and spectral coupling (§5, items 1–3); separation as a covariate
+  (item 6); set beside wetness (item 5). The first result to aim for: coupling at one
+  low-ground and one hill station, the H1 test (§4.3).
 - **Done when:** coupling is measured at every pair where the boom clears the noise (SNR10
   at least 3, as in Stage 0), with its scatter, and the group has seen the results.
 - **Go/no-go:** if coupling is usable at even a few sites, extend the study to the whole
@@ -285,5 +330,13 @@ acoustics group to talk it over.
   Construction Engineering colleague; `collaboration.md` ask 4).
 - Whether PASCAL is the network behind ECOBOOM (`collaboration.md` ask 6).
 - Whether to offer a co-located seismometer beside one microphone (§7).
+- For the acoustics group (`research-booms-fall2026.md` §7–8):
+  - Were there microphones on the northern Channel Islands? CI.SMI on San Miguel Island
+    recorded a boom at every droneship launch.
+  - Did the microphones in eastern Ventura County record a second boom at about 12:39:40
+    UTC (04:39 PST) on 2026-11-22, NROL-136's late arrival?
+  - Did the microphones see the same switch in late September?
+  - What upper winds did the group use in its footprint modeling?
 - The 6.5–8.5 min energy on SB.CPSLO at launches with an LZ-4 landing (`stage0-report.md`
-  §5, finding 3) and the abrupt end of the rumble (§3): both need the trajectory.
+  §5, finding 3) and the abrupt end of the rumble (§3): both need the trajectory. First
+  approximate trajectories, without winds, are in `research-booms-fall2026.md` §5.

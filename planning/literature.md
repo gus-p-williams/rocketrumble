@@ -1,8 +1,9 @@
 # Literature log
 
 Published sources behind the project's claims, for the research track (D11) and for the
-guides. Written by session P1-coupling-proposal, 2026-11-30. 40 entries, then a short list
-of related sources and the notes the search produced.
+guides. Written by session P1-coupling-proposal, 2026-11-30. 41 entries (entry 41, added
+2026-12-01, sits with the acoustics group's papers in (c)), then a short list of related
+sources and the notes the search produced.
 
 Each entry gives the citation, a DOI or link, the access date, what it supports, and its
 status:
@@ -151,6 +152,14 @@ BYU acoustics group, Vandenberg and Falcon 9:
     by P1).
     Supports: how the group restores low frequencies lost to the data cards' cutoffs; needed
     before comparing microphones with seismometers below 1 Hz.
+41. **Anderson and Gee (2025).** Modeling seasonal variation in rocket ascent sonic booms.
+    *JASA* 158(4, Suppl.), A120 (meeting abstract). https://doi.org/10.1121/10.0040322.
+    Accessed 2026-12-01. **Verified** (Crossref, with abstract; added 2026-12-01, cited in
+    `research-booms-fall2026.md`).
+    Supports: one Falcon 9 trajectory run through PCBoom with Vandenberg balloon soundings
+    from 2020–2025; the ascent-boom footprint shifts north in winter and south in summer,
+    so overland booms are stronger in winter. Background for the late-September switch the
+    corridor seismometers saw.
 
 Vandenberg's sonic-boom monitoring (ECOBOOM):
 
@@ -344,6 +353,10 @@ All accessed 2026-11-30 and verified on Crossref or the named record unless note
 - Matoza and Fee (2014), Infrasonic component of volcano-seismic eruption tremor, *Geophys.
   Res. Lett.* 41(6), 1964–1970, https://doi.org/10.1002/2014GL059301 (record only; abstract
   not seen).
+- Department of the Air Force (October 2025), Final Environmental Impact Statement for the
+  Falcon launch program at Vandenberg SFB, and its Record of Decision; models sonic booms
+  with PCBoom. Found on vandenberg.spaceforce.mil by session D4 (2026-11-30); the server
+  refuses automated fetches (HTTP 403). **Unverified**, not read: worth reading by hand.
 
 ## Notes from the search (2026-11-30)
 
