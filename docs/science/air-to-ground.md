@@ -3,12 +3,12 @@
 !!! abstract "In short"
     An air wave sweeping along the ground presses it down: on uniform ground
     $v_z \approx (1-\nu)\,c_\mathrm{app}\,p/G$, about 0.1 µm/s per Pa on rock and 0.5 on soft
-    rock, and far more where the ground's Rayleigh waves travel near 0.34 km/s. Measured
-    values run from 0.09 to 50 µm/s per Pa; Stage 0 found 0.4 to 1.6 at SB.CPSLO.
+    rock, and far more where the ground's surface (Rayleigh) waves travel near 0.34 km/s. Measured
+    values run from 0.09 to 50 µm/s per Pa; Stage 0 found 0.4 to 1.6 at SB.CPSLO (booms at
+    two launches, depending on the band).
 
-Near Vandenberg, most of what the seismometers record from a launch is sound in the air
-shaking the ground beside each station [1]. How much does it shake, and why does that change
-from site to site?
+Most Vandenberg launch signals are air waves coupled into the ground [1]. How does the
+coupling vary from site to site?
 
 ## A moving load
 
@@ -21,7 +21,8 @@ $$
 
 where $c$ is the speed of sound (m/s). Skimming the ground ($\theta$ = 90°), a wave sweeps
 at 0.34 km/s; arriving 20° from the vertical, at 1.0 km/s. This fall's ascent booms swept
-the corridor mostly at 0.33 to 0.37 km/s (plane-wave fits, good to a few seconds) [3].
+the corridor mostly at 0.33 to 0.37 km/s [3]: skimming the ground, within the plane-wave
+fits' errors (up to 8 s).
 
 The overpressure presses the surface down, and the ground springs back behind it. The dent
 is as wide as the wavelength along the ground, $\lambda = c_\mathrm{app}/f$ (340 m at 1 Hz,
@@ -47,11 +48,12 @@ $$
 
 where $v_z$ is the vertical ground velocity (m/s), $p$ the overpressure at the ground (Pa),
 $\nu$ Poisson's ratio, $G$ the shear modulus (Pa), $\rho$ the density (kg/m³) and $\beta$
-the shear-wave speed (m/s). With $\rho$ = 2000 kg/m³, $\beta$ = 1000 m/s, $\nu$ = 0.25 and
+the speed of shear (S) waves, which shake the ground across their direction of travel
+(m/s). With $\rho$ = 2000 kg/m³, $\beta$ = 1000 m/s, $\nu$ = 0.25 and
 $c_\mathrm{app}$ = 340 m/s: $G$ = 2.0 GPa and $v_z/p$ = 1.3 × 10⁻⁷ m/s per Pa, or 0.13 µm/s
 per Pa.
 
-Sorrells derived it for pressure changes blown along by the wind [4, 5]. The dent's depth,
+It was first derived for pressure changes blown along by the wind [4, 5]. The dent's depth,
 $(1-\nu)\,p/(Gk)$, grows with the wavelength, but the ground's speed is that depth times
 $\omega = c_\mathrm{app}k$, so the wavelength cancels: the coupling is the same at every
 frequency. And because $G = \rho\beta^2$, soft ground couples far more than rock. Building
@@ -82,11 +84,13 @@ $$
 D(c) = \left(2-\frac{c^2}{\beta^2}\right)^2 - 4\sqrt{1-\frac{c^2}{\alpha^2}}\,\sqrt{1-\frac{c^2}{\beta^2}}
 $$
 
-where $\alpha$ is the P-wave speed (m/s) and $D$, dimensionless, is the Rayleigh function.
+where $\alpha$ is the speed of compressional (P) waves (m/s) and $D$, dimensionless, is
+the Rayleigh function.
 It tends to the quasi-static formula as $c_\mathrm{app}/\beta \to 0$; with $\nu$ = 0.25 it
 is 10 % larger at $\beta$ = 1000 m/s and 70 % larger at 500 m/s.
 
-$D = 0$ defines the Rayleigh-wave speed $c_R$, 0.92 $\beta$ for $\nu$ = 0.25 [9]. A load
+$D = 0$ defines the speed $c_R$ of Rayleigh waves, which roll along the surface with
+motion that fades with depth: 0.92 $\beta$ for $\nu$ = 0.25 [9]. A load
 moving at $c_R$ drives a Rayleigh wave in step, like pushing a swing in time, and the
 response grows without limit: for $c_\mathrm{app}$ = 340 m/s, at $\beta$ = 370 m/s
 ($\nu$ = 0.25) or 361 m/s (0.40). Damping, and a boom's short duration, keep it finite.
@@ -99,16 +103,17 @@ in Vermont [11]; under one blast they formed on alluvium, where coupling was hig
 a bolide's boom was best modeled with coupling in a surface layer about 10 m thick [13].
 
 <figure markdown="span">
-  ![Graph: coupling in micrometers per second per pascal, log scale, against the ground's shear-wave speed from 100 to 3000 m/s. The quasi-static curve falls as one over beta squared; the moving-load curve follows it at high beta and rises to a sharp peak near 365 m/s. Horizontal bands mark the measured ranges.](img/compliance.png){ width="700" }
-  <figcaption markdown="span">Coupling $v_z/p$ against the ground's shear-wave speed for $c_\mathrm{app}$ = 0.34 km/s. Dashed: the quasi-static formula; solid: the moving-load result, which grows without limit where $c_R = c_\mathrm{app}$. Left of $\beta$ = 340 m/s the air wave outruns the ground's shear waves and neither applies. Bands: SB.CPSLO (0.4–1.6, Stage 0), published booms and blasts (2–7), Camp Minden's 105 sites (0.09–50). Computed for a uniform elastic half-space, $\rho$ = 2000 kg/m³, $\nu$ = 0.25 and 0.40.</figcaption>
+  ![Graph: coupling in micrometers per second per pascal, log scale, against the ground's shear-wave speed from 100 to 3000 m/s. The quasi-static curves fall as one over beta squared; the moving-load curves follow them at high beta and rise to sharp peaks near 370 m/s (Poisson's ratio 0.25) and 361 m/s (0.40). Horizontal bands mark the measured ranges.](img/compliance.png){ width="700" }
+  <figcaption markdown="span">Coupling $v_z/p$ against the ground's shear-wave speed for $c_\mathrm{app}$ = 0.34 km/s. Dashed: the quasi-static formula; solid: the moving-load result, which grows without limit where $c_R = c_\mathrm{app}$. Left of $\beta$ = 340 m/s (shaded; quasi-static curves faded) the air wave outruns the ground's shear waves and neither applies. Bands: SB.CPSLO (0.4–1.6, Stage 0), published booms and blasts (2–7), Camp Minden's 105 sites (0.09–50). Computed for a uniform elastic half-space, $\rho$ = 2000 kg/m³, $\nu$ = 0.25 and 0.40.</figcaption>
 </figure>
 
 ## What we and others measure
 
 Where a pressure sensor and a seismometer sit together:
 
-- **SB.CPSLO**: 0.4 to 1.6 µm/s per Pa where the seismometer clearly feels the boom,
-  depending on the launch and the band [1].
+- **SB.CPSLO**: 0.4 to 1.6 µm/s per Pa where the seismometer clearly feels the boom, at
+  NROL-179 and CSG-3, depending on the band (0.5–5, 1–10 or 2–8 Hz); at SDA T1TL-A the
+  boom barely rose above the seismic noise, so only an upper bound, about 0.4 [1, §8].
 - **N4.060A**: about 1; a 10 Pa arrival gave 10 µm/s [1].
 - **Published booms and blasts**: 2 to 7 [11, 14, 15].
 - **One blast at 105 sites**: 0.09 to 50, high on alluvium, low on weathered bedrock [12].
@@ -127,16 +132,19 @@ shorter waves felt softer ground. One launch proves nothing yet.
 
 <figure markdown="span">
   ![Two traces on one time axis: air pressure at SB.CPSLO (HDF, blue) and vertical ground velocity (HHZ, brown), both band-passed 1 to 10 Hz, around the booster's sonic boom from NROL-179. The boom appears on both at the same moment.](img/cpslo-air-ground.png){ width="700" }
-  <figcaption markdown="span">NROL-179's booster boom at SB.CPSLO, 74 km from LZ-4, about 640 s after liftoff: air pressure (HDF, blue) and ground velocity (HHZ, brown, at the same site, 2.5 m down) in the same 1–10 Hz band. The ground moves when the air pushes it: within ±5 s the peaks are 1.74 Pa and 1.49 µm/s, 0.85 µm/s per Pa (Stage 0: 0.86), well above the ground's noise before the boom. Data: SB, UC Santa Barbara Engineering Seismology Network (doi:10.7914/SN/SB), via EarthScope; launch and landing times: Launch Library 2 (The Space Devs).</figcaption>
+  <figcaption markdown="span">NROL-179's booster boom at SB.CPSLO, 74 km from LZ-4, about 640 s after liftoff: air pressure (HDF, blue) and ground velocity (HHZ, brown, at the same site, 2.5 m down) in the same 1–10 Hz band. The ground moves when the air pushes it: within ±5 s the peaks are 1.74 Pa and 1.49 µm/s, 0.85 µm/s per Pa (Stage 0: 0.86), well above the ground's noise before the boom. Data: UC Santa Barbara Engineering Seismology Network (SB, [doi:10.7914/SN/SB](https://doi.org/10.7914/SN/SB)) via EarthScope; launch and landing times: Launch Library 2 (The Space Devs).</figcaption>
 </figure>
 
 ## Same boom, different ground
 
-In fall 2026, low coastal stations shook about ten times more under the ascent booms than
-hill stations at the same distances, 104 to 162 km (exploratory) [3]. Softer ground, three
-times slower in the half-space, is one reading. A stronger boom near the coast is another;
-and the low sites are 10 to 300 times noisier, so only their strongest booms are picked,
-which raises their median. A seismometer alone cannot tell: it records $v_z$, never $p$.
+In fall 2026, low coastal stations shook 2 to 10 times more under the ascent booms than
+hill stations at the same distances, 104 to 162 km (exploratory) [3, §3.4]. Their medians,
+11 to 69 against 2.5 to 6 µm/s, overstate it: the low sites are 3 to 425 times noisier,
+so only their strongest booms are picked; the quiet low site CI.STC gives 11 µm/s, 2 to 4
+times the hills. Sensor type does not explain it: five of the seven low sites have
+broadbands [3, §3.4]. Softer ground, three times slower in the half-space, is one
+reading; a stronger boom near the coast is another. A seismometer alone cannot tell: it
+records $v_z$, never $p$.
 
 ## The open question
 

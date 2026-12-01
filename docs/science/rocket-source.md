@@ -3,7 +3,7 @@
 !!! abstract "In short"
     Falcon 9's engines turn about 0.3 % of the exhaust's 12 GW into sound, about 35 MW
     (195 dB re 1 pW), loudest near 20–30 Hz. It passes Mach 1 about 55 to 58 s after
-    liftoff, 7 to 8 km up. The nearest stations hear the loudest part 95 to 110 s after
+    liftoff, 7 to 8 km up (our model). The nearest stations hear the loudest part 95 to 110 s after
     liftoff: sound sent from 4 to 10 km up.
 
 The launch rumble in our records comes from a source that climbs and speeds up. This page
@@ -24,9 +24,10 @@ the propellant mass flow (kg/s), $v_e$ the exhaust speed (m/s) and $F \approx \d
 the thrust (N).
 
 For Falcon 9 at liftoff, $F$ = 7.6 MN (nine Merlin engines of 845 kN [3]) and
-$v_e$ ≈ 3100 m/s, a combustion-code estimate: SpaceX publishes only the thrust [2, 4].
-Then $\tfrac12 F v_e$ = 11.8 GW, and the engines burn $F/v_e$ ≈ 2.5 t of propellant per
-second. NASA's design guide puts $\eta$ at 0.2 to 1 %, most probably 0.5 % [1]; for
+$v_e$ ≈ 3092 m/s, a combustion-code estimate: SpaceX publishes only the thrust [2, 4].
+Then $\tfrac12 F v_e$ = 11.8 GW, and the engines burn at least $F/v_e$ ≈ 2.5 t of
+propellant per second: $F \approx \dot m v_e$ leaves out the nozzle-pressure term, and at
+sea level the nozzles are overexpanded [4], so the true flow is somewhat higher. NASA's design guide puts $\eta$ at 0.2 to 1 %, most probably 0.5 % [1]; for
 Falcon 9, 0.34 % [4] and 0.30 % [2] were measured. With $\eta$ = 0.3 %:
 $W$ = 0.003 × 11.8 GW = 35 MW.
 
@@ -43,7 +44,7 @@ where $L_W$ is in dB re 1 pW (10, not 20, because power goes as pressure squared
 ## Direction and pitch
 
 Falcon 9's noise is loudest about 64° from the exhaust axis, within 1 dB from 58° to 70°
-[4]; Kellison et al. find a broad peak at 60–70° [2]. It peaks near 20–30 Hz [2, 4, 5],
+[4]; later measurements give a broad peak at 60–70° [2]. It peaks near 20–30 Hz [2, 4, 5],
 about ten times the frequency of the booster's boom, 2–4 Hz [2, 5]. The peak scales with
 exhaust speed over nozzle size:
 
@@ -67,8 +68,8 @@ at one site 8.45 km from the pad, probably with the weather [6].
 | --- | --- | --- |
 | Liftoff | T+0 s | T+0 s |
 | Mach 1 (model) | T+55 s; 7.3 km, 311 m/s | T+58 s; 7.6 km, 310 m/s |
-| Max-Q (Launch Library 2; model height then) | T+64 s; model 10 km, Mach 1.2 | T+68 s; model 11 km, Mach 1.3 |
-| MECO | T+134 s; model 63 km, 1550 m/s, Mach 5.0 | T+146 s; model 66 km, 1900 m/s, Mach 6.2 |
+| Max-Q, the greatest aerodynamic pressure (Launch Library 2; model height then) | T+64 s; model 10 km, Mach 1.2 | T+68 s; model 11 km, Mach 1.3 |
+| MECO, main engine cutoff | T+134 s; model 63 km, 1550 m/s, Mach 5.0 | T+146 s; model 66 km, 1900 m/s, Mach 6.2 |
 | Stage separation | T+138 s | T+149 s |
 | Second-stage ignition | T+145 s | T+156 s |
 | Boostback burn | T+151 to 204 s | none |
@@ -77,13 +78,13 @@ at one site 8.45 km from the pad, probably with the weather [6].
 | Landing | T+439 s, LZ-4 | T+503 s, droneship |
 
 Times: Launch Library 2, for the launches of 2026-10-10 and 2026-10-13. Altitudes and
-speeds: our model ascent, fitted to webcast telemetry of two earlier launches from the
-same pad; it may run up to 10 s early and stops at MECO [7]. The descent is not modeled.
-Max-Q is the greatest aerodynamic pressure; MECO, main engine cutoff.
+speeds: our model ascent, one template per landing type fitted to webcast telemetry of two
+earlier launches from the same pad, cut at each launch's MECO; it may run up to 10 s early
+[7]. The descent is not modeled.
 
 <figure markdown="span">
-  ![Two panels against time after liftoff, 0 to 150 s. Left: altitude rising slowly at first, then steeply, to 63 km at MECO (T+134 s) for SDA T1TL-A and 66 km at MECO (T+146 s) for Starlink 15-25. Right: Mach number rising past 1 near T+55 to 61 s to 5.0 and 6.2 at MECO. Circles mark Mach 1, squares the model's Max-Q, diamonds MECO.](img/flight-profile.png){ width="700" }
-  <figcaption markdown="span">Altitude (a) and Mach number (b) of the model ascents to MECO: SDA T1TL-A, whose booster flew back to LZ-4 (purple), and Starlink 15-25, whose booster landed on a droneship (teal). Mach 1 and the model's Max-Q nearly coincide, at T+55 to 61 s and 7 to 8 km; Launch Library 2 puts Max-Q 6 to 10 s later (table). Model: our gravity turn fitted to public webcast telemetry, cut at each launch's MECO time; approximate, no winds [7]. MECO times: Launch Library 2 (The Space Devs).</figcaption>
+  ![Two panels against time after liftoff, 0 to 150 s. Left: altitude rising slowly at first, then steeply, to 63 km at MECO (T+134 s) for SDA T1TL-A and 66 km at MECO (T+146 s) for Starlink 15-25. Right: Mach number rising past 1 at T+55 and 58 s to 5.0 and 6.2 at MECO. Circles mark Mach 1, squares the model's Max-Q (at SDA T1TL-A the circle sits inside the square), diamonds MECO.](img/flight-profile.png){ width="700" }
+  <figcaption markdown="span">Altitude (a) and Mach number (b) of the model ascents to MECO: SDA T1TL-A, whose booster flew back to LZ-4 (purple), and Starlink 15-25, whose booster landed on a droneship (teal). Mach 1 comes at T+55 and 58 s, 7.3 and 7.6 km up; the model's Max-Q at T+55 and 61 s (for SDA T1TL-A the same point as Mach 1), 7.3 and 8.4 km up. Launch Library 2 puts Max-Q 7 to 10 s later than the model (table). Model: our gravity turn fitted to public webcast telemetry, cut at each launch's MECO time; approximate, no winds [7]. MECO times: Launch Library 2 (The Space Devs).</figcaption>
 </figure>
 
 ## Sound from a moving source
@@ -104,10 +105,10 @@ While the rocket recedes from a station at speed $v_r$, each second of flight sp
 over $1 + v_r/c$ seconds of record, and frequencies drop by that factor: the Doppler
 effect [8]. At CI.GATR the first stage's 134 s fill about 5 minutes of record. Near
 T+85 s, at about Mach 2, the factor is 2.4: 20 Hz arrives as 8 Hz, inside our band.
-Mathews et al. also found lower frequencies later in the launch [4].
+The BYU acoustics group's measurements also show lower frequencies later in the launch [4].
 
 <figure markdown="span">
-  ![Side view: a rocket's curved track rising from the pad at left; a station on the ground at right, 70 km away. Dashed straight paths join two emission points to the station: an early, low point with a 70 km path (205 s at 0.34 km/s) and a later, higher point with a 63 km path (184 s). A note marks the loudest sound coming from a few kilometers up.](img/moving-source.svg){ width="700" }
+  ![Side view: a rocket's curved track rising from the pad at left; a station on the ground at right, 70 km away. Dashed straight paths join two emission points to the station: an early, low point with a 70 km path (206 s at 0.34 km/s) and a later, higher point with a 63 km path (185 s). A note marks the loudest sound coming from a few kilometers up.](img/moving-source.svg){ width="700" }
   <figcaption markdown="span">Sound sent from the climbing rocket at time $t_e$ reaches station $\mathbf{s}$ at $t_e + |\mathbf{r}(t_e) - \mathbf{s}|/c$. Two emission points, early and low, later and high, with straight paths and their travel times at 0.34 km/s. Schematic: distances to scale, but the track is illustrative, not a real trajectory.</figcaption>
 </figure>
 
@@ -115,36 +116,41 @@ Mathews et al. also found lower frequencies later in the launch [4].
 
 Stage 0 measured the shape of the launch signal on the Vandenberg seismometers [9, §7]:
 
-- **Onset: mostly explained.** The rumble starts on or up to about 45 s after the line of
+- **Onset: partly explained.** The rumble starts on or up to about 45 s after the line of
   sound from the pad at 0.34 km/s (about 40 s after liftoff at 13 km): Stage 0's onsets
-  fall on lines of 0.26 to 0.35 km/s [9, §5].
+  fall on lines of 0.26 to 0.35 km/s [9, §5]. Sound from liftoff explains the early
+  onsets. The late ones, at the farther stations, may be a signal that grows slowly out
+  of the noise, so it is picked late. Not tested.
 - **Peak: mostly explained.** At CI.GATR (13 km) and CI.LOC (16 km) the rumble peaks
-  about 95 to 110 s after liftoff (92 to 111 s at three launches) [9, §7]. By the
+  about 95 to 110 s after liftoff [9, §7] (our rerun of three launches: 92 to 111 s). By the
   equation above and the model track, that sound left the rocket 40 to 65 s after
   liftoff, 4 to 10 km up, around Mach 1 and Max-Q. Directivity is a likely reason: for a
   vertical rocket, the line to a station 13 to 16 km away makes 64° with the exhaust axis
   when the rocket is 6.5 to 8 km up. It does not explain why CI.LOC, the farther station,
   peaks first. Not tested.
-- **Decay: partly explained.** The level falls 4 to 7 dB per minute over three launches
-  (3.5 to 5.9 at SDA T1TL-A, figure below), a straight line on a log scale. The rocket's
-  distance from the nearest stations grows from about 15 to 65 km; spherical spreading
-  alone gives 3 to 3.6 dB per minute. The Doppler stretch above spreads the sound over
-  more record and lowers the level further; the rest is unknown (thinner air around the
-  engines? the exhaust turning away?).
+- **Decay: partly explained.** The level falls 3.5 to 7 dB per minute, a straight line on
+  a log scale (Stage 0's fits over three launches, and ours at SDA T1TL-A in the figure
+  below; the two use different time windows). The rocket's distance from the nearest
+  stations grows from about 15 to 65 km; spherical spreading alone gives 3 to 3.6 dB per
+  minute. The rest is open. The Doppler shift moves louder source frequencies, below the
+  20–30 Hz peak, into our band, which raises the level, while a receding source grows
+  weaker; the net effect is not worked out. Other candidates: thinner air around the
+  engines, the exhaust turning away.
 - **End: probably explained.** The rumble ends fairly abruptly 6 to 7 min after liftoff.
   Sound sent at MECO (134 s, about 63 km up) crosses colder air: along straight paths at
   the average sound speed below 63 km, about 0.31 km/s, it reaches these stations 5.7 to
   6.4 min after liftoff, up to about half a minute before the observed ends. A source
   that stops gives an abrupt end, so this is probably the last of the first stage's
-  sound.
+  sound, if the boostback burn (T+151 to 204 s) and the second stage's engine, both
+  above 60 km in thin air, are not heard.
 - **The boom: explained.** The sharp arrival 7.5 to 10 min after liftoff is the returning
   booster's sonic boom ([Sonic booms](sonic-booms.md)).
 
 Not explained: at SB.CPSLO (74 km) the launch peaks 7 to 8 min after liftoff [9, §5].
 
 <figure markdown="span">
-  ![Five stacked traces of ground velocity level in dB against minutes after liftoff, minus 1 to 10, for CI.GATR 13 km, CI.LOC 16 km, SB.VAFB2 24 km, CI.LCP 32 km and CI.NJQ 41 km. Each rises soon after a dashed line for sound from the pad, peaks (dot), falls along a straight fitted line of 3.5 to 5.9 dB per minute, drops at an upward triangle between 6.2 and 7.0 minutes, then shows the sharp boom just after an orange downward triangle at 7.3 to 8.7 minutes.](img/launch-envelope.png){ width="700" }
-  <figcaption markdown="span">SDA T1TL-A (2026-10-10): 1–10 Hz vertical ground velocity, 5 s RMS, in dB re 1 µm/s, at five seismometers 13 to 41 km from SLC-4E. Dashed gray: sound from the pad at 0.34 km/s; dot: launch peak; dashed black: straight-line fit of the decay (an exponential fall), in dB per minute; upward triangle: end of the rumble; orange downward triangle: the apps' boom marker (landing − 40 s + d / 0.34 km/s). Data: Southern California Seismic Network (CI, [doi:10.7914/SN/CI](https://doi.org/10.7914/SN/CI)) via SCEDC; UC Santa Barbara Engineering Seismology Network (SB, [doi:10.7914/SN/SB](https://doi.org/10.7914/SN/SB)) via EarthScope. Liftoff and landing times: Launch Library 2 (The Space Devs).</figcaption>
+  ![Five stacked traces of ground velocity level in dB against minutes after liftoff, minus 1 to 10, for CI.GATR 13 km, CI.LOC 16 km, SB.VAFB2 24 km, CI.LCP 32 km and CI.NJQ 41 km. Each rises soon after a dashed line for sound from the pad, peaks (dot), falls along a straight fitted line of 3.5 to 5.9 dB per minute, drops at an upward triangle between 6.2 and 7.0 minutes (SB.VAFB2 has no clear end), then shows the sharp boom just after a red downward triangle at 7.3 to 8.7 minutes.](img/launch-envelope.png){ width="700" }
+  <figcaption markdown="span">SDA T1TL-A (2026-10-10): 1–10 Hz vertical ground velocity, 5 s RMS, in dB re 1 µm/s, at five seismometers 13 to 41 km from SLC-4E. Dashed gray: sound from the pad at 0.34 km/s; dot: launch peak; dashed black: straight-line fit of the decay (an exponential fall), in dB per minute; upward triangle: end of the rumble (none picked at SB.VAFB2, whose fit covers only T+137 to 216 s); red downward triangle: the apps' boom marker (landing − 40 s + d / 0.34 km/s). Data: Southern California Seismic Network (CI, [doi:10.7914/SN/CI](https://doi.org/10.7914/SN/CI)) via SCEDC; UC Santa Barbara Engineering Seismology Network (SB, [doi:10.7914/SN/SB](https://doi.org/10.7914/SN/SB)) via EarthScope. Liftoff and landing times: Launch Library 2 (The Space Devs).</figcaption>
 </figure>
 
 ## See it yourself

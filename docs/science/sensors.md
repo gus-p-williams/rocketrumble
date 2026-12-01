@@ -3,7 +3,8 @@
 !!! abstract "In short"
     A seismometer is a damped mass on a spring that records ground velocity above its corner:
     120 s for the broadbands here, 1 or 2 Hz for short-period sensors and geophones. The apps
-    turn counts into m/s or Pa with one number (within 12 % at 0.5–10 Hz), band-pass at
+    turn counts into m/s or Pa with one number (within 12 % on the samples, whose energy
+    lies in each sensor's flat band), band-pass at
     1–10 Hz by default, and scale each spectrogram's colors to its own window.
 
 A sensor, a digitizer and some processing stand between the ground and the traces in the
@@ -23,7 +24,8 @@ where $z$ is the mass's displacement relative to the case (m), $u$ the ground's 
 this page $u$ and $z$ are displacements, not wind and height),
 $\omega_0 = 2\pi f_0$ the natural angular frequency (rad/s), set by the spring and the mass,
 and $\zeta$ the damping ratio; each term is an acceleration (m/s²). The L-4C short-period
-seismometer at CI.SQC, near Vandenberg, has $f_0$ = 1.0 Hz and $\zeta$ = 0.80 [3].
+seismometers at CI.CFD and CI.SMT, in the coastal corridor east of Vandenberg, have
+$f_0$ = 1.0 Hz and $\zeta$ = 0.80 [3].
 
 A coil on the mass, moving through a magnet on the case, makes a voltage proportional to
 $\dot z$. For ground shaking at frequency $f$, relative to the ground's velocity:
@@ -53,7 +55,7 @@ The sensors, from their metadata [3]:
 | --- | --- | --- | --- |
 | Broadband | CI.LCP, N4.656A (STS-2); CI.GATR (CMG-3T); SB.VAFB2 (Trillium Compact); CI.LOC, SB.CPSLO, BK.PABC (MBB-2) | 120 s | HHZ |
 | Very broadband, 162 m down | IU.DWPF (STS-6A) | 360 s | BHZ |
-| Short period (not in the samples) | NC.PTQ, NC.PML, CI.SQC (L-4C) | 1 Hz | EHZ |
+| Short period (not in the samples) | CI.CFD, CI.MES, CI.SMT (L-4C) | 1 Hz | EHZ |
 | Geophone, at the pads in 2019 | 1R.FIREP, 1R.TANKP | 2 Hz | EHZ |
 | Infrasound | SB.CPSLO (Hyperion IFS3111); IU.DWPF (Hyperion 3113); N4.060A, N4.656A (Hyperion IFS-4000) | 0.03 Hz; 0.03 Hz; 0.007 Hz | HDF, BDF |
 
@@ -71,8 +73,8 @@ inside. The main noise is wind, whose gusts are pressure too: 0.6 Pa at IU.DWPF 
 Artemis II [6].
 
 <figure markdown="span">
-  ![Graph: response divided by sensitivity against frequency from 0.001 to 50 Hz, log axes. Two broadband seismometers are flat from about 0.02 Hz up; the infrasound sensors are flat from about 0.03 to 0.1 Hz up; the 2 Hz geophone falls steeply below 2 Hz. Shaded bands mark the ocean microseisms (0.1 to 0.3 Hz) and the apps' 1 to 10 Hz band.](img/responses.png){ width="700" }
-  <figcaption markdown="span">Each sensor's response divided by its stated sensitivity: 1 means one number converts counts correctly. Broadband seismometers (CI.GATR, CI.LOC; corner 120 s), a 2019 pad geophone (1R.FIREP, 2 Hz) and infrasound sensors (SB.CPSLO and IU.DWPF; N4.060A). All are flat over the apps' 1–10 Hz band except the geophone below 2 Hz. Computed from the poles and zeros in the samples' station metadata: networks CI (doi:10.7914/SN/CI), SB (doi:10.7914/SN/SB), IU (doi:10.7914/SN/IU), N4 (doi:10.7914/SN/N4) and 1R (doi:10.7914/SN/1R_2018).</figcaption>
+  ![Graph: response divided by sensitivity against frequency from 0.001 to 50 Hz, log axes. Two broadband seismometers are flat from about 0.02 Hz up; the infrasound sensors are flat from about 0.1 Hz up (N4.060A from about 0.01 Hz); the 2 Hz geophone falls steeply below 2 Hz. Shaded bands mark the ocean microseisms (0.1 to 0.3 Hz) and the apps' 1 to 10 Hz band.](img/responses.png){ width="700" }
+  <figcaption markdown="span">Each sensor's response divided by its stated sensitivity: 1 means one number converts counts correctly. Broadband seismometers (CI.GATR, CI.LOC; corner 120 s), a 2019 pad geophone (1R.FIREP, 2 Hz) and infrasound sensors (SB.CPSLO and IU.DWPF; N4.060A). All are flat over the apps' 1–10 Hz band except the geophone below 2 Hz. Computed from the poles and zeros in the samples' station metadata: networks CI ([doi:10.7914/SN/CI](https://doi.org/10.7914/SN/CI)), SB ([doi:10.7914/SN/SB](https://doi.org/10.7914/SN/SB)), IU ([doi:10.7914/SN/IU](https://doi.org/10.7914/SN/IU)), N4 ([doi:10.7914/SN/N4](https://doi.org/10.7914/SN/N4)) and 1R ([doi:10.7914/SN/1R_2018](https://doi.org/10.7914/SN/1R_2018)).</figcaption>
 </figure>
 
 ## Channel codes
@@ -83,7 +85,7 @@ Three letters: band, instrument and orientation [7].
 | --- | --- | --- | --- | --- |
 | HHZ | H: 80–250 samples/s, corner 10 s or longer | H: high-gain seismometer | Z: vertical | CI.LOC (100 samples/s) |
 | BHZ | B: 10–80 samples/s, corner 10 s or longer | H | Z | IU.DWPF (40) |
-| EHZ | E: 80–250 samples/s, corner below 10 s | H | Z | 1R.FIREP (200), NC.PTQ (100) |
+| EHZ | E: 80–250 samples/s, corner below 10 s | H | Z | 1R.FIREP (200), CI.SMT (100) |
 | HDF | H | D: pressure | F: infrasound | SB.CPSLO (100) |
 | BDF | B | D | F | IU.DWPF, N4.060A (40) |
 
@@ -97,9 +99,10 @@ counts ÷ $S$. SB.CPSLO HDF has 12 122 counts per Pa, so one count is 82 µPa; C
 3.15 × 10⁸ counts per m/s, so one count is 3.2 nm/s [3].
 
 The apps use only $S$ [8]. That is right in the flat band: against ObsPy's full response
-removal, the RMS agrees within 12 % at 0.5–10 Hz on every sample channel [9]. Outside it the
-full response, its poles and zeros, is needed: a 2 Hz geophone reads 16 times too small at
-0.5 Hz. Stage 0's scripts removed the full response [6]; the apps may later [10].
+removal, the RMS of each band-passed sample record (0.5–10 Hz) agrees within 12 % on every
+sample channel [9]. The 2 Hz geophones pass only because their records' energy lies above
+2 Hz. Outside the flat band the full response, its poles and zeros, is needed: a 2 Hz
+geophone reads 16 times too small at 0.5 Hz. Stage 0's scripts removed the full response [6]; the apps may later [10].
 
 ## Sampling
 
@@ -131,13 +134,14 @@ wiggles after a boom are partly the filter, not separate arrivals.
 ## Spectrograms
 
 A spectrogram cuts the record into overlapping, tapered windows and draws each one's
-spectrum as a column [8]. A window of $N$ samples, $T$ seconds long, resolves
+spectrum as a column [8]. A window of $N$ samples, $T$ seconds long, has a frequency step
 
 $$
 \Delta f = \frac{1}{T} = \frac{f_s}{N}
 $$
 
-in Hz. The Launch Explorer uses 512 samples at 100 samples/s: $T$ = 5.12 s, $\Delta f$ =
+in Hz; with a tapered (Hann) window, two tones must be about twice that apart to be told
+apart. The Launch Explorer uses 512 samples at 100 samples/s: $T$ = 5.12 s, $\Delta f$ =
 0.20 Hz. Longer windows sharpen frequency and blur time; for 0.05–1 Hz the Station Day
 Viewer uses about 40 s.
 
@@ -147,8 +151,8 @@ windows**: in a launch hour the launch sets the top, and the background looks da
 the hours around it. A color bar and a fixed scale are planned [10]; the figure below uses a fixed scale.
 
 <figure markdown="span">
-  ![Spectrogram: minutes after liftoff from minus 1 to 20 across, frequency from 0.5 to 50 Hz up on a log axis, brightness for power in dB. A broad bright smear starts at the line for sound from the pad, under a minute after liftoff, strongest at 1 to 10 Hz, and fades over about six minutes; just after the boom marker, near 7.5 minutes, a bright narrow vertical stripe spans all frequencies.](img/spectrogram.png){ width="700" }
-  <figcaption markdown="span">SDA T1TL-A at CI.LOC HHZ, 16 km from the pad, on one fixed color scale (power spectral density of ground velocity, dB). The launch rumble is the broad smear that starts on the line for sound from the pad, about 50 s after liftoff; the booster's sonic boom is the bright vertical stripe just after its marker, near 7.5 minutes. Steady horizontal lines are not from the launch. Data: CI, Southern California Seismic Network (doi:10.7914/SN/CI), via SCEDC; launch and landing times: Launch Library 2 (The Space Devs).</figcaption>
+  ![Spectrogram: minutes after liftoff from minus 1 to 20 across, frequency from 1 to 50 Hz up on a log axis, brightness for power in dB. A broad bright smear starts at the line for sound from the pad, under a minute after liftoff, strongest at 1 to 10 Hz, and fades over about six minutes; just after the red boom marker at 7.5 minutes, a bright narrow vertical stripe near 7.9 minutes spans all frequencies.](img/spectrogram.png){ width="700" }
+  <figcaption markdown="span">SDA T1TL-A at CI.LOC HHZ, 16 km from the pad, with the Launch Explorer's windows (512 samples, 5.12 s, 75 % overlap) on one fixed color scale (power spectral density of ground velocity, dB). The launch rumble is the broad smear that starts on the line for sound from the pad, about 50 s after liftoff; the booster's sonic boom is the bright vertical stripe just after its red marker (7.5 min), strongest near 7.9 minutes. Steady horizontal lines are not from the launch. The axis starts at 1 Hz: in windows this short the ocean microseism near 0.2 Hz spreads into the bins next to it. Data: Southern California Seismic Network (CI, [doi:10.7914/SN/CI](https://doi.org/10.7914/SN/CI)) via SCEDC; launch and landing times: Launch Library 2 (The Space Devs).</figcaption>
 </figure>
 
 ## Background noise
@@ -159,15 +163,16 @@ the hours around it. A color bar and a fixed scale are planned [10]; the figure 
 - **Wind** shakes pressure sensors directly, and seismometers through trees, buildings and
   shelters.
 - **People**: traffic and machines, mostly at 1–10 Hz. At CI.LOC the ground shakes about 3
-  to 4 times more by day than at night at 1–10 Hz [11].
+  times more by day than at night at 1–10 Hz [11]; between the two hours in the figure
+  below, 4 times.
 
-Peterson's new low and high noise models (NLNM, NHNM) trace the quietest and noisiest
-spectra from a worldwide network [14]. Both show the microseism peak near 0.2 Hz; over 1–10 Hz they amount to
+The new low and high noise models (NLNM, NHNM) trace the quietest and noisiest spectra
+from a worldwide network [14]. Both show the microseism peak near 0.2 Hz; over 1–10 Hz they amount to
 0.6 nm/s and 1.1 µm/s RMS (our integration of the models).
 
 <figure markdown="span">
-  ![Graph: ground-acceleration noise spectra in dB against frequency from 0.03 to 10 Hz for a night hour and a morning hour at CI.LOC, between Peterson's low- and high-noise model curves. Both hours share a peak near 0.2 Hz from the ocean; above 1 Hz the morning hour lies 10 to 20 dB higher.](img/noise-spectra.png){ width="700" }
-  <figcaption markdown="span">Noise at CI.LOC HHZ on 2026-10-10, the Station Day Viewer's sample day, as ground-acceleration power spectral density (Peterson's units): a night hour (03:00–04:00 PDT) and a morning hour (10:00–11:00 PDT), between Peterson's (1993) low- and high-noise models. Both share the ocean's microseism peak near 0.2 Hz; above 1 Hz, people, traffic and machines make the morning 10 to 20 dB louder. Data: CI, Southern California Seismic Network (doi:10.7914/SN/CI), via SCEDC.</figcaption>
+  ![Graph: ground-acceleration noise spectra in dB against frequency from 0.03 to 10 Hz for a night hour and a morning hour at CI.LOC, between the low- and high-noise model curves. Both hours share a peak near 0.2 Hz from the ocean; above 2 Hz the morning hour lies 10 to 20 dB higher.](img/noise-spectra.png){ width="700" }
+  <figcaption markdown="span">Noise at CI.LOC HHZ on 2026-10-10, the Station Day Viewer's sample day, as ground-acceleration power spectral density (the noise models' units): a night hour (03:00–04:00 PDT) and a morning hour (10:00–11:00 PDT), between the 1993 low- and high-noise models (NLNM, NHNM). Both share the ocean's microseism peak near 0.2 Hz; above 2 Hz, people, traffic and machines make the morning 10 to 20 dB louder. Data: Southern California Seismic Network (CI, [doi:10.7914/SN/CI](https://doi.org/10.7914/SN/CI)) via SCEDC.</figcaption>
 </figure>
 
 ## See it yourself
@@ -192,7 +197,8 @@ spectra from a worldwide network [14]. Both show the microseism peak near 0.2 Hz
    Manual of Seismological Observatory Practice 2 (NMSOP-2)*, ch. 5. GFZ Potsdam.
    [doi:10.2312/GFZ.NMSOP-2_ch5](https://doi.org/10.2312/GFZ.NMSOP-2_ch5)
 3. Station metadata (FDSN StationXML) from SCEDC, NCEDC and EarthScope: the samples'
-   `stations.json` in `docs/app/data/`; CI.SQC's response from SCEDC (accessed 2026-12-01);
+   `stations.json` in `docs/app/data/`; CI.CFD's and CI.SMT's EHZ responses from SCEDC
+   (accessed 2026-12-01);
    sensor names from `tools/stage0/data/inventory.json`. Networks and DOIs:
    [Stations and data](../stations/index.md).
 4. CEA DAM. MB2000 and MB2005 microbarometers.

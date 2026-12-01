@@ -3,8 +3,9 @@
 !!! abstract "In short"
     A rocket turns a small part of its exhaust's power into sound; the sound crosses tens to
     hundreds of kilometers of air at about 0.34 km/s, bent by the atmosphere's temperature
-    and winds; where it meets the ground it pushes the surface by about 1 µm/s per pascal;
-    pressure sensors and seismometers record both. These pages follow that path.
+    and winds; where it meets the ground it shakes it (at one site, SB.CPSLO, booms at two
+    launches gave 0.4 to 1.6 µm/s per pascal, depending on the band); pressure sensors and
+    seismometers record both. These pages follow that path.
 
 The apps show what launches look like on the sensors. These pages explain why they look
 that way, with the numbers a new member of the group needs. They assume college physics,
@@ -23,10 +24,12 @@ not seismology or acoustics.
    second, sharper boom before it lands.
    [The rocket as a sound source](rocket-source.md), [Sonic booms](sonic-booms.md).
 2. **Air.** Sound is a small change in pressure, measured in pascals or decibels. The air
-   absorbs high frequencies quickly and low ones hardly at all, so far away only the
-   infrasound, below 20 Hz, is left. [Sound and infrasound](sound.md).
+   absorbs high frequencies quickly and low ones hardly at all: 100 km away little above
+   about 100 Hz is left, while infrasound, below 20 Hz, passes almost untouched.
+   [Sound and infrasound](sound.md).
 3. **Atmosphere.** The speed of sound changes with temperature and wind, so rays bend.
-   Winds in the stratosphere can send sound back down 150 km or more away, late, and can
+   Winds in the stratosphere can send sound back down about 200 km or more away (closer
+   from a high source), late, and can
    carry the ascent's booms onto land. [Sound in the atmosphere](atmosphere.md),
    [Ascent booms](ascent-booms.md).
 4. **Ground.** The air wave presses on the ground as it sweeps past. Soft ground moves more
@@ -44,14 +47,14 @@ not seismology or acoustics.
 | Wavelength at 1 Hz and at 10 Hz | 340 m and 34 m | [Sound](sound.md) |
 | Infrasound | below 20 Hz | [Sound](sound.md) |
 | 1 Pa | 94 dB re 20 µPa | [Sound](sound.md) |
-| Falcon 9 goes supersonic | about 55 to 58 s after liftoff, 7 to 8 km up | [Rocket](rocket-source.md) |
+| Falcon 9 goes supersonic (our model) | about 55 to 58 s after liftoff, 7 to 8 km up | [Rocket](rocket-source.md) |
 | Loudest launch sound at the nearest stations | 95 to 110 s after liftoff | [Rocket](rocket-source.md) |
 | Booster boom marker in the apps | landing − 40 s + distance ÷ 0.34 km/s | [Sonic booms](sonic-booms.md) |
 | Booster boom at SB.CPSLO, 74 km | about 1 to 2 Pa | [Sonic booms](sonic-booms.md) |
 | Stratospheric and thermospheric returns | 0.28 to 0.31 and 0.23 to 0.28 km/s | [Atmosphere](atmosphere.md) |
 | Late arrivals at the Cape's far stations | apparent 0.16 to 0.29 km/s from the pad | [Atmosphere](atmosphere.md) |
 | Ascent booms on the corridor seismometers, fall 2026 | 14 of 15 launches from 09-20 on, 79 to 164 km | [Ascent booms](ascent-booms.md) |
-| Ground velocity per pascal at SB.CPSLO | 0.4 to 1.6 µm/s per Pa | [Air to ground](air-to-ground.md) |
+| Ground velocity per pascal at SB.CPSLO (one site; booms at two launches; 0.5–10 Hz bands) | 0.4 to 1.6 µm/s per Pa | [Air to ground](air-to-ground.md) |
 | Published values for booms and blasts | 2 to 7 µm/s per Pa (0.09 to 50 across sites) | [Air to ground](air-to-ground.md) |
 | Ocean microseisms | 0.1 to 0.3 Hz | [Sensors](sensors.md) |
 | The apps' usual band | 1 to 10 Hz | [Sensors](sensors.md) |

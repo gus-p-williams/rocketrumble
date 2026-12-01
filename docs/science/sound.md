@@ -3,8 +3,9 @@
 !!! abstract "In short"
     Sound is a small, fast change in air pressure: 1 Pa (94 dB) is one part in 100,000 of
     the air's 101 kPa. Infrasound, below 20 Hz, is barely absorbed: 0.004 dB per 100 km at
-    1 Hz, against about 400 dB at 1 kHz. Our pressure sensors record from about 0.01 Pa
-    (ocean microbaroms) to about 50 Pa (booster booms 98 km away).
+    1 Hz, against about 400 dB at 1 kHz. Pressures on this page run from about 0.01 Pa
+    (ocean microbaroms, measured in Hawaii) to over 1000 Pa (launch noise 0.4 km from the
+    pad); our far sensors have recorded up to about 50 Pa (booster booms 98 km away).
 
 This page sets out the units and the basic physics used on the other science pages: what a
 pascal and a decibel are, why our sensors record frequencies we cannot hear, and why those
@@ -14,8 +15,10 @@ frequencies still reach stations 100 km and more from a launch.
 
 The air around us presses with about 101 kPa at sea level [1]. Sound is a small, fast
 change on top of that: the acoustic pressure $p$. The returning booster's boom at
-SB.CPSLO, 74 km from the landing zone, swung by up to 2 Pa at NROL-179 [2]: 20 parts per
-million of the ambient pressure.
+SB.CPSLO (station CPSLO of network SB; see [Stations and data](../stations/index.md)),
+74 km from the landing zone, peaked at −2.0 Pa at NROL-179
+([Sonic booms](sonic-booms.md#the-boosters-flyback-boom)): 20 parts per million of the
+ambient pressure.
 
 Sound pressures span many powers of ten, so acousticians use a logarithmic scale, the
 sound pressure level:
@@ -27,7 +30,7 @@ $$
 where $L$ is the level in dB re 20 µPa; $p$ the pressure amplitude in Pa, either an RMS
 over some time or a peak (which gives the "peak level" quoted for booms); and
 $p_\mathrm{ref}$ = 20 µPa, about the faintest 1 kHz tone a young listener hears [3]. For
-the boom at SB.CPSLO: $L$ = 20 log₁₀(2 / 20 × 10⁻⁶) = 100 dB (peak).
+the boom at SB.CPSLO: $L$ = 20 log₁₀(2.0 / 20 × 10⁻⁶) = 100 dB (peak).
 
 Rules of thumb: 1 Pa is 94 dB; ten times the pressure adds 20 dB; twice the pressure adds
 6 dB.
@@ -43,8 +46,8 @@ where $\lambda$ is the wavelength (m), $c$ the speed of sound (m/s) and $f$ the 
 
 Infrasound is sound below 20 Hz, the usual lower limit of human hearing. Below 20 Hz the
 ear needs far more pressure: the threshold of hearing is 78.5 dB at 20 Hz [4] and rises
-steeply below that: in Møller and Pedersen's review of the measurements, to about 97 dB at
-10 Hz and 109 dB at 5 Hz, roughly 12 dB per octave [5]. A
+steeply below that: in a review of the measurements, to about 97 dB at 10 Hz and 109 dB
+at 5 Hz, roughly 12 dB per octave [5]. A
 1 Pa (94 dB) wave at 5 Hz goes unheard. Our sensors record what we cannot hear.
 
 <figure markdown="span">
@@ -70,7 +73,8 @@ $$
 
 where $a$ is the absorption in dB/km, $f$ the frequency in Hz, and
 $A$ ≈ 3.8 × 10⁻⁵ dB/(km Hz²) near sea level at 15 °C and 50 % relative humidity (from
-the ISO 9613-1 formulas [7]; air at 20 % humidity absorbs about 2.4 times as much). At
+the ISO 9613-1 formulas [7], which the standard gives for 50 Hz to 10 kHz and which are
+extrapolated below that; air at 20 % humidity absorbs about 2.4 times as much). At
 10 Hz: $a$ = 3.8 × 10⁻⁵ × 10² = 0.0038 dB/km, or 0.38 dB over 100 km.
 
 | Frequency | Wavelength | $a(f)$ (dB/km) | Loss over 100 km (dB) |
@@ -82,11 +86,12 @@ the ISO 9613-1 formulas [7]; air at 20 % humidity absorbs about 2.4 times as muc
 | 1000 Hz | 34 cm | 4.2 | 420 |
 
 Over 100 km, spreading removes 40 dB at every frequency, while absorption removes almost
-nothing below 10 Hz and everything above a few hundred hertz. Far from a launch only the
-low notes are left: Stage 0 found the far pressure sensors at the Cape clearest at
-0.5–5 Hz [2]. Absorption does grow with height, because the classical and rotational
-losses rise as the pressure falls [6]; that matters for sound that turns back high in the
-atmosphere ([Sound in the atmosphere](atmosphere.md)).
+nothing below 10 Hz and everything above a few hundred hertz. Even over 200 km it takes
+only 0.76 dB at 10 Hz and 3 dB at 20 Hz, so the band in which a far record looks clearest
+is set by the signal and the noise, not by absorption. Absorption does grow with height:
+the classical losses, and a third kind from molecular rotation that is small near the
+ground, rise as the pressure falls [6]. That matters for sound that turns back high in
+the atmosphere ([Sound in the atmosphere](atmosphere.md#ducts)).
 
 <figure markdown="span">
   ![Log-log plot of absorption in dB per km against frequency from 0.01 to 1000 Hz: a straight rising line for 50 percent humidity and a dashed one slightly above it for 20 percent, bending over above about 100 Hz. Dots mark the loss over 100 km: 0.00004 dB at 0.1 Hz, 0.004 dB at 1 Hz, 0.38 dB at 10 Hz, 33 dB at 100 Hz and 416 dB at 1000 Hz.](img/absorption.png){ width="700" }
@@ -101,7 +106,7 @@ Levels from the equation above; a peak pressure gives a peak level.
 | --- | --- | --- | --- | --- |
 | Microbaroms, from ocean waves, 0.1–0.5 Hz | Hawaii | 0.01–0.1 (RMS) | 54–74 | [8] |
 | Wind noise at Artemis II | IU.DWPF, 98 km | 0.6 (RMS) | 90 | [2] |
-| Booster boom, NROL-179 | SB.CPSLO, 74 km | up to 2 (peak) | up to 100 | [2]; [Sonic booms](sonic-booms.md) |
+| Booster boom, NROL-179 | SB.CPSLO, 74 km | 2.0 (peak) | 100 | [Sonic booms](sonic-booms.md#the-boosters-flyback-boom) |
 | Ascent booms, six launches, summer 2024 | Ventura County, about 100 km | most below 24; up to 91 (peak) | below 122; up to 133 | [9] |
 | Side boosters' booms, Falcon Heavy STP-2 | IU.DWPF, 98 km | 45–57 (peak) | 127–129 | [2] |
 | Launch noise and landing boom, SAOCOM 1A | about 8 km | 45 and 130 (peak) | 127 and 136 | [10] |

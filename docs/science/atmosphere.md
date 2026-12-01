@@ -4,8 +4,9 @@
     Sound speed follows temperature (340 m/s at 15 °C, 330 m/s at the stratopause), plus
     the wind along the path. Sound turns back down only where this effective speed beats
     its ground value: in the stratosphere with about 10 m/s of wind along the path, in
-    the thermosphere always. Returns land beyond a shadow zone of about 200 km, at
-    0.28–0.31 km/s (stratosphere) or 0.23–0.28 km/s (thermosphere).
+    the thermosphere always. Returns from a ground source land beyond a shadow zone of
+    about 200 km (closer for a high source), at 0.28–0.31 km/s (stratosphere) or
+    0.23–0.28 km/s (thermosphere).
 
 Far stations hear launches late, weakly or not at all, because the atmosphere's
 temperature and winds bend sound, sometimes back to the ground hundreds of kilometers
@@ -55,7 +56,9 @@ $$
 
 where $\theta$ is the ray's elevation angle above the horizontal and $c_\mathrm{eff}$ the
 layer's effective sound speed (m/s): Snell's law of optics, with the angle measured from
-the horizontal. A ray leaving the ground at $\theta_0$ levels off where
+the horizontal. Putting $c_\mathrm{eff}$ in it is the effective-sound-speed approximation
+of the section above; it works best for rays near the horizontal, as returning rays are.
+A ray leaving the ground at $\theta_0$ levels off where
 $c_\mathrm{eff} = c_\mathrm{eff,0}/\cos\theta_0$, then turns down. Since
 $\cos\theta_0 \le 1$, it comes back only from a height where
 $c_\mathrm{eff}$ exceeds its ground value $c_\mathrm{eff,0}$. A ray leaving at 20° turns
@@ -105,7 +108,8 @@ At mid-latitudes the stratospheric winds blow toward the east in winter and towa
 west in summer, and turn around near the spring and fall equinoxes [4, 7]. So in summer
 sound ducts best toward the west, in winter toward the east. Cape Canaveral launches
 reached stations in New Jersey and New York in 10 to 80 % of launches, depending on the
-month; in winter a strong eastward jet stream hinders sound going west [10]. At
+month. Toward a station in New Mexico, 2,550 km west, the same study found that in winter
+the strong eastward jet stream near 10 km hinders sound going west [10]. At
 Vandenberg the same switch steers the ascent booms ([Ascent booms](ascent-booms.md)).
 
 ## Why far Cape stations hear launches late
@@ -114,22 +118,32 @@ The Cape's far stations lie inland: IU.DWPF 98 km southwest of the pads, N4.060A
 south, N4.656A 206 km west-northwest. Launches climb out east over the Atlantic. Stage 0
 found first arrivals at 0.31 to 0.34 km/s from the pad, but the largest at apparent
 speeds of 0.16 to 0.29 km/s: 8.8 to 10 min after liftoff at IU.DWPF, 12 to 15.5 min at
-N4.656A [11]. That sound was made later, higher and farther downrange, and took a slower
-path.
+N4.656A [11]. That sound was probably made later, higher and farther downrange. Two paths
+could bring it down, and the arrival times alone cannot tell them apart. Take sound sent
+130 s after liftoff, when a Falcon 9 like our model ascent is 49 km up and 34 km
+downrange [12], about 98 + 34 = 132 km from IU.DWPF measured along the ground:
 
-A rough example: sound sent 130 s after liftoff, when a Falcon 9 like our model ascent
-is 49 km up and 34 km downrange [12], starts about 98 + 34 = 132 km from IU.DWPF. At a stratospheric celerity of 0.29 km/s it arrives
-130 + 455 = 585 s = 9.8 min after liftoff: an apparent speed of 98 / 585 = 0.17 km/s.
-Sent at 100 s (26 km up, 12 km downrange), it arrives at 8.0 min. Observed: 8.8 min
-(STP-2) and 9.3 to 10 min (Falcon Heavy Roman) [11]. A sketch only: Falcon Heavy flies
-its own ascent.
+- **An elevated direct path.** The source is high, so the sound needs no duct: a straight
+  slant path of $\sqrt{132^2 + 49^2}$ = 141 km at the mean sound speed below 49 km
+  (0.309 km/s [3]) takes 456 s. It arrives 130 + 456 = 586 s = 9.8 min after liftoff, an
+  apparent speed of 98 / 586 = 0.17 km/s. Sent at 100 s (26 km up, 12 km downrange), it
+  arrives at 7.8 min.
+- **A stratospheric return.** Sound that first goes up and is turned back near the
+  stratopause, if the winds there blow west toward the station, averages 0.28 to
+  0.31 km/s along the ground (values for ground sources [4, 8]; for a source this high,
+  only a guide). At 0.29 km/s the 132 km take 455 s: the same arrival.
+
+Observed: 8.8 min (STP-2) and 9.3 to 10 min (Falcon Heavy Roman) [11]. The arrival
+direction, the real trajectory and the day's winds near 50 km could separate the two.
+A sketch only: it borrows our Vandenberg droneship ascent, and Falcon Heavy flies its
+own.
 
 ## The April misses: a guess
 
 No far station clearly recorded Arabsat-6A (2019-04-11) or Artemis II (2026-04-01), though
 SLS is the most powerful rocket in our samples [11]. Our guess: in April the stratospheric
 winds are turning around, so ducts toward the west may be weak; IU.DWPF was also windy at
-Artemis II (0.6 Pa of noise). The best-heard launches came in June and August, when the
+Artemis II ([Sensors and signals](sensors.md#infrasound-sensors)). The best-heard launches came in June and August, when the
 winds aloft blow west. But N4.060A, due south, heard STP-2 too. Testing the guess needs
 more launches and each day's winds aloft.
 
@@ -176,7 +190,7 @@ more launches and each day's winds aloft.
 9. Herrin, E. T., Golden, P. W., Negraru, P. T. and McKenna, M. H. (2007). Infrasound in
    the "zone of silence". *Proceedings of the 29th Monitoring Research Review: Ground-Based
    Nuclear Explosion Monitoring Technologies*, 855–863.
-   [PDF](https://www.ldeo.columbia.edu/res/pi/Monitoring/Doc/Srr_2007/PAPERS/06-05.pdf).
+   [PDF](https://www.ldeo.columbia.edu/res/pi/Monitoring/Doc/Srr_2007/PAPERS/06-05.PDF).
    Accessed 2026-12-01.
 10. McLaughlin, K. L., Gault, A. and Brown, D. J. (2000). Infrasound detection of rocket
     launches. *Proceedings of the 22nd Annual Seismic Research Symposium*.

@@ -2,7 +2,7 @@
 
 !!! abstract "In short"
     A body faster than sound trails a Mach cone ($\sin\mu = 1/M$) that reaches the ground as
-    an N-wave: about 50 to 150 Pa over 0.1 to 0.2 s from airplanes. A Falcon 9 booster
+    an N-wave: about 50 to 100 Pa from airplanes, lasting a fraction of a second. A Falcon 9 booster
     returning to Vandenberg gave 130 Pa at 8 km; seismometers record its boom out to about
     160 km, and the apps mark it at landing − 40 s + d / 0.34 km/s.
 
@@ -28,7 +28,7 @@ down. It moves with the vehicle, so the boom is heard all along the supersonic p
 only where the vehicle "breaks the sound barrier" [2, p. 6].
 
 <figure markdown="span">
-  ![Sketch of a body moving to the right faster than sound. Circles show the sound sent out from earlier positions; their common tangent lines form a cone with half-angle mu behind the body.](img/mach-cone.svg){ width="700" }
+  ![Sketch of a body moving to the right faster than sound. Circles show the sound sent out from earlier positions; their common tangent lines form a cone with half-angle mu behind the body.](img/mach-cone.svg){ width="420" }
   <figcaption markdown="span">The Mach cone at Mach 2. Sound sent from an earlier position (circles) has spread out by $c\,t$ while the body moved on by $v\,t$, so the circles touch a cone of half-angle $\mu$, with $\sin\mu = c/v = 1/M$: here 30°.</figcaption>
 </figure>
 
@@ -41,13 +41,13 @@ Molecular absorption and turbulence spread each jump over a rise time of about 3
 for aircraft 15 to 18 km up [2, pp. 56–59].
 
 <figure markdown="span">
-  ![An ideal N-wave: pressure jumps up by delta p, falls in a straight line to minus delta p, and jumps back to zero. The duration tau and the short rise time of each jump are marked.](img/n-wave.svg){ width="700" }
+  ![An ideal N-wave: pressure jumps up by delta p, falls in a straight line to minus delta p, and jumps back to zero. The duration tau and the short rise time of each jump are marked.](img/n-wave.svg){ width="420" }
   <figcaption markdown="span">The ideal N-wave: peak overpressure $\Delta p$, duration $\tau$, and the rise time of each shock (a few milliseconds; drawn wider than to scale).</figcaption>
 </figure>
 
 ### How strong, how long
 
-Carlson's simplified method [1, eqs. 1 and 2]:
+A simplified prediction method from NASA [1, eqs. 1 and 2]:
 
 $$
 \Delta p = K_p K_R \sqrt{p_v\,p_g}\,(M^2-1)^{1/8}\left(\frac{l}{h_e}\right)^{3/4} K_S
@@ -61,14 +61,15 @@ where $p_v$, $p_g$ are the air pressure at the vehicle and the ground (Pa); $c_v
 speed at the vehicle (m/s); $l$ the vehicle's length and $h_e$ its height above the ground
 (m); $K_S$ a shape factor (about 0.05 to 0.15 for airplanes); $K_R = 2$ for the ground's
 reflection; $K_p$, $K_t$ chart corrections for the real atmosphere; all $K$ without units.
-Carlson's first example, a 33 m airplane at Mach 1.99, 14.5 km above the ground
+The method's first example, a 33 m airplane at Mach 1.99, 14.5 km above the ground
 ($K_S$ = 0.087, $K_p$ = 1.10, $K_t$ = 0.85, $p_v$ = 11.6 kPa, $p_g$ = 92.3 kPa,
 $c_v$ = 295 m/s), gives $\Delta p$ = 74 Pa and $\tau$ = 0.17 s; our arithmetic agrees.
-NASA lists Concorde at 93 Pa (1.94 psf), Mach 2, 16 km up [3].
+Airplanes at their usual heights make 1 to 2 psf (48 to 96 Pa); NASA lists Concorde at
+93 Pa (1.94 psf), Mach 2, 16 km up [3, p. 2].
 
 So, far away, $\Delta p \propto r^{-3/4}$ and $\tau \propto r^{1/4}$ with distance $r$
-(Whitham's far-field law [2, p. 188; 4]): twice as far, 0.59 times the overpressure. And
-fatter bodies boom louder and longer. A rocket's plume makes it very fat: Carlson's
+(the far-field law [2, p. 188; 4]): twice as far, 0.59 times the overpressure. And
+fatter bodies boom louder and longer. A rocket's plume makes it very fat: the method's
 climbing Saturn V (Mach 4.1, 36 km up) has $K_S$ = 0.68: 184 Pa lasting 3.9 s [1].
 
 ## The boom carpet and its edges
@@ -88,12 +89,12 @@ $$
 
 where $c_g$ and $c_v$ are the sound speeds at the ground and at the vehicle (m/s): the
 speed over the ground must beat the sound speed at the ground [2, p. 83]. At 18.6 km in
-the standard atmosphere [12], $M_c$ = 340 / 295 = 1.15, as Carlson's chart gives [1].
+the standard atmosphere [12], $M_c$ = 340 / 295 = 1.15, as the method's chart gives [1].
 Winds shift both limits.
 
 <figure markdown="span">
   ![Cross-section across the flight track under a supersonic vehicle 15 km up. Rays fan downward and curve upward; the outermost ones turn back before the ground, marking the carpet's edges, with a shadow beyond them.](img/boom-carpet.svg){ width="700" }
-  <figcaption markdown="span">Rays from a vehicle 15 km up, in a cross-section across its track (the vehicle flies into the page). The sound speed falls from 340 m/s at the ground to 296 m/s at the tropopause (11 km), so the rays curve upward; the outermost turn back before reaching the ground (lateral cutoff), and beyond the carpet's edges lies a shadow. Rays traced with Snell's law in that layered air; heights exaggerated. A 2-D sketch: it leaves out the vehicle's speed along its track, which narrows the carpet.</figcaption>
+  <figcaption markdown="span">Rays from a vehicle 15 km up, in a cross-section across its track (the vehicle flies into the page). The sound speed falls from 340 m/s at the ground to 295 m/s at the tropopause (11 km), so the rays curve upward; the outermost turn back before reaching the ground (lateral cutoff), and beyond the carpet's edges lies a shadow. Rays traced with Snell's law in that layered air; heights exaggerated. A 2-D sketch: it leaves out the vehicle's speed along its track, which narrows the carpet.</figcaption>
 </figure>
 
 ## Focusing and superbooms
@@ -119,13 +120,13 @@ folded legs [8]. The BYU acoustics group's measurements and ours (the pad and LZ
 | 25 km | the triple boom still clear | [7] |
 | 13–59 km | a short, often double impulse on every seismic station, at all three LZ-4 landings in Stage 0 | [9, §5] |
 | 74 km | SB.CPSLO's pressure sensor: short pulses of 1 to 2 Pa, not one clean N-wave (figure below) | [9, §5] |
-| 157–164 km | the farthest of the 27, 39 and 36 corridor seismometers that recorded it at the three fall 2026 LZ-4 launches | [10, §4] |
+| 157–164 km | the farthest stations, at the two night launches (39 and 36 corridor seismometers recorded the boom); at the daytime one, 27, fewer of them far out | [10, §4] |
 
 Whether the double impulse is the triple boom is not yet known.
 
 <figure markdown="span">
   ![Two panels of pressure against time at SB.CPSLO. Top, NROL-179: a burst of short pulses of one to two pascals with several sharp rises; one N-shaped cycle is marked, delta p 1.2 Pa and tau 0.41 s. Bottom, SDA T1TL-A: a rounded wave of about one pascal without sharp rises.](img/boom-waveform.png){ width="700" }
-  <figcaption markdown="span">Booster booms on SB.CPSLO's pressure sensor (HDF), 74 km from LZ-4: (a) NROL-179 (2026-06-19), (b) SDA T1TL-A (2026-10-10). Full instrument response removed, 0.1–40 Hz. At NROL-179 the boom is a burst of short N-like pulses with sharp rises (shocks, triangles); the clearest has $\Delta p$ = 1.2 Pa and $\tau$ = 0.41 s. At SDA T1TL-A it is a rounded wave of about 1 Pa. From 130 Pa at 8 km, the $r^{-3/4}$ law would predict about 25 Pa here: launches differ, but a factor of 12 to 25 suggests SB.CPSLO lies beyond the edge of the boom carpet (our reading, not tested). Data: UC Santa Barbara Engineering Seismology Network (SB, [doi:10.7914/SN/SB](https://doi.org/10.7914/SN/SB)) via EarthScope. Liftoff and landing times: Launch Library 2 (The Space Devs).</figcaption>
+  <figcaption markdown="span">Booster booms on SB.CPSLO's pressure sensor (HDF), 74 km from LZ-4: (a) NROL-179 (2026-06-19), (b) SDA T1TL-A (2026-10-10). Full instrument response removed, 0.1–40 Hz. At NROL-179 the boom is a burst of short N-like pulses with sharp rises (shocks, triangles); the clearest has $\Delta p$ = 1.2 Pa and $\tau$ = 0.41 s, and the largest peaks are +1.3 and −2.0 Pa. At SDA T1TL-A it is a rounded wave of about 1 Pa. From 130 Pa at 8 km, the $r^{-3/4}$ law would predict about 25 Pa here: launches differ, but a factor of 12 to 25 suggests SB.CPSLO lies beyond the edge of the boom carpet (our reading, not tested). Data: UC Santa Barbara Engineering Seismology Network (SB, [doi:10.7914/SN/SB](https://doi.org/10.7914/SN/SB)) via EarthScope. Liftoff and landing times: Launch Library 2 (The Space Devs).</figcaption>
 </figure>
 
 ## The apps' boom marker
@@ -151,8 +152,8 @@ to a minute before it [13, §4].
 
 ## The Cape: side-booster booms
 
-Cape boosters land at LZ-40 (in 2019, LZ-1 and LZ-2); Falcon Heavy's two side boosters
-land together. Stage 0 found Crew-12's boom on pressure sensors 98 and 211 km away. At
+Cape boosters land at LZ-40 and LZ-2 (Falcon Heavy Roman, 2026; in 2019, LZ-1 and LZ-2);
+Falcon Heavy's two side boosters land together. Stage 0 found Crew-12's boom on pressure sensors 98 and 211 km away. At
 Falcon Heavy STP-2 (2019), pad seismometers 7 and 11 km away recorded both side boosters'
 booms, and IU.DWPF, 98 km away, recorded 45 to 57 Pa: tens of times SB.CPSLO's boom at a
 similar distance, for reasons not yet known [9, §5].
@@ -160,7 +161,7 @@ similar distance, for reasons not yet known [9, §5].
 ## See it yourself
 
 - [SDA T1TL-A in the Launch Explorer](../app/launch-explorer/index.html?sample=sda-t1tl-a):
-  the boom 7.5 to 10 min after liftoff, station by station, on the red ticks.
+  the boom 7.5 to 11 min after liftoff, station by station, on the red ticks.
 - [NROL-179](../app/launch-explorer/index.html?sample=nrol-179): SB.CPSLO's two sensors
   feel the boom at the same moment.
 - [Starlink 17-45](../app/launch-explorer/index.html?sample=starlink-17-45): droneship
