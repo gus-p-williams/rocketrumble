@@ -4,7 +4,7 @@ with straight rays and no winds.
 
 What it does
 ------------
-Draws two figures on the shared map base (tools/maps/basemap.py, D15), 150 dpi and 7.5 in
+Draws two figures on the shared map base (tools/maps/basemap.py, D15), 300 dpi and 7.5 in
 (19 cm) wide, so the text stays legible at 15 cm:
 
 1. planning/img/research/ascent-booms-map.png: four panels, one per launch group:

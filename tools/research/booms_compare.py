@@ -423,7 +423,7 @@ def season_figure(cmp, snds, launches, path):
              "(SB), NCEDC (PG).\nLaunches: Launch Library 2. Exploratory.",
              fontsize=6.8, color="#444444", va="bottom")
     fig.subplots_adjust(left=0.12, right=0.98, top=0.93, bottom=0.17)
-    fig.savefig(path, dpi=150)
+    fig.savefig(path, dpi=300)
     plt.close(fig)
 
 

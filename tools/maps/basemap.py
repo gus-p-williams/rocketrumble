@@ -24,7 +24,7 @@ What it provides
 Coordinates: every helper takes latitude first, then longitude, like the constants here
 (SLC4E = (34.632, -120.611)). Map coordinates are meters east and north of the center.
 Label offsets are in points (1/72 inch), so labels sit the same way at any map scale.
-The figure is 7.5 inches (19 cm) wide at 150 dpi, so labels stay legible at 15 cm.
+The figure is 7.5 inches (19 cm) wide at 300 dpi, so labels stay legible at 15 cm.
 
 Using it from a script
 ----------------------
@@ -206,7 +206,7 @@ OFFSET_PT = {  # offsets and sizes in points
     "scale_text": 7.25,      # scale bar numbers above the bar's base
     "north": 29.0,           # north arrow length
 }
-DPI = 150
+DPI = 300
 WIDTH_IN = 7.5   # 19 cm
 FOOT_IN = 1.75   # below the map: legend and caption
 

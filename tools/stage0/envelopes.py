@@ -84,7 +84,7 @@ def main():
     axes[-1].set_xlabel("minutes since liftoff")
     axes[-1].set_xlim(-2, 14)
     fig.tight_layout()
-    fig.savefig(OUT, dpi=110)
+    fig.savefig(OUT, dpi=300)
     print("\nwrote", os.path.normpath(OUT))
 
 

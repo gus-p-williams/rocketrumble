@@ -3,7 +3,7 @@
 What it does
 ------------
 Reads tools/research/data/corridor-availability.json (written by corridor_check.py) and
-draws planning/img/research/corridor-map.png (150 dpi, about 19 x 14 cm, so the labels stay
+draws planning/img/research/corridor-map.png (300 dpi, about 19 x 14 cm, so the labels stay
 legible when the figure is shrunk to 15 cm in a Word document).
 The base comes from tools/maps/basemap.py (the shared map base, D15):
 - land and ocean, and US county lines, from Natural Earth 10m (public domain:

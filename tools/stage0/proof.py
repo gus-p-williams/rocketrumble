@@ -44,7 +44,7 @@ two 2019 Falcon Heavy launches from LC-39A, when network 1R had seismometers nea
    - <key>_spec.png: waveform and spectrogram of the best pressure channel and the
      seismic channel at the same station.
    - summary_snr.png: SNR10 against distance for every launch, channel and phase.
-   Saved at 150 dpi and reduced to a 256-color palette so each stays under about 300 KB.
+   Saved at 300 dpi and reduced to a 256-color palette so each stays under about 650 KB.
 6. Writes tools/stage0/.cache/proof/results.json (SNRs, picks, fits) and results.md (a
    Markdown table for planning/stage0-report.md section 5; "seen" there is decided by eye).
 
@@ -444,7 +444,7 @@ def fmt_amp(v, pressure):
 
 
 def save_png(fig, path):
-    fig.savefig(path, dpi=150)
+    fig.savefig(path, dpi=300)
     plt.close(fig)
     im = Image.open(path).convert("RGB")
     im = im.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)

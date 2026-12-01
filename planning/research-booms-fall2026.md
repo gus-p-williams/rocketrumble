@@ -435,7 +435,7 @@ What the seismic side can now offer, wherever the microphones turn out to be:
 
 ## Figures
 
-All in `planning/img/research/`, 150 dpi, about 19 cm wide, legible at 15 cm.
+All in `planning/img/research/`, 300 dpi, about 19 cm wide, legible at 15 cm.
 
 | File | Shows | Script |
 | --- | --- | --- |

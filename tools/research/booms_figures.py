@@ -2,7 +2,7 @@
 track, D11). Exploratory: the picks come from booms_ascent.py (made without a trajectory),
 the gray windows from the approximate trajectories of trajectory.py (no winds).
 
-What it makes (150 dpi, 7.5 in wide, in planning/img/research/)
+What it makes (300 dpi, 7.5 in wide, in planning/img/research/)
 --------------------------------------------------------------
 1. ascent-section-1107.png, ascent-section-1027.png, ascent-section-0906.png: record
    sections for three droneship launches (USSF-432, the clearest; Starlink 15-16; Starlink
@@ -73,7 +73,7 @@ LATE_SPEEDS = [(0.34, "0.34 km/s: direct", "-", "tab:blue"),
                (0.28, "0.28 km/s: stratospheric return", ":", "tab:green"),
                (0.24, "0.24 km/s: thermospheric return", "-.", "tab:purple")]
 
-DPI = 150
+DPI = 300
 WIDTH_IN = 7.5
 FS = 8
 VENTURA_COLOR = "#a0522d"   # as the county names on the maps (tools/maps/basemap.py)
