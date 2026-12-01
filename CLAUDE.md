@@ -83,7 +83,9 @@ tools/
   samples/             make_sample.py: the offline samples in docs/app/data/samples/ (D13)
   stage0/              Stage 0 checks (Python): inventory, launches, proof of concept,
                        envelopes, coupling
-  research/            research-track checks (Python): the coastal corridor (D11)
+  research/            research-track checks (Python): the coastal corridor, ascent booms,
+                       approximate trajectories (D11)
+  maps/                basemap.py: the shared base for static maps (D15)
 ```
 
 ## Environment notes
@@ -124,8 +126,8 @@ tools/
 | --- | --- | --- | --- |
 | M1-master | Plan, set up the repo, run Stage 0, write prompts, review, integrate | main | active |
 | P1-coupling-proposal | A short research proposal asking the BYU acoustics group to share PASCAL data (`Outgoing/coupling-proposal.md` and `.docx`, built with Shake's `tools/planning-docx/md_to_docx.py`); behind it, the literature log and the research plan (D11) | main folder: `planning/literature.md`, `planning/research-coupling.md` | proposal drafted (private Claude Doc, master; `.docx` in `Outgoing/`); literature log and research plan committed (ccab34a, f87dd95, a9f2b85, 1a0dae6); proposal has both figures (record section; corridor map with the fixed legend, 6083d3e); ready for Gus to send |
-| D3-stage2-viewer | Stage 2: Station Day Viewer (port of Shake's School Shake Viewer), plus the LL2 partial-fetch fix | worktree `-stage2`, branch `stage2` | running (started 2026-11-30) |
-| D4-research-booms | Research track: what the corridor seismometers record at the fall 2026 launches beyond the LZ-4 booms (ascent booms in Ventura County, the late arrival at NROL-136), first approximate trajectories, a shared map base | main folder: `tools/research/`, `tools/maps/`, `planning/research-booms-fall2026.md`, `planning/img/research/` | running (started 2026-11-30) |
+| D3-stage2-viewer | Stage 2: Station Day Viewer (port of Shake's School Shake Viewer), plus the LL2 partial-fetch fix | worktree `-stage2`, branch `stage2` | running: Task 0 (LL2 partial-fetch fix) done on stage2 (c499e6e, not merged); Station Day Viewer under way |
+| D4-research-booms | Research track: what the corridor seismometers record at the fall 2026 launches beyond the LZ-4 booms (ascent booms in Ventura County, the late arrival at NROL-136), first approximate trajectories, a shared map base | main folder: `tools/research/`, `tools/maps/`, `planning/research-booms-fall2026.md`, `planning/img/research/` | done 2026-12-01 (a2e1184, aada637, dda7696, b3e15ab, 37beab9; pushed); reviewed by M1; its plan updates go to P1 |
 | D2-stage1-apps | Stage 1: Launch List and Launch Explorer, seven samples, guides, tests (D13) | worktree `-stage1`, branch `stage1` | done; merged 2026-11-30 (1f44097, follow-ups c122134); worktree removed; the LL2 partial-fetch fix moved to D3 |
 | D1-stage0-proof | Stage 0 proof of concept: record sections for recent launches at both sites and a 2019 Falcon Heavy at the pads; a go/no-go recommendation (report sections 5–6) | main folder: `tools/stage0/proof.py`, `planning/img/stage0/`, `planning/stage0-report.md` §5–6 | done 2026-11-30 (9e613c2, 808947c): recommends go; reviewed by M1 |
 
@@ -145,13 +147,21 @@ tools/
   coupling panel, credits). Seven samples, 9.4 MB. Pages builds fetch recent launches (at
   most 3 LL2 requests) and rebuild daily. `npm test` 162; desktop-only site check (D14).
   Proposal to the acoustics group drafted (private Claude Doc, `.docx` in `Outgoing/`).
+- 2026-12-01: **Research: ascent booms** (D4-research-booms,
+  `planning/research-booms-fall2026.md`). The corridor seismometers recorded an ascent boom
+  at 14 of the 15 Falcon 9 launches from 09-20 on (7 to 24 stations, 79 to 164 km), and none
+  before; the upper winds turned westerly then. NROL-136's late arrival is most likely the
+  flyback boom returned from the stratosphere. Low coastal sites shake about ten times more
+  than hill sites at the same boom (H1). A windless trajectory model puts no boom on land.
+  Shared map base `tools/maps/basemap.py`. Stage 2: the LL2 partial-fetch fix is done on
+  `stage2`.
 
 ## Next steps
 
-1. Stage 2 (D3-stage2-viewer, worktree `-stage2`): the Station Day Viewer, and first the LL2
-   partial-fetch fix. Research track (D4-research-booms, main folder): ascent booms and late
-   arrivals in the corridor before the first meeting with the acoustics group. M1 reviews
-   and merges both.
+1. Stage 2 (D3-stage2-viewer, worktree `-stage2`): the Station Day Viewer (Task 0, the LL2
+   partial-fetch fix, is done on `stage2`). M1 reviews and merges the branch, then ticks the
+   roadmap's LL2 item. P1 folds D4's suggested updates (`research-booms-fall2026.md` §7) into
+   `planning/research-coupling.md`.
 2. Open from Stage 0:
    - For Gus: ask EarthScope (or 1R's principal investigator) whether 1R's pad microphones,
      including S39A1 to S39A3 at pad 39A in 2022, were archived. EarthScope returns no data.
@@ -163,6 +173,6 @@ tools/
    booms seen at 27-39 of them, out to about 160 km in Ventura County; pilot short list of
    11. For Gus:
    ask the BYU acoustics group for the launches PASCAL measured, microphone locations and
-   what data can be shared; ask what "QUIETBASE" is; get the exact citation of the JASA
-   paper on sonic boom footprints from California seismic networks; confirm whether PASCAL
-   is the network behind Vandenberg's ECOBOOM monitoring.
+   what data can be shared; ask what "QUIETBASE" is; confirm whether PASCAL is the network
+   behind Vandenberg's ECOBOOM monitoring. Points and figures for the first meeting:
+   `planning/research-booms-fall2026.md` §6 and §8.

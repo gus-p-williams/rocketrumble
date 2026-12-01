@@ -98,9 +98,12 @@ partial-fetch fix from Stage 1).
       (extends the Stage 0 inventory, which stops 60 km from the pads).
 - [x] Corridor check and map (`planning/corridor-check.md`): 49 seismometers, LZ-4 booms
       seen out to about 160 km.
-- [ ] Beyond the LZ-4 booms (session D4-research-booms): ascent booms from the droneship
-      launches in Ventura County, the late arrival 15–16 min after NROL-136, first
-      approximate trajectories, and a shared map base for all static maps (D15).
+- [x] Beyond the LZ-4 booms (session D4-research-booms, `planning/research-booms-fall2026.md`):
+      ascent booms at 14 of 15 launches from 09-20 on, none before; NROL-136's late arrival
+      most likely a stratospheric return; approximate windless trajectories (no boom on
+      land without winds); shared map base `tools/maps/basemap.py` (D15).
+- [ ] Winds: upper winds to 1 hPa (ERA5) and ray tracing, so the model can put the ascent
+      booms on land; the earlier years.
 - [ ] First comparison: microphone pressure against ground motion for fall 2026 launches.
 
 ## Later
