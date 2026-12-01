@@ -1,0 +1,16 @@
+/* Figures on the science pages: drawn on white, so they keep a white card in dark mode. */
+.md-typeset figure img {
+  background: #ffffff;
+  border-radius: 4px;
+}
+[data-md-color-scheme="slate"] .md-typeset figure img {
+  padding: 6px;
+}
+.md-typeset figcaption {
+  max-width: none;
+  text-align: left;
+}
+/* Wide equations scroll inside their block instead of widening the page. */
+.md-typeset .arithmatex {
+  overflow-x: auto;
+}
