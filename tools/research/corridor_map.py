@@ -134,7 +134,7 @@ def main():
 
     w_in = 7.5
     h_in = w_in * 0.98 * (y1 - y0) / (x1 - x0)
-    foot = 1.3  # inches below the map: legend (3 columns) and the caption
+    foot = 1.75  # inches below the map: legend (two title lines, 3 columns of up to 4 rows) and the caption
     fig, ax = plt.subplots(figsize=(w_in, h_in + foot))
     fig.subplots_adjust(left=0.01, right=0.99, top=1 - 0.05 / (h_in + foot), bottom=foot / (h_in + foot))
     ax.set_facecolor(OCEAN)
@@ -230,26 +230,38 @@ def main():
 
     n = {k: sum(s["summary"]["class"] == k for s in d["stations"]) for k in COLORS}
     nf = d["stations"][0]["summary"]["falcon9_total"] if d["stations"] else 0
+    # Color = data status, shape = boom seen: the legend shows the two separately (colors as
+    # squares, shapes in gray) and says so in its title, so every combination on the map
+    # (e.g. a green triangle) can be read from it.
+    n_noboom = len(d["stations"]) - len(seen)
+    gray = "#b0b0b0"
     handles = [
+        # column 1: color = data at the fall launches
+        Line2D([], [], marker="s", ls="", ms=8, mfc=COLORS["most"], mec="black",
+               label=f"color: full data at 16 or more launches ({n['most']})"),
+        Line2D([], [], marker="s", ls="", ms=8, mfc=COLORS["gappy"], mec="black",
+               label=f"color: outages or gaps ({n['gappy']})"),
+        Line2D([], [], marker="s", ls="", ms=8, mfc=COLORS["none"], mec="black",
+               label=f"color: no data this fall ({n['none']})"),
         Line2D([], [], marker="*", ls="", ms=12, mfc="#d7191c", mec="black", label="SLC-4E pad and LZ-4"),
-        Line2D([], [], marker="o", ls="", ms=7, mfc=COLORS["most"], mec="black",
-               label=f"full data at 16 or more launches ({n['most']})"),
-        Line2D([], [], marker="o", ls="", ms=7, mfc=COLORS["gappy"], mec="black",
-               label=f"outages or gaps ({n['gappy']})"),
-        Line2D([], [], marker="o", ls="", ms=7, mfc=COLORS["none"], mec="black",
-               label=f"no data this fall ({n['none']})"),
-        Line2D([], [], marker="^", ls="", ms=8, mfc="white", mec="black",
-               label=f"saw an LZ-4 flyback boom ({len(seen)})"),
+        # column 2: shape = boom seen
+        Line2D([], [], marker="^", ls="", ms=8, mfc=gray, mec="black",
+               label=f"shape: saw an LZ-4 flyback boom ({len(seen)})"),
+        Line2D([], [], marker="o", ls="", ms=7, mfc=gray, mec="black",
+               label=f"shape: no boom seen ({n_noboom})"),
         Line2D([], [], marker="D", ls="", ms=7, mfc="#5e3c99", mec="black", label="infrasound + seismometer"),
+        # column 3: context
+        Patch(fc=VENTURA, ec="none", label="Ventura County"),
         Line2D([], [], ls=(0, (6, 3)), color="#555555", label="station search box"),
         Line2D([], [], color="#6f6f9f", label="distance from SLC-4E"),
-        Patch(fc=VENTURA, ec="none", label="Ventura County"),
     ]
     fig.legend(handles=handles, loc="upper center", ncol=3, fontsize=8.5, frameon=False,
                bbox_to_anchor=(0.5, foot / (h_in + foot) - 0.004), columnspacing=1.2,
                handletextpad=0.4, labelspacing=0.5,
-               title=f"Velocity seismometers in the box: data at the {nf} fall 2026 Falcon 9 launches "
-                     f"from Vandenberg (T0 - 5 to T0 + 20 min)", title_fontsize=8.5)
+               title=f"Velocity seismometers in the box. Color: data at the {nf} fall 2026 Falcon 9 "
+                     f"launches from Vandenberg (T0 - 5 to T0 + 20 min).\nShape: triangle if the "
+                     f"station saw an LZ-4 flyback boom, circle if not. A green triangle: full data "
+                     f"and a boom seen.", title_fontsize=8.5)
 
     got = (d["provenance"].get("data_fetched_utc") or [d["provenance"]["generated_utc"]])[0][:10]
     fig.text(0.5, 0.008,
