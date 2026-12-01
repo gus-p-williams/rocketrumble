@@ -123,7 +123,8 @@ BYU acoustics group, Vandenberg and Falcon 9:
 16. **Pulsipher, Gee, Hart and Hall (2024).** Far-field acoustic variability across twelve
     Falcon 9 launches near Vandenberg Space Force Base. *Proc. Mtgs. Acoust.* 54, 040015.
     https://doi.org/10.1121/2.0002269. Accessed 2026-11-30. **Verified** (Crossref, checked by
-    P1; full-text PDF).
+    P1; full-text PDF). Crossref gives 2024 (186th ASA meeting); the PDF's 2026 is its posting
+    date (posted 2026).
     Supports: twelve launches at one site 8.45 km from the pad; peak level varies about
     4.7 dB between launches, probably with the weather. Documents the hardware: the data
     cards' low-frequency cutoffs are 0.43 Hz and 0.13 Hz.
@@ -294,7 +295,9 @@ Measured coupling, and what changes it:
     2026-11-30. **Verified** (Crossref and abstract).
     Supports: infrasound (0.02–10 Hz) travels thousands of km in tropospheric, stratospheric
     and thermospheric ducts that change with season and place; attenuation about
-    0.01 dB/km at 0.1 Hz. Background for Stage 0's late far arrivals and spring misses.
+    0.01 dB/km at 0.1 Hz near 100–110 km altitude. Near the ground it is far smaller, about
+    4 × 10⁻⁷ dB/km at 0.1 Hz (ISO 9613-1, sea level; checked by R1-science-review). Background
+    for Stage 0's late far arrivals and spring misses.
 38. **Le Pichon, Blanc and Hauchecorne, eds. (2019).** *Infrasound Monitoring for Atmospheric
     Studies: Challenges in Middle Atmosphere Dynamics and Societal Benefits*, 2nd ed.
     Springer. https://doi.org/10.1007/978-3-319-75140-5. First edition 2010,

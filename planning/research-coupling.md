@@ -33,8 +33,9 @@ Hypotheses, to test in the pilot (§8) and then on the whole season:
 - **H1, site dominates.** Coupling differs by more than a factor of 10 between stations, and
   the differences follow the near-surface geology: high on alluvium and soft sediment, low on
   bedrock (lit. 3, 36). The fall's ascent booms give the first test: low sites near the
-  coast shake about ten times more than hill sites at the same boom (§4.3). A microphone
-  beside one of each would say whether the ground causes it.
+  coast shake up to about ten times more than hill sites at the same boom, and the quiet low
+  site CI.STC two to four times more (§4.3). A microphone beside one of each would say
+  whether the ground causes it.
 - **H2, wetness matters.** At one station, coupling after significant rain differs from
   coupling in dry weather by more than its scatter between dry launches. The sign is open:
   the moisture results so far are at higher frequencies (lit. 29, 32).
@@ -86,10 +87,12 @@ scale.
 
 - The ascent noise arrives on the sound-speed line from the pad: about 40 s after liftoff
   at 13 km.
-- It peaks 95–110 s after liftoff at the nearest stations, whatever their distance, so the
-  loudest sound comes from the rocket a few kilometers up, not from the pad.
-- The apparent plateau in the record sections is mostly their scaling. On a log scale it is
-  a rounded peak, above half its maximum for 30–70 s.
+- At the two nearest stations, CI.GATR and CI.LOC, it peaks 95–110 s after liftoff, so the
+  loudest sound there comes from the rocket in flight, not from the pad. Farther out the
+  peak is later or spread out: at SDA T1TL-A, SB.VAFB2 (24 km) peaks at 137 s, and CI.LCP
+  and CI.NJQ show a broad plateau, about 150–330 s (R1-science-review).
+- At GATR and LOC the apparent plateau in the record sections is mostly their scaling. On a
+  log scale it is a rounded peak, above half its maximum for 30–70 s.
 - It then decays exponentially, about 4–7 dB per minute.
 - The rumble ends fairly abruptly 6–7 minutes after liftoff at every station: probably the
   last engine noise from far up and downrange. A trajectory would confirm it.
@@ -161,10 +164,14 @@ seismometer in the box 34.0–35.1 N, 118.9–120.8 W, each network from its hom
   noise.
 - **Same boom, different ground** (the first test of H1). At similar distances (104–162 km),
   stations below 200 m (CLO, LVY, MES, CHI, CFD, MOP, STC) give a median 11–69 µm/s per
-  station; stations at 480–2000 m (GDF, WGR, ABL, RYS, CHR, SES) give 2.5–6 µm/s, about
-  ten times less. Soft ground, a stronger boom near the coast, or the sensors (most low
-  sites are short-period, the hill sites broadband) could each explain it. Seismometers
-  alone cannot separate these; a microphone beside one low and one hill station can.
+  station; stations at 480–2000 m (GDF, WGR, ABL, RYS, CHR, SES) give 2.5–6 µm/s. "About
+  ten times" is an upper bound: the low sites are 3 to 425 times noisier (median about
+  130), so only their strongest booms are picked. The quiet low site CI.STC gives two to
+  four times the hill sites. The sensors explain less than first thought: 5 of the 7 low
+  sites are broadband (MBB-2 at CLO, LVY and CHI), and the L-4C short-period sensors are only
+  at MES and CFD, and at the hill site SMT (R1-science-review). Soft ground and a stronger
+  boom near the coast remain. Seismometers alone cannot separate these; a microphone beside
+  one low and one hill station can.
 - **No infrasound channel in the box.** SB.CPSLO (Cal Poly San Luis Obispo, 74 km from
   SLC-4E, just north of the box) is the only open co-located pressure and seismic pair near
   Vandenberg.
@@ -176,9 +183,12 @@ seismometer in the box 34.0–35.1 N, 118.9–120.8 W, each network from its hom
   on where the microphones were.
 - **A late arrival at NROL-136** (11-22), about 2 min after the flyback boom at five
   stations 157–164 km from LZ-4: most likely the flyback boom returned from the
-  stratosphere (`research-booms-fall2026.md` §4). From LZ-4 it averaged 0.295–0.302 km/s,
-  typical of stratospheric returns; an ascent boom would need 0.22 km/s or less, and no
-  droneship launch shows it. Winds at 35–50 km (ERA5) would test it. Worth asking whether
+  stratosphere (`research-booms-fall2026.md` §4). From LZ-4, leaving at landing − 40 s, it
+  averaged 0.295–0.302 km/s; timed from the direct boom, about 0.27 km/s, below the usual
+  0.28–0.31 of stratospheric returns. So its speed alone does not decide. What favors the
+  stratosphere is its 6–12 Hz energy, as strong as the direct boom's, which a return from
+  110 km or higher would have lost (R1-science-review). An ascent boom would need 0.22 km/s
+  or less, and no droneship launch shows it. Winds at 35–50 km (ERA5) would test it. Worth asking whether
   the microphones caught it (§9).
 
 Raspberry Shake stations (AM) are excluded, even where they sit near a microphone (D5). Once
