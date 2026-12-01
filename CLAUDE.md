@@ -124,7 +124,9 @@ tools/
 | --- | --- | --- | --- |
 | M1-master | Plan, set up the repo, run Stage 0, write prompts, review, integrate | main | active |
 | P1-coupling-proposal | A short research proposal asking the BYU acoustics group to share PASCAL data (`Outgoing/coupling-proposal.md` and `.docx`, built with Shake's `tools/planning-docx/md_to_docx.py`); behind it, the literature log and the research plan (D11) | main folder: `planning/literature.md`, `planning/research-coupling.md` | proposal drafted (private Claude Doc, master; `.docx` in `Outgoing/`); literature log and research plan committed (ccab34a, f87dd95, a9f2b85, 1a0dae6); proposal has both figures (record section, corridor map); ready for Gus to send |
-| D2-stage1-apps | Stage 1: Launch List and Launch Explorer, seven samples, guides, tests (D13) | worktree `-stage1`, branch `stage1` | merged 2026-11-30 (1f44097; follow-ups c122134); open: the LL2 partial-fetch fix |
+| D3-stage2-viewer | Stage 2: Station Day Viewer (port of Shake's School Shake Viewer), plus the LL2 partial-fetch fix | worktree `-stage2`, branch `stage2` | prompt written 2026-11-30 |
+| D4-research-booms | Research track: what the corridor seismometers record at the fall 2026 launches beyond the LZ-4 booms (ascent booms in Ventura County, the late arrival at NROL-136), first approximate trajectories, a shared map base | main folder: `tools/research/`, `tools/maps/`, `planning/research-booms-fall2026.md`, `planning/img/research/` | prompt written 2026-11-30 |
+| D2-stage1-apps | Stage 1: Launch List and Launch Explorer, seven samples, guides, tests (D13) | worktree `-stage1`, branch `stage1` | done; merged 2026-11-30 (1f44097, follow-ups c122134); worktree removed; the LL2 partial-fetch fix moved to D3 |
 | D1-stage0-proof | Stage 0 proof of concept: record sections for recent launches at both sites and a 2019 Falcon Heavy at the pads; a go/no-go recommendation (report sections 5–6) | main folder: `tools/stage0/proof.py`, `planning/img/stage0/`, `planning/stage0-report.md` §5–6 | done 2026-11-30 (9e613c2, 808947c): recommends go; reviewed by M1 |
 
 ## Status
@@ -146,9 +148,10 @@ tools/
 
 ## Next steps
 
-1. Stage 1 follow-ups (roadmap): the coupling panel's "below the seismic noise" rule, and the
-   others in `planning/stage1-notes.md`. Then Stage 2 (Station Day Viewer) or the research
-   track, whichever Gus picks.
+1. Stage 2 (D3-stage2-viewer, worktree `-stage2`): the Station Day Viewer, and first the LL2
+   partial-fetch fix. Research track (D4-research-booms, main folder): ascent booms and late
+   arrivals in the corridor before the first meeting with the acoustics group. M1 reviews
+   and merges both.
 2. Open from Stage 0:
    - For Gus: ask EarthScope (or 1R's principal investigator) whether 1R's pad microphones,
      including S39A1 to S39A3 at pad 39A in 2022, were archived. EarthScope returns no data.

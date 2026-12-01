@@ -64,6 +64,9 @@ Session D2-stage1-apps, worktree `G:\GIT_Repo\2026_11_RocketRumble-stage1`, bran
 
 ## Stage 2: Station Day Viewer
 
+Session D3-stage2-viewer, worktree `-stage2`, branch `stage2` (it also takes the LL2
+partial-fetch fix from Stage 1).
+
 - [ ] Port of Shake's School Shake Viewer: one station's day as a 24-hour record, with launch
       flags from the list, zoom, spectrogram and hourly noise; CSV out.
 
@@ -93,6 +96,11 @@ Session D2-stage1-apps, worktree `G:\GIT_Repo\2026_11_RocketRumble-stage1`, bran
       locations, and peak pressures or recordings if they can be shared.
 - [ ] Seismic stations along the coast from Santa Maria to Oxnard, near the microphones
       (extends the Stage 0 inventory, which stops 60 km from the pads).
+- [x] Corridor check and map (`planning/corridor-check.md`): 49 seismometers, LZ-4 booms
+      seen out to about 160 km.
+- [ ] Beyond the LZ-4 booms (session D4-research-booms): ascent booms from the droneship
+      launches in Ventura County, the late arrival 15–16 min after NROL-136, first
+      approximate trajectories, and a shared map base for all static maps (D15).
 - [ ] First comparison: microphone pressure against ground motion for fall 2026 launches.
 
 ## Later
