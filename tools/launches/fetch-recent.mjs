@@ -14,7 +14,16 @@
 // fromLL2 in docs/app/js/lib/launch.js. Launches whose status is not final (for example "Go"
 // on a lagging server) are left out.
 //
-// If anything fails (network, HTTP 429 or another error, bad JSON, zero launches) the script
+// Production sometimes answers page 1 and then times out on page 2 (HTTP 504). So:
+// - a page that fails with HTTP 5xx or a timeout is tried once more, in pages of 50, if one of
+//   the 3 requests is left (never after HTTP 429);
+// - when the fetch stops before LL2's last page (a page failed, or the requests ran out), the
+//   pages that came back are merged into the existing file: fetched records win (by id) and
+//   cover the span from their oldest launch to now; the existing file supplies the launches
+//   before that, inside the window. The provenance says which pages came from which server and
+//   when ("pages", "failed", "parts") and names any span neither covers ("gaps").
+//
+// If nothing usable comes back (the first page fails, bad JSON, zero launches) the script
 // prints a warning, leaves the existing file as it is and exits 0, so the build keeps the
 // committed snapshot. No dependencies; Node 22 or later.
 import fs from 'node:fs';
@@ -30,6 +39,9 @@ export const SERVERS = {
 };
 export const DEFAULT_OUT = path.join(ROOT, 'docs/app/data/launches/recent.json');
 export const MAX_REQUESTS = 3;
+export const PAGE_LIMIT = 100;
+export const RETRY_LIMIT = 50;
+const RETRY_DELAY_MS = 15000;
 const USER_AGENT = 'rocketrumble-build/1.0';
 const KEEP_STATUS = new Set(['Success', 'Failure', 'Partial Failure', 'In Flight']);
 
@@ -44,7 +56,13 @@ const DEV_NOTE = 'Made from the LL2 development server (lldev.thespacedevs.com):
 /** The first request: previous launches at our three locations since `since`, newest first. */
 export function firstUrl(base, since) {
   return `${base}/2.3.0/launches/previous/?location__ids=11,12,27&net__gte=${since}` +
-    '&mode=detailed&limit=100&ordering=-net';
+    `&mode=detailed&limit=${PAGE_LIMIT}&ordering=-net`;
+}
+
+/** `url` with its page size set to `limit` (LL2's next links carry limit and offset). */
+export function withLimit(url, limit) {
+  if (/[?&]limit=\d+/.test(url)) return url.replace(/([?&])limit=\d+/, `$1limit=${limit}`);
+  return `${url}${url.includes('?') ? '&' : '?'}limit=${limit}`;
 }
 
 /** "YYYY-MM-DD", `months` months before `now` (UTC). */
@@ -59,9 +77,69 @@ export function formatRecent(provenance, launches) {
     launches.map((l) => JSON.stringify(l)).join(',\n') + '\n]\n}\n';
 }
 
+const isoSec = (ms) => new Date(ms).toISOString().replace(/\.\d+Z$/, 'Z');
+const newestFirst = (a, b) => Date.parse(b.t0) - Date.parse(a.t0);
+const usable = (l) => Boolean(l && l.id && l.site && l.t0 && Number.isFinite(Date.parse(l.t0)) &&
+  Number.isFinite(l.pad?.lat) && KEEP_STATUS.has(l.status));
+
+/** {count, first (oldest t0), last (newest t0)} of launches sorted newest first. */
+const span = (ls) => ({ count: ls.length, first: ls.at(-1)?.t0 ?? null, last: ls[0]?.t0 ?? null });
+
+/** The existing file, if it is a launch list; otherwise null. */
+function readEarlier(file) {
+  try {
+    const d = JSON.parse(fs.readFileSync(file, 'utf8'));
+    return d && Array.isArray(d.launches) ? d : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
- * Fetch and write. Returns {ok: true, count, requests, out} or {ok: false, reason, requests}
- * (the file is then untouched).
+ * What the earlier file adds to a fetch that stopped early: its launches older than
+ * `coveredFrom` (ms) and inside the window, the parts they came from, and the spans no source
+ * covers. `ids`: every record id the fetch returned (fetched records win).
+ */
+function mergeEarlier(earlier, { ids, coveredFrom, sinceMs }) {
+  const ep = earlier?.provenance ?? {};
+  const kept = (earlier?.launches ?? []).filter((l) => usable(l) && !ids.has(l.id) &&
+    Date.parse(l.t0) >= sinceMs && Date.parse(l.t0) <= coveredFrom).sort(newestFirst);
+
+  // The earlier file's own parts (if it was itself merged), clipped to what is kept.
+  const eparts = Array.isArray(ep.parts) && ep.parts.length
+    ? ep.parts
+    : [{ server: ep.server ?? null, fetched: ep.fetched ?? null }];
+  const groups = eparts.map(() => []);
+  for (const l of kept) {
+    const t = Date.parse(l.t0);
+    const i = eparts.findIndex((p) => !(t < Date.parse(p.first)) && !(t > Date.parse(p.last)));
+    groups[i < 0 ? eparts.length - 1 : i].push(l);
+  }
+  const parts = eparts.map((p, i) => ({
+    source: 'earlier file',
+    server: p.server ?? null,
+    fetched: p.fetched ?? null,
+    pages: p.pages ?? null,
+    ...span(groups[i]),
+  })).filter((p) => p.count);
+
+  // Spans with no source: the earlier file's own gaps, and the time between the earlier fetch
+  // and the oldest launch fetched now.
+  const gaps = [];
+  for (const g of Array.isArray(ep.gaps) ? ep.gaps : []) {
+    const from = Math.max(Date.parse(g.from), sinceMs);
+    const to = Math.min(Date.parse(g.to), coveredFrom);
+    if (from < to) gaps.push({ from: isoSec(from), to: isoSec(to) });
+  }
+  const upTo = earlier ? Date.parse(ep.fetched) : NaN;
+  const from = Number.isFinite(upTo) ? Math.max(upTo, sinceMs) : sinceMs;
+  if (from < coveredFrom) gaps.push({ from: isoSec(from), to: isoSec(coveredFrom) });
+  return { kept, parts, gaps };
+}
+
+/**
+ * Fetch and write. Returns {ok: true, count, requests, out, complete} or
+ * {ok: false, reason, requests} (the file is then untouched).
  */
 export async function fetchRecent({
   server = 'prod',
@@ -72,6 +150,7 @@ export async function fetchRecent({
   warn = console.warn,
   log = console.log,
   timeoutMs = 120000,
+  retryDelayMs = RETRY_DELAY_MS,
 } = {}) {
   const base = SERVERS[server] ?? String(server).replace(/\/+$/, '');
   const serverName = SERVERS[server] ? server : base;
@@ -82,37 +161,68 @@ export async function fetchRecent({
   };
   if (!/^https?:\/\//.test(base)) return fail(`unknown server "${server}"`);
 
-  const since = sinceDate(now, months);
-  const first = firstUrl(base, since);
-  const records = [];
-  let url = first;
-  let listed = null;
-  try {
-    while (url && requests < MAX_REQUESTS) {
-      requests++;
-      log(`fetch-recent: GET ${url}`);
+  /** One page: {data}, or {reason, retry} (retry: worth one more try). */
+  async function getPage(url) {
+    let text;
+    try {
       const res = await fetchImpl(url, {
         headers: { 'User-Agent': USER_AGENT, Accept: 'application/json' },
         signal: AbortSignal.timeout(timeoutMs),
       });
       if (!res.ok) {
-        return fail(`HTTP ${res.status}${res.status === 429 ? ' (rate limit reached)' : ''} from ${url}`);
+        const reason = `HTTP ${res.status}${res.status === 429 ? ' (rate limit reached)' : ''}`;
+        return { reason, retry: res.status >= 500 };
       }
-      let data;
-      try {
-        data = JSON.parse(await res.text());
-      } catch (e) {
-        return fail(`bad JSON from ${url} (${e.message})`);
-      }
-      if (!data || !Array.isArray(data.results)) return fail(`no "results" list in the reply from ${url}`);
-      records.push(...data.results);
-      listed ??= Number.isFinite(data.count) ? data.count : null;
-      url = data.next || null;
+      text = await res.text();
+    } catch (e) {
+      return { reason: `request failed (${e.cause?.code ?? e.name}: ${e.message})`, retry: e.name === 'TimeoutError' };
     }
-  } catch (e) {
-    return fail(`request failed (${e.cause?.code ?? e.name}: ${e.message})`);
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch (e) {
+      return { reason: `bad JSON (${e.message})`, retry: false };
+    }
+    if (!data || !Array.isArray(data.results)) return { reason: 'no "results" list in the reply', retry: false };
+    return { data };
   }
-  const truncated = Boolean(url);
+
+  const since = sinceDate(now, months);
+  const sinceMs = Date.parse(`${since}T00:00:00Z`);
+  const first = firstUrl(base, since);
+  const records = [];
+  const pages = [];   // the pages that came back
+  const failed = [];  // every request that did not
+  let url = first;
+  let page = 1;
+  let listed = null;
+  let retried = false;
+  let stopped = null; // the failure that ended the fetch
+  while (url && requests < MAX_REQUESTS) {
+    requests++;
+    log(`fetch-recent: GET ${url}`);
+    const r = await getPage(url);
+    if (r.reason) {
+      failed.push({ page, url, reason: r.reason, at: isoSec(Date.now()) });
+      if (r.retry && !retried && requests < MAX_REQUESTS) {
+        retried = true;
+        warn(`fetch-recent: ${r.reason} from ${url}; trying page ${page} again in pages of ${RETRY_LIMIT}.`);
+        if (retryDelayMs > 0) await new Promise((ok) => setTimeout(ok, retryDelayMs));
+        url = withLimit(url, RETRY_LIMIT);
+        continue;
+      }
+      stopped = failed.at(-1);
+      break;
+    }
+    pages.push({ page, url, fetched: isoSec(Date.now()), records: r.data.results.length });
+    records.push(...r.data.results);
+    listed ??= Number.isFinite(r.data.count) ? r.data.count : null;
+    url = r.data.next || null;
+    page++;
+  }
+  if (!pages.length) return fail(`${stopped.reason} from ${stopped.url}`);
+  const complete = !url;          // reached LL2's last page
+  const truncated = !complete && !stopped;  // the requests ran out
 
   const hasTimeline = records.some((r) => Array.isArray(r.timeline));
   if (records.length && !hasTimeline) {
@@ -120,7 +230,7 @@ export async function fetchRecent({
   }
   const seen = new Set();
   const dropped = { status: 0, site: 0, duplicate: 0 };
-  const launches = [];
+  let launches = [];
   for (const r of records) {
     if (seen.has(r.id)) { dropped.duplicate++; continue; }
     seen.add(r.id);
@@ -135,22 +245,57 @@ export async function fetchRecent({
     if (!KEEP_STATUS.has(l.status)) { dropped.status++; continue; }
     launches.push(l);
   }
-  launches.sort((a, b) => Date.parse(b.t0) - Date.parse(a.t0));
+  launches.sort(newestFirst);
   if (!launches.length) return fail(`zero launches from ${first}`);
+
+  const fetched = isoSec(Date.now());
+  const notes = serverName === 'dev' ? [DEV_NOTE] : [];
+  let parts = null;
+  let gaps = [];
+  if (!complete) {
+    // Stopped early: the fetched pages cover their oldest launch to now; the existing file
+    // supplies what is older.
+    const nets = records.map((r) => Date.parse(r.net)).filter(Number.isFinite);
+    const coveredFrom = nets.length ? Math.min(...nets) : Date.parse(launches.at(-1).t0);
+    const earlier = readEarlier(out);
+    const m = mergeEarlier(earlier, { ids: seen, coveredFrom, sinceMs });
+    const pageList = pages.map((p) => p.page);
+    parts = [{ source: 'this fetch', server: serverName, fetched, pages: pageList, ...span(launches) }, ...m.parts];
+    launches = launches.concat(m.kept).sort(newestFirst);
+    gaps = m.gaps;
+
+    const why = stopped ? `page ${stopped.page} failed (${stopped.reason})` : `the ${MAX_REQUESTS} requests ran out`;
+    let text = `This fetch stopped early: ${why}. Launches from ${isoSec(coveredFrom)} on come from ` +
+      `${serverName} (page${pageList.length > 1 ? 's' : ''} ${pageList.join(', ')}, fetched ${fetched}).`;
+    if (m.kept.length) {
+      text += ` The ${m.kept.length} older launches are kept from the earlier file (` + m.parts.map((p) =>
+        `${p.count} from ${p.server ?? 'an unknown server'}, fetched ${p.fetched ?? 'at an unknown time'}`).join('; ') + ').';
+    } else if (!earlier) {
+      text += ' There was no earlier file to keep older launches from.';
+    }
+    if (gaps.length) {
+      text += ` Launches between ${gaps.map((g) => `${g.from} and ${g.to}`).join(', and between ')} may be missing.`;
+    }
+    notes.push(text);
+    warn(`fetch-recent: ${text}`);
+  }
 
   const provenance = {
     source: 'Launch Library 2 (The Space Devs), API 2.3.0',
     server: serverName,
     serverUrl: base,
-    fetched: new Date().toISOString().replace(/\.\d+Z$/, 'Z'),
+    fetched,
     requests,
     query: first,
     since,
-    count: launches.length,
-    first: launches[launches.length - 1].t0,
-    last: launches[0].t0,
+    ...span(launches),
     listedByLL2: listed,
+    complete,
     truncated,
+    pages,
+    ...(failed.length ? { failed } : {}),
+    ...(parts ? { parts } : {}),
+    ...(gaps.length ? { gaps } : {}),
     dropped,
     landingTimes: hasTimeline
       ? 'T0 plus the landing event in each launch\'s timeline (mode=detailed); null when absent'
@@ -158,10 +303,7 @@ export async function fetchRecent({
     credit: CREDIT,
     terms: TERMS,
   };
-  if (serverName === 'dev') provenance.note = DEV_NOTE;
-  if (truncated) {
-    warn(`fetch-recent: more than ${MAX_REQUESTS} pages; kept the newest ${launches.length} launches.`);
-  }
+  if (notes.length) provenance.note = notes.join(' ');
 
   fs.mkdirSync(path.dirname(out), { recursive: true });
   const tmp = `${out}.tmp`;
@@ -169,7 +311,7 @@ export async function fetchRecent({
   fs.renameSync(tmp, out);
   log(`fetch-recent: wrote ${launches.length} launches (${provenance.first} to ${provenance.last}) ` +
     `from ${serverName} in ${requests} request(s) to ${out}`);
-  return { ok: true, count: launches.length, requests, out };
+  return { ok: true, count: launches.length, requests, out, complete };
 }
 
 function parseArgs(argv) {

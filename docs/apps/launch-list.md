@@ -13,7 +13,8 @@ seismometers around its pad.
   [Launch Library 2](https://thespacedevs.com/llapi) (The Space Devs). The list is fetched
   when this website is built and stored with it, so the page never asks Launch Library 2
   itself. The note under the table gives the date it was fetched; the newest launches can
-  be a few days behind.
+  be a few days behind. If Launch Library 2 answered only in part during the build, the
+  note says which dates may be missing.
 - **The offline samples**, marked **Sample**. Their recordings are stored with the site, so
   they always open, even when a data center is down. They are listed even when they are
   older than a year (Falcon Heavy STP-2 is from 2019).
@@ -29,6 +30,7 @@ For each launch the table gives:
 | Site and pad | Vandenberg or the Cape, and the launch pad, for example SLC-4E. |
 | Booster landing | Where the first stage came down: "LZ-4, land" (back to a landing zone near the pad), "droneship" (far out at sea), "expended" (not recovered), or "none" (a rocket that does not land its boosters). |
 | Source | LL2 (Launch Library 2), Sample, or Uploaded. |
+| Station day | The whole UTC day of the launch at one station, in the [Station Day Viewer](station-day-viewer.md): CI.LOC (a seismometer 16 km from Vandenberg's pad) or IU.DWPF's pressure sensor (98 km from the Cape's pads). |
 
 A booster that flies back **to land** makes a **sonic boom** near the pad, which nearby
 stations record a few minutes after the launch itself. Those launches are shown in color in

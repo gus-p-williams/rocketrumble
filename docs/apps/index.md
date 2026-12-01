@@ -26,6 +26,16 @@ Canaveral / Kennedy Space Center** (Florida).
 
     [Launch Explorer guide](launch-explorer.md)
 
+- **Station Day Viewer**
+
+    One sensor for a whole day, with every launch flagged: a 24-hour helicorder, the
+    predicted sound and boom at that station, a zoom panel with spectrogram and sound, the
+    hourly noise from day to night, and your own marks, saved as CSV or JSON.
+
+    [Open the Station Day Viewer](../app/day-viewer/index.html){ .md-button .md-button--primary }
+
+    [Station Day Viewer guide](station-day-viewer.md)
+
 </div>
 
 ## Offline samples
@@ -43,6 +53,9 @@ centers can't be reached. Each was chosen in Stage 0 for what it shows.
 | [Falcon Heavy Nancy Grace Roman](../app/launch-explorer/index.html?sample=fh-roman) (2026-08-30) | Cape | Late, slow arrivals out to 206 km: sound bent back down by the atmosphere. |
 | [Artemis II](../app/launch-explorer/index.html?sample=artemis-ii) (2026-04-01) | Cape | A very big launch the far stations did not hear: the atmosphere decides. |
 
-## Planned
+Two whole days are stored for the Station Day Viewer, one at each site:
 
-- **Station Day Viewer** (Stage 2): one station's whole day, with launches marked.
+| Sample day | Station | What it shows |
+| --- | --- | --- |
+| [SDA T1TL-A](../app/day-viewer/index.html?sample=sda-t1tl-a) (2026-10-10) | CI.LOC HHZ, 16 km from the pad | The launch and the booster's boom in a whole day near Lompoc. |
+| [Falcon Heavy Nancy Grace Roman](../app/day-viewer/index.html?sample=fh-roman) (2026-08-30) | IU.DWPF BDF (pressure), 98 km away | A Cape launch reaching a pressure sensor late, through the atmosphere. |

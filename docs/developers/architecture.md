@@ -12,8 +12,9 @@ docs/app/
   index.html                 redirect stub: /app/ forwards to All apps (../apps/)
   launch-list/index.html     Launch List page
   launch-explorer/index.html Launch Explorer page
+  day-viewer/index.html      Station Day Viewer page
   css/app.css                shared styles (light and dark, top bar, cards, tables)
-  css/launch-list.css, css/launch-explorer.css   each app's layout, on top of app.css
+  css/launch-list.css, css/launch-explorer.css, css/day-viewer.css   each app's layout
   js/
     config.js                stations per site (with location-code dates), bands, sound speeds,
                              boom lead, coupling pairs, networks with DOIs, credits
@@ -28,6 +29,11 @@ docs/app/
       units.js               counts -> Pa or m/s with the channel's sensitivity (one gain)
       response.js            instrument response from poles and zeros: is a sensor flat in the band?
       geo.js, signal.js, spectral.js, audify.js   from Shake
+      day-view.js            Station Day Viewer: address, hourly pieces, gaps, scale, hourly
+                             noise, the reader's marks (adapted from Shake)
+      day-flags.js           each launch's marks at a station (T0, sound, boom), the legend
+      day-time.js            UTC days, the sites' local time
+      helicorder.js          a day in lines (from Shake)
     data/
       datasource.js          the DataSource interface; picks a source from the address
       fdsn-source.js         live source: SCEDC, NCEDC and EarthScope, one request per center
@@ -40,14 +46,18 @@ docs/app/
     launch-explorer/         the Launch Explorer: app.js (controller), process.js (gain and
                              band-pass), record-section-view.js, detail-view.js (spectrogram),
                              coupling-view.js, audio.js (listen; from Shake), draw.js
+    day-viewer/              the Station Day Viewer: app.js (controller), helicorder-view.js,
+                             noise-view.js, mark-tip.js (from Shake), zoom-view.js
   vendor/                    seisplotjs 3.3.0 and Leaflet 1.9.4 bundles, with their licenses
   data/launches/recent.json  recent launches, written when the site is built
   data/launches/template.csv the upload template
   data/samples/              the seven offline samples and index.json
+  data/day-samples/          the Station Day Viewer's two sample days and index.json
 tests/                       node --test: logic, the samples against ObsPy, links, the app list
 tools/
   launches/fetch-recent.mjs  writes data/launches/recent.json from Launch Library 2
   samples/make_sample.py     builds the offline samples (Python, ObsPy)
+  samples/make_day_sample.py builds the sample days
   stage0/                    the Stage 0 checks (inventory, launch history, proof of concept)
   site-check.mjs             every page of the built site in headless Chrome at two desktop widths
   check/                     puppeteer-core for site-check.mjs (npm install there)

@@ -40,7 +40,13 @@ export function creditItems(nets, launchCredits = ['ll2']) {
   const items = [];
   for (const code of [...new Set(nets)].sort()) {
     const n = NETWORKS[code];
-    if (!n) { items.push({ text: `Network ${code}.` }); continue; }
+    if (!n) {
+      // A network typed in by hand (Station Day Viewer): point to its entry in the FDSN
+      // registry, which gives its name, operator and DOI.
+      items.push({ text: `Network ${code}: its name, operator and DOI are in the FDSN network registry.`,
+        url: `https://www.fdsn.org/networks/detail/${encodeURIComponent(code)}/` });
+      continue;
+    }
     items.push({ text: `${code}: ${n.name}, via ${n.center}.`, doi: n.doi || undefined });
   }
   for (const k of launchCredits) if (CREDITS[k]) items.push(CREDITS[k]);
@@ -152,6 +158,73 @@ export const EXPLORER = {
   assumedLandingSec: 450, // landing time when unknown: T0 + 7.5 min, labeled "assumed"
   clip: 1.6, // traces scaled to their launch-window peak are clipped at 1.6 x that peak
 };
+
+/**
+ * The Vandenberg corridor's pilot short list (planning/corridor-check.md section 5): 11
+ * seismometers from the pad to Ventura County with complete data at the fall 2026 launches
+ * and the LZ-4 boom at nearly every one. km: distance from SLC-4E.
+ */
+export const CORRIDOR_PILOT = [
+  { net: 'CI', sta: 'GATR', loc: '', cha: 'HHZ', lat: 34.55266, lon: -120.50235, km: 13, note: '10 km SW of Lompoc' },
+  { net: 'CI', sta: 'LOC', loc: '', cha: 'HHZ', lat: 34.690735, lon: -120.446901, km: 16, note: '6 km N of Lompoc' },
+  { net: 'SB', sta: 'VAFB1', loc: '01', cha: 'HHZ', lat: 34.8579, lon: -120.5986, km: 25, note: 'north Vandenberg; 200 samples/s' },
+  { net: 'CI', sta: 'NJQ', loc: '', cha: 'HHZ', lat: 34.53412, lon: -120.17737, km: 41, note: '8 km SW of Solvang' },
+  { net: 'CI', sta: 'SMW', loc: '', cha: 'HHZ', lat: 35.01108, lon: -120.40997, km: 46, note: '7 km N of Santa Maria; quiet' },
+  { net: 'CI', sta: 'FIG', loc: '', cha: 'HHZ', lat: 34.72832, lon: -119.98803, km: 58, note: 'Figueroa Mountain; quiet' },
+  { net: 'CI', sta: 'HHL', loc: '', cha: 'HHZ', lat: 34.600796, lon: -119.748579, km: 79, note: '20 km N of Santa Barbara' },
+  { net: 'CI', sta: 'CRY', loc: '', cha: 'HHZ', lat: 34.77825, lon: -119.6281, km: 92, note: '20 km S of New Cuyama; quiet' },
+  { net: 'CI', sta: 'RYS', loc: '', cha: 'HHZ', lat: 34.64341, lon: -119.35224, km: 115, note: 'Ventura County, NW of Ojai; quiet' },
+  { net: 'CI', sta: 'WGR', loc: '', cha: 'HHZ', lat: 34.51085, lon: -119.27407, km: 123, note: 'Ventura County, N of Ojai; the quietest there' },
+  { net: 'CI', sta: 'GDF', loc: '', cha: 'HHZ', lat: 34.4793, lon: -118.91676, km: 156, note: 'Ventura County, N of Fillmore; quiet' },
+].map((s) => ({ ...s, kind: 'seismic' }));
+
+/**
+ * Station Day Viewer: the station a launch opens at (the first running that day), per site.
+ * Vandenberg: CI.LOC, 16 km from SLC-4E (the offline sample day). The Cape: the pressure
+ * sensor at IU.DWPF, 98 km away.
+ */
+export const DAY_VIEWER = {
+  launchStation: {
+    vandenberg: ['CI.LOC.HHZ', 'CI.GATR.HHZ', 'SB.VAFB2.HHZ'],
+    cape: ['IU.DWPF.BDF', 'N4.060A.BDF', 'N4.656A.BDF'],
+  },
+};
+
+/**
+ * The station picker's groups for a UTC day ('YYYY-MM-DD'): the Launch Explorer's defaults
+ * at each site (planning/stage0-report.md section 6) with that day's location codes, then
+ * the corridor pilot short list.
+ * @returns {Array<{id:string, label:string, stations:Array<{net, sta, loc, cha, kind, lat, lon, note?}>}>}
+ */
+export function dayStationGroups(dateStr) {
+  const atMs = Date.parse(`${dateStr}T12:00:00Z`);
+  const defaults = (site) => stationsAt(site, atMs).filter((s) => s.def)
+    .map(({ def, ...s }) => s);
+  return [
+    { id: 'vandenberg', label: 'Vandenberg: the Launch Explorer\'s stations', stations: defaults('vandenberg') },
+    { id: 'cape', label: 'Cape: the Launch Explorer\'s stations', stations: defaults('cape') },
+    { id: 'corridor', label: 'Vandenberg corridor: pilot short list (to Ventura County)', stations: CORRIDOR_PILOT.map(({ km, ...s }) => s) },
+  ];
+}
+
+/**
+ * The station a launch's day opens at: the first of DAY_VIEWER.launchStation[site] that was
+ * running at atMs, with its location code then; null if none.
+ * @param {'vandenberg'|'cape'} site
+ * @param {number} atMs
+ */
+export function launchDayStation(site, atMs) {
+  const running = stationsAt(site, atMs);
+  for (const code of DAY_VIEWER.launchStation[site] ?? []) {
+    const [net, sta, cha] = code.split('.');
+    const s = running.find((x) => x.net === net && x.sta === sta && x.cha === cha);
+    if (s) {
+      const { def, ...rest } = s;
+      return rest;
+    }
+  }
+  return null;
+}
 
 /**
  * Where a pressure sensor and a seismometer sit together (the coupling panel, decision D11).

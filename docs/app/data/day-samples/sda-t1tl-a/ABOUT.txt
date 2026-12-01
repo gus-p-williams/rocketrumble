@@ -1,0 +1,63 @@
+RocketRumble offline sample day: sda-t1tl-a
+
+CI.LOC on Oct 10, 2026 (SDA T1TL-A). A day on a seismometer 16 km from the pad. The ground
+shakes more by day than at night (traffic and people nearby), yet the launch rumble just
+after midnight local time and, seven minutes later, the returning booster's sonic boom are
+the strongest signals of the whole day.
+
+What this is
+  One channel, CI.LOC..HHZ, for the whole UTC day 2026-10-10 (00:00:00 to 24:00:00 UTC),
+  for the Station Day Viewer to use without asking the data centers. waveforms.mseed holds
+  counts (no instrument response removed), gaps left as gaps, miniSEED 2 with STEIM2
+  compression in 4096-byte records. stations.json gives the channel's place, sensor,
+  sensitivity and response (poles and zeros), in the same form as the launch samples.
+
+Channel
+  CI.LOC..HHZ  seismic, MBB-2,Velocity Sensor,EQMET, at 34.6907, -120.4469, 16 km from the
+      pad. Sensitivity 3.14585e+08 counts per m/s at 0.03 Hz. Gaps: 0.00% of the day.
+  Local time on this day is PDT, UTC - 7 h.
+
+Data
+  From SCEDC (https://service.scedc.caltech.edu), FDSN dataselect and station
+  (level=response) services, requested 5 min beyond each end of the day:
+  https://service.scedc.caltech.edu/fdsnws/dataselect/1/query?net=CI&sta=LOC&loc=--&cha=HHZ&starttime=2026-10-09T23%3A55%3A00&endtime=2026-10-11T00%3A05%3A00&nodata=404
+
+Decimation
+  The station records 100 samples/s; this file stores 25 (one sample in 4), to keep the
+  file small. Before decimating, each gap-free stretch was low-pass filtered with a
+  linear-phase FIR filter (Kaiser window, 259 taps, scipy firwin): flat to 10 Hz, at least
+  100 dB down from 12.5 Hz (the new Nyquist frequency). It was run with its delay removed
+  (scipy resample_poly), so arrivals are not shifted, and the result rounded to whole
+  counts. The sensitivity is unchanged below 10 Hz, so any band that stays below 10 Hz is
+  kept as recorded (the suggested bands are 1-10 Hz, and 0.5-5 Hz for pressure at the
+  Cape); above 10 Hz the filter cuts in. Made with ObsPy and scipy.
+
+Launch on this day
+  Falcon 9 Block 5 | SDA Tranche 1 Transport Layer A (Falcon 9 Block 5, SpaceX), pad Space
+  Launch Complex 4E, liftoff (T0) 2026-10-10T07:39:44Z.
+  Booster landing at LZ-4, touchdown 2026-10-10T07:47:03Z, 17 km from this station.
+  Launch record: The Space Devs' Launch Library 2 (thespacedevs.com), as in the launch
+  sample docs/app/data/samples/sda-t1tl-a/launch.json.
+
+What the day shows
+  Band-passed 1-10 Hz as the apps do (counts / sensitivity, a 4-pole causal Butterworth
+    filter). The median 1-minute RMS of the day is 3e-07 m/s.
+  Launch: sound straight from the pad (16 km at 0.34 km/s) is due at T0 + 48 s. Largest
+    value in the next 5 min: 6.45e-05 m/s at T0 + 96 s, 215 times the median.
+  Loudest second from then to T0 + 448 s: at T0 + 96 s, an apparent speed from the pad of
+    0.17 km/s.
+  Booster boom (LZ-4, 17 km): the marker (landing - 40 s + distance / 0.34 km/s) is at T0
+    + 448 s. Largest value in the next 5 min: 0.000369 m/s at T0 + 473 s, 1229 times the
+    median.
+  Loudest minutes of the day (UTC, 1-minute RMS in times the median): 07:47 (80), 07:41
+    (38), 07:42 (17), 07:43 (9), 16:22 (7), 07:40 (7). Liftoff was at 07:39 UTC.
+  Hourly RMS, 00 to 23 UTC, in times the median: 1.4 1.3 1.1 1.3 0.8 0.7 0.6 11.8 0.5 0.4
+    0.4 0.5 0.5 1.0 1.5 1.2 2.0 2.1 1.4 1.4 1.4 1.5 1.3 1.2.
+
+Network (please cite)
+  CI  Southern California Seismic Network. https://doi.org/10.7914/SN/CI. Data from SCEDC
+      (https://service.scedc.caltech.edu).
+
+Made with
+  python tools/samples/make_day_sample.py --only sda-t1tl-a
+  on 2026-12-01

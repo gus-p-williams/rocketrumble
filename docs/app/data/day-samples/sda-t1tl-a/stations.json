@@ -1,0 +1,102 @@
+{
+ "channels": [
+  {
+   "net": "CI",
+   "sta": "LOC",
+   "loc": "",
+   "cha": "HHZ",
+   "lat": 34.690735,
+   "lon": -120.446901,
+   "elevM": 95.0,
+   "depthM": 2.4,
+   "sampleRate": 25.0,
+   "kind": "seismic",
+   "sensitivity": 314585000.0,
+   "sensitivityFreq": 0.03,
+   "units": "M/S",
+   "sensor": "MBB-2,Velocity Sensor,EQMET",
+   "gapFraction": 0.0,
+   "response": {
+    "sensitivity": 314585000.0,
+    "sensitivityFreq": 0.03,
+    "inputUnits": "M/S",
+    "stages": [
+     {
+      "hertz": false,
+      "normFactor": 180952000000000.0,
+      "zeros": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0
+       ],
+       [
+        -34.835,
+        0.0
+       ],
+       [
+        -34.863,
+        0.0
+       ],
+       [
+        -824.459,
+        0.0
+       ],
+       [
+        -6102.0,
+        0.0
+       ]
+      ],
+      "poles": [
+       [
+        -0.037,
+        -0.038
+       ],
+       [
+        -0.037,
+        0.038
+       ],
+       [
+        -27.91,
+        0.0
+       ],
+       [
+        -48.182,
+        0.0
+       ],
+       [
+        -215.839,
+        -653.465
+       ],
+       [
+        -215.839,
+        653.465
+       ],
+       [
+        -3684.0,
+        -5829.0
+       ],
+       [
+        -3684.0,
+        5829.0
+       ],
+       [
+        -5986.0,
+        -798.831
+       ],
+       [
+        -5986.0,
+        798.831
+       ]
+      ]
+     }
+    ]
+   },
+   "note": "stored at 25 samples/s for this offline sample; the station records 100"
+  }
+ ],
+ "missing": []
+}
