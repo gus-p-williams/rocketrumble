@@ -70,7 +70,8 @@ All accessed 2026-12-01.
     Evers (2008), p. 93.
 13. **Herrin, E. T., Golden, P. W., Negraru, P. T. and McKenna, M. H. (2007).** Infrasound
     in the "zone of silence". Proc. 29th Monitoring Research Review, 855–863.
-    https://www.ldeo.columbia.edu/res/pi/Monitoring/Doc/Srr_2007/PAPERS/06-05.pdf.
+    https://www.ldeo.columbia.edu/res/pi/Monitoring/Doc/Srr_2007/PAPERS/06-05.PDF (the
+    lower-case .pdf returns 404; R1, 2026-12-01).
     **Verified** (full text). Supports: the classic shadow zone to 200–250 km; thermospheric
     celerities 0.20–0.24 km/s in some studies.
 14. **McLaughlin, K. L., Gault, A. and Brown, D. J. (2000).** Infrasound detection of rocket
@@ -103,8 +104,11 @@ All accessed 2026-12-01.
    r^(−3/4) law; 452 the Mach angle.
 3. **NASA Dryden Flight Research Center (2003).** *Sonic Booms.* NASA Facts FS-2003-11-016
    DFRC. https://www.nasa.gov/centers/dryden/pdf/120274main_FS-016-DFRC.pdf. **Verified**
-   (PDF). Supports: carpet about 1 mile wide per 1000 ft of altitude; Concorde 1.94 psf
-   (93 Pa) at Mach 2, 52 000 ft.
+   (PDF, read again 2026-12-01). Supports (p. 2): carpet about 1 mile wide per 1000 ft of
+   altitude; "Overpressures of 1 to 2 pounds are produced by supersonic aircraft flying at
+   normal operating altitudes" (48–96 Pa: the Sonic booms page's "50 to 100 Pa"); Concorde
+   1.94 psf (93 Pa) at Mach 2, 52 000 ft. It gives no N-wave duration, so the page's "a
+   fraction of a second" rests on Carlson's worked example (0.17 s).
 4. **Whitham, G. B. (1952).** The flow pattern of a supersonic projectile. *Comm. Pure Appl.
    Math.* 5(3), 301–348. https://doi.org/10.1002/cpa.3160050305. **Record only**; the
    r^(−3/4) law is checked through Maglieri et al. (2014), p. 188.
@@ -189,7 +193,14 @@ All accessed 2026-12-01.
 
 - 2026-12-01, one SCEDC station request (no personal details):
   https://service.scedc.caltech.edu/fdsnws/station/1/query?net=CI&sta=SQC&cha=EHZ&level=response.
-  CI.SQC's L-4C: f0 = 1.00 Hz, ζ = 0.80 (sensors page). Not stored in the repo.
+  CI.SQC's L-4C: f0 = 1.00 Hz, ζ = 0.80. Not stored in the repo. That L-4C ran 2014-07-15
+  to 2022-07-21 (R1); CI.SQC is now an MBB-2.
+- 2026-12-01 (fix round), SCEDC station requests (no personal details): the current EH?
+  and HH? channels of CI.SMT, CI.MES and CI.CFD (`level=channel&format=text`), then
+  `net=CI&sta=SMT&cha=EHZ&level=response` and the same for CFD, with
+  `endafter=2026-11-01T00:00:00`. Both are L-4C (SMT from 2024-08-01, CFD from 2024-07-30)
+  with poles −5.0265 ± 3.76987i rad/s and two zeros at 0: f0 = 1.00 Hz, ζ = 0.80, as on
+  the sensors page. Not stored in the repo.
 - Every figure uses data already in the repo, except the two ascent-boom record sections
   and the redrawn ascent map and season figure, which read D4's git-ignored cache in the
   main folder (`tools/figures/ascent_figures.py`).

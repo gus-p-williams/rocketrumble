@@ -1,48 +1,78 @@
-"""Recompute the numbers on the science pages (docs/science/*.md) that are our own arithmetic.
+"""Check the numbers on the science pages (docs/science/*.md) that are our own arithmetic.
 
 What it checks
 --------------
-Every derived or worked number on the eight science pages that WE calculated: decibel and
-unit arithmetic, wavelengths, the ISO 9613-1 absorption table, sound power and Strouhal pitch,
-the model ascent (Mach 1, Max-Q, MECO, ray depression) from tools/research/data/
-trajectories.json, moving-source arrival times and the Doppler stretch, sound speeds of the US
-Standard Atmosphere 1976, c_eff and Snell's law, the ray-trace numbers of rays.png, the Cape
-example, Carlson's sample problems, the cutoff Mach number, the apps' boom marker, the
-half-space coupling (Sorrells and the moving load, implied shear-wave speeds, resonance),
-seismometer and infrasound-sensor responses from the samples' poles and zeros, Nyquist and
-spectrogram resolution, Peterson's noise models over 1-10 Hz, Butterworth ringing, station
-distances and bearings from the samples' metadata, and the numbers measured from the offline
-samples that the figure captions quote (launch envelopes, boom pulses at SB.CPSLO, CI.LOC
-noise). Values quoted from papers or planning reports are not checked, except where the page
-does arithmetic with them (then the quoted inputs are hard-coded below, with their source).
+(a) The computed numbers against the table. For every derived or worked number on the eight
+science pages that WE calculated, the script computes the value and compares it with the
+value the page states, which is hard-coded in the table PAGES below: decibel and unit
+arithmetic, wavelengths, the ISO 9613-1 absorption table, sound power and Strouhal pitch, the
+model ascent (Mach 1, Max-Q, MECO, ray depression) from tools/research/data/trajectories.json,
+moving-source arrival times and the Doppler stretch, sound speeds of the US Standard
+Atmosphere 1976, c_eff and Snell's law, the ray-trace numbers of rays.png, the Cape example,
+Carlson's sample problems, the cutoff Mach number, the apps' boom marker, the half-space
+coupling (Sorrells and the moving load, implied shear-wave speeds, resonance), seismometer
+and infrasound-sensor responses from poles and zeros, Nyquist and spectrogram resolution,
+Peterson's noise models over 1-10 Hz, Butterworth ringing, station distances and bearings
+from the samples' metadata, and the numbers measured from the offline samples that the
+figure captions quote (launch envelopes, boom pulses at SB.CPSLO, CI.LOC noise). The
+tolerance fits the rounding on the page: by default half a unit in the last digit the page
+writes ("0.38" -> 0.005; "94" -> 0.5); coarser where the page says "about".
 
-For each number it prints the page, a short label in the page's wording, the value computed
-here, the value the page states, and OK or DIFF. The page values are hard-coded in PAGES
-below, and the tolerance fits the rounding on the page: by default half a unit in the last
-digit the page writes ("0.38" -> 0.005; "94" -> 0.5); coarser where the page says "about".
+(b) The table against the page text. Each value in PAGES must appear in its page's Markdown
+(prose, tables, equations, figure captions and alt text), read as one line so that wrapped
+lines do not matter. The value is matched as a whole number ("1.0" is not found in "11.05",
+"1.05" or "1,070") in the ways the pages write numbers: ranges as "5.7 to 6.4", "5.7–6.4",
+"5.7-6.4" or "0.13 / 0.10"; minus as "−" or "-"; "1,070" or "12 122"; "3.8 × 10⁻⁵" or LaTeX
+"3.8 \\times 10^{-5}"; next to a unit ("0.34 km/s", "64°"). A row may instead give a snippet,
+the page text around the value: needed where the value is too common to mean anything alone
+(a single significant digit, like 2, 0.3 or 40, that occurs more than once on the page; a
+lone word like "up") or where the page writes it in words ("half a minute"). A literal
+snippet must itself contain the value, so a value changed in PAGES alone is caught. Details
+above find_on_page() below.
 
-The figure scripts' own numbers come from tools/figures/science_figures.py, whose functions
-are imported here (USSA76, ISO 9613-1, ray tracing, envelopes, responses, coupling formulas).
-Offline and deterministic: reads only files in this repository (the apps' offline samples and
-day samples; D4's trajectories.json, ascent-booms.json and ascent-booms-vs-model.json in
-tools/research/data/; the apps' config.js and launch-explorer/detail-view.js). Takes about
-10 s. Hard-coded inputs: CI.SQC's L-4C poles (SCEDC StationXML, requested 2026-12-01; not in
-the repository), and from planning/stage0-report.md the launch onsets (STAGE0_ONSETS) and the
-per-station peak times used for the emission times.
+What it does not check
+----------------------
+- Numbers on the pages that have no row in PAGES: a number added to a page, and every number
+  quoted from a paper or a planning report, is checked against nothing (except quoted inputs
+  of the page's own arithmetic, hard-coded below with their source).
+- Which occurrence matched: (b) finds the value somewhere on its page, not necessarily in the
+  sentence the label describes, unless a snippet pins it down. Two rows with the same value
+  can match the same place.
+- Rows marked NOT_ON_PAGE (an intermediate value the page does not write): (a) only.
+- Regex snippets ("re:...", for values written in words) are matched as written and do not
+  contain the number, so they do not follow a change of the value in PAGES.
+
+Output: for each row, the page, OK or DIFF for (a), "page", "snip" or MISS for (b), a short
+label in the page's wording, the value computed here and the value the table states; then a
+summary of both checks and a list of the table values not found in the page text, with the
+renderings tried.
+
+Inputs. The figure scripts' own numbers come from tools/figures/science_figures.py, whose
+functions are imported here (USSA76, ISO 9613-1, ray tracing, envelopes, responses, coupling
+formulas). Offline and deterministic: reads only files in this repository (the pages; the
+apps' offline samples and day samples; D4's trajectories.json, ascent-booms.json and
+ascent-booms-vs-model.json in tools/research/data/; the apps' config.js and
+launch-explorer/detail-view.js). Takes about 10 s. Hard-coded inputs: the L-4C poles of
+CI.SMT and CI.CFD (SCEDC StationXML, requested 2026-12-01; not in the repository), and from
+planning/stage0-report.md the launch onsets (STAGE0_ONSETS) and the per-station peak times
+used for the emission times.
 
 How to run (rocketrumble conda env, from the repository root):
 
-    C:\\Users\\williagp\\anaconda3\\envs\\rocketrumble\\python.exe tools/figures/page_numbers.py [page ...]
+    C:\\Users\\williagp\\anaconda3\\envs\\rocketrumble\\python.exe tools/figures/page_numbers.py [--pages-dir DIR] [page ...]
 
 page: index, sound, rocket-source, atmosphere, sonic-booms, ascent-booms, air-to-ground,
-sensors (the file names in docs/science/ without .md); none = all eight.
-Exit code 0 if every number agrees, 1 if any DIFF.
+sensors (the file names in docs/science/ without .md); none = all eight. --pages-dir: the
+folder with the pages' .md files (default docs/science), e.g. a copy of the pages at a commit.
+Exit code 0 if every computed value agrees with the table and every table value is found in
+its page text; 1 if any DIFF or any value not found.
 
 When a page changes, change its rows in PAGES to match the page text (and the computation
-below if the page now does different arithmetic).
+below if the page now does different arithmetic); the run lists the values it no longer finds.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import math
 import re
@@ -270,7 +300,10 @@ def nrol136() -> dict:
         early=max(t_src + x["km_lz4"] / 0.34 - x["flyback_onset_s"] for x in both),
         km_both=rng([x["km_lz4"] for x in both]),
         delay=rng([(x["late_onset_s"] - x["flyback_onset_s"]) / 60 for x in both]),
-        thermo=(min(late_by[0.26]) / 60, max(late_by[0.22]) / 60), fast=max(late_by[0.28]))
+        thermo=(min(late_by[0.26]) / 60, max(late_by[0.22]) / 60), fast=max(late_by[0.28]),
+        # a 0.26 km/s return timed from the direct boom: how late after the observed onset
+        thermo_dir=rng([x["flyback_onset_s"] - x["km_lz4"] / 0.34 + x["km_lz4"] / 0.26
+                        - x["late_onset_s"] for x in both]))
 
 
 @lru_cache(maxsize=None)
@@ -454,6 +487,7 @@ def compute_sound() -> dict:
         "A": a(1.0) / 1.0 ** 2,
         "rh20": a(1.0, 20.0) / a(1.0),
         "a10_A": 3.8e-5 * 10 ** 2, "a10": a(10.0), "loss10": 100 * a(10.0),
+        "loss200_10": 200 * a(10.0), "loss200_20": 200 * a(20.0),
         "lam_01": 340.0 / 0.1 / 1000, "lam_100": 340.0 / 100, "lam_1k": 340.0 / 1000 * 100,
         "a01": a(0.1), "a1": a(1.0), "a100": a(100.0), "a1k": a(1000.0),
         "l01": 100 * a(0.1), "l100": 100 * a(100.0),
@@ -624,9 +658,17 @@ def compute_atmosphere() -> dict:
         "n656_d": kb["656A"][0], "n656_dir": kb["656A"][1],
         "cape_app": (min(app), max(app)),
         "h130": h130, "x130": x130, "D130": 98 + x130,
-        "travel": travel, "ta130": 130 + travel, "ta130_min": (130 + travel) / 60,
-        "app130": 98 / (130 + travel),
-        "h100": h100, "x100": x100, "ta100_min": (100 + (98 + x100) / 0.29) / 60,
+        # the stratospheric-return reading: 132 km at a celerity of 0.29 km/s
+        "travel": travel,
+        # the elevated direct path: a straight slant line at the path-mean sound speed, with
+        # the page's rounded heights and distances (49 km, 132 km; 26 km, 110 km), as r_t1
+        "hm130": c_path_mean(0.0, 49.0), "S130": math.hypot(132.0, 49.0),
+        "slant": math.hypot(132.0, 49.0) / c_path_mean(0.0, 49.0),
+        "ta130": 130 + math.hypot(132.0, 49.0) / c_path_mean(0.0, 49.0),
+        "ta130_min": (130 + math.hypot(132.0, 49.0) / c_path_mean(0.0, 49.0)) / 60,
+        "app130": 98 / (130 + math.hypot(132.0, 49.0) / c_path_mean(0.0, 49.0)),
+        "h100": h100, "x100": x100,
+        "ta100_min": (100 + math.hypot(110.0, 26.0) / c_path_mean(0.0, 26.0)) / 60,
     }
 
 
@@ -650,7 +692,8 @@ def compute_sonic_booms() -> dict:
     # as Stage 0, from the pad (from LZ-1 and LZ-2 both are about 10 km)
     pad_seis = [dist("fh-stp-2", "1R", s, pad_of("fh-stp-2")) for s in ("FIREP", "TANKP")]
     return {
-        "air_pa": (1.0 * PSF, 3.0 * PSF),     # SP-622 p. 6: 1 to 3 psf
+        "air_pa": (1.0 * PSF, 2.0 * PSF),     # NASA FS-016 p. 2: 1 to 2 psf
+        "air_pa2": (1.0 * PSF, 2.0 * PSF),
         "air_tau": (tau1, tau2),
         "rise_h": (50000 * FT / 1000, 60000 * FT / 1000),
         "mu2": math.degrees(math.asin(1 / 2)),
@@ -782,8 +825,10 @@ def compute_air_to_ground() -> dict:
 def compute_sensors() -> dict:
     from obspy.signal.spectral_estimation import get_nhnm, get_nlnm
     from scipy import signal
-    # CI.SQC EHZ (L-4C) poles from SCEDC's StationXML, requested 2026-12-01 (not in the repo)
-    p_sqc = complex(-5.0265, 3.76987)
+    # L-4C poles (EHZ) of CI.SMT and CI.CFD, the same at both: SCEDC StationXML, requested
+    # 2026-12-01, epochs from 2024-08-01 and 2024-07-30 (not in the repo). Two zeros at 0.
+    # (CI.SQC's L-4C, which the pages first quoted, was removed in 2022.)
+    p_l4c = complex(-5.0265, 3.76987)
     geo = chan("fh-stp-2", "1R", "FIREP", "EHZ")
     f0g, zg = pole_pair(geo)
     gatr = chan("sda-t1tl-a", "CI", "GATR", "HHZ")
@@ -845,9 +890,9 @@ def compute_sensors() -> dict:
         raise ValueError("spectrogram nfft not found in launch-explorer/detail-view.js")
     nfft = int(m_nfft.group(1))
     return {
-        "short_bb": 1 / f0b, "short_sp": (abs(p_sqc) / (2 * math.pi), f0g),
+        "short_bb": 1 / f0b, "short_sp": (abs(p_l4c) / (2 * math.pi), f0g),
         "dwpf_depth": dwpf_bh["depthM"], "nfft": nfft,
-        "sqc_f0": abs(p_sqc) / (2 * math.pi), "sqc_z": -p_sqc.real / abs(p_sqc),
+        "l4c_f0": abs(p_l4c) / (2 * math.pi), "l4c_z": -p_l4c.real / abs(p_l4c),
         "at_f0": float(seis_amp(1.0, 1.0, 0.7)),
         "decade": float(seis_amp(0.1, 1.0, 0.7) / seis_amp(0.01, 1.0, 0.7)),
         "geo_f0": f0g, "geo_z": zg, "geo_05": float(seis_amp(0.5, f0g, zg)),
@@ -885,13 +930,18 @@ COMPUTE = {"index": compute_index, "sound": compute_sound, "rocket-source": comp
            "sensors": compute_sensors}
 
 # ============================================================================ page values
-# THESE MUST MATCH THE PAGE TEXT (docs/science/<page>.md). When a page changes, change its rows.
-# (key, label in the page's wording, value as the page states it, tolerance)
+# THESE MUST MATCH THE PAGE TEXT (docs/science/<page>.md); the script checks that each value
+# appears there (see "the page text" below). When a page changes, change its rows.
+# (key, label in the page's wording, value as the page states it, tolerance[, snippet])
 # Stated values: "94"; a range "54..74" (computed low and high ends match it); "in:55..60"
 # (every computed value lies inside it, for "about 55 to 60"); a bound "<1" or "<=4"; a compass
 # direction "dir:SW" (within the 8- or 16-point sector); anything else is text. Tolerance:
 # None = half a unit in the last digit written (each end of a range separately); a number =
-# absolute; "5%" = relative to the stated value.
+# absolute; "5%" = relative to the stated value. Snippet (optional): the page text around the
+# value, copied from the page, where the value alone is too common or the page phrases it
+# differently; "re:..." a regex; NOT_ON_PAGE for an intermediate value the page does not write.
+
+NOT_ON_PAGE = "(not on the page)"
 
 PAGES = {
     "index": [
@@ -910,23 +960,28 @@ PAGES = {
     "sound": [
         ("L1", "In short / rules of thumb: 1 Pa (dB)", "94", None),
         ("one_in", "1 Pa is one part in ... of 101 kPa", "100000", "3%"),
-        ("loss1", "In short: absorption over 100 km at 1 Hz (dB)", "0.004", None),
+        ("loss1", "In short: absorption over 100 km at 1 Hz (dB)", "0.004", None,
+         "barely absorbed: 0.004 dB per 100 km"),
         ("loss1k", "In short: ... at 1 kHz, 'about 400' (dB)", "400", 50),
         ("cpslo_lz", "SB.CPSLO from the landing zone (km)", "74", None),
-        ("boom_max", "boom at SB.CPSLO, NROL-179, up to (Pa; boom-waveform, 0.1-40 Hz)", "2", None),
-        ("ppm2", "2 Pa in parts per million of the ambient pressure", "20", None),
-        ("L2", "L = 20 log10(2 / 20e-6) (dB, peak)", "100", None),
-        ("x10", "ten times the pressure adds (dB)", "20", None),
-        ("x2", "twice the pressure adds (dB)", "6", None),
+        ("boom_max", "boom at SB.CPSLO, NROL-179, peak (Pa; boom-waveform, 0.1-40 Hz)", "2.0", None,
+         "peaked at −2.0 Pa"),
+        ("ppm2", "2 Pa in parts per million of the ambient pressure", "20", None, "20 parts per million"),
+        ("L2", "L = 20 log10(2 / 20e-6) (dB, peak)", "100", None, "= 100 dB (peak)"),
+        ("x10", "ten times the pressure adds (dB)", "20", None, "ten times the pressure adds 20 dB"),
+        ("x2", "twice the pressure adds (dB)", "6", None, "twice the pressure adds 6 dB"),
         ("lam1", "λ at 1 Hz, 0.34 km/s (m)", "340", None),
         ("lam10", "λ at 10 Hz (m)", "34", None),
         ("thr_slope", "threshold 97 dB at 10 Hz to 109 dB at 5 Hz, 'roughly' (dB per octave)", "12", 1),
-        ("spread2", "spreading: per doubling of distance (dB)", "6", None),
-        ("spread100", "spreading: 1 to 100 km (dB)", "40", None),
+        ("spread2", "spreading: per doubling of distance (dB)", "6", None,
+         "6 dB for each doubling of distance"),
+        ("spread100", "spreading: 1 to 100 km (dB)", "40", None, "From 1 to 100 km that is 40 dB"),
         ("A", "A near sea level, 15 °C, 50 % RH (dB/(km Hz²))", "3.8e-5", None),
         ("rh20", "20 % humidity absorbs ... times as much (1 Hz)", "2.4", None),
         ("a10_A", "a(10 Hz) = 3.8e-5 x 10² (dB/km)", "0.0038", None),
         ("a10", "a(10 Hz), ISO 9613-1 (dB/km)", "0.0038", None),
+        ("loss200_10", "absorption over 200 km at 10 Hz (dB)", "0.76", None),
+        ("loss200_20", "... at 20 Hz (dB)", "3", None, "and 3 dB at 20 Hz"),
         ("loss10", "... over 100 km (dB)", "0.38", None),
         ("lam_01", "table: λ at 0.1 Hz (km)", "3.4", None),
         ("lam_100", "table: λ at 100 Hz (m)", "3.4", None),
@@ -936,8 +991,8 @@ PAGES = {
         ("a10", "table: a(10 Hz) (dB/km)", "0.0038", None),
         ("a100", "table: a(100 Hz) (dB/km)", "0.33", None),
         ("a1k", "table: a(1000 Hz) (dB/km)", "4.2", None),
-        ("l01", "table: loss over 100 km at 0.1 Hz (dB)", "0.00004", None),
-        ("loss1", "table: ... at 1 Hz (dB)", "0.004", None),
+        ("l01", "table: loss over 100 km at 0.1 Hz (dB)", "0.00004", None, "| 3.8 × 10⁻⁷ | 0.00004 |"),
+        ("loss1", "table: ... at 1 Hz (dB)", "0.004", None, "| 3.8 × 10⁻⁵ | 0.004 |"),
         ("loss10", "table: ... at 10 Hz (dB)", "0.38", None),
         ("l100", "table: ... at 100 Hz (dB)", "33", None),
         ("loss1k", "table: ... at 1000 Hz (dB)", "420", 5),
@@ -946,7 +1001,7 @@ PAGES = {
         ("L_micro", "levels: microbaroms 0.01-0.1 Pa (dB)", "54..74", None),
         ("dwpf", "IU.DWPF from the pad (km)", "98", None),
         ("L_wind", "levels: wind noise 0.6 Pa (dB)", "90", None),
-        ("L2", "levels: booster boom up to 2 Pa (dB)", "100", None),
+        ("L2", "levels: booster boom 2.0 Pa (dB)", "100", None, "2.0 (peak) | 100"),
         ("L_asc_most", "levels: ascent booms, most below 24 Pa (0.5 psf) (dB)", "122", None),
         ("L_asc_max", "levels: ... up to 91 Pa (1.90 psf) (dB)", "133", None),
         ("L_stp2", "levels: STP-2 side boosters 45-57 Pa (dB)", "127..129", None),
@@ -978,7 +1033,7 @@ PAGES = {
         ("l_m1_h", "... altitude (km)", "7.6", None),
         ("l_m1_v", "... speed (m/s)", "310", None),
         ("s_q_t", "table, SDA: Max-Q, LL2 (s)", "64", None),
-        ("s_q_h", "... model altitude then (km)", "10", None),
+        ("s_q_h", "... model altitude then (km)", "10", None, "T+64 s; model 10 km"),
         ("s_q_m", "... model Mach then", "1.2", None),
         ("l_q_t", "table, Starlink: Max-Q, LL2 (s)", "68", None),
         ("l_q_h", "... model altitude then (km)", "11", None),
@@ -986,7 +1041,7 @@ PAGES = {
         ("s_meco_t", "table, SDA: MECO, LL2 (s)", "134", None),
         ("s_meco_h", "... model altitude (km)", "63", None),
         ("s_meco_v", "... model speed (m/s)", "1550", 5),
-        ("s_meco_m", "... model Mach", "5.0", None),
+        ("s_meco_m", "... model Mach", "5.0", None, "1550 m/s, Mach 5.0"),
         ("l_meco_t", "table, Starlink: MECO, LL2 (s)", "146", None),
         ("l_meco_h", "... model altitude (km)", "66", None),
         ("l_meco_v", "... model speed (m/s)", "1900", 5),
@@ -1004,17 +1059,21 @@ PAGES = {
         ("l_land", "table, Starlink: landing (s)", "503", None),
         ("fig_q_t", "flight-profile caption: Mach 1 and model Max-Q (s)", "55..61", None),
         ("fig_q_h", "... (km)", "7..8", None),
-        ("q_offset", "... LL2 puts Max-Q ... s later (the table's two launches)", "in:6..10", None),
+        ("q_offset", "... LL2 puts Max-Q ... s later than the model (the table's two launches)", "in:7..10", None,
+         "7 to 10 s later than the model"),
         ("gatr", "CI.GATR from SLC-4E (km)", "13.3", None),
         ("alt60", "model rocket at t_e = 60 s: altitude (km)", "9.1", None),
         ("r60", "... distance to CI.GATR (km)", "15.0", None),
         ("ta60", "t_a = 60 + 15.0 / 0.34 (s)", "104", None),
-        ("stage1", "first stage's 134 s at CI.GATR fill ... of record (min; path-mean c)", "5", None),
-        ("mach85", "near T+85 s, 'about Mach 2'", "2", 0.25),
+        ("stage1", "first stage's 134 s at CI.GATR fill ... of record (min; path-mean c)", "5", None,
+         "fill about 5 minutes of record"),
+        ("mach85", "near T+85 s, 'about Mach 2'", "2", 0.25, "at about Mach 2"),
         ("stretch", "stretch factor 1 + v_r/c near T+85 s at CI.GATR (path-mean c)", "2.4", None),
-        ("f20", "20 Hz arrives as (Hz)", "8", None),
-        ("onset", "onset: sound from the pad at 0.34 km/s, 13 km (s)", "40", 1),
-        ("onset_delay", "onset on or up to about 45 s after that line (s; Stage 0, 1-10 Hz, 13-41 km)", "in:0..45", 5),
+        ("f20", "20 Hz arrives as (Hz)", "8", None, "20 Hz arrives as 8 Hz"),
+        ("onset", "onset: sound from the pad at 0.34 km/s, 13 km (s)", "40", 1,
+         "about 40 s after liftoff at 13 km"),
+        ("onset_delay", "onset on or up to about 45 s after that line (s; Stage 0, 1-10 Hz, 13-41 km)", "in:0..45", 5,
+         "on or up to about 45 s after the line"),
         ("peak_te", "peak sound left the rocket (s; Stage 0 peaks, path-mean c; to 5 s)", "40..65", 2.5),
         ("peak_h", "... km up", "4..10", None),
         ("dir_h", "64° from a vertical exhaust axis to stations 13-16 km away: height (km)", "6.5..8", None),
@@ -1024,7 +1083,8 @@ PAGES = {
         ("ends", "rumble ends (min after liftoff; launch-envelope figure)", "6..7", None),
         ("c_hm", "average (harmonic-mean) c below 63 km, US Standard Atmosphere (km/s)", "0.31", None),
         ("end_ta", "MECO sound reaches the stations with an observed end (min)", "5.7..6.4", None),
-        ("end_gap", "... before the observed ends, 'up to about half a minute' (s)", "in:0..30", 5),
+        ("end_gap", "... before the observed ends, 'up to about half a minute' (s)", "in:0..30", 5,
+         "re:up to about half a minute before the observed ends"),
         ("env_d", "envelope figure: five seismometers from SLC-4E (km)", "13..41", None),
         ("env_slope", "envelope figure: fitted decay (dB/min)", "3.5..5.9", None),
         ("env_end", "envelope figure: end of the rumble (min)", "6.2..7.0", None),
@@ -1063,7 +1123,7 @@ PAGES = {
         ("r_u_first", "rays caption: first upwind (thermospheric) return (km)", "307", None),
         ("r_u_cel", "... celerities (km/s)", "0.23..0.26", None),
         ("r_u_apex_min", "rays alt text: upwind rays all turn above (km)", "114", None),
-        ("shadow", "In short: shadow zone of about (km)", "200", 25),
+        ("shadow", "In short: shadow zone of about (km)", "200", 25, "shadow zone of about 200 km"),
         ("c_tropo", "sound near the tropopause (m/s)", "295", None),
         ("r_cel1", "first stratospheric return: celerity (km/s)", "0.291", None),
         ("r_t1", "214 / 0.291 (s)", "735", None),
@@ -1078,19 +1138,24 @@ PAGES = {
         ("h130", "example: model (droneship) at 130 s, height (km)", "49", None),
         ("x130", "... downrange (km)", "34", None),
         ("D130", "98 + 34 (km)", "132", None),
-        ("travel", "(98 + 34) / 0.29 (s)", "455", None),
-        ("ta130", "130 + 455 (s)", "585", None),
+        ("hm130", "elevated direct path: mean sound speed below 49 km, USSA76 (km/s)", "0.309", None),
+        ("S130", "... slant path sqrt(132^2 + 49^2) (km)", "141", None),
+        ("slant", "... 141 km at that speed (s)", "456", None),
+        ("ta130", "... 130 + 456 (s)", "586", None),
         ("ta130_min", "... (min)", "9.8", None),
-        ("app130", "98 / 585 (km/s)", "0.17", None),
+        ("app130", "... 98 / 586 (km/s)", "0.17", None),
+        ("travel", "stratospheric return: (98 + 34) / 0.29 (s)", "455", None),
         ("h100", "example at 100 s: height (km)", "26", None),
         ("x100", "... downrange (km)", "12", None),
-        ("ta100_min", "... arrives at (min)", "8.0", None),
+        ("ta100_min", "... elevated direct path from 100 s arrives at (min)", "7.8", None),
     ],
     "sonic-booms": [
-        ("air_pa", "In short: airplanes about 50 to 150 Pa (SP-622: 1 to 3 psf)", "50..150", "10%"),
-        ("air_tau", "In short: ... over 0.1 to 0.2 s (Carlson samples 1 and 2: τ, s)", "in:0.1..0.2", None),
+        ("air_pa", "In short: airplanes about 50 to 100 Pa (FS-016 p. 2: 1 to 2 psf)", "50..100", "10%"),
+        ("air_pa2", "body: 1 to 2 psf (Pa)", "48..96", None),
+        ("air_tau", "In short: lasting a fraction of a second (Carlson samples 1 and 2: τ, s)", "in:0..1", None,
+         "re:lasting a fraction of a second"),
         ("rise_h", "rise time for aircraft 50 000 to 60 000 ft up (km)", "15..18", None),
-        ("mu2", "Mach angle at Mach 2 (deg)", "30", None),
+        ("mu2", "Mach angle at Mach 2 (deg)", "30", None, r"$\mu$ = 30°"),
         ("dp1", "Carlson's first example (his 32.7 m, 14 480 m): Δp (Pa)", "74", None),
         ("tau1", "... τ (s)", "0.17", None),
         ("dp1r", "... Δp with the page's rounded 33 m and 14.5 km (Pa)", "74", 1),
@@ -1099,7 +1164,8 @@ PAGES = {
         ("twice", "twice as far: 2^(-3/4)", "0.59", None),
         ("dp3", "Carlson's Saturn V (sample 3, h_e 50.2 km): Δp (Pa)", "184", None),
         ("tau3", "... τ (s)", "3.9", None),
-        ("carpet", "carpet width per height: 1 mile per 1000 ft ('about five')", "5", None),
+        ("carpet", "carpet width per height: 1 mile per 1000 ft ('about five')", "5", None,
+         "re:about five times as wide as the vehicle is high"),
         ("h159", "52 200 ft (km)", "15.9", None),
         ("cut34", "cutoff 21 miles (km)", "34", None),
         ("c186", "c at 18.6 km (m/s)", "295", None),
@@ -1110,10 +1176,12 @@ PAGES = {
         ("pulses", "SB.CPSLO pulses, peak |p| SDA T1TL-A / NROL-179 (Pa)", "1..2", None),
         ("n_dp", "boom-waveform caption: clearest N-wave Δp (Pa)", "1.2", None),
         ("n_tau", "... τ (s)", "0.41", None),
-        ("sda_round", "... SDA T1TL-A, rounded wave of about (Pa)", "1", None),
+        ("sda_round", "... SDA T1TL-A, rounded wave of about (Pa)", "1", None,
+         "a rounded wave of about 1 Pa"),
         ("pred74", "r^(-3/4) from 130 Pa at 8 km to 74 km, 'about' (Pa)", "25", 1),
         ("factor", "... factor over the measured 1 to 2 Pa", "12..25", None),
-        ("lead", "boom marker lead (config.js boomLeadSec, s)", "40", None),
+        ("lead", "boom marker lead (config.js boomLeadSec, s)", "40", None,
+         r"t_\mathrm{land} - 40\,\mathrm{s}"),
         ("speed", "boom marker speed (config.js boomSpeed, km/s)", "0.34", None),
         ("assumed", "assumed landing (config.js assumedLandingSec, s)", "450", None),
         ("d_loc", "CI.LOC from LZ-4 (km)", "16.7", None),
@@ -1124,29 +1192,31 @@ PAGES = {
         ("stp2_dwpf", "IU.DWPF from LC-39A (km)", "98", None),
         ("nrol_km", "NROL-136: stations with the direct boom, from LZ-4 (km)", "157..164", None),
         ("nrol_early", "... boom up to ... s before the marker ('a minute')", "60", 10),
-        ("tens", "STP-2 at IU.DWPF over SB.CPSLO: tens of times", "in:10..99", None),
+        ("tens", "STP-2 at IU.DWPF over SB.CPSLO: tens of times", "in:10..99", None,
+         "re:tens of times SB\\.CPSLO's boom"),
     ],
     "ascent-booms": [
-        ("m1_t", "In short: supersonic 'about a minute after liftoff' (s)", "60", 6),
+        ("m1_t", "In short: supersonic 'about a minute after liftoff' (s)", "60", 6,
+         "re:goes supersonic about a minute after liftoff"),
         ("m1_h", "... km up", "7..8", None),
         ("d_mach1_t", "table, droneship (USSF-432): Mach 1 (s)", "58", None),
         ("d_mach1_h", "... height (km)", "7.6", None),
-        ("d_mach1_m", "... Mach", "1.0", None),
+        ("d_mach1_m", "... Mach", "1.0", None, "| T+58 s | 7.6 | 1.0 |"),
         ("d_mach1_g", "... γ (deg)", "73", None),
-        ("d_mach1_d", "... δ", "up", None),
+        ("d_mach1_d", "... δ", "up", None, "| 73 | up |"),
         ("first_d", "table: first downward ray, every droneship launch (s)", "86", None),
         ("d_86_h", "T+86 s: height (km)", "18", None),
         ("d_86_m", "... Mach", "1.9", None),
         ("d_86_g", "... γ (deg)", "58", None),
-        ("d_86_d", "... δ (deg)", "0", None),
+        ("d_86_d", "... δ (deg)", "0", None, "| 58 | 0 |"),
         ("d_106_h", "T+106 s: height (km)", "29", None),
         ("d_106_m", "... Mach", "2.9", None),
         ("d_106_g", "... γ (deg)", "49", None),
         ("d_106_d", "... δ (deg)", "21", None),
-        ("d_120_h", "T+120 s: height (km)", "40", None),
+        ("d_120_h", "T+120 s: height (km)", "40", None, "| T+120 s | 40 |"),
         ("d_120_m", "... Mach", "3.7", None),
         ("d_120_g", "... γ (deg)", "45", None),
-        ("d_120_d", "... δ (deg)", "30", None),
+        ("d_120_d", "... δ (deg)", "30", None, "| 45 | 30 |"),
         ("d_meco_t", "MECO (s)", "146", None),
         ("d_meco_h", "... height (km)", "66", None),
         ("d_meco_m", "... Mach", "6.2", None),
@@ -1154,28 +1224,28 @@ PAGES = {
         ("d_meco_d", "... δ (deg)", "42", None),
         ("s_mach1_t", "table, LZ-4 (SDA T1TL-A): Mach 1 (s)", "54.5", None),
         ("s_mach1_h", "... height (km)", "7.3", None),
-        ("s_mach1_m", "... Mach", "1.0", None),
+        ("s_mach1_m", "... Mach", "1.0", None, "| T+54.5 s | 7.3 | 1.0 |"),
         ("s_mach1_g", "... γ (deg)", "78", None),
-        ("s_mach1_d", "... δ", "up", None),
+        ("s_mach1_d", "... δ", "up", None, "| 78 | up |"),
         ("first_s", "table: first downward ray, every LZ-4 launch (s)", "94", None),
         ("s_94_h", "T+94 s: height (km)", "24", None),
         ("s_94_m", "... Mach", "2.3", None),
         ("s_94_g", "... γ (deg)", "65", None),
-        ("s_94_d", "... δ (deg)", "0", None),
+        ("s_94_d", "... δ (deg)", "0", None, "| 65 | 0 |"),
         ("s_meco_t", "MECO (s)", "134", None),
         ("s_meco_h", "... height (km)", "63", None),
-        ("s_meco_m", "... Mach", "5.0", None),
+        ("s_meco_m", "... Mach", "5.0", None, "| 63 | 5.0 |"),
         ("s_meco_g", "... γ (deg)", "62", None),
         ("s_meco_d", "... δ (deg)", "16", None),
         ("g106", "worked: γ at 106 s (deg)", "49", None),
         ("m106", "... Mach", "2.9", None),
-        ("mu106", "... μ (deg)", "20", None),
+        ("mu106", "... μ (deg)", "20", None, r"$\mu$ = 20°"),
         ("dl106", "... δ (deg)", "21", None),
         ("h106", "... source height (km)", "29", None),
         ("cs", "c_s there, US Standard Atmosphere (m/s)", "301", None),
         ("inv", "301 / cos 21° (m/s)", "322", None),
         ("z_turn", "the ray turns back up ... above the sea (km)", "4.6", None),
-        ("tail", "tailwind needed, 'about' (m/s)", "20", 3),
+        ("tail", "tailwind needed, 'about' (m/s)", "20", 3, "A tailwind of about 20 m/s"),
         ("psf190", "1.90 psf (Pa)", "91", None),
         ("psf05", "0.5 psf (Pa)", "24", None),
         ("wgr_t0", "USSF-432 liftoff (UTC)", "00:48:42", None),
@@ -1184,7 +1254,8 @@ PAGES = {
         ("wgr_km", "CI.WGR from the pad (km)", "123", None),
         ("azim", "track azimuths in fall 2026 (deg; trajectories.json)", "158..192", None),
         ("carpet", "model windless carpets downrange (km)", "92..205", None),
-        ("lz4_carpet", "LZ-4 launches: windless carpet rays", "0", None),
+        ("lz4_carpet", "LZ-4 launches: windless carpet rays", "0", None,
+         "re:the lofted LZ-4 launches have none"),
         ("tab_n", "table: Falcon 9 launches, 09-02 to 09-17 / 09-20 to 11-30", "4..15", None),
         ("tab_seen", "... with the ascent boom on the mainland", "0..14", None),
         ("tab_no_boom", "... the launch without it", "09-26", None),
@@ -1196,31 +1267,35 @@ PAGES = {
         ("tab_az", "... sweep from (deg)", "254..271", None),
         # The page says "mostly 0.33-0.37": Transporter 18 (10-01) fits 0.47 +- 0.07.
         ("tab_v", "... apparent speed, plane-wave fits, mostly (km/s)", "in:0.33..0.37", 0.11),
-        ("tab_rms", "... fit errors up to (s; RMS)", "in:0..8", None),
+        ("tab_rms", "... fit errors up to (s; RMS)", "in:0..8", None, "errors up to 8 s"),
         ("tab_u_early", "... mean zonal wind 25-32 km, 09-02 to 09-17 (m/s)", "-12..-8", None),
         ("tab_u_boom", "... at the launches with the boom and a sounding to 31 km (m/s)", "+2..+29", None),
         ("tab_u_noboom", "... 09-26, no boom (m/s)", "-3", None),
-        ("nrol_landing", "NROL-136: LL2 landing (s after liftoff)", "454", None),
-        ("nrol_t_src", "... flyback boom leaves LZ-4 at landing - 40 s (s)", "414", None),
-        ("nrol_n", "... stations with the late arrival", "5", None),
+        ("nrol_landing", "NROL-136: LL2 landing (s after liftoff)", "454", None, NOT_ON_PAGE),
+        ("nrol_t_src", "... flyback boom leaves LZ-4 at landing - 40 s (s)", "414", None,
+         "re:From LZ-4 at landing − 40 s it averaged"),
+        ("nrol_n", "... stations with the late arrival", "5", None,
+         "re:five stations 157 to 164 km from LZ-4"),
         ("nrol_km", "... their distance from LZ-4 (km)", "157..164", None),
-        ("nrol_delay", "... late arrival after the flyback boom, 'about 2 min' (min)", "2", 0.3),
+        ("nrol_delay", "... late arrival after the flyback boom, 'about 2 min' (min)", "2", 0.3,
+         "about 2 min after the flyback boom"),
         ("nrol_v_lz", "... average speed if it left LZ-4 at landing - 40 s (km/s)", "0.295..0.302", None),
         ("nrol_v_dir", "... timed from the direct boom, taken to travel at 0.34 km/s (km/s)", "0.27..0.28", None),
-        ("nrol_early", "... the direct boom came up to ... s before the 0.34 km/s line", "60", 10),
-        ("nrol_thermo", "... thermospheric return at 0.22-0.26 km/s comes ... min later", "1..3", None),
-        ("nrol_fast", "... at 0.28 km/s, within (s)", "<=60", None),
+        ("nrol_early", "... the direct boom came up to ... s before the 0.34 km/s line", "60", 10,
+         "re:came up to a minute before that line"),
+        ("nrol_thermo_dir", "... timed from the direct boom, a 0.26 km/s return comes ... s late", "20..40", 5,
+         "0.26 km/s comes only 20 to 40 s late"),
     ],
     "air-to-ground": [
         ("short_rock", "In short: about 0.1 µm/s per Pa on rock (β 1000 m/s)", "0.1", 0.05),
-        ("short_soft", "In short: 0.5 on soft rock (β 500 m/s)", "0.5", None),
+        ("short_soft", "In short: 0.5 on soft rock (β 500 m/s)", "0.5", None, "and 0.5 on soft rock"),
         ("capp90", "c_app skimming the ground (km/s)", "0.34", None),
         ("capp20", "c_app 20° from the vertical (km/s)", "1.0", None),
         ("sweep", "ascent booms swept mostly at (km/s; D4's plane-wave fits; 10-01: 0.47)", "in:0.33..0.37", 0.11),
         ("lam1", "λ at 1 Hz (m)", "340", None),
         ("lam10", "λ at 10 Hz (m)", "34", None),
         ("dep1", "depth factor at λ/2π, ν = 0.25 (%)", "61", None),
-        ("deplam", "... at λ (%)", "1", None),
+        ("deplam", "... at λ (%)", "1", None, r"1 % at $\lambda$"),
         ("top", "1-10 Hz waves feel the top ... m (λ/2π)", "5..50", "10%"),
         ("G", "G = ρβ² (GPa)", "2.0", None),
         ("vzp", "v_z/p (m/s per Pa)", "1.3e-7", None),
@@ -1234,17 +1309,22 @@ PAGES = {
         ("st270", "table: quasi-static, β 270", "1.7..1.4", None),
         ("st150", "table: quasi-static, β 150", "5.7..4.5", None),
         ("quarter", "rock of 2600-2700 kg/m³: 'a quarter less'", "0.25", 0.03),
-        ("mvx1000", "moving load over quasi-static at β 1000, ν 0.25 (% larger)", "10", 1),
+        ("mvx1000", "moving load over quasi-static at β 1000, ν 0.25 (% larger)", "10", 1,
+         "is 10 % larger at"),
         ("mvx500", "... at β 500 (% larger)", "70", 1),
         ("cR", "c_R / β, ν = 0.25", "0.92", None),
         ("res25", "resonance for c_app 340 m/s: β, ν = 0.25 (m/s)", "370", None),
         ("res40", "... ν = 0.40 (m/s)", "361", None),
-        ("res_both", "compliance alt text: sharp peak near (m/s)", "365", 5),
+        ("res_both", "compliance alt text: sharp peaks near (m/s; ν 0.40, 0.25)", "361..370", None,
+         "re:near 370 m/s \\(Poisson's ratio 0\\.25\\) and 361 m/s \\(0\\.40\\)"),
         ("b009", "β for 0.09 µm/s per Pa, 'about' (m/s)", "1200", 50),
         ("b_cpslo", "β for SB.CPSLO's 0.4 to 1.6 (m/s)", "440..640", 5),
-        ("b_2_7", "β for 2 to 7: within ... of resonance (fraction)", "<=0.15", None),
-        ("b_50", "β for 50: 'resonance itself' (fraction above)", "<0.01", None),
-        ("sqrt10", "ten times the coupling: β ... times slower (√10)", "3", None),
+        ("b_2_7", "β for 2 to 7: within ... of resonance (fraction)", "<=0.15", None,
+         "re:within 15 % of resonance"),
+        ("b_50", "β for 50: 'resonance itself' (fraction above)", "<0.01", None,
+         "re:and 50 resonance itself"),
+        ("sqrt10", "ten times the coupling: β ... times slower (√10)", "3", None,
+         "re:Softer ground, three times slower"),
         ("dwpf_depth", "IU.DWPF seismometer depth (m)", "162", None),
         ("cpslo_lz", "cpslo-air-ground caption: SB.CPSLO from LZ-4 (km)", "74", None),
         ("cpslo_tb", "... boom about ... s after liftoff", "640", 5),
@@ -1255,11 +1335,12 @@ PAGES = {
     ],
     "sensors": [
         ("short_bb", "In short: broadband corner (s)", "120", 2),
-        ("short_sp", "In short: short-period and geophone corners (Hz)", "1..2", None),
-        ("sqc_f0", "CI.SQC L-4C f0 from its poles (Hz)", "1.0", None),
-        ("sqc_z", "... ζ", "0.80", None),
+        ("short_sp", "In short: short-period and geophone corners (Hz)", "1..2", None,
+         "1 or 2 Hz for short-period"),
+        ("l4c_f0", "L-4C at CI.SMT and CI.CFD: f0 from its poles (Hz)", "1.0", None, "$f_0$ = 1.0 Hz"),
+        ("l4c_z", "... ζ", "0.80", None),
         ("at_f0", "|ż/u̇| at f0 for ζ = 0.7", "0.71", None),
-        ("decade", "below f0 it falls ... times per decade", "100", 1),
+        ("decade", "below f0 it falls ... times per decade", "100", 1, "falls 100 times per decade"),
         ("geo_z", "2 Hz geophone 1R.FIREP: ζ", "0.70", None),
         ("geo_05", "... |ż/u̇| at 0.5 Hz", "0.06", None),
         ("bb_f0", "broadband poles -0.037 ± 0.037i: corner (Hz)", "0.0083", None),
@@ -1268,45 +1349,47 @@ PAGES = {
         ("bb_all", "table: broadbands' corner periods (s)", "120", 2),
         ("dwpf_depth", "table: IU.DWPF very broadband, depth (m)", "162", None),
         ("dwpf_T", "table: IU.DWPF STS-6A (s)", "360", 5),
-        ("geo_f", "table: 1R geophone (Hz)", "2", None),
-        ("c_cpslo", "table: SB.CPSLO infrasound -3 dB corner (Hz)", "0.03", None),
-        ("c_dwpf", "table: IU.DWPF infrasound (Hz)", "0.03", None),
+        ("geo_f", "table: 1R geophone (Hz)", "2", None, "| 1R.FIREP, 1R.TANKP | 2 Hz |"),
+        ("c_cpslo", "table: SB.CPSLO infrasound -3 dB corner (Hz)", "0.03", None, "| 0.03 Hz; 0.03 Hz;"),
+        ("c_dwpf", "table: IU.DWPF infrasound (Hz)", "0.03", None, "0.03 Hz; 0.03 Hz; 0.007 Hz"),
         ("c_n4", "table: N4.060A, N4.656A infrasound (Hz)", "0.007", None),
         ("cpslo_003", "SB.CPSLO response at 0.03 Hz (%)", "71", None),
         ("cpslo_flat", "... largest departure from flat, 0.1-40 Hz (%)", "<=4", None),
         ("n4_f", "N4 sensors' corner (Hz)", "0.0067", None),
         ("n4_T", "... (s)", "150", None),
-        ("sr_loc", "channel table: CI.LOC (samples/s)", "100", None),
-        ("sr_dwpf", "... IU.DWPF", "40", None),
+        ("sr_loc", "channel table: CI.LOC (samples/s)", "100", None, "CI.LOC (100 samples/s)"),
+        ("sr_dwpf", "... IU.DWPF", "40", None, "IU.DWPF (40)"),
         ("sr_fire", "... 1R.FIREP", "200", None),
-        ("sr_cpslo", "... SB.CPSLO", "100", None),
-        ("sr_n060", "... N4.060A", "40", None),
+        ("sr_cpslo", "... SB.CPSLO", "100", None, "SB.CPSLO (100)"),
+        ("sr_n060", "... N4.060A", "40", None, "N4.060A (40)"),
         ("S_cpslo", "SB.CPSLO HDF counts per Pa", "12122", None),
         ("count_cpslo", "... one count (µPa)", "82", None),
         ("S_loc", "CI.LOC HHZ counts per m/s", "3.15e8", None),
         ("count_loc", "... one count (nm/s)", "3.2", None),
         ("geo_16", "2 Hz geophone reads ... times too small at 0.5 Hz (full response)", "16", None),
-        ("nyq", "Nyquist at 100 samples/s (Hz)", "50", None),
+        ("nyq", "Nyquist at 100 samples/s (Hz)", "50", None, "50 Hz at 100 samples/s"),
         ("day_loc", "day sample: CI.LOC (samples/s)", "25", None),
-        ("day_dwpf", "day sample: IU.DWPF (samples/s)", "20", None),
+        ("day_dwpf", "day sample: IU.DWPF (samples/s)", "20", None, "IU.DWPF at 20 instead of 40"),
         ("ring_delay", "1-10 Hz causal: impulse peaks ... late (s)", "0.07", None),
         ("ring_after", "... lasts about (s)", "0.4", None),
-        ("ring_zp", "... zero-phase: on either side (s)", "-0.2..0.2", None),
-        ("ring_low", "0.05-1 Hz rings for about (s)", "3", None),
+        ("ring_zp", "... zero-phase: on either side (s)", "-0.2..0.2", None, "or 0.2 s on either side"),
+        ("ring_low", "0.05-1 Hz rings for about (s)", "3", None, "rings for about 3 s"),
         ("nfft", "Launch Explorer window at 100 samples/s (detail-view.js)", "512", None),
         ("spec_T", "512 samples at 100 samples/s: T (s)", "5.12", None),
         ("spec_df", "... Δf (Hz)", "0.20", None),
         ("spec_d", "spectrogram caption: CI.LOC from the pad (km)", "16", None),
-        ("spec_sound", "... sound from the pad, 'about' (s)", "50", 5),
+        ("spec_sound", "... sound from the pad, 'about' (s)", "50", 5, "about 50 s after liftoff"),
         ("spec_boom", "... boom marker 'near' (min; caption)", "7.5", None),
         ("spec_boom", "spectrogram alt text: boom marker 'near' (min)", "7.5", None),
         ("micro", "microseism periods 3 to 10 s (Hz)", "0.1..0.3", 0.05),
-        ("nm_peak", "NLNM and NHNM peak (Hz)", "0.2", 0.025),
-        ("nlnm_rms", "NLNM RMS velocity, 1-10 Hz (nm/s)", "0.6", None),
+        ("nm_peak", "NLNM and NHNM peak (Hz)", "0.2", 0.025, "Both show the microseism peak near 0.2 Hz"),
+        ("nlnm_rms", "NLNM RMS velocity, 1-10 Hz (nm/s)", "0.6", None, "0.6 nm/s and 1.1 µm/s RMS"),
         ("nhnm_rms", "NHNM RMS velocity, 1-10 Hz (µm/s)", "1.1", None),
-        ("loc_micro", "noise-spectra caption: microseism peak near (Hz)", "0.2", 0.05),
-        ("day_db", "... morning louder above 1 Hz (dB, 2-10 Hz)", "10..20", 2),
-        ("day_ratio", "CI.LOC shakes 'about 3 to 4 times' more by day (noise figure's hours, 1-10 Hz RMS)", "in:3..4", None),
+        ("loc_micro", "noise-spectra caption: microseism peak near (Hz)", "0.2", 0.05,
+         "microseism peak near 0.2 Hz; above 2 Hz"),
+        ("day_db", "... morning louder above 2 Hz (dB, 2-10 Hz)", "10..20", 2),
+        ("day_ratio", "CI.LOC: the noise figure's two hours, day over night (1-10 Hz RMS)", "4", None,
+         "the figure below, 4 times"),
     ],
 }
 
@@ -1379,33 +1462,213 @@ def fmt(v, stated: str = "") -> str:
     return f"{v:.5g}"
 
 
-def run(pages: list) -> int:
-    n_diff = 0
+# ============================================================================ the page text
+# Check (b): each stated value in PAGES appears in its page's Markdown. The page is read as one
+# line (line breaks and runs of spaces become one space) and the value is searched for as a
+# regex built from it, in the ways the pages write numbers:
+#   number    a whole token: "1.0" does not match in "11.05", "1.05", "1,070", "VAFB2", "10⁻⁵";
+#             an unsigned value does not match the end of "−3"; minus as "−" or "-"; thousands
+#             as "1070", "1,070", "1 070" or "1\,070"; "3.8e-5" as "3.8 × 10⁻⁵",
+#             "3.8 \times 10^{-5}" or "3.8e-5"; spaces may be LaTeX's "\,"
+#   range     "5.7..6.4" (also "in:5.7..6.4") as "5.7 to 6.4", "5.7–6.4", "5.7-6.4",
+#             "5.7 and 6.4", "158° to 192°", "0.13 / 0.10" (a table's two columns) or two
+#             table cells "5.7 | 6.4"; "-0.2..0.2" also as "±0.2"
+#   bound     "<2" as "< 2", "less than 2", "under 2", "below 2"; "<=4" as "≤ 4", "\le 4",
+#             "up to 4", "at most 4", "within 4"
+#   compass   "dir:SW" as "SW", "southwest" or "south-west"
+#   text      "09-26", "00:48:42": as written, as a whole word
+# A value whose digits, without leading and trailing zeros, are a single digit (0, 2, 0.3, 40,
+# 1.0) or that is a lone word ("up", "none") is too common to mean anything on its own if it
+# occurs more than once on the page: such a row needs a snippet (the run says so). A snippet is
+# an optional fifth field in a PAGES row: the page text around the value, copied from the page
+# (Markdown and LaTeX as written; a line break as one space). A literal snippet must itself
+# contain each number of the value (a range both ends; an "in:" range without a 0 lower end;
+# "-0.2..0.2" just 0.2), so a value changed in PAGES but not in its snippet is caught. A
+# snippet that starts with "re:" is a regex, matched as is: for values the page writes in words
+# ("half a minute", "tens of times") or as a formula ("landing − 40 s"). NOT_ON_PAGE marks an
+# intermediate value that the page does not write: not searched, listed in the summary.
+
+SP = r"(?:\s|\\[,;:! ]|~)*"                       # spaces, also LaTeX's \, \; \: \! \  and ~
+MINUS = "[-\u2212]"                              # hyphen-minus or the minus sign
+THOUSANDS = r"(?:,|\{,\}|\\,| |\u2009|\u202f|\u00a0)?"  # 1,070 1{,}070 1\,070 1 070
+SUPERSCRIPT = str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹")
+LEFT = r"(?<![\w.,])"                             # not inside 1.05, 1,070, VAFB2
+NOT_NEGATIVE = r"(?<![\s(\[{=|,;:\u2248~^][-\u2212])"  # not the 3 of " -3", "(-3", "^{-3}"
+RIGHT = r"(?![\w⁻⁰¹²³⁴⁵⁶⁷⁸⁹^])(?![.,]\d)"         # not followed by digits, letters or a power
+RANGE_SEP = rf"\u00b0?{SP}(?:to|and|\u2013|\u2014|-|\u2212|/|\|){SP}"  # 7 to 8, 7–8, 1° to 49°
+BOUND_WORDS = {"<": ("<", "&lt;", r"\\lt", "less than", "under", "below"),
+               "<=": ("≤", "<=", "&le;", r"\\le", r"\\leq", "up to", "at most", "within"),
+               ">": (">", "&gt;", r"\\gt", "more than", "over", "above"),
+               ">=": ("≥", ">=", "&ge;", r"\\ge", r"\\geq", "at least")}
+COMPASS_WORDS = {"N": "north", "E": "east", "S": "south", "W": "west"}
+NUMBER = re.compile(r"([+-]?)(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?")
+
+
+def number_re(s: str, lead: bool = True) -> tuple:
+    """(regex, how it is shown) for one number in PAGES' notation ("94", "-3", "+29", "12122",
+    "3.8e-5"). lead=False drops the check for a minus in front (the high end of a range)."""
+    sign, ip, fp, ex = NUMBER.fullmatch(s).groups()
+    n = len(ip) % 3 or 3
+    int_re = ip if len(ip) < 4 else ip[:n] + "".join(THOUSANDS + ip[i:i + 3]
+                                                     for i in range(n, len(ip), 3))
+    mant_re = int_re + (r"\." + fp if fp else "")
+    mant = ip + ("." + fp if fp else "")
+    shown = [mant] + ([",".join([ip[:n]] + [ip[i:i + 3] for i in range(n, len(ip), 3)])
+                       + ("." + fp if fp else "")] if len(ip) >= 4 else [])
+    if ex:
+        e = int(ex)
+        e_re, sup = (MINUS if e < 0 else "") + str(abs(e)), str(e).translate(SUPERSCRIPT)
+        mant_re += rf"(?:{SP}(?:×|\\times|\\cdot|·){SP}10(?:\^\{{?{e_re}\}}?|{sup})|[eE]{e_re})"
+        shown = [f"{mant} × 10{sup}", f"{mant} \\times 10^{{{e}}}", f"{mant}e{e}"]
+    sign_re = {"-": MINUS, "+": r"\+", "": ""}[sign]
+    shown = [{"-": "−", "+": "+", "": ""}[sign] + x for x in shown]
+    left = LEFT + (NOT_NEGATIVE if lead and not sign else "")
+    return left + sign_re + mant_re + RIGHT, shown
+
+
+def render(stated: str) -> tuple:
+    """(regex, the renderings tried as text) for a value in PAGES' notation, as the pages
+    write it."""
+    if stated.startswith("dir:"):
+        name = stated[4:]
+        word = "-?".join(COMPASS_WORDS[c] for c in name[-2:]) if len(name) <= 2 else \
+            COMPASS_WORDS[name[0]] + "-?" + "".join(COMPASS_WORDS[c] for c in name[1:])
+        return rf"(?<!\w)(?:{name}|(?i:{word}))(?!\w)", [name, word.replace("-?", "")]
+    if stated.startswith("in:"):
+        stated = stated[3:]
+    for op in ("<=", ">=", "<", ">"):
+        if stated.startswith(op):
+            rx, shown = number_re(stated[len(op):], lead=False)
+            words = BOUND_WORDS[op]
+            return rf"(?:{'|'.join(words)}){SP}{rx}", [f"{w.replace(chr(92) * 2, chr(92))} "
+                                                      f"{shown[0]}" for w in words]
+    if ".." in stated:
+        lo, hi = stated.split("..")
+        (lo_re, lo_s), (hi_re, hi_s) = number_re(lo), number_re(hi, lead=False)
+        rx = lo_re + RANGE_SEP + hi_re
+        shown = [f"{lo_s[0]}{sep}{hi_s[0]}" for sep in (" to ", "–", "-", " and ", " / ", " | ")]
+        if lo.startswith("-") and lo[1:] == hi:
+            rx += rf"|(?:±|\\pm){SP}" + hi_re
+            shown.append("±" + hi_s[0])
+        return rx, shown
+    if NUMBER.fullmatch(stated):
+        return number_re(stated)
+    return rf"(?<!\w){re.escape(stated)}(?!\w)", [stated]
+
+
+def value_parts(stated: str) -> list:
+    """The (regex, shown) pairs that a literal snippet must contain: each number of the value
+    (without a 0 lower end of an "in:" range, or the -x of "-x..x"), or the value itself if it
+    is not a number."""
+    if stated.startswith(("dir:", "<", ">")) or not re.search(r"\d", stated):
+        return [render(stated)]
+    lo, _, hi = stated.removeprefix("in:").partition("..")
+    ends = [x for x in (lo, hi) if x and not (stated.startswith("in:") and x == "0")
+            and x != "-" + hi]                    # "-0.2..0.2": the page may write "±0.2"
+    return [number_re(x, lead=False) if NUMBER.fullmatch(x) else render(x) for x in ends]
+
+
+def too_common(stated: str) -> bool:
+    """A lone number with a single significant digit (0, 2, 0.3, 40, 1.0) or a lone word:
+    matched alone only if it occurs once on the page (find_on_page)."""
+    m = NUMBER.fullmatch(stated)
+    if m:
+        return len((m.group(2) + (m.group(3) or "")).strip("0")) <= 1
+    return stated.isalpha()
+
+
+def page_text(pages_dir: Path, page: str) -> str:
+    """The page's Markdown as one line: line breaks and runs of spaces and tabs become one
+    space (thin and no-break spaces are kept)."""
+    return re.sub(r"[ \t\r\n]+", " ", (pages_dir / f"{page}.md").read_text(encoding="utf-8"))
+
+
+def find_on_page(text: str, stated: str, snippet: str | None) -> tuple:
+    """('value' or 'snippet' if found, 'off page' for NOT_ON_PAGE, else None; what was
+    tried, as text)."""
+    if snippet == NOT_ON_PAGE:
+        return "off page", "not searched (NOT_ON_PAGE)"
+    if snippet and snippet.startswith("re:"):
+        return ("snippet" if re.search(snippet[3:], text) else None), f"regex {snippet[3:]!r}"
+    if snippet:
+        snip = re.sub(r"[ \t\r\n]+", " ", snippet)
+        lacks = [shown[0] for rx, shown in value_parts(stated) if not re.search(rx, snip)]
+        if lacks:
+            return None, f"snippet {snip!r} does not contain {' and '.join(lacks)}"
+        return ("snippet" if snip in text else None), f"snippet {snip!r}"
+    rx, shown = render(stated)
+    tried = " | ".join(shown)
+    n = len(re.findall(rx, text))
+    if n > 1 and too_common(stated):
+        return None, f"{tried}: {n} times on the page, too common to match alone: give a snippet"
+    return ("value" if n else None), tried
+
+
+# ============================================================================ running
+
+def run(pages: list, pages_dir: Path) -> int:
+    n_diff, n_rows, found, not_found = 0, 0, {"value": 0, "snippet": 0, "off page": 0}, []
+    off_page = []
     for page in pages:
         values = COMPUTE[page]()
         rows = PAGES[page]
         missing = [k for k, *_ in rows if k not in values]
         if missing:
             raise KeyError(f"{page}: no computed value for {missing}")
-        results = [(compare(values[k], s, tol), label, fmt(values[k], s), s)
-                   for k, label, s, tol in rows]
+        text = page_text(pages_dir, page)
+        results = []
+        for key, label, stated, tol, *snippet in rows:
+            how, tried = find_on_page(text, stated, snippet[0] if snippet else None)
+            if how:
+                found[how] += 1
+            else:
+                not_found.append((page, key, stated, tried))
+            if how == "off page":
+                off_page.append(f"{page} {key}")
+            results.append((compare(values[key], stated, tol), how, label,
+                            fmt(values[key], stated), stated))
         bad = sum(not ok for ok, *_ in results)
         n_diff += bad
-        print(f"\n== {page} (docs/science/{page}.md): {len(results)} numbers, "
-              f"{bad} DIFF")
-        for ok, label, comp, stated in results:
-            print(f"  {'OK  ' if ok else 'DIFF'}  {label:<72} {comp:>15}  page {stated}")
-    print(f"\n{n_diff} DIFF" if n_diff else "\nall OK")
-    return 1 if n_diff else 0
+        n_rows += len(results)
+        n_miss = sum(how is None for _, how, *_ in results)
+        path = (pages_dir / f"{page}.md").resolve()
+        shown = path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT) else path
+        print(f"\n== {page} ({shown}): {len(results)} numbers, {bad} DIFF, "
+              f"{n_miss} not in the page text")
+        for ok, how, label, comp, stated in results:
+            mark = {"value": "page", "snippet": "snip", "off page": "off ", None: "MISS"}[how]
+            print(f"  {'OK  ' if ok else 'DIFF'} {mark}  {label:<72} {comp:>15}  page {stated}")
+    print("\n(columns: computed vs table, OK or DIFF; table vs page text: 'page' found as the "
+          "value itself, 'snip' by its snippet, 'off ' not on the page by design, 'MISS' not "
+          "found)")
+    print(f"computed vs table: {n_diff} DIFF" if n_diff else "computed vs table: all OK")
+    print(f"page text: found {found['value'] + found['snippet']} of "
+          f"{n_rows - found['off page']} values ({found['value']} by the value itself, "
+          f"{found['snippet']} by a snippet)"
+          + (f"; {len(off_page)} not on the page by design ({', '.join(off_page)})"
+             if off_page else ""))
+    for page, key, stated, tried in not_found:
+        print(f"  not found: {page}  {key}  {stated!r}; tried: {tried}")
+    return 1 if n_diff or not_found else 0
 
 
 def main(argv: list) -> int:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    pages = argv or list(PAGES)
-    unknown = [p for p in pages if p not in PAGES]
+    ap = argparse.ArgumentParser(
+        prog="page_numbers.py", formatter_class=argparse.RawDescriptionHelpFormatter,
+        description=__doc__.split("\nInputs. ")[0].strip(),
+        epilog="Exit code 0 if every computed value agrees with the table and every table\n"
+               "value is found in its page text; 1 if any DIFF or any value not found.")
+    ap.add_argument("pages", nargs="*", metavar="page",
+                    help=f"pages to check: {', '.join(PAGES)} (default: all eight)")
+    ap.add_argument("--pages-dir", type=Path, default=ROOT / "docs" / "science", metavar="DIR",
+                    help="folder with the pages' .md files (default: docs/science), e.g. a "
+                         "copy of the pages at a commit")
+    args = ap.parse_args(argv)
+    unknown = [p for p in args.pages if p not in PAGES]
     if unknown:
-        raise SystemExit(f"unknown page(s): {', '.join(unknown)}; known: {', '.join(PAGES)}")
-    return run(pages)
+        ap.error(f"unknown page(s): {', '.join(unknown)}")
+    return run(args.pages or list(PAGES), args.pages_dir)
 
 
 if __name__ == "__main__":
