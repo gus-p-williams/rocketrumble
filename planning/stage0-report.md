@@ -388,3 +388,21 @@ a log scale for SDA T1TL-A, NROL-179 and CSG-3 at GATR, LOC, VAFB2, LCP and NJQ 
 - **Why it matters:** the boom is a short, repeatable pulse, close to an ideal test signal
   for coupling (D11). The spread in boom-to-launch ratio between stations and launches is
   the variability the acoustics group's calibrated pressure could explain.
+
+## 8. Follow-up: boom coupling at SB.CPSLO, rechecked (M1, 2026-11-30)
+
+D2's coupling panel gave 2–7 µm/s per Pa at SB.CPSLO, against §5's "about 0.3".
+`tools/stage0/coupling.py` measured the boom on both sensors in the same ±5 s window, with
+the seismic noise before it and the waveform correlation:
+
+| Launch | Seismometer sees the boom? | µm/s per Pa (0.5–5 / 1–10 / 2–8 Hz) |
+| --- | --- | --- |
+| NROL-179 | yes: 5–7 times its noise, correlation 0.45–0.73 | 0.36 / 0.86 / 0.95 |
+| SDA T1TL-A | barely: 0.4–2.5 times its noise | at most about 0.4–0.5 |
+| CSG-3 | no: below its noise | at most about 0.1–0.16 |
+
+So coupling at SB.CPSLO is about 0.4–1 µm/s per Pa where it can be measured, and it depends
+on the band. Where the seismic peak does not beat the noise, a ratio measures the noise, not
+the coupling: the app should say "below the seismic noise" there. Differences between
+launches and bands are expected; they are what the research track sets out to quantify
+(D11; Gus, 2026-11-30).
