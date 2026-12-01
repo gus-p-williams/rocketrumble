@@ -1,0 +1,419 @@
+// The Station Day Viewer's zoom panel: a few minutes of the day up close.
+//
+// Above: the record in the chosen band (the Launch Explorer's band-pass, run forward in time
+// only, so nothing is smeared to before an arrival). Below: a spectrogram of the same
+// minutes, how loud each frequency is over time. The spectrogram is never band-passed: it
+// always shows every frequency, and the trace's band is marked by two dashed lines (the rule
+// of the School Shake Viewer in the Shake project, its decision D44). Its frequency axis is
+// linear or logarithmic. Launch marks and the reader's own marks are vertical lines on both;
+// a cursor follows the sound while it plays.
+import { minMaxColumns } from '../lib/signal.js';
+import { stft, dbRange } from '../lib/spectral.js';
+import { colors, setupCanvas, fmtAmp, heat } from '../launch-explorer/draw.js';
+import { fmtUtc, tzAbbrev, tzOffsetMin } from '../lib/day-time.js';
+
+const M = { left: 62, right: 14, top: 18, bottom: 32 };
+const TICK_STEPS_S = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600];
+const SPEC_ROWS = 220;
+
+/**
+ * Tick times (ms) for a time axis from startMs to endMs: a round step giving about `target`
+ * ticks, on whole multiples of the step (so 07:40:00, 07:42:00, ...).
+ * @returns {{step:number, ticks:number[]}} step in s
+ */
+export function timeTicks(startMs, endMs, target = 8) {
+  const span = (endMs - startMs) / 1000;
+  const step = TICK_STEPS_S.find((s) => span / s <= target) ?? 3600;
+  const ticks = [];
+  for (let t = Math.ceil(startMs / (step * 1000)) * step * 1000; t <= endMs; t += step * 1000) ticks.push(t);
+  return { step, ticks };
+}
+
+/**
+ * Where a frequency sits on the spectrogram's axis, as a fraction from the bottom (0) to the
+ * top (1). Linear: 0 Hz to fHi. Logarithmic: fLo to fHi.
+ */
+export function freqToFrac(f, { log, fLo, fHi }) {
+  if (log) return (Math.log10(Math.max(f, fLo)) - Math.log10(fLo)) / (Math.log10(fHi) - Math.log10(fLo));
+  return f / fHi;
+}
+
+/** The inverse of freqToFrac. */
+export function fracToFreq(u, { log, fLo, fHi }) {
+  if (log) return 10 ** (Math.log10(fLo) + u * (Math.log10(fHi) - Math.log10(fLo)));
+  return u * fHi;
+}
+
+/** An amplitude with its unit (counts when the record could not be converted). */
+export const fmtValue = (v, unit, digits = 2) => (unit === 'counts'
+  ? (Number.isFinite(v) ? `${Number(v.toPrecision(digits))} counts` : '–') : fmtAmp(v, unit, digits));
+
+/** '1–10 Hz', '0.5–5 Hz'. */
+export const bandText = (b) => `${b.lo}–${b.hi} Hz`;
+
+/** Day Viewer colors: the shared ones plus the marks (css/day-viewer.css). */
+export function dvColors() {
+  const s = getComputedStyle(document.documentElement);
+  const v = (name, fallback) => s.getPropertyValue(name).trim() || fallback;
+  return {
+    ...colors(),
+    pressure: v('--pressure', '#1d4ed8'),
+    t0: v('--dv-t0', '#15803d'),
+    sound: v('--dv-sound', '#6b7480'),
+    boom: v('--dv-boom', '#c0262d'),
+    mark: v('--dv-mark', '#7c3aed'),
+    edge: v('--dv-edge', '#ffffff'),
+  };
+}
+
+export class ZoomView {
+  /**
+   * @param {HTMLCanvasElement} waveCanvas
+   * @param {HTMLCanvasElement} specCanvas
+   * @param {{onPoint?:(info:{ms:number, value:number}|null)=>void, onPick?:(ms:number)=>void}} [opt]
+   *   onPoint: the pointer moved over the trace (null when it leaves); onPick: a click on it
+   */
+  constructor(waveCanvas, specCanvas, { onPoint = () => {}, onPick = () => {} } = {}) {
+    this.wave = waveCanvas;
+    this.spec = specCanvas;
+    this.d = null;
+    this.s = null; // the spectrogram's numbers (STFT), for this window
+    this.img = null; // its picture for the current axis
+    this.logFreq = false;
+    this.cursorMs = null;
+    this.flags = [];
+    this.marks = [];
+    for (const cv of [waveCanvas, specCanvas]) {
+      cv.addEventListener('mousemove', (e) => {
+        const ms = this._timeAt(cv, e);
+        onPoint(ms == null ? null : { ms, value: this._valueAt(ms) });
+      });
+      cv.addEventListener('mouseleave', () => onPoint(null));
+      cv.addEventListener('click', (e) => {
+        const ms = this._timeAt(cv, e);
+        if (ms != null) onPick(ms);
+      });
+    }
+    if (typeof ResizeObserver === 'function') {
+      this._ro = new ResizeObserver(() => this.draw());
+      this._ro.observe(waveCanvas);
+    }
+  }
+
+  /**
+   * @param {object} d
+   * @param {number} d.startMs window start (UTC ms)
+   * @param {number} d.endMs window end
+   * @param {string|null} d.tz the site's time zone, or null
+   * @param {{startMs:number, sampleRate:number, data:Float32Array}} d.filtered the day, band-passed
+   * @param {{startMs:number, sampleRate:number, data:Float32Array}} d.raw the day, not band-passed
+   * @param {string} d.unit 'Pa', 'm/s' or 'counts'
+   * @param {'pressure'|'seismic'} d.kind
+   * @param {{lo:number, hi:number}|null} d.band null: unfiltered
+   * @param {string} d.label e.g. "CI.LOC HHZ"
+   */
+  setData(d) {
+    const sameSpec = this.d && this.d.raw === d.raw && this.d.startMs === d.startMs && this.d.endMs === d.endMs;
+    this.d = d;
+    if (!sameSpec) {
+      this.s = computeStft(d.raw, d.startMs, d.endMs);
+      this.img = null;
+    }
+    this.draw();
+  }
+
+  setFlags(flags) { this.flags = flags ?? []; this.draw(); }
+  setMarks(marks) { this.marks = marks ?? []; this.draw(); }
+  setLogFreq(on) { this.logFreq = !!on; this.img = null; this.draw(); }
+  setCursor(ms) { this.cursorMs = ms; this.draw(); }
+
+  draw() {
+    if (!this.d || !this.wave.clientWidth) return;
+    this._drawWave();
+    this._drawSpec();
+  }
+
+  _x(W) {
+    const { startMs, endMs } = this.d;
+    const x0 = M.left;
+    const x1 = W - M.right;
+    return { x0, x1, xOf: (ms) => x0 + ((ms - startMs) / (endMs - startMs)) * (x1 - x0) };
+  }
+
+  _timeAt(cv, e) {
+    if (!this.d) return null;
+    const r = cv.getBoundingClientRect();
+    const { x0, x1 } = this._x(cv.clientWidth);
+    const x = e.clientX - r.left;
+    if (x < x0 || x > x1) return null;
+    return this.d.startMs + ((x - x0) / (x1 - x0)) * (this.d.endMs - this.d.startMs);
+  }
+
+  _valueAt(ms) {
+    const tr = this.d.filtered;
+    const i = Math.round(((ms - tr.startMs) / 1000) * tr.sampleRate);
+    return i >= 0 && i < tr.data.length ? tr.data[i] : NaN;
+  }
+
+  /** Vertical lines for the launch marks and the reader's marks (and the play cursor). */
+  _lines(ctx, xOf, y0, y1, c, labels) {
+    const { startMs, endMs } = this.d;
+    const inside = (t) => t >= startMs && t <= endMs;
+    ctx.lineWidth = 1.2;
+    ctx.font = '10px system-ui, sans-serif';
+    ctx.textBaseline = 'top';
+    let labelRow = 0;
+    for (const f of this.flags) {
+      for (const m of f.marks) {
+        if (!inside(m.timeMs)) continue;
+        const color = c[m.kind] ?? c.line;
+        ctx.strokeStyle = color;
+        ctx.setLineDash(m.kind === 'sound' ? [5, 4] : m.assumed ? [3, 3] : []);
+        vline(ctx, xOf(m.timeMs), y0, y1);
+        if (labels) {
+          ctx.setLineDash([]);
+          ctx.fillStyle = color;
+          ctx.textAlign = 'left';
+          const text = m.kind === 't0' ? 'T0' : m.kind === 'sound' ? 'sound' : `boom${m.zone ? ` ${m.zone}` : ''}`;
+          ctx.fillText(text, xOf(m.timeMs) + 3, 2 + (labelRow++ % 2) * 11);
+        }
+      }
+    }
+    ctx.setLineDash([2, 2]);
+    for (const mk of this.marks) {
+      if (!inside(mk.timeMs)) continue;
+      ctx.strokeStyle = c.mark;
+      vline(ctx, xOf(mk.timeMs), y0, y1);
+      if (labels) {
+        ctx.fillStyle = c.mark;
+        ctx.textAlign = 'left';
+        ctx.fillText(`✎ ${truncate(mk.note, 24)}`, xOf(mk.timeMs) + 3, 2 + (labelRow++ % 2) * 11);
+      }
+    }
+    ctx.setLineDash([]);
+    if (this.cursorMs != null && inside(this.cursorMs)) {
+      ctx.strokeStyle = c.accent;
+      ctx.lineWidth = 1.5;
+      vline(ctx, xOf(this.cursorMs), y0, y1);
+    }
+  }
+
+  _drawWave() {
+    const cv = this.wave;
+    const ctx = setupCanvas(cv);
+    const c = dvColors();
+    const W = cv.clientWidth;
+    const H = cv.clientHeight;
+    const { x0, x1, xOf } = this._x(W);
+    const y0 = M.top;
+    const y1 = H - 6;
+    ctx.fillStyle = c.bg;
+    ctx.fillRect(0, 0, W, H);
+    const { startMs, endMs, filtered: tr, unit, kind } = this.d;
+    const nCols = Math.max(1, Math.round(x1 - x0));
+    const iA = ((startMs - tr.startMs) / 1000) * tr.sampleRate;
+    const iB = ((endMs - tr.startMs) / 1000) * tr.sampleRate;
+    const { min, max } = minMaxColumns(tr.data, Math.round(iA), Math.round(iB), nCols);
+    let peak = 0;
+    for (let col = 0; col < nCols; col++) {
+      if (Number.isFinite(max[col])) peak = Math.max(peak, Math.abs(max[col]), Math.abs(min[col]));
+    }
+    const ym = (y0 + y1) / 2;
+    const k = peak > 0 ? (y1 - y0) / 2 / peak : 0;
+    ctx.strokeStyle = c.grid;
+    vline(ctx, x0, y0, y1);
+    hline(ctx, x0, x1, ym);
+    this._lines(ctx, xOf, y0, y1, c, true);
+    ctx.strokeStyle = kind === 'pressure' ? c.pressure : c.trace;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    let any = false;
+    for (let col = 0; col < nCols; col++) {
+      if (Number.isNaN(min[col])) continue;
+      any = true;
+      const x = x0 + col + 0.5;
+      ctx.moveTo(x, ym - max[col] * k);
+      ctx.lineTo(x, Math.max(ym - min[col] * k, ym - max[col] * k + 1));
+    }
+    ctx.stroke();
+    ctx.fillStyle = c.muted;
+    ctx.font = '10px system-ui, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    if (any) ctx.fillText(`±${fmtValue(peak, unit)}`, x0 - 4, y0 + 6);
+    ctx.fillText('0', x0 - 4, ym);
+    if (!any) {
+      ctx.textAlign = 'center';
+      ctx.fillText('No data in these minutes', (x0 + x1) / 2, ym - 12);
+    }
+  }
+
+  _axis() {
+    const s = this.s;
+    const fHi = s.fHi;
+    const fLo = Math.max(0.05, 2 * s.df);
+    return { log: this.logFreq, fLo, fHi };
+  }
+
+  _drawSpec() {
+    const cv = this.spec;
+    const ctx = setupCanvas(cv);
+    const c = dvColors();
+    const W = cv.clientWidth;
+    const H = cv.clientHeight;
+    const { x0, x1, xOf } = this._x(W);
+    const y0 = M.top;
+    const y1 = H - M.bottom;
+    ctx.fillStyle = c.bg;
+    ctx.fillRect(0, 0, W, H);
+    ctx.font = '10px system-ui, sans-serif';
+    const s = this.s;
+    if (!s) {
+      ctx.fillStyle = c.muted;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('Not enough data for a spectrogram', (x0 + x1) / 2, (y0 + y1) / 2);
+      this._timeAxis(ctx, xOf, x0, x1, y1, c);
+      return;
+    }
+    const axis = this._axis();
+    this.img ||= specImage(s, axis);
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(this.img, xOf(s.tFirstMs), y0, xOf(s.tLastMs) - xOf(s.tFirstMs), y1 - y0);
+    const yOfF = (f) => y1 - freqToFrac(f, axis) * (y1 - y0);
+    // frequency axis
+    ctx.fillStyle = c.muted;
+    ctx.strokeStyle = c.grid;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (const f of freqTicks(axis)) {
+      const y = yOfF(f);
+      ctx.fillText(`${f}`, x0 - 4, y);
+      hline(ctx, x0 - 3, x0, y);
+    }
+    ctx.save();
+    ctx.translate(12, (y0 + y1) / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = 'center';
+    ctx.fillText('frequency (Hz)', 0, 0);
+    ctx.restore();
+    // the trace's band: two dashed edges (nothing dimmed)
+    const band = this.d.band;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    if (band) {
+      ctx.strokeStyle = c.edge;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([6, 4]);
+      for (const f of [band.lo, Math.min(band.hi, axis.fHi)]) {
+        if (f < (axis.log ? axis.fLo : 0) || f > axis.fHi) continue;
+        hline(ctx, x0, x1, yOfF(f));
+      }
+      ctx.setLineDash([]);
+    }
+    this._lines(ctx, xOf, y0, y1, c, false);
+    const label = `Trace above: ${band ? bandText(band) : 'unfiltered'} · the spectrogram shows every frequency`;
+    ctx.fillStyle = c.text;
+    ctx.fillText(label, x0 + 2, 3);
+    this._timeAxis(ctx, xOf, x0, x1, y1, c);
+    ctx.strokeStyle = c.grid;
+    ctx.strokeRect(x0 + 0.5, y0 + 0.5, x1 - x0 - 1, y1 - y0 - 1);
+  }
+
+  _timeAxis(ctx, xOf, x0, x1, y1, c) {
+    const { startMs, endMs, tz } = this.d;
+    const { step, ticks } = timeTicks(startMs, endMs, Math.max(4, Math.floor((x1 - x0) / 90)));
+    ctx.fillStyle = c.muted;
+    ctx.strokeStyle = c.grid;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    for (const t of ticks) {
+      ctx.beginPath();
+      ctx.moveTo(Math.round(xOf(t)) + 0.5, y1);
+      ctx.lineTo(Math.round(xOf(t)) + 0.5, y1 + 3);
+      ctx.stroke();
+      ctx.fillText(fmtUtc(t, { seconds: step < 60 }), xOf(t), y1 + 4);
+    }
+    let caption = 'time (UTC)';
+    if (tz) {
+      const off = tzOffsetMin(startMs, tz) / 60;
+      caption += ` · local ${tzAbbrev(startMs, tz)} = UTC ${off < 0 ? '−' : '+'} ${Math.abs(off)} h`;
+    }
+    ctx.fillText(caption, (x0 + x1) / 2, y1 + 17);
+  }
+}
+
+/** The STFT of the raw record over [startMs, endMs], or null if too little data. */
+function computeStft(raw, startMs, endMs) {
+  const sr = raw.sampleRate;
+  const i0 = Math.max(0, Math.round(((startMs - raw.startMs) / 1000) * sr));
+  const i1 = Math.min(raw.data.length, Math.round(((endMs - raw.startMs) / 1000) * sr));
+  if (i1 - i0 < 64) return null;
+  const seg = raw.data.subarray(i0, i1);
+  const nfft = sr >= 150 ? 1024 : sr >= 75 ? 512 : sr >= 30 ? 256 : 128;
+  const fHi = sr / 2;
+  const s = stft(seg, sr, { nfft, overlap: 0.75, fMin: 0, fMax: fHi });
+  if (!s.nT || !s.nF) return null;
+  const { lo, hi } = dbRange(s.power, { lowPercentile: 20, maxRangeDb: 60 });
+  const segStartMs = raw.startMs + (i0 / sr) * 1000;
+  const halfMs = (s.hop / sr / 2) * 1000;
+  return {
+    ...s, lo, hi, fHi: s.freqs[s.nF - 1],
+    tFirstMs: segStartMs + s.times[0] * 1000 - halfMs,
+    tLastMs: segStartMs + s.times[s.nT - 1] * 1000 + halfMs,
+  };
+}
+
+/** The spectrogram as a picture (time across, frequency up) for the axis. */
+function specImage(s, axis) {
+  const canvas = document.createElement('canvas');
+  canvas.width = s.nT;
+  canvas.height = SPEC_ROWS;
+  const ctx = canvas.getContext('2d');
+  const im = ctx.createImageData(s.nT, SPEC_ROWS);
+  for (let r = 0; r < SPEC_ROWS; r++) {
+    // Each row at its own frequency, blending the two nearest bins (no blocks on a log axis).
+    const f = fracToFreq(1 - r / (SPEC_ROWS - 1), axis);
+    const kf = Math.max(0, Math.min(s.nF - 1, (f - s.freqs[0]) / s.df));
+    const ka = Math.floor(kf);
+    const kb = Math.min(s.nF - 1, ka + 1);
+    const w = kf - ka;
+    for (let t = 0; t < s.nT; t++) {
+      const a = s.power[t * s.nF + ka];
+      const b = s.power[t * s.nF + kb];
+      const db = a + (b - a) * w;
+      const p = (r * s.nT + t) * 4;
+      if (!Number.isFinite(db)) { im.data[p + 3] = 0; continue; }
+      const [R, G, B] = heat((db - s.lo) / (s.hi - s.lo));
+      im.data[p] = R; im.data[p + 1] = G; im.data[p + 2] = B; im.data[p + 3] = 255;
+    }
+  }
+  ctx.putImageData(im, 0, 0);
+  return canvas;
+}
+
+/** Frequencies to label on the axis. */
+function freqTicks({ log, fLo, fHi }) {
+  if (log) return [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100].filter((f) => f >= fLo && f <= fHi);
+  const step = fHi > 60 ? 20 : fHi > 30 ? 10 : fHi > 12 ? 5 : fHi > 6 ? 2 : 1;
+  const out = [];
+  for (let f = 0; f <= fHi + 1e-9; f += step) out.push(f);
+  return out;
+}
+
+const truncate = (s, n) => (String(s).length > n ? `${String(s).slice(0, n - 1)}…` : String(s));
+
+function vline(ctx, x, y0, y1) {
+  ctx.beginPath();
+  ctx.moveTo(Math.round(x) + 0.5, y0);
+  ctx.lineTo(Math.round(x) + 0.5, y1);
+  ctx.stroke();
+}
+
+function hline(ctx, x0, x1, y) {
+  if (x1 <= x0) return;
+  ctx.beginPath();
+  ctx.moveTo(x0, Math.round(y) + 0.5);
+  ctx.lineTo(x1, Math.round(y) + 0.5);
+  ctx.stroke();
+}

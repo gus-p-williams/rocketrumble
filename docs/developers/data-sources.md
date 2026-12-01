@@ -128,6 +128,12 @@ The script reuses the Stage 0 download cache (`tools/stage0/.cache/`, git-ignore
 it, it downloads again (about 100 requests). It also writes the fixtures for
 `tests/response-check.test.js` and `tests/samples.test.js`.
 
+**Sample days** for the Station Day Viewer are in `docs/app/data/day-samples/<slug>/`: one
+channel for one whole UTC day, in the same `stations.json` and `waveforms.mseed` layout, with
+their own `index.json` (station, date, the launch sample it belongs to, sample rate and any
+decimation). `tools/samples/make_day_sample.py` builds them; the
+[Station Day Viewer notes](station-day-viewer.md#offline-sample-days) have the details.
+
 ## Credits shown in the apps
 
 Every page that shows data ends with a credits footer: each network shown with its DOI

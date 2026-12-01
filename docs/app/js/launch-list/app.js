@@ -2,15 +2,18 @@
 // when the site is built: tools/launches/fetch-recent.mjs), the offline samples, and lists
 // the reader adds. An added list is read in this browser and never sent anywhere (D8); it is
 // kept in this tab's sessionStorage so it survives a visit to the Explorer and back.
-// Each row opens the Launch Explorer (addresses: lib/launch.js explorerHref).
+// Each row opens the Launch Explorer (addresses: lib/launch.js explorerHref), and the launch's
+// day at one station in the Station Day Viewer (lib/day-flags.js dayViewerAddress).
 import { esc, setupEmbed, followDocsTheme, showCredits, downloadText } from '../ui/page.js';
 import { CREDITS } from '../config.js';
 import {
   SITES, normalizeLaunch, mergeLaunches, filterLaunches, parseUpload, landingSummary,
   landsOnLand, explorerHref, listSource, toCsv, toJson,
 } from '../lib/launch.js';
+import { dayViewerAddress } from '../lib/day-flags.js';
 
 const EXPLORER = '../launch-explorer/';
+const DAY_VIEWER = '../day-viewer/';
 const STORE_KEY = 'rocketrumble.launchList.upload';
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 const FORMAT_NAMES = {
@@ -114,12 +117,22 @@ function sourceCell(l) {
   return kind === 'gcat' ? 'GCAT' : 'LL2';
 }
 
+/** The launch's day at its site's usual station (Station Day Viewer), or a dash. */
+function dayCell(l) {
+  let q = null;
+  try { q = dayViewerAddress(l); } catch { /* no station that day */ }
+  if (!q) return '<span class="muted">–</span>';
+  const code = new URLSearchParams(q).get('station') ?? '';
+  const [net, sta, , cha] = code.split('.');
+  return `<a href="${esc(DAY_VIEWER + q)}" title="The whole UTC day at ${esc(code)}, with this launch flagged">${esc(`${net}.${sta} ${cha}`)}</a>`;
+}
+
 function render() {
   const rows = allRows();
   S.shown = filterLaunches(rows, filters());
   const tbody = $('launch-table').tBodies[0];
   if (!S.shown.length) {
-    tbody.innerHTML = `<tr><td colspan="6" class="empty">${rows.length
+    tbody.innerHTML = `<tr><td colspan="7" class="empty">${rows.length
       ? 'No launches match these filters.' : 'No launches to show.'}</td></tr>`;
   } else {
     tbody.innerHTML = S.shown.map((l) => {
@@ -133,6 +146,7 @@ function render() {
         <td>${siteCell(l)}</td>
         <td${landsOnLand(l) ? ' class="lands"' : ''}>${esc(land)}</td>
         <td>${sourceCell(l)}</td>
+        <td>${dayCell(l)}</td>
       </tr>`;
     }).join('');
   }

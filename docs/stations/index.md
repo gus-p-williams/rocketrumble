@@ -27,6 +27,12 @@ channel. In the channel code, the first letter is the sample-rate band (H: 100 o
 samples/s, B: 40, E: short-period, 100 or 200), the second the kind of sensor (H or L:
 seismometer, D: pressure), and the third the direction (Z: vertical, F: pressure).
 
+The [Station Day Viewer](../apps/station-day-viewer.md) offers these stations and the
+**Vandenberg corridor's pilot short list**: 11 seismometers (HHZ) from the pad to Ventura
+County that recorded the booster's boom at nearly every fall 2026 launch: CI.GATR, CI.LOC,
+SB.VAFB1, CI.NJQ, CI.SMW, CI.FIG, CI.HHL, CI.CRY, CI.RYS, CI.WGR and CI.GDF (13 to 156 km
+from SLC-4E). Any other channel can be typed in.
+
 ## Networks
 
 | Network | Name | DOI | Data center |

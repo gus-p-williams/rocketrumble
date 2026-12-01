@@ -43,10 +43,12 @@ nav:
       - apps/index.md
       - Launch List: apps/launch-list.md
       - Launch Explorer: apps/launch-explorer.md
+      - Station Day Viewer: apps/station-day-viewer.md
   - The Science: science/index.md
   - Stations and data: stations/index.md
   - Developers:
       - developers/index.md
       - Architecture: developers/architecture.md
       - Data sources: developers/data-sources.md
+      - Station Day Viewer: developers/station-day-viewer.md
       - Adding an app: developers/adding-an-app.md

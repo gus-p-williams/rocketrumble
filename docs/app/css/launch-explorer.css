@@ -70,6 +70,7 @@
 .le-spec { height: 230px; margin-top: 0.4rem; cursor: default; }
 .le-coupling { height: 260px; margin: 0.5rem 0; cursor: default; }
 .le-readout { min-height: 1.4em; }
+.le-day { font-size: 0.82em; }
 .le-notes li { margin: 0.4rem 0; }
 
 #status:empty { display: none; }

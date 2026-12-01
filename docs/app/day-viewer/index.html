@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Station Day Viewer: one station's day, with the launches on it</title>
+  <meta name="description" content="One seismometer or pressure sensor near Vandenberg or Cape Canaveral for a whole day: a 24-hour helicorder with launch flags, zoom with spectrogram and sound, hourly noise, and your own marks.">
+  <link rel="stylesheet" href="../css/app.css">
+  <link rel="stylesheet" href="../css/day-viewer.css">
+  <script type="module" src="../js/day-viewer/app.js"></script>
+</head>
+<body>
+  <!-- Standard top bar (docs/developers/adding-an-app.md); app-specific controls first. -->
+  <header class="topbar">
+    <div class="brand">
+      <a href="../../apps/" class="home">RocketRumble · All apps</a>
+      <h1>Station Day Viewer <span class="sub">One station, one day, every launch on it</span></h1>
+    </div>
+    <nav class="topbar-right" aria-label="Data source, other apps, guide and data">
+      <span id="source-badge" class="badge" hidden></span>
+      <a href="../launch-list/">Launch List</a>
+      <a href="../launch-explorer/">Launch Explorer</a>
+      <a href="../../apps/station-day-viewer/" target="_blank" rel="noopener">Guide ↗<span class="visually-hidden"> (opens in a new tab)</span></a>
+      <a href="../../stations/" target="_blank" rel="noopener">About the data ↗<span class="visually-hidden"> (opens in a new tab)</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="pick-card" class="card" aria-labelledby="pick-title">
+      <h2 id="pick-title">Choose a station and a day</h2>
+      <form id="pick-form" class="dv-pick" autocomplete="off">
+        <label>Day (UTC) <input id="pick-date" type="date" required></label>
+        <label>Station <select id="pick-station"></select></label>
+        <label>or type a channel <input id="pick-text" type="text" size="18"
+          placeholder="e.g. CI.LOC..HHZ" aria-describedby="pick-text-hint"></label>
+        <button id="pick-go" type="submit" class="primary">Show the day</button>
+      </form>
+      <p id="pick-text-hint" class="hint">A channel is written NET.STA.LOC.CHA: network, station,
+        location code (often empty, so two dots) and channel. HHZ is a seismometer's vertical
+        ground motion; HDF and BDF are pressure sensors. A live day is 24 requests to the data
+        center, one per hour, and takes a minute or so.</p>
+      <p id="pick-error" class="status error" hidden></p>
+      <div id="samples-box">
+        <p><strong>Offline sample days</strong> (stored with the site, so they always open):</p>
+        <ul id="day-samples" class="dv-samples"></ul>
+      </div>
+    </section>
+
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+
+    <div id="workspace" hidden>
+      <section id="day-card" class="card" aria-labelledby="day-title">
+        <h2 id="day-title">The day</h2>
+        <dl id="day-summary" class="dv-summary"></dl>
+        <p id="offline-offer" class="hint" hidden></p>
+        <div id="launches-box">
+          <h3>Launches this day</h3>
+          <div class="table-wrap">
+            <table id="launch-table" class="dv-table">
+              <thead><tr><th scope="col">Liftoff</th><th scope="col">Launch</th>
+                <th scope="col" class="num">km from pad</th><th scope="col">Sound from the pad</th>
+                <th scope="col">Booster boom</th><th scope="col"></th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p id="launches-note" class="hint"></p>
+        </div>
+        <h3>24 hours on one page</h3>
+        <div class="toolbar" role="toolbar" aria-label="Helicorder settings">
+          <label>Band <select id="band"></select></label>
+          <label>Minutes per line <select id="rows"></select></label>
+          <span class="dv-size" role="group" aria-label="Trace size">Size
+            <button id="size-down" type="button" aria-label="Smaller traces">−</button>
+            <button id="size-up" type="button" aria-label="Bigger traces">+</button></span>
+          <label>Zoom length <select id="zoom-len"></select></label>
+        </div>
+        <ul id="heli-legend" class="dv-legend" aria-label="Legend of the helicorder"></ul>
+        <div class="dv-plot-wrap">
+          <canvas id="heli" class="dv-canvas dv-heli" tabindex="0"
+            aria-label="Helicorder: the whole day in lines, read left to right and down. Click to zoom in."></canvas>
+          <div id="heli-tip" class="dv-tip" hidden></div>
+        </div>
+        <p id="heli-readout" class="hint dv-readout" aria-live="polite">Read it like a page: left to
+          right, then the next line down. Click a moment to zoom in; point at a mark to read it.</p>
+        <p id="gap-note" class="hint" hidden></p>
+      </section>
+
+      <section id="zoom-card" class="card" aria-labelledby="zoom-title" hidden>
+        <h2 id="zoom-title">Zoom</h2>
+        <div class="toolbar" role="toolbar" aria-label="Zoom panel">
+          <button id="zoom-prev" type="button" aria-label="Earlier">◀ Earlier</button>
+          <button id="zoom-next" type="button" aria-label="Later">Later ▶</button>
+          <label>Speed-up <select id="speedup"></select></label>
+          <button id="play" type="button">▶ Listen</button>
+        </div>
+        <p id="audio-note" class="hint"></p>
+        <canvas id="zoom-wave" class="dv-canvas dv-wave" aria-label="The record in the chosen band, up close"></canvas>
+        <canvas id="zoom-spec" class="dv-canvas dv-spec" aria-label="Spectrogram of the same minutes"></canvas>
+        <div class="dv-axis-toggle" role="radiogroup" aria-label="Frequency axis">
+          Frequency axis:
+          <label><input type="radio" name="freq-axis" value="linear" checked> linear</label>
+          <label><input type="radio" name="freq-axis" value="log"> log</label>
+        </div>
+        <p id="zoom-readout" class="hint dv-readout" aria-live="off">Point at the trace to read the
+          time and the value; click it to put that time in "Your marks".</p>
+        <p class="hint">The spectrogram shows how loud each frequency is over time (bright: loud).
+          It is not band-passed: the dashed lines mark the band of the trace above.</p>
+      </section>
+
+      <section id="noise-card" class="card" aria-labelledby="noise-title">
+        <h2 id="noise-title">Hourly noise</h2>
+        <p class="hint">How much the ground (or the air) moved in each hour, in the band chosen
+          above. The bar is the usual level (the median of the hour's one-minute values), the
+          whisker spans the quieter and louder minutes (10th to 90th percentile) and the dot is
+          the hour as a whole, which one loud event can lift. Shaded: local night.</p>
+        <div class="toolbar" role="toolbar" aria-label="Hourly noise">
+          <span class="dv-axis-toggle" role="radiogroup" aria-label="Noise axis">Axis:
+            <label><input type="radio" name="noise-axis" value="log" checked> log</label>
+            <label><input type="radio" name="noise-axis" value="linear"> linear</label></span>
+          <button id="noise-csv" type="button">Download the hourly noise (CSV)</button>
+        </div>
+        <div class="dv-plot-wrap">
+          <canvas id="noise" class="dv-canvas dv-noise" tabindex="0"
+            aria-label="Hourly noise levels through the day"></canvas>
+          <div id="noise-tip" class="dv-tip" hidden></div>
+        </div>
+      </section>
+
+      <section id="marks-card" class="card" aria-labelledby="marks-title">
+        <h2 id="marks-title">Your marks</h2>
+        <p class="hint">Note what you find: a time and a few words ("boom, 2nd arrival?",
+          "truck"). Marks are kept in this browser for this station, and you can save them as a
+          file or load a file. Nothing is sent anywhere.</p>
+        <form id="mark-form" class="dv-mark-form" autocomplete="off">
+          <label>Time (UTC) <input id="mark-time" type="text" size="10" placeholder="07:47:20"
+            pattern="\d{1,2}:\d{2}(:\d{2}(\.\d+)?)?" required></label>
+          <label class="dv-grow">Note <input id="mark-note" type="text" maxlength="200" required></label>
+          <button type="submit">Add the mark</button>
+        </form>
+        <p id="mark-error" class="status error" hidden></p>
+        <ul id="marks-list" class="dv-marks"></ul>
+        <div class="toolbar" role="toolbar" aria-label="Save or load marks">
+          <button id="marks-csv" type="button">Save as CSV</button>
+          <button id="marks-json" type="button">Save as JSON</button>
+          <label class="dv-file">Load a file <input id="marks-file" type="file" accept=".csv,.json,text/csv,application/json"></label>
+        </div>
+      </section>
+
+      <section id="notes-card" class="card" aria-labelledby="notes-title">
+        <h2 id="notes-title">Things to know</h2>
+        <ul class="dv-notes">
+          <li><strong>Days are UTC.</strong> Seismic data are kept in Coordinated Universal Time,
+            so a day here runs from midnight to midnight UTC: 5 PM to 5 PM in California in
+            summer (4 PM in winter). The right-hand times on the helicorder are local.</li>
+          <li><strong>The marks are predictions.</strong> The teal triangle is when sound from the
+            pad would arrive at 0.34 km/s, the speed of sound near the ground; wind and
+            temperature can make it late or keep it away. The red boom marker is the earliest the
+            booster's boom can arrive; the loudest part usually comes 10 to 30 s later.</li>
+          <li><strong>Most of the day is not rockets.</strong> Traffic and people make daytime
+            louder than night; surf and storms make slow waves; earthquakes, near and far, show
+            as bursts. The hourly noise shows the rhythm.</li>
+        </ul>
+        <p class="hint">More in the guide: <a href="../../apps/station-day-viewer/#reading-a-day"
+          target="_blank" rel="noopener">Reading a day ↗<span class="visually-hidden"> (opens in a new tab)</span></a></p>
+      </section>
+    </div>
+  </main>
+
+  <footer id="credits" class="credits"></footer>
+</body>
+</html>

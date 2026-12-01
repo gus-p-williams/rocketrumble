@@ -19,6 +19,7 @@ import { allowedSpeedUps } from '../lib/audify.js';
 import { bandResponse } from '../lib/response.js';
 import { couplingIn, COUPLING } from '../lib/coupling.js';
 import { readingNotes, legendItems } from '../lib/reading.js';
+import { dayViewerAddress } from '../lib/day-flags.js';
 import {
   stationsAt, STATIONS, BANDS, bandFor, EXPLORER, COUPLING_PAIRS, creditItems,
 } from '../config.js';
@@ -504,7 +505,7 @@ function fillStationTable() {
     const sensor = [ch.kind, m.sensor].filter(Boolean).join(': ');
     return `<tr class="${ch.status === 'missing' ? 'le-missing' : ''}">
       <td><input type="checkbox" data-key="${esc(ch.key)}" aria-label="Show ${esc(labelOf(m))}"${on}${dis}></td>
-      <td>${sym} <strong>${esc(labelOf(m))}</strong>${m.loc ? ` <span class="hint">loc ${esc(m.loc)}</span>` : ''}${ch.note ? `<br><span class="hint">${esc(ch.note)}</span>` : ''}</td>
+      <td>${sym} <strong>${esc(labelOf(m))}</strong>${m.loc ? ` <span class="hint">loc ${esc(m.loc)}</span>` : ''}${ch.note ? `<br><span class="hint">${esc(ch.note)}</span>` : ''}${dayLink(ch)}</td>
       <td class="le-sensor">${esc(sensor)}</td>
       <td class="num">${ch.geom ? ch.geom.dPad.toFixed(0) : '–'}</td>
       <td>${statusText(ch)}</td></tr>`;
@@ -517,6 +518,15 @@ function fillStationTable() {
   note.textContent = miss.length
     ? `Not available for this launch: ${miss.map((ch) => labelOf(ch.meta)).join(', ')}. ${why}`
     : '';
+}
+
+/** A link to this station's whole UTC day in the Station Day Viewer, with the launch flagged. */
+function dayLink(ch) {
+  if (ch.status === 'missing') return '';
+  const m = ch.meta;
+  let q = null;
+  try { q = dayViewerAddress(S.launch, { net: m.net, sta: m.sta, loc: m.loc ?? '', cha: m.cha }); } catch { /* no day */ }
+  return q ? `<br><a class="le-day" href="../day-viewer/${esc(q)}">this station's day</a>` : '';
 }
 
 function drawMap() {
