@@ -1,0 +1,12 @@
+{
+  "name": "rocketrumble-check",
+  "private": true,
+  "description": "Headless Chrome for tools/site-check.mjs (puppeteer-core only; uses the installed Google Chrome)",
+  "type": "module",
+  "scripts": {
+    "site-check": "node ../site-check.mjs"
+  },
+  "devDependencies": {
+    "puppeteer-core": "24.43.1"
+  }
+}

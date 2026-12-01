@@ -1,0 +1,30 @@
+{
+ "sda-t1tl-a": {
+  "channels": ["CI.GATR..HHZ", "CI.LOC..HHZ", "SB.VAFB2.01.HHZ", "CI.LCP..HHZ", "CI.NJQ..HHZ", "BK.PABC.00.HHZ", "SB.CPSLO.00.HDF", "SB.CPSLO.01.HHZ"],
+  "missing": []
+ },
+ "nrol-179": {
+  "channels": ["CI.GATR..HHZ", "CI.LOC..HHZ", "SB.VAFB2.01.HHZ", "CI.LCP..HHZ", "BK.PABC.00.HHZ", "SB.CPSLO.00.HDF", "SB.CPSLO.01.HHZ"],
+  "missing": ["CI.NJQ..HHZ"]
+ },
+ "starlink-17-45": {
+  "channels": ["CI.GATR..HHZ", "CI.LOC..HHZ", "SB.VAFB2.01.HHZ", "CI.LCP..HHZ", "BK.PABC.00.HHZ", "SB.CPSLO.00.HDF", "SB.CPSLO.01.HHZ"],
+  "missing": ["CI.NJQ..HHZ"]
+ },
+ "crew-12": {
+  "channels": ["IU.DWPF.32.BDF", "IU.DWPF.00.BHZ", "N4.060A.32.BDF", "N4.060A.00.HHZ", "N4.656A.32.BDF", "N4.656A.00.HHZ"],
+  "missing": []
+ },
+ "fh-stp-2": {
+  "channels": ["1R.FIREP.00.EHZ", "1R.TANKP.00.EHZ", "IU.DWPF.32.BDF", "IU.DWPF.00.BHZ", "N4.060A.32.BDF", "N4.060A.00.HHZ"],
+  "missing": ["1R.BHP1.00.EHZ", "1R.BHP2.00.EHZ", "1R.BHP3.00.EHZ", "1R.BHP4.00.EHZ", "1R.BHP6.00.EHZ", "1R.BHP7.10.EHZ", "1R.BHP8.00.EHZ", "N4.656A.32.BDF", "N4.656A.00.HHZ"]
+ },
+ "fh-roman": {
+  "channels": ["IU.DWPF.32.BDF", "IU.DWPF.00.BHZ", "N4.656A.32.BDF", "N4.656A.00.HHZ"],
+  "missing": ["N4.060A.32.BDF", "N4.060A.00.HHZ"]
+ },
+ "artemis-ii": {
+  "channels": ["IU.DWPF.32.BDF", "IU.DWPF.00.BHZ", "N4.060A.32.BDF", "N4.060A.00.HHZ", "N4.656A.32.BDF", "N4.656A.00.HHZ"],
+  "missing": []
+ }
+}

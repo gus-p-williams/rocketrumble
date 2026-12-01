@@ -1,0 +1,48 @@
+RocketRumble offline sample: fh-roman
+
+Falcon Heavy Roman. The launch and the side boosters' booms reach pressure sensors 98 and
+206 km away, but the biggest arrivals come much later than sound straight from the pad:
+sound sent back down from high in the atmosphere, or made by the rocket high up.
+
+What this is
+  Raw records from seismometers and pressure (infrasound) sensors around one launch,
+  for the Launch Explorer to use without asking the data centers. waveforms.mseed
+  holds counts as the data centers sent them (no instrument response removed), gaps
+  left as gaps, miniSEED 2 with STEIM2 compression in 4096-byte records.
+  stations.json gives each channel's place, sensor, sensitivity and response (poles
+  and zeros), and the channels with no data. launch.json describes the launch.
+
+Window
+  T0 - 6 min to T0 + 26 min. The app shows T0 - 5 to T0 + 25 min; the extra
+  minute at each end lets its filters settle.
+
+Launch
+  Falcon Heavy | Nancy Grace Roman Space Telescope (Falcon Heavy, SpaceX), pad Launch
+  Complex 39A.
+  Liftoff (T0): 2026-08-30T11:26:04Z.
+  Launch record: The Space Devs' Launch Library 2 (thespacedevs.com), launch
+  521f3a1c-f977-4306-9b7f-495858719adf, read from the development server
+  (lldev.thespacedevs.com, API 2.3.0).
+  Booster expended (no landing; ATL), touchdown time unknown.
+  Booster on land at LZ-40, touchdown 2026-08-30T11:33:44Z (LL2 timeline).
+  Booster on land at LZ-2, touchdown 2026-08-30T11:33:44Z (LL2 timeline).
+
+Channels
+  IU.DWPF.32.BDF  pressure, 40 samples/s, Hyperion 3113 infrasound sensor
+  IU.DWPF.00.BHZ  seismic, 40 samples/s, Streckeisen STS-6A VBB Seismometer; borehole
+      sensor, 162 m deep; used instead of IU.DWPF.10.HHZ and IU.DWPF.00.HHZ (gaps or no
+      data at this time)
+  N4.656A.32.BDF  pressure, 40 samples/s, HYPERION IFS-4000 (pressure)
+  N4.656A.00.HHZ  seismic, 100 samples/s, STRECKEISEN STS-2 (velocity sensor)
+  N4.060A.32.BDF  missing: no data: EarthScope returned none for this time
+  N4.060A.00.HHZ  missing: no data: EarthScope returned none for this time
+
+Networks (please cite)
+  IU  Global Seismograph Network (GSN, IRIS/USGS). https://doi.org/10.7914/SN/IU. Data
+      from EarthScope (https://service.earthscope.org).
+  N4  Central and Eastern US Network. https://doi.org/10.7914/SN/N4. Data from EarthScope
+      (https://service.earthscope.org).
+
+Made with
+  python tools/samples/make_sample.py --only fh-roman
+  on 2026-11-30

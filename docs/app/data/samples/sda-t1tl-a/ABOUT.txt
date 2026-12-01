@@ -1,0 +1,49 @@
+RocketRumble offline sample: sda-t1tl-a
+
+SDA T1TL-A. The clearest booster sonic boom: the launch rumble shows on six seismometers
+13 to 58 km away, and about seven minutes later the returning booster's boom is the
+strongest signal of all, even on the pressure sensor 75 km away.
+
+What this is
+  Raw records from seismometers and pressure (infrasound) sensors around one launch,
+  for the Launch Explorer to use without asking the data centers. waveforms.mseed
+  holds counts as the data centers sent them (no instrument response removed), gaps
+  left as gaps, miniSEED 2 with STEIM2 compression in 4096-byte records.
+  stations.json gives each channel's place, sensor, sensitivity and response (poles
+  and zeros), and the channels with no data. launch.json describes the launch.
+
+Window
+  T0 - 6 min to T0 + 21 min. The app shows T0 - 5 to T0 + 20 min; the extra
+  minute at each end lets its filters settle.
+
+Launch
+  Falcon 9 Block 5 | SDA Tranche 1 Transport Layer A (Falcon 9 Block 5, SpaceX), pad Space
+  Launch Complex 4E.
+  Liftoff (T0): 2026-10-10T07:39:44Z.
+  Launch record: The Space Devs' Launch Library 2 (thespacedevs.com), launch
+  da43dc2c-00af-4cc1-8ef1-90a60b2eb9e5, read from the development server
+  (lldev.thespacedevs.com, API 2.3.0).
+  Booster on land at LZ-4, touchdown 2026-10-10T07:47:03Z (LL2 timeline).
+
+Channels
+  CI.GATR..HHZ  seismic, 100 samples/s, CMG-3T,Velocity Sensor,GURALP
+  CI.LOC..HHZ  seismic, 100 samples/s, MBB-2,Velocity Sensor,EQMET
+  SB.VAFB2.01.HHZ  seismic, 200 samples/s, Nanometrics Trillium Compact PH/Nanometrics
+      Cascad
+  CI.LCP..HHZ  seismic, 100 samples/s, STS-2,Velocity Sensor,STRECKEISEN
+  CI.NJQ..HHZ  seismic, 100 samples/s, STRECKEISEN STS-2.5 S/N:120738 Velocity Sensor
+  BK.PABC.00.HHZ  seismic, 100 samples/s, MBB-2,Velocity Sensor,EQMET
+  SB.CPSLO.00.HDF  pressure, 100 samples/s, Hyperion IFS3111/KMI Rock Causal w 40Vpp Input
+  SB.CPSLO.01.HHZ  seismic, 100 samples/s, METROZET MBB-2 (velocity transducer)
+
+Networks (please cite)
+  BK  Berkeley Digital Seismograph Network. https://doi.org/10.7932/BDSN. Data from NCEDC
+      (https://service.ncedc.org).
+  CI  Southern California Seismic Network. https://doi.org/10.7914/SN/CI. Data from SCEDC
+      (https://service.scedc.caltech.edu).
+  SB  UC Santa Barbara Engineering Seismology Network. https://doi.org/10.7914/SN/SB. Data
+      from EarthScope (https://service.earthscope.org).
+
+Made with
+  python tools/samples/make_sample.py --only sda-t1tl-a
+  on 2026-11-30

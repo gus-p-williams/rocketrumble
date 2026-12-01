@@ -1,0 +1,442 @@
+{
+ "channels": [
+  {
+   "net": "1R",
+   "sta": "FIREP",
+   "loc": "00",
+   "cha": "EHZ",
+   "lat": 28.550034,
+   "lon": -80.618477,
+   "elevM": 0.0,
+   "depthM": 0.5,
+   "sampleRate": 200.0,
+   "kind": "seismic",
+   "sensitivity": 39604600.0,
+   "sensitivityFreq": 10.0,
+   "units": "M/S",
+   "sensor": "not named in the metadata; its poles are those of a 2.0 Hz geophone",
+   "gapFraction": 0.0,
+   "response": {
+    "sensitivity": 39604600.0,
+    "sensitivityFreq": 10.0,
+    "inputUnits": "m/s",
+    "stages": [
+     {
+      "hertz": false,
+      "normFactor": 1.0,
+      "zeros": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0
+       ]
+      ],
+      "poles": [
+       [
+        -8.796,
+        8.974
+       ],
+       [
+        -8.796,
+        -8.974
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "net": "1R",
+   "sta": "TANKP",
+   "loc": "00",
+   "cha": "EHZ",
+   "lat": 28.516966,
+   "lon": -80.636707,
+   "elevM": 0.0,
+   "depthM": 0.4,
+   "sampleRate": 200.0,
+   "kind": "seismic",
+   "sensitivity": 39604600.0,
+   "sensitivityFreq": 10.0,
+   "units": "M/S",
+   "sensor": "not named in the metadata; its poles are those of a 2.0 Hz geophone",
+   "gapFraction": 0.0,
+   "response": {
+    "sensitivity": 39604600.0,
+    "sensitivityFreq": 10.0,
+    "inputUnits": "m/s",
+    "stages": [
+     {
+      "hertz": false,
+      "normFactor": 1.0,
+      "zeros": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0
+       ]
+      ],
+      "poles": [
+       [
+        -8.796,
+        8.974
+       ],
+       [
+        -8.796,
+        -8.974
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "net": "IU",
+   "sta": "DWPF",
+   "loc": "32",
+   "cha": "BDF",
+   "lat": 28.1103,
+   "lon": -81.4327,
+   "elevM": 30.0,
+   "depthM": 0.0,
+   "sampleRate": 40.0,
+   "kind": "pressure",
+   "sensitivity": 56144.0,
+   "sensitivityFreq": 1.0,
+   "units": "PA",
+   "sensor": "Hyperion 3113 infrasound sensor",
+   "gapFraction": 0.0,
+   "response": {
+    "sensitivity": 56144.0,
+    "sensitivityFreq": 1.0,
+    "inputUnits": "Pa",
+    "stages": [
+     {
+      "hertz": false,
+      "normFactor": 1.00044,
+      "zeros": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0
+       ]
+      ],
+      "poles": [
+       [
+        -0.00931796,
+        0.0
+       ],
+       [
+        -0.0212811,
+        0.0
+       ],
+       [
+        -0.185291,
+        0.0
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "net": "IU",
+   "sta": "DWPF",
+   "loc": "00",
+   "cha": "BHZ",
+   "lat": 28.1103,
+   "lon": -81.4327,
+   "elevM": -132.0,
+   "depthM": 162.0,
+   "sampleRate": 40.0,
+   "kind": "seismic",
+   "sensitivity": 1984750000.0,
+   "sensitivityFreq": 0.02,
+   "units": "M/S",
+   "sensor": "Streckeisen STS-6A VBB Seismometer",
+   "gapFraction": 0.0,
+   "response": {
+    "sensitivity": 1984750000.0,
+    "sensitivityFreq": 0.02,
+    "inputUnits": "m/s",
+    "stages": [
+     {
+      "hertz": false,
+      "normFactor": 5.58688e-20,
+      "zeros": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0
+       ],
+       [
+        -4.15926,
+        0.0
+       ],
+       [
+        -4.15926,
+        0.0
+       ],
+       [
+        -4967370.0,
+        0.0
+       ],
+       [
+        -0.648851,
+        -7716220.0
+       ],
+       [
+        -0.648851,
+        7716220.0
+       ],
+       [
+        -10531300.0,
+        0.0
+       ]
+      ],
+      "poles": [
+       [
+        -0.01318,
+        -0.01295
+       ],
+       [
+        -0.01318,
+        0.01295
+       ],
+       [
+        -4.26945,
+        0.0
+       ],
+       [
+        -4.26945,
+        0.0
+       ],
+       [
+        -361.219,
+        0.0
+       ],
+       [
+        -477.985,
+        -477.985
+       ],
+       [
+        -477.985,
+        477.985
+       ]
+      ]
+     }
+    ]
+   },
+   "note": "borehole sensor, 162 m deep; used instead of IU.DWPF.10.HHZ and IU.DWPF.00.HHZ (gaps or no data at this time)"
+  },
+  {
+   "net": "N4",
+   "sta": "060A",
+   "loc": "32",
+   "cha": "BDF",
+   "lat": 27.0361,
+   "lon": -80.3618,
+   "elevM": 9.0,
+   "depthM": 0.0,
+   "sampleRate": 40.0,
+   "kind": "pressure",
+   "sensitivity": 63754.0,
+   "sensitivityFreq": 0.5,
+   "units": "PA",
+   "sensor": "HYPERION IFS-4000 (pressure)",
+   "gapFraction": 0.0,
+   "response": {
+    "sensitivity": 63754.0,
+    "sensitivityFreq": 0.5,
+    "inputUnits": "Pa",
+    "stages": [
+     {
+      "hertz": false,
+      "normFactor": 1.00009,
+      "zeros": [
+       [
+        0.0,
+        0.0
+       ]
+      ],
+      "poles": [
+       [
+        -0.0419,
+        0.0
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "net": "N4",
+   "sta": "060A",
+   "loc": "00",
+   "cha": "HHZ",
+   "lat": 27.0361,
+   "lon": -80.3618,
+   "elevM": 9.0,
+   "depthM": 0.0,
+   "sampleRate": 100.0,
+   "kind": "seismic",
+   "sensitivity": 493669000.0,
+   "sensitivityFreq": 0.02,
+   "units": "M/S",
+   "sensor": "NANOMETRICS TRILLIUM 120PA (velocity sensor)",
+   "gapFraction": 0.0,
+   "response": {
+    "sensitivity": 493669000.0,
+    "sensitivityFreq": 0.02,
+    "inputUnits": "m/s",
+    "stages": [
+     {
+      "hertz": false,
+      "normFactor": 0.0204631,
+      "zeros": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0
+       ],
+       [
+        -76.6467,
+        0.0
+       ],
+       [
+        -160.0,
+        0.0
+       ],
+       [
+        -246.063,
+        0.0
+       ],
+       [
+        -3171.0,
+        0.0
+       ],
+       [
+        -6102.78,
+        0.0
+       ]
+      ],
+      "poles": [
+       [
+        -0.0382486,
+        -0.0360983
+       ],
+       [
+        -0.0382486,
+        0.0360983
+       ],
+       [
+        -140.131,
+        0.0
+       ],
+       [
+        -107.323,
+        -126.406
+       ],
+       [
+        -107.323,
+        126.406
+       ],
+       [
+        -539.904,
+        -104.997
+       ],
+       [
+        -539.904,
+        104.997
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "missing": [
+  {
+   "net": "1R",
+   "sta": "BHP1",
+   "loc": "00",
+   "cha": "EHZ",
+   "reason": "no data: EarthScope returned none for this time"
+  },
+  {
+   "net": "1R",
+   "sta": "BHP2",
+   "loc": "00",
+   "cha": "EHZ",
+   "reason": "no data: EarthScope returned none for this time"
+  },
+  {
+   "net": "1R",
+   "sta": "BHP3",
+   "loc": "00",
+   "cha": "EHZ",
+   "reason": "no data: the station's metadata ends 2019-02-05, before this launch"
+  },
+  {
+   "net": "1R",
+   "sta": "BHP4",
+   "loc": "00",
+   "cha": "EHZ",
+   "reason": "no data: EarthScope returned none for this time"
+  },
+  {
+   "net": "1R",
+   "sta": "BHP6",
+   "loc": "00",
+   "cha": "EHZ",
+   "reason": "no data: EarthScope returned none for this time"
+  },
+  {
+   "net": "1R",
+   "sta": "BHP7",
+   "loc": "10",
+   "cha": "EHZ",
+   "reason": "left out: the two records are identical and show no launch (Stage 0)"
+  },
+  {
+   "net": "1R",
+   "sta": "BHP8",
+   "loc": "00",
+   "cha": "EHZ",
+   "reason": "left out: the two records are identical and show no launch (Stage 0)"
+  },
+  {
+   "net": "N4",
+   "sta": "656A",
+   "loc": "32",
+   "cha": "BDF",
+   "reason": "not in this sample: Stage 0 did not request it for 2019 (N4.060A is the far station pair here)"
+  },
+  {
+   "net": "N4",
+   "sta": "656A",
+   "loc": "00",
+   "cha": "HHZ",
+   "reason": "not in this sample: Stage 0 did not request it for 2019 (N4.060A is the far station pair here)"
+  }
+ ]
+}

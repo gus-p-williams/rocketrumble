@@ -1,0 +1,617 @@
+{
+ "channels": [
+  {
+   "net": "CI",
+   "sta": "GATR",
+   "loc": "",
+   "cha": "HHZ",
+   "lat": 34.55266,
+   "lon": -120.50235,
+   "elevM": 590.0,
+   "depthM": 0.0,
+   "sampleRate": 100.0,
+   "kind": "seismic",
+   "sensitivity": 622886000.0,
+   "sensitivityFreq": 1.0,
+   "units": "M/S",
+   "sensor": "CMG-3T,Velocity Sensor,GURALP",
+   "gapFraction": 0.0,
+   "response": {
+    "sensitivity": 622886000.0,
+    "sensitivityFreq": 1.0,
+    "inputUnits": "M/S",
+    "stages": [
+     {
+      "hertz": false,
+      "normFactor": 571404000.0,
+      "zeros": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0
+       ]
+      ],
+      "poles": [
+       [
+        -1131.0,
+        0.0
+       ],
+       [
+        -1005.0,
+        0.0
+       ],
+       [
+        -502.65,
+        0.0
+       ],
+       [
+        -0.037008,
+        -0.037008
+       ],
+       [
+        -0.037008,
+        0.037008
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "net": "CI",
+   "sta": "LOC",
+   "loc": "",
+   "cha": "HHZ",
+   "lat": 34.690735,
+   "lon": -120.446901,
+   "elevM": 95.0,
+   "depthM": 2.4,
+   "sampleRate": 100.0,
+   "kind": "seismic",
+   "sensitivity": 314585000.0,
+   "sensitivityFreq": 0.03,
+   "units": "M/S",
+   "sensor": "MBB-2,Velocity Sensor,EQMET",
+   "gapFraction": 0.0,
+   "response": {
+    "sensitivity": 314585000.0,
+    "sensitivityFreq": 0.03,
+    "inputUnits": "M/S",
+    "stages": [
+     {
+      "hertz": false,
+      "normFactor": 180952000000000.0,
+      "zeros": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0
+       ],
+       [
+        -34.835,
+        0.0
+       ],
+       [
+        -34.863,
+        0.0
+       ],
+       [
+        -824.459,
+        0.0
+       ],
+       [
+        -6102.0,
+        0.0
+       ]
+      ],
+      "poles": [
+       [
+        -0.037,
+        -0.038
+       ],
+       [
+        -0.037,
+        0.038
+       ],
+       [
+        -27.91,
+        0.0
+       ],
+       [
+        -48.182,
+        0.0
+       ],
+       [
+        -215.839,
+        -653.465
+       ],
+       [
+        -215.839,
+        653.465
+       ],
+       [
+        -3684.0,
+        -5829.0
+       ],
+       [
+        -3684.0,
+        5829.0
+       ],
+       [
+        -5986.0,
+        -798.831
+       ],
+       [
+        -5986.0,
+        798.831
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "net": "SB",
+   "sta": "VAFB2",
+   "loc": "01",
+   "cha": "HHZ",
+   "lat": 34.8449,
+   "lon": -120.5831,
+   "elevM": 91.0,
+   "depthM": 3.0,
+   "sampleRate": 200.0,
+   "kind": "seismic",
+   "sensitivity": 299470000.0,
+   "sensitivityFreq": 1.0,
+   "units": "M/S",
+   "sensor": "Nanometrics Trillium Compact PH/Nanometrics Cascad",
+   "gapFraction": 0.0,
+   "response": {
+    "sensitivity": 299470000.0,
+    "sensitivityFreq": 1.0,
+    "inputUnits": "m/s",
+    "stages": [
+     {
+      "hertz": false,
+      "normFactor": 4.34493e+17,
+      "zeros": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0
+       ],
+       [
+        -392.0,
+        0.0
+       ],
+       [
+        -1960.0,
+        0.0
+       ],
+       [
+        -1490.0,
+        1740.0
+       ],
+       [
+        -1490.0,
+        -1740.0
+       ]
+      ],
+      "poles": [
+       [
+        -0.03691,
+        0.03702
+       ],
+       [
+        -0.03691,
+        -0.03702
+       ],
+       [
+        -343.0,
+        0.0
+       ],
+       [
+        -370.0,
+        467.0
+       ],
+       [
+        -370.0,
+        -467.0
+       ],
+       [
+        -836.0,
+        1522.0
+       ],
+       [
+        -836.0,
+        -1522.0
+       ],
+       [
+        -4900.0,
+        4700.0
+       ],
+       [
+        -4900.0,
+        -4700.0
+       ],
+       [
+        -6900.0,
+        0.0
+       ],
+       [
+        -15000.0,
+        0.0
+       ]
+      ]
+     },
+     {
+      "hertz": false,
+      "normFactor": 1.0,
+      "zeros": [],
+      "poles": []
+     },
+     {
+      "hertz": false,
+      "normFactor": 1.0,
+      "zeros": [],
+      "poles": []
+     }
+    ]
+   }
+  },
+  {
+   "net": "CI",
+   "sta": "LCP",
+   "loc": "",
+   "cha": "HHZ",
+   "lat": 34.73551,
+   "lon": -120.27996,
+   "elevM": 199.0,
+   "depthM": 0.0,
+   "sampleRate": 100.0,
+   "kind": "seismic",
+   "sensitivity": 629865000.0,
+   "sensitivityFreq": 1.0,
+   "units": "M/S",
+   "sensor": "STS-2,Velocity Sensor,STRECKEISEN",
+   "gapFraction": 0.0,
+   "response": {
+    "sensitivity": 629865000.0,
+    "sensitivityFreq": 1.0,
+    "inputUnits": "M/S",
+    "stages": [
+     {
+      "hertz": false,
+      "normFactor": 48624600.0,
+      "zeros": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0
+       ]
+      ],
+      "poles": [
+       [
+        -0.0370237,
+        0.0370244
+       ],
+       [
+        -0.0370237,
+        -0.0370244
+       ],
+       [
+        -118.752,
+        423.488
+       ],
+       [
+        -118.752,
+        -423.488
+       ],
+       [
+        -251.327,
+        0.0
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "net": "CI",
+   "sta": "NJQ",
+   "loc": "",
+   "cha": "HHZ",
+   "lat": 34.53412,
+   "lon": -120.17737,
+   "elevM": 219.0,
+   "depthM": 0.0,
+   "sampleRate": 100.0,
+   "kind": "seismic",
+   "sensitivity": 629865078.5149846,
+   "sensitivityFreq": 1.0,
+   "units": "M/S",
+   "sensor": "STRECKEISEN STS-2.5 S/N:120738 Velocity Sensor",
+   "gapFraction": 0.0,
+   "response": {
+    "sensitivity": 629865078.5149846,
+    "sensitivityFreq": 1.0,
+    "inputUnits": "m/s",
+    "stages": [
+     {
+      "hertz": false,
+      "normFactor": 3.468398875850327e+17,
+      "zeros": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0
+       ],
+       [
+        -15.15,
+        0.0
+       ],
+       [
+        -176.6,
+        0.0
+       ],
+       [
+        -463.1,
+        -430.5
+       ],
+       [
+        -463.1,
+        430.5
+       ]
+      ],
+      "poles": [
+       [
+        -0.037,
+        0.037
+       ],
+       [
+        -0.037,
+        -0.037
+       ],
+       [
+        -15.64,
+        0.0
+       ],
+       [
+        -97.34,
+        -400.7
+       ],
+       [
+        -97.34,
+        400.7
+       ],
+       [
+        -374.8,
+        0.0
+       ],
+       [
+        -520.3,
+        0.0
+       ],
+       [
+        -10530.0,
+        -10050.0
+       ],
+       [
+        -10530.0,
+        10050.0
+       ],
+       [
+        -13300.0,
+        0.0
+       ],
+       [
+        -255.097,
+        0.0
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "net": "BK",
+   "sta": "PABC",
+   "loc": "00",
+   "cha": "HHZ",
+   "lat": 35.15879,
+   "lon": -120.64003,
+   "elevM": 199.2,
+   "depthM": 1.1,
+   "sampleRate": 100.0,
+   "kind": "seismic",
+   "sensitivity": 314801000.0,
+   "sensitivityFreq": 1.0,
+   "units": "M/S",
+   "sensor": "MBB-2,Velocity Sensor,EQMET",
+   "gapFraction": 0.0,
+   "response": {
+    "sensitivity": 314801000.0,
+    "sensitivityFreq": 1.0,
+    "inputUnits": "M/S",
+    "stages": [
+     {
+      "hertz": false,
+      "normFactor": 5466070000000.0,
+      "zeros": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0
+       ]
+      ],
+      "poles": [
+       [
+        -0.037,
+        -0.037
+       ],
+       [
+        -0.037,
+        0.037
+       ],
+       [
+        -190.0,
+        -620.0
+       ],
+       [
+        -190.0,
+        620.0
+       ],
+       [
+        -2000.0,
+        -3000.0
+       ],
+       [
+        -2000.0,
+        3000.0
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "net": "SB",
+   "sta": "CPSLO",
+   "loc": "00",
+   "cha": "HDF",
+   "lat": 35.3021,
+   "lon": -120.6672,
+   "elevM": 84.4,
+   "depthM": 0.0,
+   "sampleRate": 100.0,
+   "kind": "pressure",
+   "sensitivity": 12121.7,
+   "sensitivityFreq": 0.4,
+   "units": "PA",
+   "sensor": "Hyperion IFS3111/KMI Rock Causal w 40Vpp Input",
+   "gapFraction": 0.0,
+   "response": {
+    "sensitivity": 12121.7,
+    "sensitivityFreq": 0.4,
+    "inputUnits": "Pa",
+    "stages": [
+     {
+      "hertz": false,
+      "normFactor": 1.0027600526809692,
+      "zeros": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0
+       ]
+      ],
+      "poles": [
+       [
+        -0.009317999705672264,
+        0.0
+       ],
+       [
+        -0.02127999998629093,
+        0.0
+       ],
+       [
+        -0.18529999256134033,
+        0.0
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "net": "SB",
+   "sta": "CPSLO",
+   "loc": "01",
+   "cha": "HHZ",
+   "lat": 35.302109,
+   "lon": -120.66716,
+   "elevM": 88.1,
+   "depthM": 2.5,
+   "sampleRate": 100.0,
+   "kind": "seismic",
+   "sensitivity": 315074006.0705,
+   "sensitivityFreq": 1.0,
+   "units": "M/S",
+   "sensor": "METROZET MBB-2 (velocity transducer)",
+   "gapFraction": 0.0,
+   "response": {
+    "sensitivity": 315074006.0705,
+    "sensitivityFreq": 1.0,
+    "inputUnits": "m/s",
+    "stages": [
+     {
+      "hertz": false,
+      "normFactor": 5466068536883.0,
+      "zeros": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0
+       ]
+      ],
+      "poles": [
+       [
+        -0.037,
+        -0.037
+       ],
+       [
+        -0.037,
+        0.037
+       ],
+       [
+        -190.0,
+        -620.0
+       ],
+       [
+        -190.0,
+        620.0
+       ],
+       [
+        -2000.0,
+        -3000.0
+       ],
+       [
+        -2000.0,
+        3000.0
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "missing": []
+}

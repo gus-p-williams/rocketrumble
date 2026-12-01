@@ -1,0 +1,46 @@
+RocketRumble offline sample: crew-12
+
+Crew-12. The launch and the booster's sonic boom reach the pressure sensor at IU.DWPF, 98
+km away, and the boom also reaches N4.656A at 211 km. Seismometers this far away barely
+show them.
+
+What this is
+  Raw records from seismometers and pressure (infrasound) sensors around one launch,
+  for the Launch Explorer to use without asking the data centers. waveforms.mseed
+  holds counts as the data centers sent them (no instrument response removed), gaps
+  left as gaps, miniSEED 2 with STEIM2 compression in 4096-byte records.
+  stations.json gives each channel's place, sensor, sensitivity and response (poles
+  and zeros), and the channels with no data. launch.json describes the launch.
+
+Window
+  T0 - 6 min to T0 + 26 min. The app shows T0 - 5 to T0 + 25 min; the extra
+  minute at each end lets its filters settle.
+
+Launch
+  Falcon 9 Block 5 | Crew-12 (Falcon 9 Block 5, SpaceX), pad Space Launch Complex 40.
+  Liftoff (T0): 2026-02-13T10:15:56Z.
+  Launch record: The Space Devs' Launch Library 2 (thespacedevs.com), launch
+  862b54e3-7bf8-48e5-8cd1-d77257d5fde9, read from the development server
+  (lldev.thespacedevs.com, API 2.3.0).
+  Booster on land at LZ-40, touchdown 2026-02-13T10:23:38Z (LL2 timeline).
+
+Channels
+  IU.DWPF.32.BDF  pressure, 40 samples/s, Hyperion 3113 infrasound sensor
+  IU.DWPF.00.BHZ  seismic, 40 samples/s, Streckeisen STS-6A VBB Seismometer; borehole
+      sensor, 162 m deep; used instead of IU.DWPF.10.HHZ and IU.DWPF.00.HHZ (gaps or no
+      data at this time)
+  N4.060A.32.BDF  pressure, 40 samples/s, HYPERION IFS-4000 (pressure); looks dead at this
+      time: noise about 0.003 Pa, about 100 times below IU.DWPF's (Stage 0)
+  N4.060A.00.HHZ  seismic, 100 samples/s, STRECKEISEN STS-2 (velocity sensor)
+  N4.656A.32.BDF  pressure, 40 samples/s, HYPERION IFS-4000 (pressure)
+  N4.656A.00.HHZ  seismic, 100 samples/s, STRECKEISEN STS-2 (velocity sensor)
+
+Networks (please cite)
+  IU  Global Seismograph Network (GSN, IRIS/USGS). https://doi.org/10.7914/SN/IU. Data
+      from EarthScope (https://service.earthscope.org).
+  N4  Central and Eastern US Network. https://doi.org/10.7914/SN/N4. Data from EarthScope
+      (https://service.earthscope.org).
+
+Made with
+  python tools/samples/make_sample.py --only crew-12
+  on 2026-11-30

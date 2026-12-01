@@ -1,0 +1,309 @@
+{
+ "channels": [
+  {
+   "net": "IU",
+   "sta": "DWPF",
+   "loc": "32",
+   "cha": "BDF",
+   "lat": 28.1103,
+   "lon": -81.4327,
+   "elevM": 30.0,
+   "depthM": 0.0,
+   "sampleRate": 40.0,
+   "kind": "pressure",
+   "sensitivity": 56144.0,
+   "sensitivityFreq": 1.0,
+   "units": "PA",
+   "sensor": "Hyperion 3113 infrasound sensor",
+   "gapFraction": 0.0,
+   "response": {
+    "sensitivity": 56144.0,
+    "sensitivityFreq": 1.0,
+    "inputUnits": "Pa",
+    "stages": [
+     {
+      "hertz": false,
+      "normFactor": 1.00044,
+      "zeros": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0
+       ]
+      ],
+      "poles": [
+       [
+        -0.00931796,
+        0.0
+       ],
+       [
+        -0.0212811,
+        0.0
+       ],
+       [
+        -0.185291,
+        0.0
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "net": "IU",
+   "sta": "DWPF",
+   "loc": "00",
+   "cha": "BHZ",
+   "lat": 28.1103,
+   "lon": -81.4327,
+   "elevM": -132.0,
+   "depthM": 162.0,
+   "sampleRate": 40.0,
+   "kind": "seismic",
+   "sensitivity": 1984750000.0,
+   "sensitivityFreq": 0.02,
+   "units": "M/S",
+   "sensor": "Streckeisen STS-6A VBB Seismometer",
+   "gapFraction": 0.0,
+   "response": {
+    "sensitivity": 1984750000.0,
+    "sensitivityFreq": 0.02,
+    "inputUnits": "m/s",
+    "stages": [
+     {
+      "hertz": false,
+      "normFactor": 5.53135e-20,
+      "zeros": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0
+       ],
+       [
+        -4.18651,
+        0.0
+       ],
+       [
+        -4.18651,
+        0.0
+       ],
+       [
+        -4967370.0,
+        0.0
+       ],
+       [
+        -0.648851,
+        -7716220.0
+       ],
+       [
+        -0.648851,
+        7716220.0
+       ],
+       [
+        -10531300.0,
+        0.0
+       ]
+      ],
+      "poles": [
+       [
+        -0.0123702,
+        -0.0122802
+       ],
+       [
+        -0.0123702,
+        0.0122802
+       ],
+       [
+        -4.33651,
+        0.0
+       ],
+       [
+        -4.33651,
+        0.0
+       ],
+       [
+        -350.634,
+        0.0
+       ],
+       [
+        -493.385,
+        -463.034
+       ],
+       [
+        -493.385,
+        463.034
+       ]
+      ]
+     }
+    ]
+   },
+   "note": "borehole sensor, 162 m deep; used instead of IU.DWPF.10.HHZ and IU.DWPF.00.HHZ (gaps or no data at this time)"
+  },
+  {
+   "net": "N4",
+   "sta": "656A",
+   "loc": "32",
+   "cha": "BDF",
+   "lat": 29.3689,
+   "lon": -82.5348,
+   "elevM": 28.0,
+   "depthM": 0.0,
+   "sampleRate": 40.0,
+   "kind": "pressure",
+   "sensitivity": 63754.0,
+   "sensitivityFreq": 0.5,
+   "units": "PA",
+   "sensor": "HYPERION IFS-4000 (pressure)",
+   "gapFraction": 0.0,
+   "response": {
+    "sensitivity": 63754.0,
+    "sensitivityFreq": 0.5,
+    "inputUnits": "Pa",
+    "stages": [
+     {
+      "hertz": false,
+      "normFactor": 1.00009,
+      "zeros": [
+       [
+        0.0,
+        0.0
+       ]
+      ],
+      "poles": [
+       [
+        -0.0419,
+        0.0
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "net": "N4",
+   "sta": "656A",
+   "loc": "00",
+   "cha": "HHZ",
+   "lat": 29.3689,
+   "lon": -82.5348,
+   "elevM": 28.0,
+   "depthM": 0.0,
+   "sampleRate": 100.0,
+   "kind": "seismic",
+   "sensitivity": 615724000.0,
+   "sensitivityFreq": 0.02,
+   "units": "M/S",
+   "sensor": "STRECKEISEN STS-2 (velocity sensor)",
+   "gapFraction": 0.0,
+   "response": {
+    "sensitivity": 615724000.0,
+    "sensitivityFreq": 0.02,
+    "inputUnits": "m/s",
+    "stages": [
+     {
+      "hertz": false,
+      "normFactor": 3543310000000000.0,
+      "zeros": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0
+       ],
+       [
+        -8.59502,
+        0.0
+       ],
+       [
+        -159.005,
+        0.0
+       ],
+       [
+        -463.1,
+        -463.1
+       ],
+       [
+        -463.1,
+        463.1
+       ]
+      ],
+      "poles": [
+       [
+        -0.0371864,
+        -0.0369685
+       ],
+       [
+        -0.0371864,
+        0.0369685
+       ],
+       [
+        -8.96456,
+        0.0
+       ],
+       [
+        -250.919,
+        0.0
+       ],
+       [
+        -374.8,
+        0.0
+       ],
+       [
+        -92.0285,
+        -396.113
+       ],
+       [
+        -92.0285,
+        396.113
+       ],
+       [
+        -520.3,
+        0.0
+       ],
+       [
+        -1053.0,
+        -1005.0
+       ],
+       [
+        -1053.0,
+        1005.0
+       ],
+       [
+        -13300.0,
+        0.0
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "missing": [
+  {
+   "net": "N4",
+   "sta": "060A",
+   "loc": "32",
+   "cha": "BDF",
+   "reason": "no data: EarthScope returned none for this time"
+  },
+  {
+   "net": "N4",
+   "sta": "060A",
+   "loc": "00",
+   "cha": "HHZ",
+   "reason": "no data: EarthScope returned none for this time"
+  }
+ ]
+}

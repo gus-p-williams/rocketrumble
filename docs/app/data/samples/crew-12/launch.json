@@ -1,0 +1,31 @@
+{
+ "id": "862b54e3-7bf8-48e5-8cd1-d77257d5fde9",
+ "name": "Falcon 9 Block 5 | Crew-12",
+ "t0": "2026-02-13T10:15:56Z",
+ "t0Precision": "SEC",
+ "site": "cape",
+ "pad": {
+  "name": "Space Launch Complex 40",
+  "code": "SLC-40",
+  "lat": 28.561941,
+  "lon": -80.577357
+ },
+ "vehicle": "Falcon 9 Block 5",
+ "provider": "SpaceX",
+ "landings": [
+  {
+   "type": "RTLS",
+   "zone": "LZ-40",
+   "lat": 28.563438,
+   "lon": -80.575262,
+   "time": "2026-02-13T10:23:38Z"
+  }
+ ],
+ "source": "ll2",
+ "sample": "crew-12",
+ "title": "Crew-12",
+ "blurb": "The launch and the booster's sonic boom reach the pressure sensor at IU.DWPF, 98 km away, and the boom also reaches N4.656A at 211 km. Seismometers this far away barely show them.",
+ "credits": [
+  "ll2"
+ ]
+}

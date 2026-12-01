@@ -1,0 +1,68 @@
+{
+ "generated": "2026-11-30T23:53:53Z",
+ "samples": [
+  {
+   "slug": "sda-t1tl-a",
+   "title": "SDA T1TL-A",
+   "site": "vandenberg",
+   "t0": "2026-10-10T07:39:44Z",
+   "name": "Falcon 9 Block 5 | SDA Tranche 1 Transport Layer A",
+   "blurb": "The clearest booster sonic boom: the launch rumble shows on six seismometers 13 to 58 km away, and about seven minutes later the returning booster's boom is the strongest signal of all, even on the pressure sensor 75 km away.",
+   "sizeBytes": 1708388
+  },
+  {
+   "slug": "nrol-179",
+   "title": "NROL-179",
+   "site": "vandenberg",
+   "t0": "2026-06-19T08:50:45Z",
+   "name": "Falcon 9 Block 5 | NROL-179",
+   "blurb": "The best case at Cal Poly (SB.CPSLO), 74 km away: the launch and the booster boom show on the pressure sensor and, at the same moments, on the seismometer beside it. That is sound in the air shaking the ground.",
+   "sizeBytes": 1481678
+  },
+  {
+   "slug": "starlink-17-45",
+   "title": "Starlink 17-45",
+   "site": "vandenberg",
+   "t0": "2026-06-25T03:30:38Z",
+   "name": "Falcon 9 Block 5 | Starlink Group 17-45",
+   "blurb": "The booster landed on a droneship far out at sea, so there is no sonic boom near the base: compare it with SDA T1TL-A. The launch itself shows on the seismometers around the base and on the pressure sensor at 74 km.",
+   "sizeBytes": 1608677
+  },
+  {
+   "slug": "crew-12",
+   "title": "Crew-12",
+   "site": "cape",
+   "t0": "2026-02-13T10:15:56Z",
+   "name": "Falcon 9 Block 5 | Crew-12",
+   "blurb": "The launch and the booster's sonic boom reach the pressure sensor at IU.DWPF, 98 km away, and the boom also reaches N4.656A at 211 km. Seismometers this far away barely show them.",
+   "sizeBytes": 919113
+  },
+  {
+   "slug": "fh-stp-2",
+   "title": "Falcon Heavy STP-2 (2019)",
+   "site": "cape",
+   "t0": "2019-06-25T06:29:55.6Z",
+   "name": "Falcon Heavy | STP-2",
+   "blurb": "In 2019 seismometers stood near the pads: textbook records of the launch and the two side boosters' sonic booms at 7 and 11 km. Pressure sensors 98 and 176 km away recorded the strongest far arrivals of all the samples.",
+   "sizeBytes": 1958646
+  },
+  {
+   "slug": "fh-roman",
+   "title": "Falcon Heavy Roman",
+   "site": "cape",
+   "t0": "2026-08-30T11:26:04Z",
+   "name": "Falcon Heavy | Nancy Grace Roman Space Telescope",
+   "blurb": "The launch and the side boosters' booms reach pressure sensors 98 and 206 km away, but the biggest arrivals come much later than sound straight from the pad: sound sent back down from high in the atmosphere, or made by the rocket high up.",
+   "sizeBytes": 667740
+  },
+  {
+   "slug": "artemis-ii",
+   "title": "Artemis II",
+   "site": "cape",
+   "t0": "2026-04-01T22:35:12Z",
+   "name": "SLS Block 1 | Artemis II",
+   "blurb": "A big launch the far stations did not see: SLS is the most powerful rocket here, yet no station 98 to 204 km away clearly recorded it. Wind noise and the high winds of spring, which can steer sound away, are likely reasons.",
+   "sizeBytes": 1062286
+  }
+ ]
+}

@@ -12,3 +12,9 @@ npm test              # unit tests (Node 22+)
 ```
 
 Project context, constraints and status are in `CLAUDE.md` at the top of the repository.
+
+- [Architecture](architecture.md): the files, how the Launch Explorer works, running and
+  checking locally.
+- [Data sources](data-sources.md): data centers, the DataSource interface, units, launches,
+  the offline samples and credits.
+- [Adding an app](adding-an-app.md): the steps and the checks.

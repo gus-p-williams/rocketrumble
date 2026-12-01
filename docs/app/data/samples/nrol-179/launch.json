@@ -1,0 +1,31 @@
+{
+ "id": "5d4099bf-a0be-4f54-b236-b6ab3aed4146",
+ "name": "Falcon 9 Block 5 | NROL-179",
+ "t0": "2026-06-19T08:50:45Z",
+ "t0Precision": "SEC",
+ "site": "vandenberg",
+ "pad": {
+  "name": "Space Launch Complex 4E",
+  "code": "SLC-4E",
+  "lat": 34.632,
+  "lon": -120.611
+ },
+ "vehicle": "Falcon 9 Block 5",
+ "provider": "SpaceX",
+ "landings": [
+  {
+   "type": "RTLS",
+   "zone": "LZ-4",
+   "lat": 34.632994,
+   "lon": -120.615193,
+   "time": "2026-06-19T08:58:28Z"
+  }
+ ],
+ "source": "ll2",
+ "sample": "nrol-179",
+ "title": "NROL-179",
+ "blurb": "The best case at Cal Poly (SB.CPSLO), 74 km away: the launch and the booster boom show on the pressure sensor and, at the same moments, on the seismometer beside it. That is sound in the air shaking the ground.",
+ "credits": [
+  "ll2"
+ ]
+}

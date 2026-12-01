@@ -1,0 +1,31 @@
+{
+ "id": "da43dc2c-00af-4cc1-8ef1-90a60b2eb9e5",
+ "name": "Falcon 9 Block 5 | SDA Tranche 1 Transport Layer A",
+ "t0": "2026-10-10T07:39:44Z",
+ "t0Precision": "SEC",
+ "site": "vandenberg",
+ "pad": {
+  "name": "Space Launch Complex 4E",
+  "code": "SLC-4E",
+  "lat": 34.632,
+  "lon": -120.611
+ },
+ "vehicle": "Falcon 9 Block 5",
+ "provider": "SpaceX",
+ "landings": [
+  {
+   "type": "RTLS",
+   "zone": "LZ-4",
+   "lat": 34.632994,
+   "lon": -120.615193,
+   "time": "2026-10-10T07:47:03Z"
+  }
+ ],
+ "source": "ll2",
+ "sample": "sda-t1tl-a",
+ "title": "SDA T1TL-A",
+ "blurb": "The clearest booster sonic boom: the launch rumble shows on six seismometers 13 to 58 km away, and about seven minutes later the returning booster's boom is the strongest signal of all, even on the pressure sensor 75 km away.",
+ "credits": [
+  "ll2"
+ ]
+}

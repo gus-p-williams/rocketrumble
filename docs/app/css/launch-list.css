@@ -1,0 +1,46 @@
+/* Launch List (docs/app/launch-list/): filters, the launch table and the upload box.
+   Shared styles (top bar, cards, buttons, .table-wrap) are in app.css. */
+
+.export-bar { margin: 0; }
+
+.filters {
+  display: flex; flex-wrap: wrap; gap: .5rem .9rem; align-items: flex-end; margin: .6rem 0 .3rem;
+}
+.filters label {
+  display: flex; flex-direction: column; gap: .15rem; font-size: .85rem; color: var(--muted); min-width: 0;
+}
+.filters label.check {
+  flex-direction: row; align-items: center; gap: .4rem; color: var(--text); font-size: .9rem;
+  padding-bottom: .4rem;
+}
+.filters select { max-width: 17rem; }
+.filters input[type=date] { min-width: 0; }
+
+.launch-table-wrap { max-height: min(70vh, 760px); }
+table.launches td.name { white-space: normal; min-width: 13rem; }
+table.launches td.name a { font-weight: 600; }
+table.launches td.lands { color: var(--accent); font-weight: 600; }
+table.launches td.empty { color: var(--muted); white-space: normal; padding: .8rem .6rem; }
+table.launches tr.uploaded td { background: var(--selected); }
+table.launches .approx { color: var(--muted); margin-left: .15rem; cursor: help; }
+
+.muted { color: var(--muted); }
+.badge.sample { color: var(--ok); border-color: currentColor; }
+.badge.upload { color: var(--accent); border-color: currentColor; }
+
+.file-pick { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .5rem; font-size: .9rem; }
+.file-pick input[type=file] { max-width: 100%; }
+.paste-box { margin: .6rem 0; }
+.paste-box summary { cursor: pointer; color: var(--accent); width: max-content; max-width: 100%; }
+.paste-box textarea {
+  display: block; width: 100%; margin: .4rem 0; padding: .4rem .5rem; resize: vertical;
+  font: .85rem/1.35 ui-monospace, SFMono-Regular, Consolas, monospace;
+  color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 7px;
+}
+.year-row { margin: .5rem 0; }
+.year-row[hidden] { display: none; } /* .row-wrap's display: flex would show it */
+.upload-summary { font-size: .92rem; }
+.upload-summary p { margin: .5rem 0 .25rem; }
+.upload-summary ul { margin: .2rem 0 .5rem 1.2rem; padding: 0; }
+.upload-summary ul.errors li { color: var(--error); }
+.upload-summary ul.skipped li { color: var(--muted); }

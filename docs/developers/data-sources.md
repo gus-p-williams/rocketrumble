@@ -1,0 +1,131 @@
+# Data sources
+
+Where the apps get their data, and the rules that come with it. The plain-language version is
+[Stations and data](../stations/index.md).
+
+## What the apps use
+
+| Data | Service | Used for |
+| --- | --- | --- |
+| Station metadata | FDSN station service (text, level=channel) at SCEDC, NCEDC or EarthScope | Coordinates, sensor, sensitivity of each channel (live data) |
+| Waveforms | FDSN dataselect (miniSEED, POST) at the same centers | The records (live data) |
+| Recent launches | [Launch Library 2](https://thespacedevs.com/llapi) API 2.3.0, at build time | The Launch List; launches opened with `?launch=<id>` |
+| Older launch times | [GCAT](https://planet4589.org/space/gcat/) (via `tools/stage0/launches.py`) | The 2019 Falcon Heavy sample |
+| Map tiles | [OpenStreetMap](https://www.openstreetmap.org/copyright) | The map |
+
+All the FDSN services and Launch Library 2 allow requests from any web page (CORS `*`,
+checked 2026-11-30). GCAT does not, so only scripts use it.
+
+## Which data center serves which network (decision D2)
+
+`dataCenterFor(net)` in `docs/app/js/lib/fdsn.js`:
+
+| Networks | Data center | Base address |
+| --- | --- | --- |
+| CI | SCEDC | `https://service.scedc.caltech.edu/fdsnws` |
+| BK, NC, PG, CE | NCEDC | `https://service.ncedc.org/fdsnws` |
+| everything else (IU, N4, SB, 1R, …) | EarthScope | `https://service.earthscope.org/fdsnws` |
+
+Network AM is refused (decision D5). EarthScope answers HTTP 204 when it has no data; the
+others may answer 204 or 404. Both mean "no data", and the channel is listed as missing with
+that reason.
+
+## The DataSource interface
+
+Every app gets data through a DataSource (`docs/app/js/data/datasource.js`), never straight
+from a web service:
+
+```js
+source.name                                   // "Live data" or "Offline sample"
+source.live                                   // true or false
+await source.getChannels(requests, atMs)      // -> {channels, missing}
+await source.getWaveforms(requests, startMs, endMs)  // -> {traces, missing}
+```
+
+- `requests`: `[{net, sta, loc, cha}]`; `loc` may be `''` or `'*'` (the location with the most
+  data is kept).
+- A channel: `{net, sta, loc, cha, lat, lon, elevM, depthM, sampleRate, sensitivity,
+  sensitivityFreq, units, sensor, kind}`, with `kind` `'pressure'` or `'seismic'`.
+- A trace: `{net, sta, loc, cha, sampleRate, startMs, data, gapFraction}`; `data` is a
+  `Float32Array` of counts with `NaN` in gaps, cut to the window.
+- `missing`: `[{net, sta, loc, cha, reason}]`. A requested channel is never dropped silently.
+
+`FdsnSource` sends one station request and one dataselect request per data center, all
+centers at once; a center that fails or is slow only puts its own channels in `missing`.
+`SampleSource(slug)` reads an offline sample and also has `getLaunch()` and the static
+`SampleSource.list()`.
+
+## Units
+
+`toPhysical(data, channel)` in `lib/units.js` divides counts by the channel's sensitivity:
+pressure channels (units PA, or hPa ×100) come out in Pa, velocity channels (M/S) in m/s.
+Accelerometers return `null`. `tests/response-check.test.js` checks this single gain against
+ObsPy's full response removal on every sample channel.
+
+## Launches
+
+The launch schema is documented in `docs/app/js/lib/launch.js`:
+
+```
+{id, name, t0 (ISO UTC), t0Precision, site ('vandenberg'|'cape'), pad {name, lat, lon},
+ vehicle, provider, landings [{type, zone, lat, lon, time}], source}
+```
+
+`landings[].type` is LL2's: RTLS (back to land, a sonic boom near the pad), ASDS (droneship),
+EXP (expended). `time` is the touchdown in UTC, or null when unknown.
+
+**Build time (decision D8).** `.github/workflows/pages.yml` runs
+`node tools/launches/fetch-recent.mjs` before MkDocs, on every push and once a day. It makes
+at most 3 requests to LL2 production (launches of the last ~12 months at LL2 locations 11, 12
+and 27, `mode=detailed`, which includes the pads, booster landings and the timeline that gives
+landing times) and writes `docs/app/data/launches/recent.json` with its provenance. If the
+fetch fails, the committed snapshot stays. Make a new snapshot from the development server,
+which has no rate limit but lags by days:
+
+```bash
+node tools/launches/fetch-recent.mjs --server dev
+```
+
+**Uploads** in the Launch List are read with `parseUpload` in the browser and never sent
+anywhere (decision D8). Three formats: our CSV (the template), JSON in the schema, and a
+spreadsheet with local times such as "29 Nov, 8:47am MST" and site names instead of pads.
+Rows are matched to a known launch within 2 min; otherwise the site's main pad is assumed
+(SLC-4E, SLC-40 or LC-39A) and the row says so.
+
+## Offline samples
+
+`docs/app/data/samples/<slug>/` holds one launch:
+
+```
+launch.json      the launch (schema above, plus sample, title, blurb, credits, notes)
+stations.json    {channels: [... with gapFraction and response], missing: [...]}
+waveforms.mseed  raw counts, T0 - 6 min to T0 + 21 (Vandenberg) or 26 (Cape) min
+ABOUT.txt        provenance and credits
+```
+
+`index.json` lists them in order. Rebuild them with the `rocketrumble` conda environment:
+
+```bash
+C:\Users\williagp\anaconda3\envs\rocketrumble\python.exe tools/samples/make_sample.py
+python tools/samples/make_sample.py --only sda-t1tl-a
+```
+
+The script reuses the Stage 0 download cache (`tools/stage0/.cache/`, git-ignored); without
+it, it downloads again (about 100 requests). It also writes the fixtures for
+`tests/response-check.test.js` and `tests/samples.test.js`.
+
+## Credits shown in the apps
+
+Every page that shows data ends with a credits footer: each network shown with its DOI
+(`NETWORKS` in `config.js`), the launch-data source (Launch Library 2; GCAT where its time is
+used), and OpenStreetMap. `creditItems()` in `config.js` builds the list and `showCredits()`
+in `ui/page.js` writes it.
+
+## Rules
+
+- **Open data only, cited (decision D2).** Each network's DOI on every page that shows it.
+- **Launch Library 2:** never called per visitor; its terms ask users not to forward its data
+  "without adding value" and encourage attribution, which we give.
+- **GCAT** is CC-BY 4.0: cite it wherever its launches appear.
+- **OpenStreetMap** tiles: the attribution is on the map; light use fits the
+  [tile usage policy](https://operations.osmfoundation.org/policies/tiles/).

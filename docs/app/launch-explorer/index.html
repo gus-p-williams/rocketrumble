@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Launch Explorer: a rocket launch on the sensors around its pad</title>
+  <meta name="description" content="One rocket launch from Vandenberg or Cape Canaveral on the seismometers and pressure sensors around its pad: a map, a record section, a spectrogram, the sound, and the booster's sonic boom.">
+  <link rel="stylesheet" href="../vendor/leaflet.css">
+  <link rel="stylesheet" href="../css/app.css">
+  <link rel="stylesheet" href="../css/launch-explorer.css">
+  <script type="module" src="../js/launch-explorer/app.js"></script>
+</head>
+<body>
+  <!-- Standard top bar (docs/developers/adding-an-app.md); app-specific controls first. -->
+  <header class="topbar">
+    <div class="brand">
+      <a href="../../apps/" class="home">RocketRumble · All apps</a>
+      <h1>Launch Explorer <span class="sub">A launch on the sensors around its pad</span></h1>
+    </div>
+    <nav class="topbar-right" aria-label="Data source, launch list, guide and data">
+      <span id="source-badge" class="badge" hidden></span>
+      <a id="source-switch" href="./" hidden></a>
+      <a href="../launch-list/">Launch List</a>
+      <a href="../../apps/launch-explorer/" target="_blank" rel="noopener">Guide ↗<span class="visually-hidden"> (opens in a new tab)</span></a>
+      <a href="../../stations/" target="_blank" rel="noopener">About the data ↗<span class="visually-hidden"> (opens in a new tab)</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="launch-card" class="card" aria-labelledby="launch-title">
+      <h2 id="launch-title">Choose a launch</h2>
+      <div id="chooser">
+        <p>Pick one of the offline samples below (they always work, even without a network), or
+          choose any recent launch in the <a href="../launch-list/">Launch List</a>.</p>
+        <ul id="sample-list" class="le-samples"></ul>
+      </div>
+      <dl id="launch-summary" class="le-summary" hidden></dl>
+      <p id="launch-notes" class="hint" hidden></p>
+    </section>
+
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+
+    <div id="workspace" hidden>
+      <section id="map-card" class="card" aria-labelledby="map-title">
+        <h2 id="map-title">Where: the pad, the landing zones and the sensors</h2>
+        <div class="le-map-row">
+          <div id="map" class="le-map" role="region" aria-label="Map of the pad, landing zones and stations"></div>
+          <div class="le-stations">
+            <p class="hint">Tick a station to show it. <span class="le-key le-key-p">●</span> pressure
+              (infrasound) <span class="le-key le-key-s">▲</span> seismic (vertical ground motion).</p>
+            <div class="table-wrap">
+              <table id="station-table" class="le-table">
+                <thead><tr><th scope="col">Show</th><th scope="col">Station</th><th scope="col">Sensor</th>
+                  <th scope="col">km from pad</th><th scope="col">Status</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p id="missing-note" class="hint" hidden></p>
+          </div>
+        </div>
+      </section>
+
+      <section id="rs-card" class="card" aria-labelledby="rs-title">
+        <h2 id="rs-title">Record section: every sensor, aligned on liftoff</h2>
+        <div class="toolbar" role="toolbar" aria-label="Record section settings">
+          <label>Band <select id="band"></select></label>
+          <label>Scale <select id="scale">
+            <option value="launch">Each trace to its launch peak (louder parts clipped)</option>
+            <option value="own">Each trace to its own largest peak</option>
+          </select></label>
+          <button id="download-table" type="button">Download the table (CSV)</button>
+        </div>
+        <p class="hint" id="rs-legend"></p>
+        <div class="le-panels">
+          <figure class="le-panel">
+            <figcaption>Pressure (air)</figcaption>
+            <canvas id="rs-pressure" class="le-canvas" aria-label="Record section of the pressure sensors"></canvas>
+          </figure>
+          <figure class="le-panel">
+            <figcaption>Seismic (ground, vertical velocity)</figcaption>
+            <canvas id="rs-seismic" class="le-canvas" aria-label="Record section of the seismometers"></canvas>
+          </figure>
+        </div>
+        <p id="rs-readout" class="hint le-readout" aria-live="off">Point at a trace to read its time; click it to see its spectrogram below.</p>
+      </section>
+
+      <section id="detail-card" class="card" aria-labelledby="detail-title">
+        <h2 id="detail-title">One sensor: spectrogram and sound</h2>
+        <div class="toolbar" role="toolbar" aria-label="Spectrogram and sound">
+          <label>Sensor <select id="detail-select"></select></label>
+          <label>Speed-up <select id="speedup"></select></label>
+          <button id="play" type="button">▶ Listen</button>
+        </div>
+        <p id="audio-note" class="hint"></p>
+        <canvas id="detail-wave" class="le-canvas le-wave" aria-label="Waveform of the chosen sensor"></canvas>
+        <canvas id="detail-spec" class="le-canvas le-spec" aria-label="Spectrogram of the chosen sensor"></canvas>
+        <p class="hint">The spectrogram shows how loud each frequency is over time (bright: loud).
+          The record is not band-passed for it. Gray lines: sound from the pad at 0.34, 0.31 and
+          0.28 km/s; red: the predicted booster boom.</p>
+      </section>
+
+      <section id="coupling-card" class="card" aria-labelledby="coupling-title">
+        <h2 id="coupling-title">Air and ground at the same site</h2>
+        <p>Where a pressure sensor and a seismometer sit together, the air wave and the ground's
+          shaking can be compared directly. How much a push of air shakes the ground, and how that
+          changes from site to site and with the state of the ground, is the group's research
+          question on air-to-ground coupling.</p>
+        <div class="toolbar" role="toolbar" aria-label="Coupling pair">
+          <label>Site <select id="coupling-select"></select></label>
+        </div>
+        <div id="coupling-empty" class="hint" hidden></div>
+        <canvas id="coupling-canvas" class="le-canvas le-coupling" aria-label="Pressure and ground motion at one site"></canvas>
+        <div class="table-wrap">
+          <table id="coupling-table" class="le-table">
+            <thead><tr><th scope="col">Window</th><th scope="col">Pressure peak</th>
+              <th scope="col">Ground peak</th><th scope="col">Ratio (m/s per Pa)</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="hint">Peaks are taken separately in each window, in the band chosen above. A
+          ratio means most when both sensors clearly show the arrival.</p>
+      </section>
+
+      <section id="notes-card" class="card" aria-labelledby="notes-title">
+        <h2 id="notes-title">Things to know</h2>
+        <ul class="le-notes">
+          <li><strong>At the Cape, not every launch is seen.</strong> The open pressure sensors are
+            98 to 211 km from the pads. Whether a launch's sound reaches them depends on the wind
+            and temperature high in the atmosphere, which change with the season, and on the path
+            the sound takes. In Stage 0 they heard three of five launches.</li>
+          <li><strong>Late, slow arrivals at far stations.</strong> The biggest arrivals at far
+            stations often come late, at apparent speeds of 0.16 to 0.24 km/s from the pad. That
+            sound was made high up and downrange by the climbing rocket and bent back to the
+            ground by the atmosphere. Explaining it needs the rocket's trajectory and a model of
+            the atmosphere: planned for later.</li>
+          <li><strong>The boom comes before the landing.</strong> A returning booster is
+            supersonic until shortly before touchdown, so its boom leaves the landing zone about
+            40 s before the landing time. The red markers allow for that.</li>
+          <li><strong>Scaling.</strong> Each trace is stretched to fill its row, so a quiet
+            far station looks as big as a loud near one. Read the sizes from the numbers at the
+            right of each trace.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer id="credits" class="credits"></footer>
+</body>
+</html>

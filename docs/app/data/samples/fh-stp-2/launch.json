@@ -1,0 +1,41 @@
+{
+ "id": "gcat:2019-036",
+ "name": "Falcon Heavy | STP-2",
+ "t0": "2019-06-25T06:29:55.6Z",
+ "t0Precision": "MIN",
+ "t0Note": "GCAT gives liftoff only to the minute (06:30 UTC). T0 is taken from the 1R pad seismometers (FIREP and TANKP): at each, the onset of the air wave minus the travel time of sound from the pad (distance / 0.34 km/s); T0 is the median, the GCAT minute -4.4 s (the stations give -6.3 to -2.6 s). The air wave builds up slowly, so T0 is good to about 5 s.",
+ "site": "cape",
+ "pad": {
+  "name": "Launch Complex 39A",
+  "code": "LC-39A",
+  "lat": 28.608227,
+  "lon": -80.604282
+ },
+ "vehicle": "Falcon Heavy",
+ "provider": "SpaceX",
+ "landings": [
+  {
+   "type": "RTLS",
+   "zone": "LZ-1",
+   "lat": 28.485712,
+   "lon": -80.542963,
+   "time": null
+  },
+  {
+   "type": "RTLS",
+   "zone": "LZ-2",
+   "lat": 28.48775,
+   "lon": -80.544964,
+   "time": null
+  }
+ ],
+ "source": "gcat",
+ "sample": "fh-stp-2",
+ "title": "Falcon Heavy STP-2 (2019)",
+ "blurb": "In 2019 seismometers stood near the pads: textbook records of the launch and the two side boosters' sonic booms at 7 and 11 km. Pressure sensors 98 and 176 km away recorded the strongest far arrivals of all the samples.",
+ "landingNote": "No landing time is known for this launch: the app assumes T0 + 7.5 min. The booms reached the pad seismometers about 8.9 min after T0, which suggests the side boosters landed about a minute later than that (Stage 0).",
+ "credits": [
+  "gcat",
+  "ll2"
+ ]
+}

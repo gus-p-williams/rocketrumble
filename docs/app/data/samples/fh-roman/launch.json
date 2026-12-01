@@ -1,0 +1,45 @@
+{
+ "id": "521f3a1c-f977-4306-9b7f-495858719adf",
+ "name": "Falcon Heavy | Nancy Grace Roman Space Telescope",
+ "t0": "2026-08-30T11:26:04Z",
+ "t0Precision": "SEC",
+ "site": "cape",
+ "pad": {
+  "name": "Launch Complex 39A",
+  "code": "LC-39A",
+  "lat": 28.608227,
+  "lon": -80.604282
+ },
+ "vehicle": "Falcon Heavy",
+ "provider": "SpaceX",
+ "landings": [
+  {
+   "type": "EXP",
+   "zone": "ATL",
+   "lat": null,
+   "lon": null,
+   "time": null
+  },
+  {
+   "type": "RTLS",
+   "zone": "LZ-40",
+   "lat": 28.563438,
+   "lon": -80.575262,
+   "time": "2026-08-30T11:33:44Z"
+  },
+  {
+   "type": "RTLS",
+   "zone": "LZ-2",
+   "lat": 28.48775,
+   "lon": -80.544964,
+   "time": "2026-08-30T11:33:44Z"
+  }
+ ],
+ "source": "ll2",
+ "sample": "fh-roman",
+ "title": "Falcon Heavy Roman",
+ "blurb": "The launch and the side boosters' booms reach pressure sensors 98 and 206 km away, but the biggest arrivals come much later than sound straight from the pad: sound sent back down from high in the atmosphere, or made by the rocket high up.",
+ "credits": [
+  "ll2"
+ ]
+}
