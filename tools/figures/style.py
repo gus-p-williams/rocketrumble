@@ -5,7 +5,7 @@ Import it from the figure scripts in this folder:
     from style import COLORS, new_figure, save_png, save_svg, panel_label
 
 - Colors come from docs/app/css/app.css (light theme): pressure is always blue, ground
-  motion always brown.
+  motion always brown. The booster-boom marker is red, COLORS["boom"], as in the apps.
 - Sizes: a full-width figure is 7 in wide and saved at 200 dpi (1400 px), about twice the
   700 px it is shown at, so 10 pt text reads at about 13-14 px on screen.
 - PNG for data figures, SVG (text as paths, no fonts needed) for cartoons. Both on white,
@@ -53,6 +53,9 @@ COLORS = {
     "ok": "#15803d",
     "warn": "#b45309",
     "error": "#c0262d",
+    # the apps' booster-boom marker (launch-explorer.css --le-boom, day-viewer.css --dv-boom):
+    # use it wherever a figure draws the boom marker or a boom pick, nothing else
+    "boom": "#c0262d",
     # neutral set for other lines, shading and cartoons
     "gray": "#9ca3af",
     "light": "#f3f4f6",

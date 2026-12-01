@@ -41,14 +41,34 @@ launches). D4's modules are imported, not edited: booms_ascent.py (waveforms, re
 trajectory.py (carpets, arrival windows), booms_maps.py (carpet grid, station counts),
 booms_compare.py (radiosonde reader), tools/maps/basemap.py (map base).
 
-Every figure also needs the research cache, tools/research/.cache/ (git-ignored). It exists
-ONLY in the main folder, G:\\GIT_Repo\\2026_11_RocketRumble\\tools\\research\\.cache (MAIN_CACHE),
-not in worktrees. The script uses the repo's own cache when there is one, else MAIN_CACHE;
+Every figure also needs the research cache, tools/research/.cache/ (git-ignored, about
+270 MB). On Gus's machine it exists ONLY in the main folder,
+G:\\GIT_Repo\\2026_11_RocketRumble\\tools\\research\\.cache (MAIN_CACHE below), not in
+worktrees. The script uses this checkout's own cache when there is one, else MAIN_CACHE;
 --cache DIR picks another. It only reads it:
 - naturalearth/ (coast, islands, counties): the map (1);
 - igra/USM00072393-data-beg2026.txt.zip (NOAA IGRA 2.2, Vandenberg): the winds (2);
 - http/ (the corridor check's cached dataselect answers and the StationXML): the record
   sections (3, 4).
+
+On a fresh clone (no cache anywhere), build it with D4's scripts (tools/research/ and
+tools/maps/; the same files on main and in this branch), from the repo root, in this order.
+They need network access: steps 1 and 3 to the FDSN data centers (SCEDC, NCEDC,
+EarthScope), step 1 also to the Launch Library 2 development server, step 2 to Natural
+Earth, step 4 to NOAA NCEI. Each logs its requests in .cache/requests.log.
+1. tools/research/corridor_check.py --no-figures: station lists, availability and the
+   waveforms of the 19 launches (dataselect: about 85 requests, 250 MB, 15 min) into http/.
+2. tools/maps/basemap.py --view corridor: the three Natural Earth layers (about 5.5 MB)
+   into naturalearth/ (its demo map goes to .cache/figures/).
+3. tools/research/booms_ascent.py --online --no-figures --launch 2026-11-22T1223: the
+   three StationXML files (responses: SCEDC, NCEDC, EarthScope) into http/ (with --launch
+   it writes no JSON).
+4. tools/research/booms_compare.py: the IGRA year-to-date file into igra/. A later
+   download holds more soundings, so ascent-booms-season.png can gain points at its end.
+Steps 1 and 4 also rewrite committed files (data/corridor-availability.json,
+data/ascent-booms-vs-model.json, planning/img/research/ascent-booms-season.png): restore
+them with git checkout so the figures use the committed picks. trajectory.py is not
+needed: its results are committed (data/trajectories.json).
 
 How to run
 ----------
@@ -84,11 +104,15 @@ for _p in (str(RESEARCH), str(TOOLS)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+# The default research cache when this checkout has none: D4's cache in the main folder on
+# Gus's machine (worktrees have no cache; read only). Elsewhere pass --cache DIR, or build
+# tools/research/.cache/ in this checkout (see "Inputs" in the docstring).
 MAIN_CACHE = Path(r"G:\GIT_Repo\2026_11_RocketRumble\tools\research\.cache")
 
 import matplotlib.dates as mdates  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
+import matplotlib.patheffects as pe  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.patches import Patch  # noqa: E402
 
@@ -96,7 +120,7 @@ from matplotlib.patches import Patch  # noqa: E402
 # Settings
 # ---------------------------------------------------------------------------------------------
 TRACE = COLORS["seismic"]          # ground motion is always brown
-PICK = COLORS["error"]             # boom onsets: red, as the boom marks in the Launch Explorer
+PICK = COLORS["boom"]              # boom onsets: red, as the boom marks in the apps
 LATE = COLORS["purple"]            # NROL-136's late arrival
 LINE = COLORS["muted"]             # sound lines (gray, as in the Launch Explorer)
 WINDOW = "#e3e6ea"                 # direct sound from the supersonic ascent (gray bars)
@@ -122,6 +146,7 @@ LATE_PANELS = [("2026-11-22T1223", 454.0, "NROL-136, 2026-11-22"),
                ("2026-10-10T0739", 439.0, "SDA T1TL-A, 2026-10-10")]   # key, LL2 landing (s)
 LATE_WINDOW = (650.0, 1050.0)
 LATE_DMIN = 135.0
+LINE_HALO = [pe.Stroke(linewidth=3.0, foreground="white"), pe.Normal()]   # speed lines over traces
 LATE_SPEEDS = [(0.34, "-", "0.34 km/s: direct"),
                (0.30, (0, (6, 3)), "0.30 km/s: stratospheric"),
                (0.28, (0, (1.2, 2.2)), "0.28 km/s: stratospheric"),
@@ -476,8 +501,9 @@ def fig_late(ctx):
         t0 = UTCDateTime(L["t0"])
         trace_rows(ax, traces, t0, rows, LATE_WINDOW, lw=0.4)
         t_src = landing_s - ba.FLYBACK_LEAD
-        for v, ls, _ in LATE_SPEEDS:
-            ax.plot([t_src + geo[s]["km_lz4"] / v for s in rows], range(n), ls=ls, color=LINE, lw=1.15, zorder=4)
+        for v, ls, _ in LATE_SPEEDS:   # above the traces, with a white halo: visible in every row
+            ax.plot([t_src + geo[s]["km_lz4"] / v for s in rows], range(n), ls=ls, color=LINE, lw=1.15,
+                    zorder=4, path_effects=LINE_HALO)
         for i, s in enumerate(rows):
             if s not in traces:
                 ax.text(LATE_WINDOW[0] + 8, i, "no data", fontsize=9, color=COLORS["muted"], va="center",

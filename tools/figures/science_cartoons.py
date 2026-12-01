@@ -389,7 +389,8 @@ def moving_source():
         ang = math.degrees(math.atan2(s[1] - e[1], s[0] - e[0]))
         nrm = np.array([-math.sin(math.radians(ang)), math.cos(math.radians(ang))])
         p = mid + 1.3 * nrm
-        text(ax, p[0], p[1], f"path {d:.0f} km: {d / C_AIR_KM_S:.0f} s at 0.34 km/s", 9.5,
+        d_km = round(d)  # the time from the distance shown, so the label is self-consistent
+        text(ax, p[0], p[1], f"path {d_km} km: {d_km / C_AIR_KM_S:.0f} s at 0.34 km/s", 9.5,
              BLUE, ha="center", rotation=ang, rotation_mode="anchor", zorder=8)
 
     arrow(ax, (5.6, 10.4), (track_x(6.0) + 0.9, 6.3), MUTED, 0.9, 7)

@@ -429,7 +429,7 @@ def fig_absorption():
                   label=f"{rh:.0f} % relative humidity")
     marks = [0.1, 1.0, 10.0, 100.0, 1000.0]
     am = iso9613_absorption(np.array(marks), rh=50.0)
-    ax.plot(marks, am, "o", color=COLORS["pressure"], ms=4.5, zorder=5)
+    ax.plot(marks, am, "o", color=COLORS["pressure"], ms=4.5, zorder=5, clip_on=False)  # 1000 Hz: edge
     for fm, a in zip(marks, am):
         ax.annotate(f"{sci(100 * a)} dB", (fm, a), xytext=(-6, 7), textcoords="offset points",
                     ha="right", fontsize=8.5, color=COLORS["text"])
@@ -465,7 +465,10 @@ def fig_flight_profile():
     """flight-profile.png: altitude and Mach number to MECO, D4's model ascents."""
     data = json.loads(TRAJECTORIES.read_text(encoding="utf-8"))
     fig, (ax_h, ax_m) = new_figure(height_in=3.4, ncols=2)
-    events = [("mach1", "o", "Mach 1"), ("max_q_model", "s", "Max-Q"), ("meco", "D", "MECO")]
+    # (key, marker, name, size, zorder): at SDA T1TL-A the model's Mach 1 and Max-Q fall on
+    # the same point, so the Mach 1 circle is small and drawn inside the larger Max-Q square
+    events = [("mach1", "o", "Mach 1", 4.0, 6), ("max_q_model", "s", "Max-Q", 7.5, 5),
+              ("meco", "D", "MECO", 5.5, 5)]
     for key, label, color in FLIGHTS:
         fl = data["launches"][key]
         tr = fl["track"]
@@ -474,12 +477,12 @@ def fig_flight_profile():
         ax_h.plot(t[keep], np.array(tr["alt_km"])[keep], color=color, label=label)
         ax_m.plot(t[keep], np.array(tr["mach"])[keep], color=color, label=label)
         print(f"  {fl['label']} ({fl['landing']}, template {fl['template']}):")
-        for ev, marker, name in events:
+        for ev, marker, name, ms, z in events:
             e = fl[ev]
-            ax_h.plot(e["t"], e["alt_km"], marker, color=color, ms=5.5, mfc="white", mew=1.4,
-                      zorder=5)
-            ax_m.plot(e["t"], e["mach"], marker, color=color, ms=5.5, mfc="white", mew=1.4,
-                      zorder=5)
+            ax_h.plot(e["t"], e["alt_km"], marker, color=color, ms=ms, mfc="white", mew=1.3,
+                      zorder=z)
+            ax_m.plot(e["t"], e["mach"], marker, color=color, ms=ms, mfc="white", mew=1.3,
+                      zorder=z)
             extra = f", {e['speed_m_s']:.0f} m/s" if "speed_m_s" in e else f", q {e['q_kpa']:.1f} kPa"
             print(f"    {name}: T+{e['t']:.1f} s, {e['alt_km']:.1f} km, Mach {e['mach']:.2f}{extra}")
         print(f"    LL2 timeline: Max-Q T+{fl['max_q_ll2_s']:.0f} s, MECO T+{fl['meco_used_s']:.0f} s")
@@ -492,12 +495,19 @@ def fig_flight_profile():
         ax_m.annotate(f"Mach {m['mach']:.1f}", (m["t"], m["mach"]), xytext=(-8, 0),
                       textcoords="offset points", ha="right", va="center", fontsize=8.5,
                       color=color)
-    # Mach 1 and Max-Q, labeled once (they nearly coincide for both)
-    r = data["launches"][FLIGHTS[0][0]]
-    ax_h.annotate("Mach 1 and Max-Q\nT+55 to 61 s, 7 to 8 km",
-                  (r["mach1"]["t"], r["mach1"]["alt_km"]), xytext=(4, 34),
-                  textcoords="offset points", fontsize=8.5, color=COLORS["text"],
-                  arrowprops=dict(arrowstyle="-", color=COLORS["muted"], lw=0.8))
+    # Mach 1 and the model's Max-Q, labeled once, apart (times in the legend's order)
+    fls = [data["launches"][k] for k, _, _ in FLIGHTS]
+    alts = [f_[ev]["alt_km"] for f_ in fls for ev in ("mach1", "max_q_model")]
+    r = fls[0]
+
+    def secs(ev):  # whole seconds, halves rounded up (54.5 s -> 55)
+        return " and ".join(str(int(np.floor(f_[ev]["t"] + 0.5))) for f_ in fls)
+
+    ax_h.annotate(f"Mach 1: T+{secs('mach1')} s\nMax-Q (model): T+{secs('max_q_model')} s\n"
+                  f"all {min(alts):.1f} to {max(alts):.1f} km up",
+                  (r["mach1"]["t"], r["mach1"]["alt_km"]), xytext=(4, 33), textcoords="data",
+                  fontsize=8.5, color=COLORS["text"], va="bottom",
+                  arrowprops=dict(arrowstyle="-", color=COLORS["muted"], lw=0.8, shrinkB=4))
     ax_m.axhline(1.0, color=COLORS["muted"], lw=0.9, ls="--")
     ax_m.text(3, 1.12, "Mach 1", color=COLORS["muted"], fontsize=8.5, va="bottom")
     for ax in (ax_h, ax_m):
@@ -512,7 +522,7 @@ def fig_flight_profile():
     # marker key and line key below both panels
     handles = [Line2D([], [], color=c, label=lab) for _, lab, c in FLIGHTS]
     handles += [Line2D([], [], ls="", marker=mk, color=COLORS["text"], mfc="white", mew=1.2,
-                       label=nm) for _, mk, nm in events]
+                       ms=ms, label=nm) for _, mk, nm, ms, _ in events]
     fig.legend(handles=handles, loc="outside lower center", ncols=3, fontsize=8.5)
     save(fig, "flight-profile")
 
@@ -592,7 +602,7 @@ def fig_launch_envelope():
                     ha="left", va="bottom")
         if not np.isnan(r["t_end"]):
             ax.plot(r["t_end"] / 60, -26, "^", color=COLORS["text"], ms=5, zorder=5)
-        ax.plot(r["boom"] / 60, -26, "v", color=COLORS["accent"], ms=6, zorder=5)
+        ax.plot(r["boom"] / 60, -26, "v", color=COLORS["boom"], ms=6, zorder=5)
         ax.text(0.005, 0.93, f"{r['id']}  {r['d']:.0f} km", transform=ax.transAxes, fontsize=8.5,
                 va="top", color=COLORS["text"], fontweight="bold")
         ax.set_yticks([-20, 0, 20, 40])
@@ -612,7 +622,7 @@ def fig_launch_envelope():
         Line2D([], [], color=COLORS["text"], ls="", marker="o", ms=4, label="launch peak"),
         Line2D([], [], color=COLORS["text"], ls=(0, (3, 2)), label="fitted decay"),
         Line2D([], [], color=COLORS["text"], ls="", marker="^", ms=5, label="end of the rumble"),
-        Line2D([], [], color=COLORS["accent"], ls="", marker="v", ms=6,
+        Line2D([], [], color=COLORS["boom"], ls="", marker="v", ms=6,
                label="boom marker (landing − 40 s + d/0.34 km/s)"),
     ]
     fig.legend(handles=handles, loc="outside lower center", ncols=3, fontsize=8)
@@ -789,7 +799,12 @@ def fig_compliance(c_app: float = 340.0, rho: float = 2000.0):
     for nu, color in NU_COLORS:
         stat = 1e6 * compliance_static(beta, nu, c_app, rho)
         mov = 1e6 * compliance_moving(beta, nu, c_app, rho)
-        ax.loglog(beta, stat, color=color, ls="--", lw=1.4,
+        # quasi-static: full strength only where beta >= c_app; faded in the shaded region,
+        # where neither model applies
+        ok = beta >= c_app
+        faded = beta <= beta[ok][0]          # up to the first full-strength point: no gap
+        ax.loglog(beta[faded], stat[faded], color=color, ls="--", lw=1.4, alpha=0.35)
+        ax.loglog(beta[ok], stat[ok], color=color, ls="--", lw=1.4,
                   label=f"ν = {nu:.2f}, quasi-static (Sorrells)")
         ax.loglog(beta, mov, color=color, ls="-", lw=1.6, label=f"ν = {nu:.2f}, moving load")
         b_r = c_app / (rayleigh_speed(1000.0, nu) / 1000.0)
@@ -1123,7 +1138,11 @@ def fig_noise_spectra(hours=((10, "night: 03:00–04:00 PDT"), (17, "day: 10:00�
 @figure
 def fig_spectrogram(vmin: float = -175.0, vmax: float = -105.0):
     """spectrogram.png: SDA T1TL-A at CI.LOC HHZ, T0 - 1 to T0 + 20 min, counts to m/s by the
-    sensitivity, 4 s Hann windows with 50 % overlap, a fixed dB scale."""
+    sensitivity, a fixed dB scale. Windows as the Launch Explorer's spectrogram
+    (docs/app/js/launch-explorer/detail-view.js, makeSpectrogram; lib/spectral.js, stft):
+    nfft 1024 samples at 150 samples/s or more, 512 at 75 or more, else 256; Hann window
+    (symmetric), each window's mean removed, 75 % overlap, one-sided PSD. Frequencies from
+    1 Hz: below that the 0.2 Hz microseism leaks through the window and paints a band."""
     from scipy.signal import spectrogram
     sample = load_sample("sda-t1tl-a")
     t0 = sample["t0"]
@@ -1132,32 +1151,53 @@ def fig_spectrogram(vmin: float = -175.0, vmax: float = -105.0):
     tr.detrend("demean")
     seg = tr.slice(t0 - 60, t0 + 1200).copy()
     fs = seg.stats.sampling_rate
-    f, tt, sxx = spectrogram(seg.data, fs=fs, window="hann", nperseg=int(4 * fs),
-                             noverlap=int(2 * fs), detrend="linear", scaling="density")
+    nfft = 1024 if fs >= 150 else 512 if fs >= 75 else 256     # the app's rule
+    hop = round(nfft * (1 - 0.75))
+    f, tt, sxx = spectrogram(seg.data, fs=fs, window=np.hanning(nfft), nperseg=nfft,
+                             noverlap=nfft - hop, nfft=nfft, detrend="constant",
+                             scaling="density")
     tt = tt + (seg.stats.starttime - t0)
     db = 10 * np.log10(np.maximum(sxx, 1e-30))
-    keep = (f >= 0.5) & (f <= 50)
+    df = f[1] - f[0]
+    f_lo = 1.0
+    keep = (f + df / 2 > f_lo) & (f <= 50)
     pad = (sample["launch"]["pad"]["lat"], sample["launch"]["pad"]["lon"])
     d = km_between(meta["lat"], meta["lon"], *pad)
     t_land, lz_lat, lz_lon = landing(sample)
     d_lz = km_between(meta["lat"], meta["lon"], lz_lat, lz_lon)
     boom = t_land - BOOM_LEAD_S + d_lz / C_LINE
+    # the boom stripe: the 1-10 Hz, 5 s RMS envelope's peak near the marker (as
+    # launch_envelopes), and the spectrogram column with the most 1-10 Hz power
+    b = bandpass(tr, 1.0, 10.0)
+    tb = rel_times(b, t0)
+    env = moving_rms(b.data, int(round(5 * b.stats.sampling_rate)))
+    bw = (tb > boom - 30) & (tb < boom + 90)
+    t_env = tb[bw][np.argmax(env[bw])]
+    band = (f >= 1.0) & (f <= 10.0)
+    col = (tt > boom - 30) & (tt < boom + 90)
+    t_col = tt[col][np.argmax(sxx[band][:, col].sum(axis=0))]
     fig, ax = new_figure(height_in=3.6)
     # cell edges: frequency bins centered on f, times centered on tt
-    df = f[1] - f[0]
     fe = np.concatenate([f[keep] - df / 2, [f[keep][-1] + df / 2]])
-    te = np.concatenate([tt - 1.0, [tt[-1] + 1.0]]) / 60.0
+    half = hop / fs / 2
+    te = np.concatenate([tt - half, [tt[-1] + half]]) / 60.0
     mesh = ax.pcolormesh(te, fe, db[keep], cmap="magma", vmin=vmin, vmax=vmax, shading="flat",
                          rasterized=True)
     ax.set_yscale("log")
-    ax.set_ylim(0.5, 50)
+    ax.set_ylim(f_lo, 50)
     log_ticks(ax, "y")
-    ax.set_yticks([0.5, 1, 2, 5, 10, 20, 50])
+    ax.set_yticks([1, 2, 5, 10, 20, 50])
     ax.grid(False)
-    for x, label, ha in [(0.0, "liftoff ", "right"), (d / C_LINE, " sound from the pad", "left"),
-                         (boom, " boom marker", "left")]:
+    for x, label, ha in [(0.0, "liftoff ", "right"), (d / C_LINE, " sound from the pad", "left")]:
         ax.axvline(x / 60.0, color="white", lw=1.0, ls="--")
         ax.text(x / 60.0, 51, label, ha=ha, va="bottom", fontsize=8.5, color=COLORS["text"])
+    # the boom marker in the apps' boom red (solid, as the Launch Explorer draws it), with a
+    # thin white halo so it shows on the dark and the bright parts of the picture
+    import matplotlib.patheffects as pe
+    ax.axvline(boom / 60.0, color=COLORS["boom"], lw=1.3,
+               path_effects=[pe.Stroke(linewidth=2.6, foreground="white"), pe.Normal()])
+    ax.text(boom / 60.0, 51, " boom marker", ha="left", va="bottom", fontsize=8.5,
+            color=COLORS["boom"])
     ax.set_xlim(-1, 20)
     ax.set_xticks(np.arange(0, 21, 2))
     ax.set_xlabel("Minutes after liftoff")
@@ -1167,9 +1207,12 @@ def fig_spectrogram(vmin: float = -175.0, vmax: float = -105.0):
     cb.outline.set_visible(False)
     save(fig, "spectrogram", palette=True)
     q = np.percentile(db[keep], [1, 50, 99, 99.9])
-    print(f"  CI.LOC {d:.1f} km from the pad, {d_lz:.1f} km from LZ-4; sound line T+{d / C_LINE:.0f} s, "
-          f"boom marker T+{boom:.0f} s; {fs:g} samples/s, 4 s windows ({1 / 4:.2f} Hz bins), 2 s steps; "
-          f"color scale {vmin:.0f} to {vmax:.0f} dB; data percentiles 1/50/99/99.9: "
+    print(f"  CI.LOC {d:.1f} km from the pad, {d_lz:.1f} km from LZ-4; sound line T+{d / C_LINE:.0f} s "
+          f"({d / C_LINE / 60:.2f} min), boom marker T+{boom:.0f} s ({boom / 60:.2f} min); boom stripe: "
+          f"1-10 Hz envelope peak T+{t_env:.0f} s ({t_env / 60:.2f} min), loudest 1-10 Hz column "
+          f"T+{t_col:.0f} s ({t_col / 60:.2f} min); {fs:g} samples/s, {nfft}-sample Hann windows "
+          f"({nfft / fs:.2f} s, {df:.3f} Hz steps), {hop}-sample hops ({hop / fs:.2f} s, 75 % overlap), "
+          f"from {f_lo:g} Hz; color scale {vmin:.0f} to {vmax:.0f} dB; data percentiles 1/50/99/99.9: "
           + ", ".join(f"{x:.0f}" for x in q))
 
 
