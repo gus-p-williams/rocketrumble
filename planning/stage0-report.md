@@ -399,10 +399,14 @@ the seismic noise before it and the waveform correlation:
 | --- | --- | --- |
 | NROL-179 | yes: 5–7 times its noise, correlation 0.45–0.73 | 0.36 / 0.86 / 0.95 |
 | SDA T1TL-A | barely: 0.4–2.5 times its noise | at most about 0.4–0.5 |
-| CSG-3 | no: below its noise | at most about 0.1–0.16 |
+| CSG-3 | yes at 1–10 and 2–8 Hz: 6–8 times its noise, correlation 0.53–0.75; not at 0.5–5 Hz | below the noise (at most 0.30) / 1.61 / 0.98 |
 
-So coupling at SB.CPSLO is about 0.4–1 µm/s per Pa where it can be measured, and it depends
-on the band. Where the seismic peak does not beat the noise, a ratio measures the noise, not
+So coupling at SB.CPSLO is about 0.4–1.6 µm/s per Pa where it can be measured, and it
+depends on the launch and the band. (Corrected: the first version of `coupling.py` took the
+largest pressure after 8 minutes, which for CSG-3 was a late launch arrival, and called its
+boom "below the noise". D2-stage1-apps found it; the script now searches only the predicted
+boom window, landing + d/0.35 km/s − 45 s to landing + d/0.28 km/s + 30 s. The app's
+coupling panel uses the same method and matches these values, `tests/coupling.test.js`.) Where the seismic peak does not beat the noise, a ratio measures the noise, not
 the coupling: the app should say "below the seismic noise" there. Differences between
 launches and bands are expected; they are what the research track sets out to quantify
 (D11; Gus, 2026-11-30).
