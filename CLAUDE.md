@@ -75,10 +75,15 @@ docs/
   stations/            Stations and data (networks, sensors, credits)
   developers/          architecture, data sources, adding an app
 planning/              roadmap, decisions, sensors, Stage 0 report, source logs (not on site)
-tests/                 node --test
+tests/                 node --test (162 tests at Stage 1)
 tools/
   serve.mjs            local server for docs/ (apps only, no MkDocs build)
-  stage0/              Stage 0 checks (Python): inventory, launches, proof-of-concept plots
+  site-check.mjs       every page in headless Chrome at desktop widths (needs tools/check/ npm install)
+  launches/            fetch-recent.mjs: recent launches from LL2 at build time (D8)
+  samples/             make_sample.py: the offline samples in docs/app/data/samples/ (D13)
+  stage0/              Stage 0 checks (Python): inventory, launches, proof of concept,
+                       envelopes, coupling
+  research/            research-track checks (Python): the coastal corridor (D11)
 ```
 
 ## Environment notes
@@ -119,7 +124,7 @@ tools/
 | --- | --- | --- | --- |
 | M1-master | Plan, set up the repo, run Stage 0, write prompts, review, integrate | main | active |
 | P1-coupling-proposal | A short research proposal asking the BYU acoustics group to share PASCAL data (`Outgoing/coupling-proposal.md` and `.docx`, built with Shake's `tools/planning-docx/md_to_docx.py`); behind it, the literature log and the research plan (D11) | main folder: `planning/literature.md`, `planning/research-coupling.md` | proposal drafted (private Claude Doc, master; `.docx` in `Outgoing/`); literature log and research plan committed (ccab34a, f87dd95, a9f2b85); Gus revising the proposal with P1 |
-| D2-stage1-apps | Stage 1: Launch List and Launch Explorer, seven samples, guides, tests (D13) | worktree `-stage1`, branch `stage1` | running (started 2026-11-30) |
+| D2-stage1-apps | Stage 1: Launch List and Launch Explorer, seven samples, guides, tests (D13) | worktree `-stage1`, branch `stage1` | done; merged 2026-11-30 (1f44097) |
 | D1-stage0-proof | Stage 0 proof of concept: record sections for recent launches at both sites and a 2019 Falcon Heavy at the pads; a go/no-go recommendation (report sections 5–6) | main folder: `tools/stage0/proof.py`, `planning/img/stage0/`, `planning/stage0-report.md` §5–6 | done 2026-11-30 (9e613c2, 808947c): recommends go; reviewed by M1 |
 
 ## Status
@@ -132,12 +137,18 @@ tools/
   Vandenberg's seismic stations and SB.CPSLO; at the Cape, pressure sensors 98–211 km away
   saw three of five launches. Second goal added: air-to-ground coupling with the BYU
   acoustics group (D11, D12); P1-coupling-proposal running.
+- 2026-11-30 (later): **Stage 1 merged** (D2-stage1-apps, 1f44097): Launch List (151 recent
+  launches from LL2 plus 7 samples; uploads in three formats, browser only) and Launch
+  Explorer (map, record section, sound lines and boom markers, spectrogram, listen,
+  coupling panel, credits). Seven samples, 9.4 MB. Pages builds fetch recent launches (at
+  most 3 LL2 requests) and rebuild daily. `npm test` 162; desktop-only site check (D14).
+  Proposal to the acoustics group drafted (private Claude Doc, `.docx` in `Outgoing/`).
 
 ## Next steps
 
-1. Stage 1 (D13): session D2-stage1-apps builds the Launch List and Launch Explorer in the
-   worktree `G:\GIT_Repo\2026_11_RocketRumble-stage1` (branch `stage1`); M1 reviews and
-   merges.
+1. Stage 1 follow-ups (roadmap): the coupling panel's "below the seismic noise" rule, and the
+   others in `planning/stage1-notes.md`. Then Stage 2 (Station Day Viewer) or the research
+   track, whichever Gus picks.
 2. Open from Stage 0:
    - For Gus: ask EarthScope (or 1R's principal investigator) whether 1R's pad microphones,
      including S39A1 to S39A3 at pad 39A in 2022, were archived. EarthScope returns no data.

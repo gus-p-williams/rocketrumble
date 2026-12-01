@@ -25,34 +25,39 @@ Each stage ends with working apps and guides deployed to GitHub Pages.
       USSF-44 is out: 1R's pad microphones returned no data.
 - [x] **Go/no-go (D9): go** (D13). At the Cape: pressure first, and not every launch is seen.
 
-## Stage 1: Launch List and Launch Explorer (D13)
+## Stage 1: Launch List and Launch Explorer (D13; done 2026-11-30)
 
 Session D2-stage1-apps, worktree `G:\GIT_Repo\2026_11_RocketRumble-stage1`, branch `stage1`.
 
-- [ ] Copy the Shake modules needed (D7; record them in `planning/upstream.md`), the shared
+- [x] Copy the Shake modules needed (D7; record them in `planning/upstream.md`), the shared
       page style and the seisplotjs and Leaflet bundles; `tools/site-check.mjs`.
-- [ ] Data layer: a DataSource that sends each network to its data center (CI → SCEDC;
+- [x] Data layer: a DataSource that sends each network to its data center (CI → SCEDC;
       BK, NC, PG → NCEDC; others → EarthScope); pressure in pascals and ground motion in m/s
       (a single gain if it matches the full response at 0.5–10 Hz); an offline sample
       source.
-- [ ] **Seven offline samples** (D13): SDA T1TL-A, NROL-179, Starlink 17-45 (droneship, no
+- [x] **Seven offline samples** (D13): SDA T1TL-A, NROL-179, Starlink 17-45 (droneship, no
       boom), Crew-12, Falcon Heavy STP-2 (2019, pad seismometers; T0 from them), Falcon Heavy
       Nancy Grace Roman, Artemis II (a big launch not seen at the far stations).
-- [ ] **Launch List:** recent launches from both sites, fetched from LL2 when the site
+- [x] **Launch List:** recent launches from both sites, fetched from LL2 when the site
       builds (D8; daily rebuild), plus the samples; filters (site, vehicle, date, "booster
       lands on land"); upload a CSV or JSON list (template; read in the browser only),
       including local times with a zone and site names instead of pads; export; each row
       opens the Explorer.
-- [ ] **Launch Explorer:** a map (pad, landing zones, stations by sensor type); a record
+- [x] **Launch Explorer:** a map (pad, landing zones, stations by sensor type); a record
       section aligned on liftoff with pressure and ground motion side by side, sound-speed
       lines from the pad (0.34, 0.31, 0.28 km/s) and boom markers (landing − 40 s +
       d / 0.34 km/s); a spectrogram; the sound made audible; pressure and seismic side by side
       at one site (coupling); missing channels named. Notes in the app and guide: not every
       Cape launch is seen; late arrivals at far stations need the rocket's trajectory to
       explain, planned for later.
-- [ ] Guides for both apps (for new research students); Stations and data credits; developer
+- [x] Guides for both apps (for new research students); Stations and data credits; developer
       pages.
-- [ ] Tests (`npm test`), strict MkDocs build, site check at desktop widths (D14).
+- [x] Tests (`npm test`), strict MkDocs build, site check at desktop widths (D14).
+- [ ] Follow-ups (`planning/stage1-notes.md`): the coupling panel says "below the seismic
+      noise" instead of a ratio when the seismic peak does not beat the noise
+      (`stage0-report.md` section 8); boom markers mark the earliest arrival, the loudest
+      second comes 9–33 s later; live channels get no low-frequency warning for 2 Hz
+      geophones (no poles and zeros in the browser).
 
 ## Stage 2: Station Day Viewer
 
