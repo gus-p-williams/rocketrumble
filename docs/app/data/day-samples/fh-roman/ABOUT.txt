@@ -1,0 +1,65 @@
+RocketRumble offline sample day: fh-roman
+
+IU.DWPF pressure on Aug 30, 2026 (Falcon Heavy Roman). A day on a pressure sensor 98 km
+from the pad. In the quiet morning the Falcon Heavy launch and its boosters' booms stand
+out; the launch's loudest sound arrives 9 to 10 minutes after liftoff, too late for a
+straight path from the pad (it came down from high in the atmosphere). In the afternoon,
+wind and most likely a thunderstorm are louder still.
+
+What this is
+  One channel, IU.DWPF.32.BDF, for the whole UTC day 2026-08-30 (00:00:00 to 24:00:00
+  UTC), for the Station Day Viewer to use without asking the data centers. waveforms.mseed
+  holds counts (no instrument response removed), gaps left as gaps, miniSEED 2 with STEIM2
+  compression in 4096-byte records. stations.json gives the channel's place, sensor,
+  sensitivity and response (poles and zeros), in the same form as the launch samples.
+
+Channel
+  IU.DWPF.32.BDF  pressure, Hyperion 3113 infrasound sensor, at 28.1103, -81.4327, 98 km
+      from the pad. Sensitivity 56144 counts per Pa at 1 Hz. Gaps: 0.00% of the day.
+  Local time on this day is EDT, UTC - 4 h.
+
+Data
+  From EarthScope (https://service.earthscope.org), FDSN dataselect and station
+  (level=response) services, requested 5 min beyond each end of the day:
+  https://service.earthscope.org/fdsnws/dataselect/1/query?net=IU&sta=DWPF&loc=32&cha=BDF&starttime=2026-08-29T23%3A55%3A00&endtime=2026-08-31T00%3A05%3A00&nodata=404
+
+Decimation
+  The station records 40 samples/s; this file stores 20 (one sample in 2), to keep the
+  file small. Before decimating, each gap-free stretch was low-pass filtered with a
+  linear-phase FIR filter (Kaiser window, 131 taps, scipy firwin): flat to 8 Hz, at least
+  100 dB down from 10 Hz (the new Nyquist frequency). It was run with its delay removed
+  (scipy resample_poly), so arrivals are not shifted, and the result rounded to whole
+  counts. The sensitivity is unchanged below 8 Hz, so the apps' bands (up to 10 Hz, capped
+  at 0.9 x Nyquist = 9 Hz) are kept. Made with ObsPy and scipy.
+
+Launch on this day
+  Falcon Heavy | Nancy Grace Roman Space Telescope (Falcon Heavy, SpaceX), pad Launch
+  Complex 39A, liftoff (T0) 2026-08-30T11:26:04Z.
+  Booster landing at LZ-40, touchdown 2026-08-30T11:33:44Z, 98 km from this station.
+  Booster landing at LZ-2, touchdown 2026-08-30T11:33:44Z, 97 km from this station.
+  Launch record: The Space Devs' Launch Library 2 (thespacedevs.com), as in the launch
+  sample docs/app/data/samples/fh-roman/launch.json.
+
+What the day shows
+  Band-passed 0.5-5 Hz as the apps do (counts / sensitivity, a 4-pole causal Butterworth
+    filter). The median 1-minute RMS of the day is 0.00618 Pa.
+  Launch: sound straight from the pad (98 km at 0.34 km/s) is due at T0 + 289 s. Largest
+    value in the next 5 min: 1.54 Pa at T0 + 570 s, 250 times the median.
+  Loudest second from then to T0 + 704 s: at T0 + 570 s, an apparent speed from the pad of
+    0.17 km/s.
+  Booster boom (LZ-40, 98 km): the marker (landing - 40 s + distance / 0.34 km/s) is at T0
+    + 708 s. Largest value in the next 5 min: 1.58 Pa at T0 + 795 s, 256 times the median.
+  Booster boom (LZ-2, 97 km): the marker (landing - 40 s + distance / 0.34 km/s) is at T0
+    + 704 s. Largest value in the next 5 min: 1.58 Pa at T0 + 795 s, 256 times the median.
+  Loudest minutes of the day (UTC, 1-minute RMS in times the median): 18:21 (163), 18:15
+    (95), 18:28 (89), 18:22 (84), 18:30 (83), 18:23 (80). Liftoff was at 11:26 UTC.
+  Hourly RMS, 00 to 23 UTC, in times the median: 1.2 1.0 1.0 0.9 0.9 0.7 0.8 0.7 0.8 0.7
+    0.7 7.8 1.5 4.6 4.7 2.9 5.6 5.4 48.6 8.1 3.7 2.3 0.9 0.7.
+
+Network (please cite)
+  IU  Global Seismograph Network (GSN, IRIS/USGS). https://doi.org/10.7914/SN/IU. Data
+      from EarthScope (https://service.earthscope.org).
+
+Made with
+  python tools/samples/make_day_sample.py --only fh-roman
+  on 2026-12-01
