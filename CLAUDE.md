@@ -154,9 +154,11 @@ tools/
      including S39A1 to S39A3 at pad 39A in 2022, were archived. EarthScope returns no data.
    - Watch the new 1R Kennedy Space Center Seismo-Acoustic Network (2026 to 2027).
 3. Research track (D11): proposal drafted (P1-coupling-proposal; Gus revising, then sends
-   it); plan in `planning/research-coupling.md`. Before the first meeting: check that the
-   51 seismometers in the Santa Maria to Oxnard corridor have data at the fall 2026
-   launches (most fall launches made ascent booms; only 3 of 19 landed at LZ-4). For Gus:
+   it); plan in `planning/research-coupling.md`. Corridor check done
+   (`planning/corridor-check.md`, map `planning/img/research/corridor-map.png`): 49
+   seismometers between Santa Maria and Oxnard, 43 with data at all 19 fall launches; LZ-4
+   booms seen at 27-39 of them, out to about 160 km in Ventura County; pilot short list of
+   11. For Gus:
    ask the BYU acoustics group for the launches PASCAL measured, microphone locations and
    what data can be shared; ask what "QUIETBASE" is; get the exact citation of the JASA
    paper on sonic boom footprints from California seismic networks; confirm whether PASCAL
