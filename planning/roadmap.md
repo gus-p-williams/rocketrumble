@@ -72,6 +72,11 @@ partial-fetch fix from Stage 1).
       (9a5a1c8); decisions and gaps in `planning/stage2-notes.md`.
 - [ ] Follow-ups: screenshots in the guide; full response correction in the browser (shared
       with the Explorer); PSD percentiles in the hourly noise if wanted.
+- [ ] Spectrogram color scale (found by Gus, 2026-12-01): each window scales its own colors
+      (top = loudest point, bottom = 20th percentile, at most 60 dB below), so in a launch
+      hour the background below 1 Hz looks quieter than in the hours around it. Add a color
+      bar in dB (Day Viewer and Explorer) and a "same color scale all day" setting in the Day
+      Viewer, set once from the whole day (`zoom-view.js`, `spectral.js` `dbRange`).
 
 ## Stage 3: the science and onboarding path
 
