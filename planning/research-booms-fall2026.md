@@ -1,0 +1,505 @@
+# Ascent booms and other arrivals in the corridor, fall 2026
+
+2026-11-30. Session D4-research-booms, for the research track (D11), before the first
+meeting with the BYU acoustics group. **Exploratory.** The trajectories are approximate, for
+exploration. We have none of the acoustics group's data; nothing here says where its
+microphones were or what they recorded.
+
+Scripts (each docstring says how to run it; all run offline from the cache):
+`tools/research/booms_ascent.py` (picks), `tools/research/trajectory.py` (trajectories and
+boom carpets), `tools/research/booms_compare.py` (picks against the model and the upper
+winds), `tools/research/booms_figures.py` (record sections), `tools/research/booms_maps.py`
+(maps), `tools/maps/basemap.py` (the shared map base, D15). Data:
+`tools/research/data/ascent-booms.json`, `trajectories.json`, `ascent-booms-vs-model.json`.
+Figures: `planning/img/research/`.
+
+## Summary
+
+- **The corridor seismometers record ascent booms.** At 14 of the 15 Falcon 9 launches from
+  09-20 on, a sharp arrival crossed the corridor 5.8 to 10.5 min after liftoff, on 7 to 24
+  stations 79–164 km from the pad, from the hills behind Santa Barbara to eastern Ventura
+  County. It swept in from the west-southwest at 0.33–0.37 km/s. Droneship and LZ-4
+  launches alike. The "ascent rumble" burst at 7–10 min in `corridor-check.md` §4 is
+  largely this boom.
+- **Not before 09-20.** The four launches from 09-02 to 09-17 gave nothing coherent on the
+  mainland, and 09-26 gave only four possible stations. The direction of flight changed
+  little (158–192°). The upper winds did: at 25–31 km over Vandenberg they turned from
+  easterly to westerly in late September. A guide, not a proof (§3.3).
+- **San Miguel Island (CI.SMI, 70 km) hears every droneship launch** at 273–287 s, 4–42 µm/s,
+  whatever the season. It sits almost under the track. It heard none of the three lofted
+  LZ-4 launches.
+- **Same boom, different ground.** At low sites near the coast (below 200 m) the ascent
+  boom gives 11–69 µm/s (median per station); at quiet hill sites, 2.5–6 µm/s. Ground, boom
+  or sensor? Only calibrated microphones beside them can tell (H1 in
+  `research-coupling.md`).
+- **NROL-136's late arrival is most likely the flyback boom returned from the
+  stratosphere.** It came 105–128 s after the flyback boom at five stations 157–164 km out.
+  If it left LZ-4 with the flyback boom, it averaged 0.295–0.302 km/s, the usual speed of
+  stratospheric returns. An ascent origin would need at most 0.22 km/s, and no droneship
+  launch shows it.
+- **The trajectory model puts no ascent boom on land without wind.** Its straight-ray,
+  windless carpets lie over the ocean 92–205 km downrange; no corridor station is inside
+  any of them. But the observed arrival times fit sound from the supersonic ascent
+  (T+81–128 s, 16–55 km up, Mach 1.7–4.3) on a near-direct path. So winds bend the booms
+  onto land. FlightClub.io was not used: its robots.txt disallows the result pages.
+
+## 1. Method
+
+### 1.1 Data
+
+The corridor check's cached waveforms (`corridor-check.md` §1): vertical channel of the 49
+velocity seismometers, T0 − 6 to T0 + 21 min, 19 Falcon 9 launches. Full instrument
+responses removed to ground velocity (StationXML, one request per data center). Band-pass
+1–10 Hz. Noise = RMS of T0 − 180 s to T0. SNR10 as in Stage 0: the largest 10 s RMS around
+the pick over the noise RMS. Peak ground velocity (PGV) within 5 s of the onset, µm/s.
+
+### 1.2 Picks, made without any trajectory
+
+`booms_ascent.py`:
+- **Detector:** STA/LTA (1 s over the previous 30 s) ≥ 4 and STA ≥ 4 × noise, from T0 + 60 s
+  to T0 + 20 min; onset by AIC.
+- **Calibration:** it triggers on 93% of the 102 flyback booms the corridor check saw, and
+  in 11% of 887 noise-only windows before T0 (about 1.5 false picks per station-hour). So a
+  single pick means little.
+- **Coherence decides:** a pick counts when a local plane wave through it fits picks at 3 or
+  more stations within 50 km to ±3 s, with an apparent speed of at least 0.28 km/s. A boom
+  sweeps the ground faster than sound; the rumble from the pad moves out at 0.34 km/s or
+  less, and earthquakes at km/s.
+- **By eye:** every launch's record section (by distance and by azimuth) was checked. 53
+  verdicts changed by eye for the ascent booms and 6 for the late arrival, each with its
+  reason in the script (`EYE`, `LATE_EYE`). Verdicts: seen, possible, no.
+- Per pick: onset and peak time, SNR10, PGV, impulsiveness, dominant frequency. Per launch:
+  a plane-wave fit over the seen mainland onsets (apparent speed and back-azimuth).
+
+### 1.3 Trajectories (§5 for the limits)
+
+`trajectory.py`: launch azimuth from each launch's orbital inclination (GCAT, cross-checked
+with CelesTrak) and the pad latitude, with the Earth's rotation. A gravity-turn ascent fitted
+to public webcast telemetry of two Block 5 launches from SLC-4E (one LZ-4, one droneship),
+cut at the LL2 MECO time of each launch. Boom carpets with straight rays at 0.33 km/s from
+the Mach cone, and a flag for rays a windless standard atmosphere would turn back up
+(the "windless carpet").
+
+### 1.4 Comparison
+
+`booms_compare.py`:
+- **Emission times:** for each pick, the time t_e on the model track with
+  t_e + distance / c = onset, for c = 0.29, 0.31, 0.33 and 0.34 km/s. Was the rocket
+  supersonic then, and how high? c = 0.33–0.34 stands for a near-direct path; 0.28–0.31 is
+  typical of a return from the stratosphere.
+- **Carpets:** is the station inside the model's carpet, and how far is the nearest carpet
+  point?
+- **Upper winds:** the nearest Vandenberg radiosonde (NOAA IGRA 2.2, 00 and 12 UTC; most
+  balloons burst near 31 km) to each launch. Mean zonal wind in 10–15, 15–20, 20–25 and
+  25–32 km.
+
+## 2. Results per launch
+
+Mainland stations only (CI.SMI apart). **Seen (possible)**: stations. **Sweep**: plane-wave
+apparent speed and the direction it came from. **Emission**: median (range) of the model
+time that would send each pick at 0.33 km/s, with the median altitude and Mach number.
+**u 25–32 km**: mean zonal wind (m/s, + toward the east) in the nearest sounding; "-": no
+sounding reached 25 km, or none after 11-23.
+
+| Launch | Landing, azimuth | Seen (poss.) | km | Onset (s) | Max SNR10 | Max PGV (µm/s) | Sweep (km/s, from) | Emission (T+ s; km; Mach) | SMI (s; µm/s) | u 25–32 km |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 09-02 Starlink 15-23 | ship, 158° | 0 (3e) | – | – | – | – | – | – | 284; 35 | −9.6 |
+| 09-06 Starlink 15-24 | ship, 158° | 0 (3e) | – | – | – | – | – | – | 286; 19 | −7.9 |
+| 09-10 USSF-153 | ship, 158° | 0 (1e) | – | – | – | – | – | – | 286; 39 | −12.3 |
+| 09-17 USSF-259 | ship, 171° | 0 (0) | – | – | – | – | – | – | 283; 29 | −10.5 |
+| 09-20 Starlink 15-27 | ship, 158° | 14 (3) | 120–163 | 465–597 | 27 MPI | 115 MES | 0.35, 257° | 108 (65–132); 31; 3.1 | 280; 23 | − (−6.7 at 12 UTC) |
+| 09-26 USSF-385 | ship, 158° | 0 (4e) | – | – | – | – | – | – | 287; 20 | −2.8 |
+| 10-01 Transporter 18 | LZ-4, 192° | 7 (7) | 115–156 | 540–628 | 36 BCW | 28 SMT | 0.47, 264° | 128 (122–130); 55; 4.3 | no | − |
+| 10-10 SDA T1TL-A | LZ-4, 173° | 18 (3) | 104–162 | 446–622 | 222 CHR | 34 CHI | 0.35, 265° | 118 (115–121); 44; 3.6 | no | +2.4 |
+| 10-13 Starlink 15-25 | ship, 158° | 15 (7) | 112–156 | 459–609 | 165 MPI | 58 MES | 0.34, 256° | 115 (66–124); 36; 3.5 | 280; 20 | +9.4 |
+| 10-16 USSF-481 | ship, 171° | 10 (4) | 79–162 | 396–610 | 79 HHL | 37 CLO | 0.35, 265° | 127 (125–129); 46; 4.1 | 276; 30 | − |
+| 10-23 Starlink 15-15 | ship, 158° | 18 (5) | 112–163 | 455–610 | 40 LMY | 122 CHI | 0.33, 257° | 105 (48–124); 29; 2.9 | 273; 6 | +3.7 |
+| 10-27 Starlink 15-16 | ship, 158° | 19 (3) | 112–163 | 454–603 | 110 LMY | 59 LVY | 0.34, 259° | 102 (52–120); 27; 2.7 | 281; 26 | +9.2 |
+| 10-31 Starlink 15-18 | ship, 158° | 18 (5) | 112–163 | 443–581 | 188 CDM | 67 MES | 0.36, 259° | 86 (28–106); 18; 1.9 | 286; 36 | +24.4 |
+| 11-07 USSF-432 | ship, 158° | 19 (6) | 79–163 | 345–588 | 249 CRY | 74 CFD | 0.36, 256° | 106 (30–115); 29; 2.9 | 281; 42 | +23.1 |
+| 11-12 USSF-627 | ship, 158° | 16 (10) | 85–156 | 353–543 | 525 CHR | 75 CFD | 0.37, 255° | 102 (59–112); 26; 2.7 | 286; 20 | +21.8 |
+| 11-21 USSF-317 | ship, 158° | 18 (2) | 92–162 | 396–583 | 236 LMY | 80 CHI | 0.36, 257° | 81 (48–109); 16; 1.7 | 280; 29 | +28.9 |
+| 11-22 NROL-136 | LZ-4, 158°? | 24 (3) | 79–163 | 346–572 | 341 BCW | 70 QAD | 0.36, 266° | 93 (55–103); 24; 2.3 | no | − |
+| 11-24 USSF-266 | ship, 171° | 13 (7) | 80–163 | 345–577 | 60 RYS | 136 CFD | 0.34, 271° | 101 (69–104); 26; 2.6 | 281; 33 | − |
+| 11-30 USSF-380 | ship, 158° | 22 (4) | 79–163 | 348–574 | 155 CRY | 59 CFD | 0.37, 257° | 90 (22–110); 20; 2.1 | 282; 4 | − |
+
+"ship" = droneship. e = all by eye. Azimuths from the model (§5); NROL-136's inclination is
+a guess (70°, like earlier batches of the same constellation). At 09-02, 09-06 and 09-26 a
+few stations (CHI, LVY, CHK; at 09-26 also CDM and RYS) show sharp onsets at the times the
+arrival has from 09-20 on: perhaps a weak version of it.
+
+**Stations that see the ascent boom most often** (15 launches from 09-20 on; median PGV of
+the seen picks; median noise, 1–10 Hz):
+
+| Station | km | Seen | PGV (µm/s) | Noise (nm/s) | Elevation (m) | Sensor | Near |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| CI.STC | 136 | 14 | 11 | 198 | 180 | broadband | Ventura |
+| CI.SMT | 150 | 14 | 27 | 927 | 683 | short-period | |
+| CI.LMY | 139 | 13 | 10 | 100 | 1575 | broadband | |
+| CI.GDF | 156 | 13 | 3.1 | 13 | 755 | broadband | 9 km N of Fillmore |
+| CI.CLO | 154 | 12 | 23 | 910 | 48 | short-period | Camarillo |
+| CI.CHR | 112 | 11 | 4.5 | 13 | 1022 | short-period | |
+| CI.RYS | 115 | 11 | 3.7 | 14 | 1807 | broadband | 24 km NW of Ojai |
+| CI.WGR | 123 | 11 | 2.5 | 11 | 554 | broadband | 7 km N of Ojai |
+| CI.ABL | 129 | 11 | 3.5 | 8 | 1974 | broadband | |
+| CI.SES | 137 | 11 | 5.9 | 67 | 480 | broadband | |
+| CI.LVY, CI.MES, CI.CHI | 137–145 | 7–10 | 54–62 | 2600–3400 | 3–69 | short-period | Oxnard plain |
+| CI.CFD | 104 | 6 | 69 | 1705 | 8 | short-period | Carpinteria |
+| CI.MOP | 162 | 9 | 24 | 1505 | 141 | broadband | near Moorpark |
+
+Sensors from the station metadata: broadband = STS-2, STS-2.5 or Kinemetrics OmniSensor;
+short-period = L-4C or MBB-2.
+
+## 3. What the ascent booms show
+
+### 3.1 The Ventura County arrival
+
+1. **What it is.** A short impulse, often with ringing for 10–30 s, on a clear line across the
+   record section (figures below). It is not the rumble: it is sharp, and it sweeps the
+   ground faster than sound. Onsets are good to 1–3 s.
+2. **Where and when.** 79–164 km from the pad, mostly Ventura County and the hills behind
+   Santa Barbara, 345–628 s after T0. At 11-07, the stations near Santa Barbara (HHL, EOC,
+   SBC; 79–85 km) got it first, at 345–360 s; eastern Ventura County (CHK, MOP; 162–164 km)
+   at 525–545 s, and CVW (156 km, to the north) last, at 587 s. Stations closer to the pad
+   show only the launch rumble.
+3. **Direction.** The plane-wave fits give arrivals from 254–271° (west-southwest), at an
+   apparent speed of 0.33–0.37 km/s: the boom comes from the rocket over the ocean south of
+   the pad, not from the pad. The fits mix a northern and a southern branch of the front, so
+   their RMS is 3–8 s.
+4. **Strength.** SNR10 10 to 525 at quiet stations. PGV mostly 1–10 µm/s at the quiet hill
+   stations (up to about 20), and mostly 10–140 µm/s at the low sites near the coast. In
+   Stage 0 terms (`stage0-report.md` §8: 0.4–1.6 µm/s per Pa at SB.CPSLO), a few µm/s
+   means a few pascals; the published ascent booms in Ventura
+   County are mostly below 24 Pa (lit. 17). The low sites would need tens of pascals at
+   that coupling, which is why the site question (§3.4) matters.
+
+![USSF-432, 2026-11-07: record section across the corridor](img/research/ascent-section-1107.png)
+
+USSF-432 (11-07), stations 67–163 km from the pad. Red: the ascent boom (filled: seen; open:
+possible). Gray: when direct sound from the supersonic ascent could arrive (model, straight
+rays at 0.31–0.34 km/s, no winds). Blue: sound from the pad. Every pick falls in or at the
+edge of its gray window (CHK 13 s early). The same plot for
+[Starlink 15-16, 10-27](img/research/ascent-section-1027.png), and for
+[Starlink 15-24, 09-06](img/research/ascent-section-0906.png): only rumble on the mainland,
+and still the impulse at SMI.
+
+![Ascent booms by launch group](img/research/ascent-booms-map.png)
+
+Stations colored by how often the group's launches gave them an ascent boom. Black: the
+model tracks to MECO; hatched: the windless carpet of one launch; orange: the median sweep
+direction. (a) Early September: only SMI. (b)–(d) From 09-20: most stations in Ventura
+County and the hills behind Santa Barbara, for all three kinds of launch. The carpets lie
+over the ocean, and the LZ-4 launches have none, yet the booms reached land.
+
+![USSF-432: onset times and where on the ascent they came from](img/research/ascent-boom-times-1107.png)
+
+USSF-432 (11-07): stations colored by onset time. The same colors on the track (and in the
+side view) mark the model point that would send each pick at 0.33 km/s: mostly T+90–115 s,
+20–40 km up. A few (CHK, CLO, LVY) map to before Mach 1, which no boom can do: a sign of
+bent paths or a track off the model's.
+
+### 3.2 San Miguel Island
+
+CI.SMI (San Miguel Island, 70 km from the pad, its nearest neighbor 50 km away) shows one
+sharp impulse at 273–287 s after T0 at all 16 droneship launches, 4–42 µm/s. The time does
+not change with the season. It is judged by repetition (the same onset ±10 s at five or more
+launches), since no neighbor can confirm it. The three LZ-4 launches show only emergent
+energy there at 300–350 s.
+
+The island lies within a few km of the 158° track. A straight path at 0.33 km/s puts its
+source at about T+80 s, 15 km up, Mach 1.6, north-northwest of the island: the early
+supersonic ascent. The model's carpet (from T+90 s) starts about 21 km short of it, so the
+model is off here by about that much. LZ-4 launches fly steeper (lofted) early on, which
+fits their silence at SMI.
+
+### 3.3 Launch direction, and the season
+
+- **Direction.** All fall launches flew south: 158° (13 launches, 70° orbits), 171° (3,
+  80°), 172.5° (SDA T1TL-A) and 192° (Transporter 18, sun-synchronous). The Ventura arrival
+  shows at every direction from 09-20 on. The one launch far from 158°, Transporter 18 at
+  192°, gave the fewest stations (7), the latest onsets and the highest emission (T+128 s,
+  55 km). Suggestive, not conclusive: one launch. The BYU group found azimuth matters
+  (lit. 17); its 53° Starlink launches (144°) flew closer to Ventura than any fall launch.
+- **Season.** The arrival is absent at 09-02 to 09-17 and nearly so at 09-26, then present
+  at 14 of 15 launches. Landing type, time of day and noise do not explain it: day and
+  night launches both show it, and at 1–10 µm/s it would stand far above the quiet
+  stations' noise (10–20 nm/s).
+- **Upper winds.** At Vandenberg the radiosonde winds at 25–31 km were easterly through
+  mid-September (−7 to −16 m/s), weakened in late September, and turned westerly about
+  09-24 to 09-29, staying near zero into early October; at 20–25 km they turned about
+  10-12; at 15–20 km they were westerly all fall. The reversal worked downward, so above
+  31 km, where the booms start (17–55 km), it was probably earlier still. Each launch without the arrival had easterly 25–31 km winds
+  (−2.8 to −12.3 m/s); each with it and a sounding to 31 km, westerly (+2.4 to +28.9 m/s).
+  **The exception is 09-20:** 14 stations under easterly winds up to 31 km (−6.7 m/s at
+  12 UTC). Westerly winds carry the boom toward land, as the acoustics group found
+  (lit. 19, 21; and an abstract at the 189th ASA meeting, source log). Testing this needs
+  winds up to 1 hPa (ERA5) and ray tracing.
+
+![Ascent booms and upper winds, fall 2026](img/research/ascent-booms-season.png)
+
+### 3.4 Same boom, different ground
+
+At similar distances, the low sites record the ascent boom far more strongly than the hill
+sites. Stations below 200 m (CLO, LVY, MES, CHI, CFD, MOP, STC; 104–162 km) give a median
+PGV of 11–69 µm/s, though their noise is high (0.2–3.4 µm/s). Stations at 480–2000 m (GDF,
+WGR, ABL, RYS, CHR, SES; 112–156 km) give 2.5–6 µm/s, with noise of 8–70 nm/s. That is
+about ten times less. There are exceptions: FMO (137 m, Fillmore) gives 3.1 µm/s, and SMT
+(683 m) gives 27.
+
+Readings:
+- Soft ground couples (or amplifies) more, as in H1.
+- The boom is stronger near the coast, which is also nearer the source (focusing).
+- The sensors differ: most low sites have short-period sensors (L-4C, MBB-2), the hill
+  sites broadbands. We removed each response from the metadata as given. MOP and STC are
+  broadbands on low ground and still give 11–24 µm/s; CHR, a short-period sensor in the
+  hills, gives 4.5.
+
+Seismometers alone cannot separate these. A microphone on low ground and one in the hills,
+each beside a seismometer, can. This is the cleanest first test of H1 that the fall data
+offer.
+
+## 4. The late arrival at NROL-136 (2026-11-22)
+
+**Measured** (onsets, s after T0 12:23:56 UTC):
+
+| Station | km from LZ-4 | Flyback boom | Late arrival | Delay | Speed from LZ-4 if it left at T0 + 414 s | Ascent origin would need | Late / flyback PGV |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| CI.CVW | 157 | 840 | 945 | 105 s | 0.295 km/s | 0.17–0.22 km/s | 3.8 |
+| CI.GDF | 157 | 830 | 938 | 108 s | 0.299 | 0.17–0.21 | 0.75 |
+| CI.FMO | 158 | 825 | 941 | 116 s | 0.299 | 0.17–0.21 | 1.6 |
+| CI.MOP | 162 | – | 950 | – | 0.302 | 0.17–0.21 | – |
+| CI.CHK | 164 | 829 | 958 | 128 s | 0.301 | 0.17–0.20 | 0.88 |
+| CI.CLO (possible) | 155 | – | 942 | – | 0.293 | 0.16–0.20 | – |
+| CI.MES (possible) | 146 | – | 952 | – | 0.270 | 0.15–0.19 | – |
+
+T0 + 414 s = LL2's landing time (T0 + 454 s) minus 40 s, when the flyback boom starts
+(`stage0-report.md` §5). The late arrival is one burst of 20–40 s, impulsive at GDF, CVW,
+FMO and MOP, emergent at CHK and CLO, not double. It shows only at the farthest stations;
+at 10-01 and 10-10 there is nothing like it (small spikes 50–95 s after the boom at BCW,
+ABL, LMY and MPI only).
+
+**The options, tested:**
+- **A second flyback boom** (the triple boom, or another part of the descent): rejected.
+  The triple boom's parts are less than a second apart (lit. 15). Sound from an earlier,
+  higher part of the descent would come earlier, not 2 min later.
+- **An ascent boom**: rejected. From any point of the model ascent below 80 km, it would
+  need an average speed of 0.15–0.22 km/s; direct sound from the ascent stops arriving there
+  by about T0 + 12 min. And no droneship launch shows a coherent arrival at 900–1010 s (at
+  most two noisy stations, each on its own), though they share the ascent.
+- **The second stage**: rejected. It would show at the droneship launches too. Sound
+  arriving at T0 + 15.7 min left at least 940 s × 0.34 km/s ≈ 320 km away; by the time
+  the second stage was that far downrange it was above 100 km, where sound barely
+  travels.
+- **A return from the thermosphere**: unlikely. Typical speeds of 0.22–0.26 km/s put it
+  at 1020–1130 s, 1–3 min after the observed arrival.
+- **The flyback boom returned from the stratosphere: fits.** The average speed from LZ-4,
+  0.295–0.302 km/s, is typical of stratospheric returns (0.28–0.31). It appears only at the
+  farthest stations, as a return that comes down beyond a quiet zone should. It is as
+  strong as the direct boom or stronger. Propagation from LZ-4 to these stations runs east,
+  downwind: the 11-22 sounding had the strongest 15–20 km westerly of any launch this fall
+  (+23.8 m/s; the balloon burst at 18 km). In October, with weaker westerlies, it was
+  absent. A stratospheric duct needs the winds at 35–50 km, which no balloon reaches: ERA5
+  would test it.
+
+The move-out across the five stations cannot decide it: they span only 157–164 km, so a
+fit through LZ-4 gives 0.46 ± 0.10 km/s and the plane wave is unconstrained. The timing
+and the absence elsewhere decide it.
+
+![NROL-136 late arrival, with SDA T1TL-A for comparison](img/research/nrol136-late-arrival.png)
+
+Stations 136–164 km from LZ-4, sorted by distance. Blue: the flyback boom. Magenta: the late
+arrival. Lines from LZ-4 at 0.34 km/s (direct), 0.30 and 0.28 (stratospheric return) and
+0.24 (thermospheric), starting at landing − 40 s. Orange ticks: the latest direct sound
+from the ascent. At NROL-136 the late arrival falls between the 0.30 and 0.28 lines; at
+SDA T1TL-A there is none. The direct flyback boom at the far stations comes up to about
+45 s before the 0.34 km/s line (as in `corridor-check.md` §4).
+
+## 5. Trajectories: approach and limits
+
+**Public sources.**
+- **FlightClub.io (LL2's `flightclub_url`): not used.** It is a JavaScript app; its
+  robots.txt disallows `/result` and the simulation pages for all agents; its API has no
+  public documentation or terms we could find.
+- **Used:** webcast telemetry of two Block 5 launches from SLC-4E in the public-domain
+  Telemetry-Data collection; inclinations from GCAT (CC-BY 4.0) and CelesTrak; MECO and
+  Max-Q times from the LL2 development server.
+- **Found, not read:** the Department of the Air Force's October 2025 environmental impact
+  statement for the Falcon launch program at Vandenberg (it models sonic booms with
+  PCBoom). Its server refused automated fetches (HTTP 403). Worth reading by hand.
+
+**The model.**
+- **Launch azimuth** from inclination: 158.1° for the 13 launches to 70°, 170.7° for the 3
+  to 80°, 172.5° (SDA T1TL-A, 81.5°), 191.9° (Transporter 18, 97.4°). NROL-136 has no
+  catalog entry yet: 70° is a guess.
+- **Ascent:** a gravity turn fitted to the telemetry (RMS misfit about 1 km in altitude,
+  41 m/s in speed). Mach 1 at T+58 s and 7.6 km (droneship), T+54.5 s and 7.3 km (LZ-4).
+  MECO from LL2 (131–146 s).
+- **Booms:** straight rays at 0.33 km/s from the Mach cone; a windless standard atmosphere
+  turns many of them back up (flagged).
+
+**What it predicts.**
+- The windless carpet of the 70° launches lies over the ocean 92–205 km downrange, up to
+  150 km either side of the track, with booms at 357–708 s.
+- No corridor station is inside any fall launch's carpet, straight-ray or windless. The
+  nearest come within 13 km (CHK) at 158° and 23 km (SMI) at 171°. The lofted LZ-4
+  launches have no windless carpet at all.
+- **A check that the geometry works:** at the 144° azimuth the BYU group reports for its
+  53° Starlink launches (lit. 17), the carpet covers southern Ventura County (CHK, MOP,
+  CLO, LVY, CHI) at 496–572 s, near the focal region the group measured (34°12′–34°15′ N).
+
+**Against the picks.**
+- At 0.33 km/s, every launch's Ventura arrival maps to the supersonic ascent: median
+  T+81–128 s, 16–55 km up, Mach 1.7–4.3. 68–100% of each launch's picks map to Mach > 1,
+  and nearly every onset falls in the window for direct sound from the supersonic ascent.
+- At 0.29 km/s (a stratospheric path), more than half of most droneship launches' picks
+  would map to before Mach 1. So the arrival is mainly sound from the supersonic ascent on
+  a near-direct path, bent onto land by the winds, rather than a stratospheric return.
+- The waves come from 10–20° further south than the model's source points (back-azimuth
+  254–271° against 267–280°). The real track may run further east (doglegs; the BYU group
+  gives 155° for a 70° launch, the model 158°), or the winds bend the paths. Both are
+  plausible.
+
+**Limits.**
+- No winds. This is the main one: it decides where booms land.
+- One generic ascent per landing type, so no doglegs and no per-launch steering.
+- Early times may run about 10 s early: LL2's Max-Q is 6–10 s later than the model's.
+- Straight rays at one speed; flat refraction test only; no terrain; no boom strength.
+- Use it to say which part of the flight a boom came from, not where booms land.
+
+## 6. Pairing seismometers with the acoustics group's microphones
+
+What the seismic side can now offer, wherever the microphones turn out to be:
+- **Ascent booms are a second test pulse, and the common one.** From 09-20 on, 14 of 15
+  launches gave a clear ascent boom on 7–24 stations, against 3 flyback booms all fall. The
+  pilot should use both.
+- **Times to align with.** Each seen station has its boom onset to 1–3 s
+  (`ascent-booms.json`). The microphone records can be checked against them, launch by
+  launch, before any coupling is computed.
+- **Candidate pairs in Ventura County** (seen at 11–14 of 15 launches): near Ojai, CI.WGR
+  (7 km N) and CI.RYS; near Fillmore, CI.GDF; in the hills, CI.ABL and CI.CHR; on low
+  ground, CI.STC (Ventura) and CI.CLO (Camarillo). In Santa Barbara County, CI.CFD
+  (Carpinteria), CI.SBC, CI.HHL and CI.EOC caught it at some launches (6 of 15 or fewer;
+  the nearest at 79–85 km).
+- **Pairs on low ground and in the hills** test H1 directly (§3.4). The low sites are
+  noisy, so the booms there must be large to show, and they are.
+- **A null case.** A September launch (09-06 or 09-10): if the microphones in Ventura County
+  also heard nothing, the seasonal switch is real; if they heard a boom the seismometers
+  missed, the seismometers have a detection limit worth knowing.
+- **Pilot launches to suggest:** 11-07 USSF-432 and 11-21 USSF-317 (ascent, clear on 18–19
+  stations), 11-22 NROL-136 (ascent on 24 stations, flyback, and the stratospheric return),
+  10-10 SDA T1TL-A (ascent and flyback, night), and 09-06 as the null.
+
+## 7. Suggested updates to `research-coupling.md` (for P1 or M1; not edited here)
+
+- **§4.2:** after "most of the fall's microphone records will be ascent booms", add that
+  the corridor seismometers recorded ascent booms at 14 of the 15 launches from 09-20 on
+  (7–24 stations, 79–164 km, 5.8–10.5 min after liftoff), and none before. Link this report.
+- **§4.3:** replace the "ascent rumble shows at most stations out to 164 km" line: beyond
+  about 80 km the late burst is largely the ascent boom. Replace "an extra arrival ... may
+  be ... or an ascent boom" with: most likely the flyback boom returned from the
+  stratosphere (0.30 km/s average; not at the droneship launches).
+- **§5, method 1:** the ascent-boom time comes from the seismic picks (`ascent-booms.json`),
+  not from a trajectory: the model cannot put booms on land without winds.
+- **§6, item 5:** done in first form (this report). What remains: winds to 1 hPa (ERA5),
+  ray tracing with winds, and the earlier years.
+- **§7, "Weak signals at far stations":** measured: ascent booms give 1–10 µm/s at quiet
+  stations (SNR10 10–500) and 10–140 µm/s at low sites near the coast.
+- **§7, "Few flyback booms":** eased: about 15 ascent booms per fall season are usable on
+  the seismic side.
+- **§8 pilot:** the launches in §6 above; a September launch as the null.
+- **§1 (H1):** the contrast between low ground and hills (§3.4) is the first test.
+- **§9:** add: any microphones on the northern Channel Islands (SMI hears every droneship
+  launch)? Did the microphones in eastern Ventura County record a second boom at about
+  12:39:40 UTC (04:39 PST) on 2026-11-22? What winds did the group use in its footprint
+  modeling?
+
+## 8. Points for the meeting
+
+1. **The seismometers see your ascent booms.** From 09-20 on, 14 of 15 Falcon 9 launches
+   gave a clear ascent boom on 7–24 corridor stations from the Santa Barbara hills to
+   Fillmore, about 6–10 min after liftoff, sweeping in from the west-southwest. Before 09-20,
+   nothing on the mainland. Did your microphones see the same switch in September?
+2. **Same boom, about ten times the ground motion on low ground.** Stations on low ground
+   near the coast (Oxnard plain, Camarillo, Carpinteria) shake about ten times more than
+   the quiet hill stations nearby. Ground, boom or sensor? Your calibrated pressures beside
+   one low-ground and one hill station would answer it: the first coupling result of the
+   pilot.
+3. **A second boom at NROL-136.** About 2 min after the flyback boom, at 04:39 PST on
+   11-22, the farthest stations (near Fillmore and east of it) recorded another arrival,
+   most likely the flyback boom returned from the stratosphere. Did microphones there
+   catch it?
+4. **We bring times; you bring pressures; winds tie them together.** Our picks give every
+   boom's time at each station to 1–3 s. A simple trajectory model shows which part of the
+   flight sent each boom, but without winds it puts no boom on land. Your footprint
+   modeling and the upper winds would close that loop.
+
+## Figures
+
+All in `planning/img/research/`, 150 dpi, about 19 cm wide, legible at 15 cm.
+
+| File | Shows | Script |
+| --- | --- | --- |
+| `ascent-booms-map.png` | where ascent booms were seen, per launch group, with tracks and carpets (§3.1) | `booms_maps.py` |
+| `ascent-boom-times-1107.png` | onset times at USSF-432 and the part of the ascent they map to (§3.1) | `booms_maps.py` |
+| `ascent-section-1107.png`, `-1027.png`, `-0906.png` | record sections at two launches with the boom and one without (§3.1) | `booms_figures.py` |
+| `ascent-booms-season.png` | stations with the boom per launch, and the upper winds (§3.3) | `booms_compare.py` |
+| `nrol136-late-arrival.png` | NROL-136's late arrival against direct and returned paths (§4) | `booms_figures.py` |
+| `corridor-map.png` | the corridor check's map, now drawn on `tools/maps/basemap.py`; unchanged | `corridor_map.py` |
+
+For the proposal or the meeting: `ascent-booms-map.png` and `ascent-booms-season.png` tell
+the story in two figures; `ascent-section-1107.png` shows what a boom looks like.
+
+## Requests and cost
+
+About 55 new requests, all logged in `tools/research/.cache/requests.log` (150 lines in
+all): 16 LL2 development server, 6 CelesTrak, 1 GCAT download (plus 2 HEAD), 18 GitHub
+(Telemetry-Data), 3 FlightClub (checking access only), 3 StationXML, 5 NOAA IGRA (one
+download). No new waveform requests. About 12 public web pages were also read by a
+subagent (searches for sources); they are not in the log. Requests carry no personal
+details.
+
+**For M1:** GCAT's launch list gives 01:29:18 UTC for USSF-259 (2026-09-17); LL2 gives
+01:07:56. The data side with LL2: the launch rumble reaches CI.GATR (13 km) about 40 s after
+LL2's T0. Worth a note in `launch-sources.md`.
+
+## Source log
+
+All accessed 2026-11-30.
+
+- Launch Library 2 (The Space Devs), development server, API 2.3.0:
+  https://lldev.thespacedevs.com/2.3.0/launches/{id}/?mode=detailed. Timelines (Max-Q,
+  MECO), landings, `flightclub_url`.
+- GCAT (J. McDowell, planet4589.org/space/gcat), CC-BY 4.0: launch.tsv (inclinations, 16
+  launches) and satcat.tsv (earlier batches of the NRO constellation, 70°).
+- CelesTrak SATCAT: https://celestrak.org/satcat/records.php (inclinations for 2026-227 and
+  2026-231; cross-check of three more).
+- Telemetry-Data (webcast telemetry of SpaceX launches), Unlicense:
+  https://github.com/shahar603/Telemetry-Data. SAOCOM 1A (2018-10-08, LZ-4) and Iridium
+  NEXT 8 (2019-01-11, droneship), both from SLC-4E.
+- SpaceX, Falcon 9 page (https://www.spacex.com/vehicles/falcon-9/): thrust and diameter,
+  taken from memory by the subagent, not fetched. To check.
+- FlightClub.io: https://flightclub.io/robots.txt (disallows `/result`, `/earth`,
+  `/run-simulation`, `/build`). Not used.
+- Department of the Air Force, Final Environmental Impact Statement, Falcon launch program
+  at Vandenberg SFB (October 2025), and its Record of Decision: found on
+  vandenberg.spaceforce.mil; HTTP 403 to automated fetches. Not read.
+- BYU acoustics group, Falcon 9 ascent sonic boom measurements in Ventura County, JASA
+  Express Lett. 6(3), 033601 (2026), doi:10.1121/10.0043007 (lit. 17): azimuths 144° (53°
+  Starlink) and 155° (a 70° NRO launch); the focal region at 34°12′–34°15′ N.
+- BYU acoustics group, abstract at the 189th meeting of the Acoustical Society of America,
+  doi:10.1121/10.0040322: westerly upper winds in spring and fall carry ascent booms to
+  land. Read by a subagent; not yet in `literature.md`.
+- NOAA NCEI, Integrated Global Radiosonde Archive 2.2 (doi:10.7289/V5X63K0Q), station
+  USM00072393 (Vandenberg), year-to-date file
+  https://www.ncei.noaa.gov/data/integrated-global-radiosonde-archive/access/data-y2d/USM00072393-data-beg2026.txt.zip
+  (soundings to 2026-11-23 12 UTC).
+- U.S. Standard Atmosphere, 1976 (NOAA, NASA, USAF): temperature and sound speed.
+
+## Data credits
+
+Waveforms and station metadata: Southern California Seismic Network (CI, doi:10.7914/SN/CI)
+via SCEDC; UC Santa Barbara Engineering Seismology Network (SB, doi:10.7914/SN/SB) via
+EarthScope; Central Coast Seismic Network, PG&E (PG, no DOI) via NCEDC. Launches: Launch
+Library 2 (The Space Devs). Inclinations: GCAT (J. McDowell, planet4589.org/space/gcat,
+CC-BY 4.0) and CelesTrak. Upper winds: NOAA IGRA 2.2. Maps: Natural Earth. No Raspberry
+Shake data (D5).

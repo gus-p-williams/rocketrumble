@@ -52,6 +52,8 @@ geopandas or pyproj: on Windows it adds the conda env's Library\\bin to the DLL 
     m.save("tools/research/.cache/figures/example.png")
 
 Use m.ax and m.fig for anything else (plain matplotlib, in map meters).
+Small multiples: make the figure and axes with matplotlib, then one
+BaseMap(..., ax=axes[i], text_scale=0.85) per panel (see tools/research/booms_maps.py).
 
 How to run
 ----------
@@ -254,14 +256,18 @@ class BaseMap:
     extent_ll=(lon0, lon1, lat0, lat1); the frame then holds the four corners. center is
     (lat, lon), SLC-4E by default. The figure is width_in wide; the map's height follows from
     the frame, and foot_in is added below it for the legend and the caption.
+    For small multiples, make the figure and its axes yourself and pass ax= (one BaseMap per
+    panel; foot_in is then the space you left below the panels for the figure legend).
+    text_scale scales every font size (FS), for example 0.85 for small panels.
     """
 
     def __init__(self, extent_km=None, extent_ll=None, center=SLC4E, width_in=WIDTH_IN,
-                 foot_in=FOOT_IN, top_in=0.05, offline=False):
+                 foot_in=FOOT_IN, top_in=0.05, offline=False, ax=None, text_scale=1.0):
         if (extent_km is None) == (extent_ll is None):
             raise ValueError("give extent_km or extent_ll")
         self.center = tuple(center)
         self.offline = offline
+        self.fs = {k: v * text_scale for k, v in FS.items()}
         self.crs = (f"+proj=aeqd +lat_0={center[0]} +lon_0={center[1]} +datum=WGS84 "
                     f"+units=m +no_defs")
         self._to_map = Transformer.from_crs("EPSG:4326", self.crs, always_xy=True)
@@ -283,14 +289,26 @@ class BaseMap:
             self.clip_ll = sbox(lo.min() - 0.5, la.min() - 0.5, lo.max() + 0.5, la.max() + 0.5)
         self.x0, self.x1, self.y0, self.y1 = x0, x1, y0, y1
 
-        self.width_in, self.foot_in = width_in, foot_in
-        self.h_in = width_in * 0.98 * (y1 - y0) / (x1 - x0)
-        tot = self.h_in + foot_in
-        self.fig, self.ax = plt.subplots(figsize=(width_in, tot))
-        self.fig.subplots_adjust(left=0.01, right=0.99, top=1 - top_in / tot, bottom=foot_in / tot)
+        self.foot_in = foot_in
+        if ax is None:
+            self.width_in = width_in
+            self.h_in = width_in * 0.98 * (y1 - y0) / (x1 - x0)
+            tot = self.h_in + foot_in
+            self.fig, self.ax = plt.subplots(figsize=(width_in, tot))
+            self.fig.subplots_adjust(left=0.01, right=0.99, top=1 - top_in / tot, bottom=foot_in / tot)
+        else:  # a panel of a figure the caller made (small multiples)
+            self.fig, self.ax = ax.figure, ax
+            self.width_in = self.fig.get_figwidth()
+            self.h_in = self.fig.get_figheight() - foot_in
         self.ax.set_facecolor(OCEAN)
-        # map meters per point (the map keeps its aspect, so the tighter side sets the scale)
-        self.m_per_pt = max((x1 - x0) / (0.98 * width_in), (y1 - y0) / (self.h_in - top_in)) / 72
+
+    @property
+    def m_per_pt(self):
+        """Map meters per point. The map keeps its aspect, so the tighter side sets the scale.
+        Set the figure layout before drawing anything sized in points."""
+        pos = self.ax.get_position(original=True)
+        w_in, h_in = pos.width * self.fig.get_figwidth(), pos.height * self.fig.get_figheight()
+        return max((self.x1 - self.x0) / w_in, (self.y1 - self.y0) / h_in) / 72
 
     # --- coordinates ---------------------------------------------------------------------------
     def xy(self, lat, lon):
@@ -365,7 +383,7 @@ class BaseMap:
             dx, dy, ha, va = _PLACE[where]
         else:
             (dx, dy), ha, va = offset, "center", "center"
-        opts = dict(xytext=(dx, dy), textcoords="offset points", ha=ha, va=va, fontsize=FS["station"],
+        opts = dict(xytext=(dx, dy), textcoords="offset points", ha=ha, va=va, fontsize=self.fs["station"],
                     zorder=Z["station_label"])
         opts.update(kw)
         return self.ax.annotate(text, (x, y), **opts)
@@ -373,7 +391,7 @@ class BaseMap:
     def region_label(self, text, lat, lon, **kw):
         """An italic name for an area (a county, an ocean), centered on lat, lon."""
         x, y = self.xy(lat, lon)
-        opts = dict(fontsize=FS["region"], color=COUNTY_TEXT, ha="center", va="center", style="italic",
+        opts = dict(fontsize=self.fs["region"], color=COUNTY_TEXT, ha="center", va="center", style="italic",
                     zorder=Z["region_label"])
         opts.update(kw)
         return self.ax.text(x, y, text, **opts)
@@ -418,7 +436,7 @@ class BaseMap:
             label = "Vandenberg SFB\n(" + ", ".join(names) + ")"
         if label:
             x, y = self.xy(*PADS[names[0]])
-            self.ax.annotate(label, (x, y), xytext=offset, textcoords="offset points", fontsize=FS["pad"],
+            self.ax.annotate(label, (x, y), xytext=offset, textcoords="offset points", fontsize=self.fs["pad"],
                              weight="bold", ha=ha, va=va, zorder=Z["pad"],
                              bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.8))
 
@@ -432,7 +450,7 @@ class BaseMap:
                 continue
             self.ax.plot(x, y, "s", ms=MS["town"], color=TOWN, zorder=Z["town"])
             dx, dy, ha, va = _PLACE[w]
-            self.ax.annotate(name, (x, y), xytext=(dx, dy), textcoords="offset points", fontsize=FS["town"],
+            self.ax.annotate(name, (x, y), xytext=(dx, dy), textcoords="offset points", fontsize=self.fs["town"],
                              ha=ha, va=va, zorder=Z["town"])
 
     def islands(self, names=None, where=None):
@@ -458,7 +476,7 @@ class BaseMap:
                 "right": ((bx1, (by0 + by1) / 2), (3, 0, "left", "center")),
             }[w]
             self.ax.annotate(name, anchor, xytext=(dx, dy), textcoords="offset points", ha=ha, va=va,
-                             fontsize=FS["island"], color=ISLAND_TEXT, style="italic", zorder=Z["region_label"])
+                             fontsize=self.fs["island"], color=ISLAND_TEXT, style="italic", zorder=Z["region_label"])
 
     def rings(self, radii_km, center=None, label_az=128, labels=True):
         """Distance rings (true distance) around center (the map center by default), labeled
@@ -472,7 +490,7 @@ class BaseMap:
             az = label_az.get(r, 128) if isinstance(label_az, dict) else label_az
             x, y = self.xy(*self.fwd(c[0], c[1], az, r))
             if self.inside(x, y):
-                self.ax.text(x, y, f"{r:g} km", fontsize=FS["ring"], color=RING_TEXT, ha="center", va="center",
+                self.ax.text(x, y, f"{r:g} km", fontsize=self.fs["ring"], color=RING_TEXT, ha="center", va="center",
                              zorder=Z["ring_label"], bbox=dict(boxstyle="round,pad=0.1", fc=OCEAN, ec="none", alpha=0.8))
 
     def box(self, lat0, lat1, lon0, lon1, step=0.05, **kw):
@@ -501,9 +519,9 @@ class BaseMap:
             self.ax.add_patch(Rectangle((sx + i * seg, sy), seg, bh, fc="black" if i % 2 == 0 else "white",
                                         ec="black", lw=LW["scale"], zorder=Z["furniture"]))
         for v in (0, L / 2, L):
-            self.ax.text(sx + v * 1e3, sy + self.pt(OFFSET_PT["scale_text"]), f"{v:g}", fontsize=FS["scale"],
+            self.ax.text(sx + v * 1e3, sy + self.pt(OFFSET_PT["scale_text"]), f"{v:g}", fontsize=self.fs["scale"],
                          ha="center", va="bottom", zorder=Z["furniture"])
-        self.ax.text(sx + 1.1 * L * 1e3, sy + bh / 2, "km", fontsize=FS["scale"], ha="left", va="center",
+        self.ax.text(sx + 1.1 * L * 1e3, sy + bh / 2, "km", fontsize=self.fs["scale"], ha="left", va="center",
                      zorder=Z["furniture"])
 
     def north_arrow(self, pos=(0.04, 0.17)):
@@ -512,22 +530,21 @@ class BaseMap:
         nx = self.x0 + pos[0] * (self.x1 - self.x0)
         ny = self.y0 + pos[1] * (self.y1 - self.y0)
         self.ax.annotate("N", (nx, ny + self.pt(OFFSET_PT["north"])), (nx, ny), ha="center", va="bottom",
-                         fontsize=FS["north"], weight="bold", zorder=Z["furniture"],
+                         fontsize=self.fs["north"], weight="bold", zorder=Z["furniture"],
                          arrowprops=dict(arrowstyle="-|>", color="black", lw=LW["north"]))
 
     # --- foot and output -----------------------------------------------------------------------
     def legend(self, handles, title=None, ncol=3, **kw):
         """A legend below the map (fig.legend; kw overrides the defaults)."""
-        tot = self.h_in + self.foot_in
-        opts = dict(loc="upper center", ncol=ncol, fontsize=FS["legend"], frameon=False,
-                    bbox_to_anchor=(0.5, self.foot_in / tot - 0.004), columnspacing=1.2, handletextpad=0.4,
-                    labelspacing=0.5, title=title, title_fontsize=FS["legend"])
+        opts = dict(loc="upper center", ncol=ncol, fontsize=self.fs["legend"], frameon=False,
+                    bbox_to_anchor=(0.5, self.foot_in / self.fig.get_figheight() - 0.004), columnspacing=1.2, handletextpad=0.4,
+                    labelspacing=0.5, title=title, title_fontsize=self.fs["legend"])
         opts.update(kw)
         return self.fig.legend(handles=handles, **opts)
 
     def caption(self, text, **kw):
         """A caption at the bottom of the figure (data date, sources)."""
-        opts = dict(fontsize=FS["caption"], ha="center", va="bottom", linespacing=1.3)
+        opts = dict(fontsize=self.fs["caption"], ha="center", va="bottom", linespacing=1.3)
         opts.update(kw)
         return self.fig.text(0.5, 0.008, text, **opts)
 
