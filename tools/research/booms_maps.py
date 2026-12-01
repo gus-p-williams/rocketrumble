@@ -491,7 +491,7 @@ def save(fig, out):
     try:
         from PIL import Image
         im = Image.open(io.BytesIO(buf.getvalue())).convert("RGB")
-        im.quantize(colors=256, method=Image.Quantize.MEDIANCUT).save(out, optimize=True)
+        im.quantize(colors=256, method=Image.Quantize.MEDIANCUT).save(out, optimize=True, dpi=(bm.DPI, bm.DPI))
     except ImportError:
         with open(out, "wb") as f:
             f.write(buf.getvalue())

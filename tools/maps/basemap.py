@@ -570,7 +570,7 @@ class BaseMap:
         try:
             from PIL import Image
             im = Image.open(io.BytesIO(buf.getvalue())).convert("RGB")
-            im.quantize(colors=256, method=Image.Quantize.MEDIANCUT).save(path, optimize=True)
+            im.quantize(colors=256, method=Image.Quantize.MEDIANCUT).save(path, optimize=True, dpi=(dpi, dpi))
         except ImportError:
             with open(path, "wb") as f:
                 f.write(buf.getvalue())

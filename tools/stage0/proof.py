@@ -448,7 +448,7 @@ def save_png(fig, path):
     plt.close(fig)
     im = Image.open(path).convert("RGB")
     im = im.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
-    im.save(path, optimize=True)
+    im.save(path, optimize=True, dpi=(300, 300))
     return os.path.getsize(path)
 
 
