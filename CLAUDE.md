@@ -170,9 +170,13 @@ tools/
 
 ## Next steps
 
-1. Stage 3, the science pages (D5-science-pages, worktree `-science`), then R1-science-review;
-   M1 merges. Later: the onboarding path (Start here), the research track's winds and ray
-   tracing, Stage 2's follow-ups (`planning/stage2-notes.md`, the spectrogram color scale).
+1. Stage 3: D5 is fixing the findings of R1, R2 and R4 (`planning/reviews/`); R1 then checks
+   the fixes; M1 merges, records the math and figures decision (D17), fixes the README and
+   trims duplicated status. Then, in parallel (D16): D6-start-here (the two-week onboarding
+   path) and D7-app-fixes (R3, R4 P-01 to P-04, P-11 to P-13, P-16, Stage 2's follow-ups,
+   the spectrogram color scale). Research next: SB.CPSLO as an open benchmark, then an
+   independent check of the corridor picks. Postponed: new app features, more sites, a full
+   season of ray tracing.
 2. Open from Stage 0:
    - For Gus: ask EarthScope (or 1R's principal investigator) whether 1R's pad microphones,
      including S39A1 to S39A3 at pad 39A in 2022, were archived. EarthScope returns no data.

@@ -2,6 +2,23 @@
 
 Newest first. Each entry: date, decision, why, consequences. Numbers are never reused.
 
+## 2026-12-01
+
+**D16. After Stage 3: the onboarding path first, then fixes; new breadth waits.** Gus,
+2026-12-01, on the whole-project review (`planning/reviews/R4-codex-project.md`). Once the
+science pages merge, two sessions run in parallel: the Start here path (a guided first
+launch, comparisons across the samples, a week-two ObsPy notebook; accepted when a new
+student finishes it without help) and the app fixes (the apps review R3 and R4's P-01 to
+P-04, a browser check before deploy, a stale-list warning, license and citation gaps, the
+Stage 2 follow-ups). Research next: SB.CPSLO as an open benchmark for the coupling method
+while the acoustics group's data are pending, then an independent check of the corridor
+picks. Postponed until a student has completed the path and the pilot has a paired
+measurement: new app features (PSD percentiles dropped), more launch sites, broader
+historical data, automatic detection at scale, and a full season of ray tracing. Why: the
+apps and science pages can already teach a first launch; the gap is the path through them.
+Reviews are scaled to the change: independent review for science claims and releases, not
+for small edits.
+
 ## 2026-11-30
 
 **D15. Maps are part of the project's toolset; the Python env is defined in the repo.** The

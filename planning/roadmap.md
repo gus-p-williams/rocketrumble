@@ -71,7 +71,13 @@ partial-fetch fix from Stage 1).
       flags from the list, zoom, spectrogram and hourly noise; CSV out. Merged 2026-12-01
       (9a5a1c8); decisions and gaps in `planning/stage2-notes.md`.
 - [ ] Follow-ups: screenshots in the guide; full response correction in the browser (shared
-      with the Explorer); PSD percentiles in the hourly noise if wanted.
+      with the Explorer). PSD percentiles dropped (D16).
+- [ ] **App fixes (D16; session D7-app-fixes after the Stage 3 merge):** the apps review
+      (`planning/reviews/R3-codex-apps.md`: keyboard access, the map's hidden stations, view
+      settings in the URL, sample days linked directly) and the project review's P-01 to
+      P-04 (approximate live units labeled), P-11 (stale-list warning), P-12 (GCAT credit in
+      exports), P-13 (license notices), P-16 (a browser check before deploy); with the
+      follow-ups above and the spectrogram color scale below.
 - [ ] Spectrogram color scale (found by Gus, 2026-12-01): each window scales its own colors
       (top = loudest point, bottom = 20th percentile, at most 60 dB below), so in a launch
       hour the background below 1 Hz looks quieter than in the hours around it. Add a color
@@ -86,9 +92,12 @@ partial-fetch fix from Stage 1).
       source; sound in the atmosphere (why far stations hear late); sonic booms; ascent
       booms and their footprints (D4's findings, exploratory); air waves that shake the
       ground; sensors and signals. Go-ahead from the acoustics group, 2026-12-01.
-- [ ] Start here: an onboarding path from the apps to the group's own tools (proposed:
-      notebooks that remake the apps' plots in ObsPy).
-- [ ] Many launches at one station: amplitude by vehicle, season, wind.
+- [ ] **Start here (D16; session D6-start-here after the Stage 3 merge):** a two-week path
+      (`planning/reviews/R4-codex-project.md` §2): a guided first launch on one sample with
+      picks checked against expected times; comparisons across the samples, including a
+      nondetection and a gap; a week-two ObsPy notebook that remakes one plot from miniSEED
+      and StationXML. Accepted when a new student finishes it without help.
+- [ ] Many launches at one station: amplitude by vehicle, season, wind (postponed, D16).
 - [ ] **Late arrivals at far stations (D13):** the sound comes from the rocket high up and
       downrange, not from the pad, and bends through the atmosphere. Explaining the slow
       apparent speeds (0.16–0.29 km/s at 100–200 km) needs rocket trajectories and an
@@ -113,8 +122,16 @@ partial-fetch fix from Stage 1).
       ascent booms at 14 of 15 launches from 09-20 on, none before; NROL-136's late arrival
       most likely a stratospheric return; approximate windless trajectories (no boom on
       land without winds); shared map base `tools/maps/basemap.py` (D15).
+- [ ] **SB.CPSLO as an open benchmark (D16, next):** one reproducible table and plot of
+      pressure against ground motion across known launches (full response removed, band,
+      noise, upper bounds, uncertainty), so the coupling method is ready when the
+      acoustics group's data arrive (R4 priority 4).
+- [ ] An independent check of the corridor picks (a blinded second reader), reporting the
+      automatic and by-eye counts side by side; the winds as a candidate mechanism (the
+      first ascent booms, 09-20, came before the 25–31 km reversal) (R4 P-19).
 - [ ] Winds: upper winds to 1 hPa (ERA5) and ray tracing, so the model can put the ascent
-      booms on land; the earlier years.
+      booms on land; the earlier years. A full season postponed (D16); one launch-specific
+      test may come with the pick check.
 - [ ] First comparison: microphone pressure against ground motion for fall 2026 launches.
 
 ## Later
