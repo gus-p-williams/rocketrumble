@@ -22,6 +22,8 @@ docs/app/
       arrivals.js            distances, sound lines, boom markers, launch and boom windows, peaks
       coupling.js            air and ground at one site: ground peak within 5 s of the pressure
                              peak, noise before, ratio only above 3 x noise, correlation
+      reading.js             "What you're seeing": bullets chosen for the launch shown, and the
+                             record section's legend (only the marks drawn)
       fdsn.js                FDSN station text, dataselect requests, data-center routing (D2)
       units.js               counts -> Pa or m/s with the channel's sensitivity (one gain)
       response.js            instrument response from poles and zeros: is a sensor flat in the band?

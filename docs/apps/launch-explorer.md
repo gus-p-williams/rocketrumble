@@ -42,8 +42,9 @@ than it should be.
 
 Every sensor's record, side by side: pressure on the left, ground motion on the right. Each
 trace is drawn at its distance from the pad (nearest at the top, farther down the page)
-against minutes since liftoff (across). The two panels share the distance axis, so a pressure sensor and a seismometer at
-the same site sit at the same height.
+against minutes since liftoff (across). The two panels share the distance axis, so a
+pressure sensor and a seismometer at the same site sit at the same height. The legend under
+the plots shows each mark drawn for the launch.
 
 - **Gray lines** show when sound leaving the pad at liftoff would arrive, at 0.34 km/s
   (solid: the speed of sound near the ground on a mild day), 0.31 km/s (dashed) and 0.28 km/s
@@ -65,6 +66,54 @@ the same site sit at the same height.
 
 Point at a trace to read the time and the apparent speed from the pad; click it to open it
 below.
+
+## Reading the record section { #reading-the-record-section }
+
+Above the plots, a box called **What you're seeing** picks the points below that fit the
+launch shown; collapse it once you know them. The numbers come from the nine launches
+checked in Stage 0 (four at Vandenberg, five at the Cape), not from every launch: a given
+launch can differ, and finding out how much is part of the work.
+
+### Vandenberg: stations 13 to 60 km from the pad
+
+- **The launch rumble** starts on the gray sound lines from the pad: about 40 s after
+  liftoff at 13 km. It is sound in the air shaking the ground near each station, not a wave
+  through the ground.
+- It is **loudest about 1.5 to 2 min after liftoff** at the nearest stations, whatever their
+  distance. So the loudest sound comes from the rocket a few kilometers up, not from the
+  pad.
+- It then **fades steadily**, about 4 to 7 dB per minute (a straight line on a log scale).
+  The flat-looking top of each trace is the plot's scaling: each trace is scaled to its
+  launch peak.
+- It **ends fairly abruptly about 6 to 7 min after liftoff** at every station: probably the
+  last engine sound from far up and downrange. Confirming it needs the rocket's trajectory,
+  which is planned for later.
+- **With a land landing at LZ-4:** the sharp spike 7.5 to 10 min after liftoff is the
+  returning booster's **sonic boom**. It reaches the stations in order of distance from the
+  landing zone, it is the strongest signal of all, and the ground rings for 30 to 60 s
+  after it. Launches whose booster lands on a droneship far out at sea (Starlink 17-45)
+  have the rumble but no boom near the pad.
+- **SB.CPSLO** (75 km) has a pressure sensor and a seismometer together. Its pressure trace
+  shows the boom clearly. Its seismometer shows the boom only at some launches and in some
+  bands; the coupling panel says when.
+
+### The Cape: stations about 100 to 210 km away
+
+- **Pressure sensors show it best.** The arrivals come late, at apparent speeds of 0.16 to
+  0.24 km/s from the pad, because the sound comes from high up and downrange and bends
+  through the atmosphere. Explaining it needs the rocket's trajectory (planned).
+- **Not every launch is seen:** wind, season and the path of the sound matter. Artemis II,
+  the biggest rocket in the samples, is the example: the far stations did not hear it.
+- **Booster booms** from LZ-40, LZ-1 and LZ-2 arrive as sharp spikes on the pressure
+  sensors.
+- **The far seismometers** show only the loudest arrivals. IU.DWPF's sits in a borehole
+  162 m deep and barely moves.
+
+### Falcon Heavy STP-2 (2019): seismometers at the pads
+
+- The network 1R seismometers 5 to 11 km from the pads show a **clean liftoff**, then **both
+  side boosters' booms** about 9 min after liftoff. The landing time is not known, so the
+  red ticks use an assumed one (T0 + 7.5 min) and come about a minute early.
 
 ## One sensor: spectrogram and sound
 
@@ -92,9 +141,9 @@ band, with the launch and boom windows shaded. For each window the table gives:
 - the **correlation**: how alike the two records look in those 10 s, from 0 (not at all) to
   1 (the same shape).
 
-At SB.CPSLO, where the seismometer clearly feels the boom (NROL-179), the coupling is about
-0.4 to 1 µm/s per Pa, depending on the band; for SDA T1TL-A the boom is below the seismic
-noise. IU.DWPF's seismometer, in a borehole 162 m deep, barely moves. Compare launches and
+At SB.CPSLO, where the seismometer clearly feels the boom (NROL-179, and CSG-3 at 1–10 and
+2–8 Hz), Stage 0 found about 0.4 to 1.6 µm/s per Pa, depending on the launch and the band;
+for SDA T1TL-A the boom is below the seismic noise. IU.DWPF's seismometer, in a borehole 162 m deep, barely moves. Compare launches and
 sites: is the coupling the same each time?
 
 This is the group's research question on **air-to-ground coupling**: how much does a push

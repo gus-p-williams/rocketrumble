@@ -18,6 +18,7 @@ import * as launchLib from '../lib/launch.js';
 import { allowedSpeedUps } from '../lib/audify.js';
 import { bandResponse } from '../lib/response.js';
 import { couplingIn, COUPLING } from '../lib/coupling.js';
+import { readingNotes, legendItems } from '../lib/reading.js';
 import {
   stationsAt, STATIONS, BANDS, bandFor, EXPLORER, COUPLING_PAIRS, creditItems,
 } from '../config.js';
@@ -582,6 +583,7 @@ function setupControls() {
 
 function render() {
   if (!S.launch || !rs) return;
+  renderReading();
   renderSection();
   renderDetailOptions();
   renderDetail();
@@ -622,16 +624,35 @@ function renderSection() {
     cv.style.height = `${h}px`;
   }
   rs.draw();
+  renderKey();
   const bands = [...new Set(rows.map((r) => `${r.kind} ${r.band.lo}–${r.band.hi} Hz`))];
-  let boom;
-  if (!S.landings.length) {
-    boom = 'No booster landed on land, so no sonic boom is expected near the pad.';
-  } else {
+  let boom = '';
+  if (S.landings.length) {
     const assumed = S.landings.some((l) => l.assumed);
-    boom = `Red ticks: the predicted booster boom (landing − 40 s + distance to ${S.landings.map((l) => l.zone).join(' and ')} ÷ 0.34 km/s)${assumed ? `, with the landing time <strong>assumed</strong> at T0 + 7.5 min (dashed)` : ''}; red dotted lines: landing time.`;
+    boom = `Booms are predicted at landing − 40 s + distance to ${S.landings.map((l) => l.zone).join(' and ')} ÷ 0.34 km/s${assumed ? ', with the landing time <strong>assumed</strong> at T0 + 7.5 min (it is not known)' : ''}.`;
   }
-  $('rs-legend').innerHTML = `Gray lines: sound leaving the pad at liftoff at 0.34 (solid), 0.31 (dashed) and 0.28 km/s (dotted). ${boom}
-    Band: ${esc(bands.join('; ') || 'none')}. ${S.scaleMode === 'launch' ? `Each trace is scaled to its largest swing in its launch window; louder parts (often the boom) are clipped at ${EXPLORER.clip}×.` : 'Each trace is scaled to its largest swing in the whole window.'}`;
+  $('rs-legend').innerHTML = `${boom} Band: ${esc(bands.join('; ') || 'none')}. ${S.scaleMode === 'launch' ? `Each trace is scaled to its largest swing in its launch window; louder parts (often the boom) are clipped at ${EXPLORER.clip}×.` : 'Each trace is scaled to its largest swing in the whole window.'}`;
+}
+
+/** "What you're seeing": bullets for this launch (lib/reading.js). */
+function renderReading() {
+  const stations = [...S.chans.values()].filter((ch) => ch.status !== 'missing' && ch.geom)
+    .map((ch) => ({ net: ch.meta.net, sta: ch.meta.sta, kind: ch.kind, dPad: ch.geom.dPad }));
+  // The texts are ours (lib/reading.js), with <strong> only; nothing from the data goes in.
+  $('reading-list').innerHTML = readingNotes(S.launch, stations).map((n) => `<li>${n.html}</li>`).join('');
+}
+
+/** The legend under the plots: a sample of each mark drawn, in the canvas's colors. */
+function renderKey() {
+  const color = { liftoff: '--text', sound: '--le-line', boom: '--le-boom', landing: '--le-boom' };
+  $('rs-key').innerHTML = legendItems(EXPLORER.speeds, S.landings).map((it) => {
+    const dash = it.dash.length ? ` stroke-dasharray="${it.dash.join(' ')}"` : '';
+    const style = `stroke: var(${color[it.mark]}); stroke-width: ${it.mark === 'boom' ? 2 : 1.4}`;
+    const sample = it.mark === 'sound'
+      ? `<svg width="34" height="14" aria-hidden="true"><line x1="1" y1="7" x2="33" y2="7" style="${style}"${dash}/></svg>`
+      : `<svg width="14" height="16" aria-hidden="true"><line x1="7" y1="1" x2="7" y2="15" style="${style}"${dash}${it.mark === 'liftoff' ? ' opacity="0.6"' : ''}/></svg>`;
+    return `<li>${sample}<span>${esc(it.label)}</span></li>`;
+  }).join('');
 }
 
 function renderDetailOptions() {
