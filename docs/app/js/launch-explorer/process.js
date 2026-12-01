@@ -27,19 +27,27 @@ export function physical(trace, channel) {
  * @param {Float32Array} data
  * @param {number} sampleRate
  * @param {{lo:number, hi:number}} band Hz; hi is capped at 0.9 x Nyquist
- * @param {{taperSec?:number}} [opt]
+ * @param {{taperSec?:number, zeroPhase?:boolean}} [opt] zeroPhase: filter forward and then
+ *   backward, so nothing is shifted in time (as ObsPy's zerophase=True). Amplitudes then
+ *   match tools/stage0/coupling.py; the record section keeps the causal filter for onsets.
  * @returns {Float32Array}
  */
-export function bandpass(data, sampleRate, band, { taperSec = 30 } = {}) {
+export function bandpass(data, sampleRate, band, { taperSec = 30, zeroPhase = false } = {}) {
   const out = new Float32Array(data.length).fill(NaN);
   const hi = Math.min(band.hi, 0.9 * sampleRate / 2);
+  const run = (seg) => filter.createButterworth(4, filter.BAND_PASS, band.lo, hi, 1 / sampleRate).filterInPlace(seg);
   for (const [a, b] of contiguousRuns(data)) {
     const seg = Float32Array.from(data.subarray(a, b));
     demean(seg);
     detrend(seg);
     if (seg.length > 10 && band.lo < hi) {
       taper(seg, Math.min(0.5, (taperSec * sampleRate) / seg.length));
-      filter.createButterworth(4, filter.BAND_PASS, band.lo, hi, 1 / sampleRate).filterInPlace(seg);
+      run(seg);
+      if (zeroPhase) {
+        seg.reverse();
+        run(seg);
+        seg.reverse();
+      }
     }
     out.set(seg, a);
   }
@@ -52,9 +60,10 @@ export function bandpass(data, sampleRate, band, { taperSec = 30 } = {}) {
  *   sampleRate:number, data:Float32Array}} trace counts
  * @param {object} channel metadata
  * @param {{lo:number, hi:number}} band
+ * @param {{zeroPhase?:boolean}} [opt] as for bandpass
  */
-export function processTrace(trace, channel, band) {
+export function processTrace(trace, channel, band, opt = {}) {
   const phys = physical(trace, channel);
   if (!phys) return null;
-  return { ...trace, data: bandpass(phys.data, trace.sampleRate, band), unit: phys.unit, approx: phys.approx };
+  return { ...trace, data: bandpass(phys.data, trace.sampleRate, band, opt), unit: phys.unit, approx: phys.approx };
 }

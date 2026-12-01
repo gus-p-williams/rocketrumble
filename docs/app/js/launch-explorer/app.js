@@ -17,6 +17,8 @@ import { esc, showCredits, showSourceBadge, csvRow, downloadCsv } from '../ui/pa
 import * as launchLib from '../lib/launch.js';
 import { allowedSpeedUps } from '../lib/audify.js';
 import { bandResponse } from '../lib/response.js';
+import { couplingIn, COUPLING } from '../lib/coupling.js';
+import { readingNotes, legendItems } from '../lib/reading.js';
 import {
   stationsAt, STATIONS, BANDS, bandFor, EXPLORER, COUPLING_PAIRS, creditItems,
 } from '../config.js';
@@ -351,11 +353,13 @@ function bandOf(kind) {
   return bandFor(S.bandId, S.site, kind);
 }
 
-function processed(ch, band) {
-  if (!ch.cache.has(band.id)) {
-    ch.cache.set(band.id, { ...ch.phys, data: bandpass(ch.phys.data, ch.phys.sampleRate, band) });
+/** A channel band-passed (cached). zeroPhase: forward and backward, for the coupling panel. */
+function processed(ch, band, { zeroPhase = false } = {}) {
+  const key = `${band.id}${zeroPhase ? '/zero-phase' : ''}`;
+  if (!ch.cache.has(key)) {
+    ch.cache.set(key, { ...ch.phys, data: bandpass(ch.phys.data, ch.phys.sampleRate, band, { zeroPhase }) });
   }
-  return ch.cache.get(band.id);
+  return ch.cache.get(key);
 }
 
 // ------------------------------------------------------------------ summary
@@ -579,6 +583,7 @@ function setupControls() {
 
 function render() {
   if (!S.launch || !rs) return;
+  renderReading();
   renderSection();
   renderDetailOptions();
   renderDetail();
@@ -619,16 +624,35 @@ function renderSection() {
     cv.style.height = `${h}px`;
   }
   rs.draw();
+  renderKey();
   const bands = [...new Set(rows.map((r) => `${r.kind} ${r.band.lo}–${r.band.hi} Hz`))];
-  let boom;
-  if (!S.landings.length) {
-    boom = 'No booster landed on land, so no sonic boom is expected near the pad.';
-  } else {
+  let boom = '';
+  if (S.landings.length) {
     const assumed = S.landings.some((l) => l.assumed);
-    boom = `Red ticks: the predicted booster boom (landing − 40 s + distance to ${S.landings.map((l) => l.zone).join(' and ')} ÷ 0.34 km/s)${assumed ? `, with the landing time <strong>assumed</strong> at T0 + 7.5 min (dashed)` : ''}; red dotted lines: landing time.`;
+    boom = `Booms are predicted at landing − 40 s + distance to ${S.landings.map((l) => l.zone).join(' and ')} ÷ 0.34 km/s${assumed ? ', with the landing time <strong>assumed</strong> at T0 + 7.5 min (it is not known)' : ''}.`;
   }
-  $('rs-legend').innerHTML = `Gray lines: sound leaving the pad at liftoff at 0.34 (solid), 0.31 (dashed) and 0.28 km/s (dotted). ${boom}
-    Band: ${esc(bands.join('; ') || 'none')}. ${S.scaleMode === 'launch' ? `Each trace is scaled to its largest swing in its launch window; louder parts (often the boom) are clipped at ${EXPLORER.clip}×.` : 'Each trace is scaled to its largest swing in the whole window.'}`;
+  $('rs-legend').innerHTML = `${boom} Band: ${esc(bands.join('; ') || 'none')}. ${S.scaleMode === 'launch' ? `Each trace is scaled to its largest swing in its launch window; louder parts (often the boom) are clipped at ${EXPLORER.clip}×.` : 'Each trace is scaled to its largest swing in the whole window.'}`;
+}
+
+/** "What you're seeing": bullets for this launch (lib/reading.js). */
+function renderReading() {
+  const stations = [...S.chans.values()].filter((ch) => ch.status !== 'missing' && ch.geom)
+    .map((ch) => ({ net: ch.meta.net, sta: ch.meta.sta, kind: ch.kind, dPad: ch.geom.dPad }));
+  // The texts are ours (lib/reading.js), with <strong> only; nothing from the data goes in.
+  $('reading-list').innerHTML = readingNotes(S.launch, stations).map((n) => `<li>${n.html}</li>`).join('');
+}
+
+/** The legend under the plots: a sample of each mark drawn, in the canvas's colors. */
+function renderKey() {
+  const color = { liftoff: '--text', sound: '--le-line', boom: '--le-boom', landing: '--le-boom' };
+  $('rs-key').innerHTML = legendItems(EXPLORER.speeds, S.landings).map((it) => {
+    const dash = it.dash.length ? ` stroke-dasharray="${it.dash.join(' ')}"` : '';
+    const style = `stroke: var(${color[it.mark]}); stroke-width: ${it.mark === 'boom' ? 2 : 1.4}`;
+    const sample = it.mark === 'sound'
+      ? `<svg width="34" height="14" aria-hidden="true"><line x1="1" y1="7" x2="33" y2="7" style="${style}"${dash}/></svg>`
+      : `<svg width="14" height="16" aria-hidden="true"><line x1="7" y1="1" x2="7" y2="15" style="${style}"${dash}${it.mark === 'liftoff' ? ' opacity="0.6"' : ''}/></svg>`;
+    return `<li>${sample}<span>${esc(it.label)}</span></li>`;
+  }).join('');
 }
 
 function renderDetailOptions() {
@@ -751,27 +775,38 @@ function renderCoupling() {
   }
   $('coupling-canvas').hidden = false;
   $('coupling-empty').hidden = true;
-  // One band for both sensors, so the ratio compares like with like.
+  // One band for both sensors, so the ratio compares like with like, filtered with zero
+  // phase so neither record is shifted (as tools/stage0/coupling.py).
   const band = bandOf('pressure');
-  const p = processed(o.pr, band);
-  const s = processed(o.se, band);
+  const p = processed(o.pr, band, { zeroPhase: true });
+  const s = processed(o.se, band, { zeroPhase: true });
   const { dPad, dLz } = o.pr.geom;
   const win = phaseWindows(dPad, S.landings, dLz);
   const windows = [{ name: 'Launch', from: win.launch[0], to: win.launch[1] },
     ...win.booms.map((b) => ({ name: `Boom (${b.zone})`, from: b.from, to: b.to }))];
+  const results = windows.map((w) => ({ w, c: couplingIn(p, s, S.t0Ms, w.from, w.to) }));
   coupling.setData({ t0Ms: S.t0Ms, preSec: S.preSec, postSec: S.postSec, windows,
+    marks: results.filter((r) => Number.isFinite(r.c.tSec)).map((r) => r.c.tSec),
     pressure: { label: `${labelOf(o.pr.meta)}: pressure, ${band.lo}–${band.hi} Hz`, unit: 'Pa', trace: p },
     seismic: { label: `${labelOf(o.se.meta)}: ground velocity, ${band.lo}–${band.hi} Hz`, unit: o.se.phys.unit, trace: s } });
-  tbody.innerHTML = windows.map((w) => {
-    const pp = peakIn(p, S.t0Ms, w.from, w.to);
-    const sp = peakIn(s, S.t0Ms, w.from, w.to);
-    const ratio = pp.peak > 0 ? sp.peak / pp.peak : NaN;
+  tbody.innerHTML = results.map(({ w, c }) => {
     const range = `${(w.from / 60).toFixed(1)} to ${(w.to / 60).toFixed(1)} min`;
+    const um = (x) => Number((x * 1e6).toPrecision(2));
+    let ratio = '–';
+    if (Number.isFinite(c.ratio) && c.seen) {
+      ratio = `<strong>${um(c.ratio)} µm/s per Pa</strong> <span class="hint">(${esc(fmtSci(c.ratio))} m/s per Pa)</span>`;
+    } else if (Number.isFinite(c.ratio)) {
+      ratio = `<span class="le-bad">below the seismic noise</span> <span class="hint">(at most ${um(c.ratio)} µm/s per Pa)</span>`;
+    }
+    const snr = Number.isFinite(c.snr) ? ` <span class="hint">(${c.snr.toFixed(1)} × noise)</span>` : '';
     return `<tr><td>${esc(w.name)} <span class="hint">${esc(range)}</span></td>
-      <td class="num">${esc(fmtAmp(pp.peak, 'Pa'))}</td>
-      <td class="num">${esc(fmtAmp(sp.peak, 'm/s'))}</td>
-      <td class="num">${esc(fmtSci(ratio))}${Number.isFinite(ratio) ? ` <span class="hint">(${Number((ratio * 1e6).toPrecision(2))} µm/s per Pa)</span>` : ''}</td></tr>`;
+      <td class="num">${esc(fmtAmp(c.pPeak, 'Pa'))}${Number.isFinite(c.tSec) ? ` <span class="hint">at ${(c.tSec / 60).toFixed(2)} min</span>` : ''}</td>
+      <td class="num">${esc(fmtAmp(c.vPeak, 'm/s'))}${snr}</td>
+      <td class="num">${esc(fmtAmp(c.vNoise, 'm/s'))}</td>
+      <td>${ratio}</td>
+      <td class="num">${Number.isFinite(c.cc) ? c.cc.toFixed(2) : '–'}</td></tr>`;
   }).join('');
+  $('coupling-method').textContent = `The ground peak is the largest within ${COUPLING.halfSec} s of the pressure peak (blue lines). A ratio is given only where it is at least ${COUPLING.minSnr} times the seismic noise before it (the ${COUPLING.noisePercentile}th percentile of the ground velocity from ${-COUPLING.noiseSec[0]} to ${-COUPLING.noiseSec[1]} s before); otherwise the seismometer did not clearly feel the air wave, and the ratio is only an upper bound. Correlation: how alike the two records are in those ${2 * COUPLING.halfSec} s (1: the same shape; up to ${COUPLING.maxLagSec} s of lag allowed). Both records are band-passed at ${band.lo}–${band.hi} Hz, forward and backward, so neither is shifted in time.`;
 }
 
 function renderCredits() {

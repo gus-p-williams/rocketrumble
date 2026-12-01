@@ -77,3 +77,27 @@ checked). Its seven smaller findings were all fixed:
    geophones of 2019: 24% at 1 Hz).
 7. More time formats in the spreadsheet form: AKST/AKDT/HST, PT/MT/CT/ET with the US
    daylight-time dates, a weekday in front, and "29-Nov".
+
+## Coupling follow-up (after the merge, from M1 via Gus)
+
+The coupling panel now uses the method of `tools/stage0/coupling.py` (`lib/coupling.js`):
+the ground peak within ±5 s of the pressure peak; the seismic noise as the 99.5th percentile
+of |v| from 65 to 15 s before; a ratio only where the ground peak is at least 3 times that
+noise, otherwise "below the seismic noise (at most X µm/s per Pa)"; and the largest waveform
+correlation (lags up to ±1 s). The records are band-passed forward and backward (zero phase)
+for this panel only, as ObsPy's `zerophase=True`; with the causal filter the ratios came out
+15–40% higher. The record section stays causal (onsets).
+
+`tests/coupling.test.js` reproduces §8 on the samples: NROL-179 0.36 / 0.86 / 0.95 µm/s per
+Pa (within 5%), at 7.2 / 7.3 / 5.3 times the noise, correlations 0.68 / 0.45 / 0.73; SDA
+T1TL-A below the noise in all three bands (bounds 0.37 / 0.47 / 0.49).
+
+**For M1: §8's CSG-3 row measures the launch, not the boom.** `coupling.py` takes the
+largest pressure after 480 s, which for CSG-3 is a late launch arrival at 8.4 min (there the
+app agrees: below the noise, at most 0.09 / 0.16 / 0.11). The boom reaches SB.CPSLO at
+11.4 min (Stage 0 onset 682 s), inside the app's boom window. Checked once with the Stage 0
+cache (CSG-3 is not a sample, so no test): 0.5–5 Hz below the noise (1.1 ×, at most 0.30);
+1–10 Hz 1.61 µm/s per Pa (7.7 ×, correlation 0.52); 2–8 Hz 0.98 µm/s per Pa (6.4 ×,
+correlation 0.75). So the seismometer does feel CSG-3's boom at 1–10 and 2–8 Hz.
+Suggest restricting `coupling.py`'s search to the boom window (landing + d/0.35 − 45 s to
+landing + d/0.28 + 30 s) and updating §8's CSG-3 row.

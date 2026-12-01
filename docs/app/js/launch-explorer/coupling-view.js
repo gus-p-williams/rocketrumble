@@ -21,6 +21,7 @@ export class CouplingView {
    * @param {{label:string, unit:string, trace:object}} d.pressure band-passed, Pa
    * @param {{label:string, unit:string, trace:object}} d.seismic band-passed, m/s
    * @param {Array<{name:string, from:number, to:number}>} d.windows s after T0
+   * @param {number[]} [d.marks] pressure peaks where the coupling was measured (s after T0)
    */
   setData(d) {
     this.d = d;
@@ -72,6 +73,13 @@ export class CouplingView {
       const k = peak > 0 ? hEach / 2 / peak : 0;
       ctx.strokeStyle = c.grid;
       ctx.strokeRect(x0 + 0.5, y0 + 0.5, x1 - x0 - 1, hEach - 1);
+      ctx.strokeStyle = c.pressure;
+      ctx.globalAlpha = 0.6;
+      for (const m of this.d.marks || []) {
+        const x = Math.round(xOf(m)) + 0.5;
+        ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
       ctx.strokeStyle = p.color;
       ctx.lineWidth = 1;
       ctx.beginPath();

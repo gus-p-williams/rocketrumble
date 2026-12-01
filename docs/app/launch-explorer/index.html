@@ -71,6 +71,12 @@
           </select></label>
           <button id="download-table" type="button">Download the table (CSV)</button>
         </div>
+        <details id="reading" class="le-reading" open>
+          <summary>What you're seeing</summary>
+          <ul id="reading-list"></ul>
+          <p class="hint">From the Stage 0 launches: a given launch can differ. More in the guide:
+            <a href="../../apps/launch-explorer/#reading-the-record-section" target="_blank" rel="noopener">Reading the record section ↗<span class="visually-hidden"> (opens in a new tab)</span></a></p>
+        </details>
         <p class="hint" id="rs-legend"></p>
         <div class="le-panels">
           <figure class="le-panel">
@@ -82,6 +88,7 @@
             <canvas id="rs-seismic" class="le-canvas" aria-label="Record section of the seismometers"></canvas>
           </figure>
         </div>
+        <ul id="rs-key" class="le-key-row" aria-label="Legend of the record section"></ul>
         <p id="rs-readout" class="hint le-readout" aria-live="off">Point at a trace to read its time; click it to see its spectrogram below.</p>
       </section>
 
@@ -114,12 +121,14 @@
         <div class="table-wrap">
           <table id="coupling-table" class="le-table">
             <thead><tr><th scope="col">Window</th><th scope="col">Pressure peak</th>
-              <th scope="col">Ground peak</th><th scope="col">Ratio (m/s per Pa)</th></tr></thead>
+              <th scope="col">Ground peak (±5 s)</th><th scope="col">Ground noise before</th>
+              <th scope="col">Coupling</th><th scope="col">Correlation</th></tr></thead>
             <tbody></tbody>
           </table>
         </div>
-        <p class="hint">Peaks are taken separately in each window, in the band chosen above. A
-          ratio means most when both sensors clearly show the arrival.</p>
+        <p id="coupling-method" class="hint"></p>
+        <p class="hint">At SB.CPSLO, where the seismometer clearly feels the boom, Stage 0 found
+          about 0.4 to 1.6 µm/s per Pa, depending on the launch and the band.</p>
       </section>
 
       <section id="notes-card" class="card" aria-labelledby="notes-title">

@@ -87,3 +87,17 @@
 /* Long option texts must not widen the page on phones. */
 main .toolbar label { max-width: 100%; }
 main .toolbar select { max-width: calc(100vw - 7rem); text-overflow: ellipsis; }
+
+/* "What you're seeing": a compact box above the record section, open by default. */
+.le-reading { border: 1px solid var(--border); border-left: 4px solid var(--le-pressure); border-radius: 6px;
+  padding: 0.4rem 0.8rem; margin: 0.6rem 0; background: var(--card); }
+.le-reading summary { cursor: pointer; font-weight: 600; }
+.le-reading ul { margin: 0.4rem 0 0.2rem; padding-left: 1.2rem; }
+.le-reading li { margin: 0.25rem 0; }
+.le-reading p { margin: 0.3rem 0 0.1rem; }
+
+/* The record section's legend, under the plots. */
+.le-key-row { list-style: none; display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; margin: 0.5rem 0 0; padding: 0;
+  font-size: 0.85rem; color: var(--text); }
+.le-key-row li { display: inline-flex; align-items: center; gap: 0.4rem; white-space: nowrap; }
+.le-key-row svg { flex: none; }
