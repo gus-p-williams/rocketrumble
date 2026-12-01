@@ -53,9 +53,11 @@ Hypotheses, to test in the pilot (§8) and then on the whole season:
 - **Coupling values.** Published measurements of booms and blasts give about 2 to 7 µm/s
   per Pa (lit. 28, 30, 33). But one blast recorded at 105 sites gave 0.09 to 50 µm/s per Pa,
   more than two orders of magnitude, high on alluvium and low on weathered bedrock (lit. 36).
-  Shuttle booms showed the same site dependence (lit. 3). Stage 0 gives about 0.3 µm/s per
-  Pa at SB.CPSLO and about 1 at N4.060A (`stage0-report.md` §5, finding 4): within the
-  range, at its low end.
+  Shuttle booms showed the same site dependence (lit. 3). Stage 0 gives about 0.4–1.6 µm/s
+  per Pa at SB.CPSLO where the seismometer clearly records the boom, varying with the launch
+  and the frequency band; at some launches the boom is below the seismic noise
+  (`stage0-report.md` §8). N4.060A gives about 1 (§5, finding 4). Both are within the
+  published range, at its low end.
 - **Wetness.** Coupling follows surface moisture in the landmine band, tens to hundreds of
   Hz (lit. 29, 32); snow changes it too (lit. 28; Reed and Manga 2023). **No study found
   follows coupling at one station through wet and dry spells at 1–20 Hz**, the band of booms
@@ -120,22 +122,37 @@ both. LZ-4 landings since 2016: 38, of which 36 since SB.CPSLO began recording (
 
 ### 4.3 The coastal seismic corridor, Santa Maria to Oxnard
 
-A first count from the FDSN station services of EarthScope, SCEDC and NCEDC (2026-11-30;
-box 34.0–35.1 N, 118.9–120.8 W; channels HH, BH, EH, HN and pressure; operating on
-2026-09-01; station metadata only, data not yet checked):
+Checked in [`corridor-check.md`](corridor-check.md) (2026-11-30; map
+[`img/research/corridor-map.png`](img/research/corridor-map.png)): every velocity
+seismometer in the box 34.0–35.1 N, 118.9–120.8 W, each network from its home data center
+(D2), at the 19 fall Falcon 9 launches.
 
-- about 110 stations, of which 51 have velocity sensors: 46 CI, 2 PG, 2 SB, 1 NP;
-- the rest are accelerometers (mostly CE, the California Strong Motion Instrumentation
-  Program, and NP, RE), probably too insensitive for distant booms;
-- no infrasound channel in the box. SB.CPSLO (Cal Poly San Luis Obispo, 74 km from SLC-4E,
-  just north of the box) is the only open co-located pressure and seismic pair near
+- **49 velocity seismometers:** 45 CI, 2 PG, 2 SB. A first count from station metadata gave
+  51, but EarthScope's copy of CI.PLE is stale (closed in 2011) and the NP stations in the
+  box have accelerometers only. The other stations in the box are accelerometers (mostly CE
+  and NP), probably too insensitive for distant booms.
+- **Data:** 43 have complete data at all 19 launches, 45 at 16 or more. Missing or gappy:
+  PG.NPD (no data since 2026-06), PG.PSD (probably dead), outages at CI.CDM, CI.CHK and
+  CI.MPI, one 30 s gap at SB.VAFB2.
+- **Booms:** the three LZ-4 flyback booms (10-01, 10-10, 11-22) were seen at 27, 39 and 36
+  stations, out to 157–164 km in Ventura County at the two night launches. SNR10 is 300–630
+  near the pad and still 10–110 at quiet stations 115–160 km out. A quiet site matters more
+  than distance: the stations on the Ventura–Oxnard plain (noise 200–3200 nm/s at 1–10 Hz)
+  rarely show the boom. The ascent rumble shows at most stations out to 164 km.
+- **No infrasound channel in the box.** SB.CPSLO (Cal Poly San Luis Obispo, 74 km from
+  SLC-4E, just north of the box) is the only open co-located pressure and seismic pair near
   Vandenberg.
+- **Usable: 34 stations** (data at 16 or more launches, the boom seen at 2 or more LZ-4
+  launches). **Pilot short list (11)**, from the pad to Ventura County: CI.GATR, CI.LOC,
+  SB.VAFB1, CI.NJQ, CI.SMW, CI.FIG, CI.HHL, CI.CRY, CI.RYS, CI.WGR, CI.GDF. The final pairs
+  depend on where the microphones were.
+- **An extra arrival** 15–16 min after NROL-136 at the farthest stations (139–164 km) may be
+  the flyback boom returned from the stratosphere, or an ascent boom. Worth asking whether
+  the microphones caught it.
 
-Raspberry Shake stations (AM) are excluded, even where they sit near a microphone (D5). The
-Stage 0 inventory (`sensors.md`) stops 60 km from the pads; the corridor inventory, with
-data-availability checks, is the first public-data task (§6). Once the microphone
-coordinates arrive, each microphone is paired with its nearest velocity seismometers, and
-the separation is kept as a variable (lit. 35).
+Raspberry Shake stations (AM) are excluded, even where they sit near a microphone (D5). Once
+the microphone coordinates arrive, each microphone is paired with its nearest usable
+seismometers, and the separation is kept as a variable (lit. 35).
 
 ### 4.4 Site and wetness data
 
@@ -199,22 +216,22 @@ ERA5 for ascent-boom paths and the late arrivals in Stage 0.
 
 These need no data from the acoustics group:
 
-1. **The corridor inventory.** Extend `sensors.md` from 60 km to the whole corridor, with a
-   short data request per station (as Stage 0 did), and note each station's site class.
+1. **The corridor inventory.** Done: `corridor-check.md` (§4.3). Still to add: each usable
+   station's site class (measured Vs30 where it exists, §4.4).
 2. **Coupling over time at SB.CPSLO.** Its pressure sensor and seismometer are co-located,
    and it has recorded since 2020-01: up to 36 LZ-4 flyback booms (fewer where it has gaps
    or the boom is weak; Stage 0 saw it on all three tested). Measuring coupling for each
    gives the first time series of coupling at one site, to test H2 against rainfall at San
    Luis Obispo.
 3. **Boom-to-launch ratios across the network.** For every LZ-4 launch, the ratio at every
-   station within about 60 km. Its scatter at one station over launches, and its relation to
+   usable station (§4.3). Its scatter at one station over launches, and its relation to
    rain, bounds how much the ground can change; its pattern between stations shows the site
    effect without any microphone.
-4. **Footprint of flyback booms.** For each LZ-4 landing, how far out the boom is detected on
-   the network, and in which directions.
-5. **Ascent booms on the far stations.** For fall 2026 launches, look for impulsive arrivals
-   on CI stations near Ventura and Oxnard, about 100 km from the pad, at times consistent
-   with an ascent boom. This prepares the pairing with the far microphones.
+4. **Footprint of flyback booms.** Begun for the three fall LZ-4 landings (detected out to
+   164 km, §4.3). Extend to all 38 LZ-4 landings and map the directions.
+5. **Ascent booms on the far stations.** The ascent rumble already shows at most corridor
+   stations. Timing the ascent boom at the 16 droneship launches needs trajectories
+   (Stage 3). This prepares the pairing with the far microphones.
 
 ## 7. Risks
 
@@ -230,9 +247,9 @@ These need no data from the acoustics group:
 - **Few flyback booms.** Only 3 LZ-4 landings this fall (§4.2); the season is mostly ascent
   booms, which are weaker, longer and less predictable in place (lit. 17).
 - **Weak signals at far stations.** Ascent booms are mostly below 0.5 psf (24 Pa) (lit. 17).
-  A boom of a few pascals at the Stage 0 couplings (0.3–1 µm/s per Pa) gives about
-  1–5 µm/s, which may be near the background at noisy coastal stations (ocean, wind,
-  traffic).
+  A boom of a few pascals at the Stage 0 couplings (about 0.4–1.6 µm/s per Pa) gives about
+  1–5 µm/s: well above the noise at quiet stations (10–60 nm/s at 1–10 Hz), but near it on
+  the Ventura–Oxnard plain (200–3200 nm/s; `corridor-check.md`).
 - **Microphone low frequencies.** The data cards' cutoffs and the restoring filter (lit. 16,
   20) must be in the responses we receive; otherwise use only higher bands.
 - **Gaps.** Stage 0 found missing data at CI.NJQ and SB.CPSLO on some dates

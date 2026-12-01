@@ -367,8 +367,10 @@ All accessed 2026-11-30 and verified on Crossref or the named record unless note
 **For the research plan (D11).**
 - Published coupling values for booms and blasts: about 2 to 7 µm/s per Pa (entries 28, 30,
   33), but 0.09 to 50 µm/s per Pa across 105 sites for one blast (entry 36). Stage 0 gives
-  about 0.3 µm/s per Pa at SB.CPSLO and about 1 at N4.060A (`stage0-report.md` §5, finding
-  4), within that range and at its low end.
+  about 0.4–1.6 µm/s per Pa at SB.CPSLO where the seismometer clearly records the boom,
+  varying with the launch and the band, with the boom below the seismic noise at some
+  launches (`stage0-report.md` §8), and about 1 at N4.060A (§5, finding 4): within that
+  range and at its low end.
 - The gap: no study found follows coupling at one station through wet and dry spells at
   1–20 Hz. The moisture evidence is from the landmine band (entries 29, 32) or from snow
   (entry 28; Reed and Manga 2023). PASCAL's fall 2026 season could fill it; the proposal
