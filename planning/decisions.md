@@ -33,6 +33,8 @@ recommendation (`planning/stage0-report.md` sections 5–6).
   speeds (0.16–0.24 km/s) come from sound made high up and downrange and bent by the
   atmosphere; explaining them needs rocket trajectories and an atmosphere model. The app
   and guide say so, and the work is planned for later (roadmap, Stage 3).
+  Correction (2026-12-01): the Cape's late arrivals run 0.16–0.29 km/s, not 0.16–0.24
+  (R1-science-review).
 
 **D12. The public repo names groups, not people; outside files stay in `Incoming/`.** Files in
 this repo name outside collaborators by group (for example "the BYU acoustics group"), never

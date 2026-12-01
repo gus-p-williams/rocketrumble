@@ -91,7 +91,7 @@ partial-fetch fix from Stage 1).
 - [ ] Many launches at one station: amplitude by vehicle, season, wind.
 - [ ] **Late arrivals at far stations (D13):** the sound comes from the rocket high up and
       downrange, not from the pad, and bends through the atmosphere. Explaining the slow
-      apparent speeds (0.16–0.24 km/s at 100–200 km) needs rocket trajectories and an
+      apparent speeds (0.16–0.29 km/s at 100–200 km) needs rocket trajectories and an
       atmosphere model (temperature and wind profiles). Deferred from Stage 1.
 - [ ] **Read the flight from the seismogram:** compare the launch envelope (onset, peak
       95–110 s after liftoff, exponential decay of 4–7 dB per minute, an abrupt end 6–7

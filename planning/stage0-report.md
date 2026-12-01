@@ -168,7 +168,7 @@ the first landing zone.
 | NROL-179 | SB.VAFB2 HHZ | 24 (24) | 70 / 78 | 1–10, 11.3 / 18 | yes | 533 / 486 | 1–10, 14.3 / 42 | yes |  |
 | NROL-179 | CI.LCP HHZ | 32 (33) | 95 / 102 | 1–10, 37.5 / 58 | yes | 559 / 512 | 1–10, 12.3 / 24 | yes |  |
 | NROL-179 | BK.PABC HHZ | 58 (58) | 172 / 220 | 1–10, 3.4 / 4.9 | yes | 635 / 591 | 1–10, 3.5 / 10 | yes | weak, emergent launch |
-| NROL-179 | SB.CPSLO HDF | 74 (74) | 219 / 227 | 1–10, 6.6 / 13 | yes | 682 / 638 | 1–10, 7.4 / 22 | yes | launch from 3.7 min, peak near 8 min; boom N-wave 1.7 Pa |
+| NROL-179 | SB.CPSLO HDF | 74 (74) | 219 / 227 | 1–10, 6.6 / 13 | yes | 682 / 638 | 1–10, 7.4 / 22 | yes | launch from 3.7 min, peak near 8 min; boom 1.7 Pa, the largest pressure at 1–10 Hz; with the full response removed (0.1–40 Hz) a 3.3 s train of distorted N-waves, the clearest Δp ≈ 1.2 Pa, τ ≈ 0.42 s (corrected 2026-12-01, R1-science-review) |
 | NROL-179 | SB.CPSLO HHZ | 74 (74) | 219 / 228 | 1–10, 2.7 / 5.4 | yes | 682 / 638 | 1–10, 3.1 / 8.8 | yes | weak; same times as HDF (air-to-ground coupling) |
 | SDA T1TL-A | CI.GATR HHZ | 13 (14) | 39 / 63 | 1–10, 44.4 / 80 | yes | 479 / 444 | 1–10, 123.1 / 357 | yes |  |
 | SDA T1TL-A | CI.LOC HHZ | 16 (17) | 48 / 47 | 1–10, 57.0 / 111 | yes | 488 / 447 | 1–10, 140.2 / 409 | yes |  |
@@ -187,7 +187,7 @@ the first landing zone.
 | Starlink 17-45 | SB.CPSLO HHZ | 74 | 219 / 210 | 1–10, 2.1 / 6.0 | no | n/a | n/a | n/a | bursts at 2.9 and 8.3 min are local: the first comes before sound could |
 | FH Roman | IU.DWPF BDF | 98 (98) | 289 / 320 | 0.5–5, 30.3 / 105 | yes | 748 / 698 | 0.5–5, 31.2 / 88 | yes | weak from 5.3 min, main arrival 9.3 to 10 min; booms 12.0 and 13.2 min |
 | FH Roman | IU.DWPF BHZ | 98 (98) | 289 / 604 | 1–10, 1.4 / 3.8 | unclear | 748 / – | 1–10, 1.2 / 2.2 | unclear | faint 3 to 10 Hz at the loudest pressure arrivals; borehole sensor (162 m) |
-| FH Roman | N4.656A BDF | 206 (211) | 606 / 732 | 0.5–5, 10.2 / 26 | yes | 1080 / 1018 | 0.5–5, 14.6 / 36 | yes | launch 12 to 15.5 min (0.28 to 0.22 km/s); booms 17 to 19 min |
+| FH Roman | N4.656A BDF | 206 (211) | 606 / 732 | 0.5–5, 10.2 / 26 | yes | 1080 / 1018 | 0.5–5, 14.6 / 36 | yes | launch 12 to 15.5 min (0.29 to 0.22 km/s); booms 17 to 19 min |
 | FH Roman | N4.656A HHZ | 206 (211) | 606 / 761 | 1–10, 2.1 / 4.3 | unclear | 1080 / – | 1–10, 1.4 / 1.9 | no | burst at 12.7 to 14 min |
 | Crew-12 | IU.DWPF BDF | 98 (98) | 287 / 294 | 1–10, 14.9 / 64 | yes | 750 / 726 | 1–10, 9.1 / 34 | yes | launch 5.0 to 5.6 min (0.31 km/s); boom 12.1 min, more at 14 to 16.7 min |
 | Crew-12 | IU.DWPF BHZ | 98 (98) | 287 / – | 1–10, 1.4 / 2.4 | no | 750 / – | 1–10, 1.3 / 2.3 | no | borehole sensor |
@@ -279,10 +279,12 @@ The others: [CSG-3](img/stage0/vafb-csg3_section.png),
    with more launches and an atmosphere model.
 7. **Far arrivals and the stratosphere.** First arrivals at the far stations come near
    0.31 to 0.34 km/s from the pad (Crew-12 at IU.DWPF; STP-2 at IU.DWPF and N4.060A). The
-   largest come later: apparent speeds of 0.16 to 0.24 km/s from the pad at T0 (IU.DWPF 8.8
-   to 10 min, N4.060A 12.7 min, N4.656A 12 to 15.5 min). Such speeds fit sound returned
-   from the stratosphere, and sound made by the rocket high up and downrange. Which part
-   of the flight made each arrival needs the trajectory and an atmosphere model.
+   largest come later: apparent speeds of 0.16 to 0.29 km/s from the pad at T0 (IU.DWPF 8.8
+   to 10 min, N4.060A 12.7 min, N4.656A 12 to 15.5 min; corrected 2026-12-01 from "0.16 to
+   0.24", R1-science-review: N4.656A at 206 km from 12 min gives 0.29). Such speeds fit
+   sound returned from the stratosphere, and sound made by the rocket high up and
+   downrange. Which part of the flight made each arrival needs the trajectory and an
+   atmosphere model.
 8. **The 2019 pad seismometers (1R, 5 to 11 km)** give textbook records: the launch at
    SNR10 160 to 1300 and both side boosters' booms at 130 to 1100 (peaks). The booms reached the
    pad stations at 7.3 to 7.8 min for Arabsat-6A but about 8.9 min for STP-2, so STP-2's
@@ -373,14 +375,21 @@ a log scale for SDA T1TL-A, NROL-179 and CSG-3 at GATR, LOC, VAFB2, LCP and NJQ 
 1–10 Hz, 5 s RMS envelopes (`planning/img/stage0/vafb-envelopes.png`).
 
 - **Onset:** on the sound-speed line from the pad (GATR at 13 km: about 40 s after liftoff).
-- **Peak:** 95–110 s after liftoff at the nearest stations, whatever their distance, so the
-  loudest sound comes from the rocket a few kilometers up, not from the pad.
+- **Peak:** 95–110 s after liftoff at CI.GATR and CI.LOC (13–16 km), so the loudest sound
+  there comes from the rocket a few kilometers up, not from the pad. (Corrected 2026-12-01,
+  R1-science-review: not "at the nearest stations, whatever their distance". At SDA
+  T1TL-A, SB.VAFB2 at 24 km peaks at 137 s, and CI.LCP and CI.NJQ show a broad plateau,
+  about 150–330 s.)
 - **The steady part** is mostly the plots' scaling (each trace scaled to its launch peak).
   On a log scale it is a rounded peak, above half its maximum for 30–70 s.
 - **The die-off is exponential:** 4–7 dB per minute. Log-linear fits beat linear ones at
   the nearest stations (R² 0.89–0.96 against about 0.7).
 - **The rumble ends** fairly abruptly 6–7 minutes after liftoff at every station: probably
   the last engine sound from far up and downrange. A trajectory would confirm it (Stage 3).
+  Partly checked (2026-12-01, R1-science-review): at SDA T1TL-A, sound from MECO (model:
+  T+134 s, 63 km up, 27 km downrange) at the mean sound speed below 63 km (0.311 km/s)
+  arrives 13–34 s before the observed ends, if the boostback and second-stage burns are
+  inaudible. A partial explanation; the timing per launch needs trajectories.
 - **The sharp late arrivals are the booster's landing boom**, 7.5–10 minutes after liftoff,
   in order of distance from LZ-4. It is the strongest signal: 1.2 to 6.4 times the launch
   peak in 5 s RMS, and far more in peak amplitude. The ground rings for 30–60 s after it. A

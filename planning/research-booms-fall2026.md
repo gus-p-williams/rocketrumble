@@ -29,14 +29,16 @@ Figures: `planning/img/research/`.
   whatever the season. It sits almost under the track. It heard none of the three lofted
   LZ-4 launches.
 - **Same boom, different ground.** At low sites near the coast (below 200 m) the ascent
-  boom gives 11–69 µm/s (median per station); at quiet hill sites, 2.5–6 µm/s. Ground, boom
-  or sensor? Only calibrated microphones beside them can tell (H1 in
-  `research-coupling.md`).
+  boom gives 11–69 µm/s (median per station); at quiet hill sites, 2.5–6 µm/s. The noisy low
+  sites show only their strongest booms, so the true contrast is 2 to 10 times (§3.4). Ground
+  or boom? Sensor type explains little. Only calibrated microphones beside them can tell (H1
+  in `research-coupling.md`).
 - **NROL-136's late arrival is most likely the flyback boom returned from the
   stratosphere.** It came 105–128 s after the flyback boom at five stations 157–164 km out.
-  If it left LZ-4 with the flyback boom, it averaged 0.295–0.302 km/s, the usual speed of
-  stratospheric returns. An ascent origin would need at most 0.22 km/s, and no droneship
-  launch shows it.
+  Timed from the direct boom the same stations recorded, it averaged 0.27–0.28 km/s, at the
+  low edge of stratospheric returns and the high edge of thermospheric ones, so the speed
+  does not decide. Its 6–12 Hz energy does: a thermospheric path would have absorbed it. An
+  ascent origin would need at most 0.22 km/s, and no droneship launch shows it.
 - **The trajectory model puts no ascent boom on land without wind.** Its straight-ray,
   windless carpets lie over the ocean 92–205 km downrange; no corridor station is inside
   any of them. But the observed arrival times fit sound from the supersonic ascent
@@ -134,21 +136,21 @@ the seen picks; median noise, 1–10 Hz):
 | Station | km | Seen | PGV (µm/s) | Noise (nm/s) | Elevation (m) | Sensor | Near |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | CI.STC | 136 | 14 | 11 | 198 | 180 | broadband | Ventura |
-| CI.SMT | 150 | 14 | 27 | 927 | 683 | short-period | |
+| CI.SMT | 150 | 14 | 27 | 927 | 683 | short-period (L-4C) | |
 | CI.LMY | 139 | 13 | 10 | 100 | 1575 | broadband | |
 | CI.GDF | 156 | 13 | 3.1 | 13 | 755 | broadband | 9 km N of Fillmore |
-| CI.CLO | 154 | 12 | 23 | 910 | 48 | short-period | Camarillo |
-| CI.CHR | 112 | 11 | 4.5 | 13 | 1022 | short-period | |
+| CI.CLO | 154 | 12 | 23 | 910 | 48 | broadband (MBB-2) | Camarillo |
+| CI.CHR | 112 | 11 | 4.5 | 13 | 1022 | broadband (MBB-2) | |
 | CI.RYS | 115 | 11 | 3.7 | 14 | 1807 | broadband | 24 km NW of Ojai |
 | CI.WGR | 123 | 11 | 2.5 | 11 | 554 | broadband | 7 km N of Ojai |
 | CI.ABL | 129 | 11 | 3.5 | 8 | 1974 | broadband | |
 | CI.SES | 137 | 11 | 5.9 | 67 | 480 | broadband | |
-| CI.LVY, CI.MES, CI.CHI | 137–145 | 7–10 | 54–62 | 2600–3400 | 3–69 | short-period | Oxnard plain |
-| CI.CFD | 104 | 6 | 69 | 1705 | 8 | short-period | Carpinteria |
+| CI.LVY, CI.MES, CI.CHI | 137–145 | 7–10 | 54–62 | 2600–3400 | 3–69 | broadband (MBB-2); MES short-period (L-4C) | Oxnard plain |
+| CI.CFD | 104 | 6 | 69 | 1705 | 8 | short-period (L-4C) | Carpinteria |
 | CI.MOP | 162 | 9 | 24 | 1505 | 141 | broadband | near Moorpark |
 
-Sensors from the station metadata: broadband = STS-2, STS-2.5 or Kinemetrics OmniSensor;
-short-period = L-4C or MBB-2.
+Sensors from the station metadata: broadband = STS-2, STS-2.5, Kinemetrics OmniSensor or
+Metrozet MBB-2 (a 120 s "mini broadband"; CHR's since 2025-10-08); short-period = L-4C.
 
 ## 3. What the ascent booms show
 
@@ -243,16 +245,22 @@ At similar distances, the low sites record the ascent boom far more strongly tha
 sites. Stations below 200 m (CLO, LVY, MES, CHI, CFD, MOP, STC; 104–162 km) give a median
 PGV of 11–69 µm/s, though their noise is high (0.2–3.4 µm/s). Stations at 480–2000 m (GDF,
 WGR, ABL, RYS, CHR, SES; 112–156 km) give 2.5–6 µm/s, with noise of 8–70 nm/s. That is
-about ten times less. There are exceptions: FMO (137 m, Fillmore) gives 3.1 µm/s, and SMT
-(683 m) gives 27.
+up to about ten times less; ten is an upper bound (last reading). There are exceptions: FMO
+(137 m, Fillmore) gives 3.1 µm/s, and SMT (683 m) gives 27.
 
 Readings:
 - Soft ground couples (or amplifies) more, as in H1.
 - The boom is stronger near the coast, which is also nearer the source (focusing).
-- The sensors differ: most low sites have short-period sensors (L-4C, MBB-2), the hill
-  sites broadbands. We removed each response from the metadata as given. MOP and STC are
-  broadbands on low ground and still give 11–24 µm/s; CHR, a short-period sensor in the
-  hills, gives 4.5.
+- The sensors differ less than first stated. The MBB-2 is a 120 s broadband (Metrozet
+  "mini broadband"), not short-period: five of the seven low sites have broadbands (MBB-2
+  at CLO, LVY and CHI; MOP and STC), and L-4C short-period sensors are only at CI.SMT,
+  CI.MES and CI.CFD. We removed each response from the metadata as given. CHR, an MBB-2 in
+  the hills, gives 4.5. Sensor type does not explain the contrast.
+- The low sites are 3–425 times noisier than the hill sites (about 130 median to median).
+  A hill-strength boom (2.5–6 µm/s) would sit below the noise at LVY, MES and CHI
+  (2.6–3.4 µm/s), so only the low sites' strongest booms are picked, which raises their
+  medians. The quiet low site CI.STC (noise 0.2 µm/s, seen at 14 of 15) gives 11 µm/s, 2–4
+  times the hill sites. So the contrast is 2 to 10 times.
 
 Seismometers alone cannot separate these. A microphone on low ground and one in the hills,
 each beside a seismometer, can. This is the cleanest first test of H1 that the fall data
@@ -262,21 +270,25 @@ offer.
 
 **Measured** (onsets, s after T0 12:23:56 UTC):
 
-| Station | km from LZ-4 | Flyback boom | Late arrival | Delay | Speed from LZ-4 if it left at T0 + 414 s | Ascent origin would need | Late / flyback PGV |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| CI.CVW | 157 | 840 | 945 | 105 s | 0.295 km/s | 0.17–0.22 km/s | 3.8 |
-| CI.GDF | 157 | 830 | 938 | 108 s | 0.299 | 0.17–0.21 | 0.75 |
-| CI.FMO | 158 | 825 | 941 | 116 s | 0.299 | 0.17–0.21 | 1.6 |
-| CI.MOP | 162 | – | 950 | – | 0.302 | 0.17–0.21 | – |
-| CI.CHK | 164 | 829 | 958 | 128 s | 0.301 | 0.17–0.20 | 0.88 |
-| CI.CLO (possible) | 155 | – | 942 | – | 0.293 | 0.16–0.20 | – |
-| CI.MES (possible) | 146 | – | 952 | – | 0.270 | 0.15–0.19 | – |
+| Station | km from LZ-4 | Flyback boom | Late arrival | Delay | Speed from LZ-4 if it left at T0 + 414 s | Speed timed from the direct boom | Ascent origin would need | Late / flyback PGV |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| CI.CVW | 157 | 840 | 945 | 105 s | 0.295 km/s | 0.277 km/s | 0.17–0.22 km/s | 3.8 |
+| CI.GDF | 157 | 830 | 938 | 108 s | 0.299 | 0.276 | 0.17–0.21 | 0.75 |
+| CI.FMO | 158 | 825 | 941 | 116 s | 0.299 | 0.272 | 0.17–0.21 | 1.6 |
+| CI.MOP | 162 | – | 950 | – | 0.302 | – | 0.17–0.21 | – |
+| CI.CHK | 164 | 829 | 958 | 128 s | 0.301 | 0.268 | 0.17–0.20 | 0.88 |
+| CI.CLO (possible) | 155 | – | 942 | – | 0.293 | – | 0.16–0.20 | – |
+| CI.MES (possible) | 146 | – | 952 | – | 0.270 | – | 0.15–0.19 | – |
 
 T0 + 414 s = LL2's landing time (T0 + 454 s) minus 40 s, when the flyback boom starts
-(`stage0-report.md` §5). The late arrival is one burst of 20–40 s, impulsive at GDF, CVW,
-FMO and MOP, emergent at CHK and CLO, not double. It shows only at the farthest stations;
-at 10-01 and 10-10 there is nothing like it (small spikes 50–95 s after the boom at BCW,
-ABL, LMY and MPI only).
+(`stage0-report.md` §5). But at these stations the direct boom came 36–68 s before the
+landing − 40 s line. Timed from it (source time = direct onset − d / 0.34 km/s), the late
+path averages 0.268–0.277 km/s (0.269–0.277 from R1-science-review's fresh picks); a boom
+made nearer the stations than LZ-4 would make it slower still, so these are upper bounds.
+
+The late arrival is one burst of 20–40 s, impulsive at GDF, CVW, FMO and MOP, emergent at
+CHK and CLO, not double. It shows only at the farthest stations; at 10-01 and 10-10 there
+is nothing like it (small spikes 50–95 s after the boom at BCW, ABL, LMY and MPI only).
 
 **The options, tested:**
 - **A second flyback boom** (the triple boom, or another part of the descent): rejected.
@@ -290,11 +302,17 @@ ABL, LMY and MPI only).
   arriving at T0 + 15.7 min left at least 940 s × 0.34 km/s ≈ 320 km away; by the time
   the second stage was that far downrange it was above 100 km, where sound barely
   travels.
-- **A return from the thermosphere**: unlikely. Typical speeds of 0.22–0.26 km/s put it
-  at 1020–1130 s, 1–3 min after the observed arrival.
-- **The flyback boom returned from the stratosphere: fits.** The average speed from LZ-4,
-  0.295–0.302 km/s, is typical of stratospheric returns (0.28–0.31). It appears only at the
-  farthest stations, as a return that comes down beyond a quiet zone should. It is as
+- **A return from the thermosphere**: unlikely. Typical speeds are 0.22–0.26 km/s, the
+  fastest about 0.28. Timed from landing − 40 s they put it at 1020–1130 s, 1–3 min after
+  the observed arrival; timed from the direct boom, 0.26 km/s puts it only 19–37 s late,
+  and 0.27–0.28 would fit. Speed alone does not rule it out. The frequency does: the late
+  arrival carries 6–12 Hz energy 13–19 dB above the noise at CVW, GDF, FMO and CHK, and a
+  return from 110 km or higher would have lost most of its energy above about 1 Hz.
+- **The flyback boom returned from the stratosphere: most likely.** Timed from the direct
+  boom, its average speed (0.27–0.28 km/s) sits at the low edge of stratospheric returns
+  (0.28–0.31); from LZ-4 at landing − 40 s it would be 0.295–0.302. The speed does not
+  decide; the 6–12 Hz energy does, since a stratospheric path keeps it. It appears only at
+  the farthest stations, as a return that comes down beyond a quiet zone should. It is as
   strong as the direct boom or stronger. Propagation from LZ-4 to these stations runs east,
   downwind: the 11-22 sounding had the strongest 15–20 km westerly of any launch this fall
   (+23.8 m/s; the balloon burst at 18 km). In October, with weaker westerlies, it was
@@ -302,17 +320,21 @@ ABL, LMY and MPI only).
   would test it.
 
 The move-out across the five stations cannot decide it: they span only 157–164 km, so a
-fit through LZ-4 gives 0.46 ± 0.10 km/s and the plane wave is unconstrained. The timing
-and the absence elsewhere decide it.
+fit through LZ-4 gives 0.46 ± 0.10 km/s and the plane wave is unconstrained. The frequency
+content, the timing and the absence elsewhere decide it.
 
 ![NROL-136 late arrival, with SDA T1TL-A for comparison](img/research/nrol136-late-arrival.png)
 
 Stations 136–164 km from LZ-4, sorted by distance. Blue: the flyback boom. Magenta: the late
 arrival. Lines from LZ-4 at 0.34 km/s (direct), 0.30 and 0.28 (stratospheric return) and
 0.24 (thermospheric), starting at landing − 40 s. Orange ticks: the latest direct sound
-from the ascent. At NROL-136 the late arrival falls between the 0.30 and 0.28 lines; at
-SDA T1TL-A there is none. The direct flyback boom at the far stations comes up to about
-45 s before the 0.34 km/s line (as in `corridor-check.md` §4).
+from the ascent. At NROL-136 the seen late arrivals fall on the 0.30 line (0.295–0.302
+km/s); the possible ones come later (CLO 0.293, MES 0.270). At SDA T1TL-A there is none.
+The direct flyback boom at the far stations comes before the 0.34 km/s line (36–68 s at
+the four NROL-136 stations in the table; up to about 45 s in `corridor-check.md` §4). In
+panel (b), CI.GDF's flyback pick (798 s, 8.4 Hz, SNR10 36) comes 50–90 s before CLO, MOP
+and CVW (155–162 km) and before the nearer CHI and LMY: possibly a local transient; to
+check.
 
 ## 5. Trajectories: approach and limits
 
@@ -419,9 +441,9 @@ What the seismic side can now offer, wherever the microphones turn out to be:
    gave a clear ascent boom on 7–24 corridor stations from the Santa Barbara hills to
    Fillmore, about 6–10 min after liftoff, sweeping in from the west-southwest. Before 09-20,
    nothing on the mainland. Did your microphones see the same switch in September?
-2. **Same boom, about ten times the ground motion on low ground.** Stations on low ground
-   near the coast (Oxnard plain, Camarillo, Carpinteria) shake about ten times more than
-   the quiet hill stations nearby. Ground, boom or sensor? Your calibrated pressures beside
+2. **Same boom, 2 to 10 times the ground motion on low ground.** Stations on low ground
+   near the coast (Oxnard plain, Camarillo, Carpinteria) shake 2 to 10 times more than the
+   quiet hill stations nearby. Ground or boom? Your calibrated pressures beside
    one low-ground and one hill station would answer it: the first coupling result of the
    pilot.
 3. **A second boom at NROL-136.** About 2 min after the flyback boom, at 04:39 PST on
@@ -461,6 +483,21 @@ details.
 **For M1:** GCAT's launch list gives 01:29:18 UTC for USSF-259 (2026-09-17); LL2 gives
 01:07:56. The data side with LL2: the launch rumble reaches CI.GATR (13 km) about 40 s after
 LL2's T0. Worth a note in `launch-sources.md`.
+
+## Corrections (2026-12-01)
+
+From the science-page reviews (`planning/reviews/R1-science-review.md`), made by M1:
+- **Sensors (§2, §3.4):** the MBB-2 is a 120 s broadband, not short-period; L-4C sensors
+  are only at CI.SMT, CI.MES and CI.CFD. Sensor type no longer explains the low-site
+  contrast.
+- **Low ground against hills (Summary, §3.4, §8):** "about ten times" is an upper bound.
+  The low sites are 3–425 times noisier, so only their strongest booms are picked; the
+  quiet low site CI.STC gives 2–4 times the hill sites. Now "2 to 10 times".
+- **NROL-136's late arrival (Summary, §4):** timed from the direct boom, the late path
+  averages 0.268–0.277 km/s, not clearly stratospheric by speed. "Most likely
+  stratospheric" now rests on its 6–12 Hz energy. The figure caption: the seen picks lie on
+  the 0.30 line, not between 0.30 and 0.28; CI.GDF's early flyback pick at SDA T1TL-A
+  flagged.
 
 ## Source log
 

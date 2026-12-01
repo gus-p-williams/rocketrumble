@@ -158,8 +158,8 @@ tools/
   `planning/research-booms-fall2026.md`). The corridor seismometers recorded an ascent boom
   at 14 of the 15 Falcon 9 launches from 09-20 on (7 to 24 stations, 79 to 164 km), and none
   before; the upper winds turned westerly then. NROL-136's late arrival is most likely the
-  flyback boom returned from the stratosphere. Low coastal sites shake about ten times more
-  than hill sites at the same boom (H1). A windless trajectory model puts no boom on land.
+  flyback boom returned from the stratosphere. Low coastal sites shake 2 to 10 times more
+  than hill sites at the same boom (H1; corrected after the science review). A windless trajectory model puts no boom on land.
   Shared map base `tools/maps/basemap.py`.
 - 2026-12-01 (later): **Stage 2 merged** (D3-stage2-viewer, 9a5a1c8): Station Day Viewer
   (one channel, one UTC day: helicorder, launch flags with sound and boom marks, zoom with
