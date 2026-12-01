@@ -56,7 +56,7 @@ Session D2-stage1-apps, worktree `G:\GIT_Repo\2026_11_RocketRumble-stage1`, bran
 - [x] Follow-ups merged (c122134): the coupling panel shows a ratio only above 3 times the
       seismic noise, with the waveform correlation; a "What you're seeing" box and a legend
       for the record section; "Reading the record section" in the guide.
-- [ ] Follow-up: the build's LL2 fetch keeps the pages that succeed. Production sometimes
+- [x] Follow-up (Stage 2, c499e6e): the build's LL2 fetch keeps the pages that succeed. Production sometimes
       times out on a later detailed page (HTTP 504; run 46541969286), and the build then falls
       back to the committed snapshot; the next build (46544949460) fetched all 152 launches.
 - [ ] Known gaps (`planning/stage1-notes.md`): no full response correction in the browser;
@@ -67,8 +67,11 @@ Session D2-stage1-apps, worktree `G:\GIT_Repo\2026_11_RocketRumble-stage1`, bran
 Session D3-stage2-viewer, worktree `-stage2`, branch `stage2` (it also takes the LL2
 partial-fetch fix from Stage 1).
 
-- [ ] Port of Shake's School Shake Viewer: one station's day as a 24-hour record, with launch
-      flags from the list, zoom, spectrogram and hourly noise; CSV out.
+- [x] Port of Shake's School Shake Viewer: one station's day as a 24-hour record, with launch
+      flags from the list, zoom, spectrogram and hourly noise; CSV out. Merged 2026-12-01
+      (9a5a1c8); decisions and gaps in `planning/stage2-notes.md`.
+- [ ] Follow-ups: screenshots in the guide; full response correction in the browser (shared
+      with the Explorer); PSD percentiles in the hourly noise if wanted.
 
 ## Stage 3: the science and onboarding path
 

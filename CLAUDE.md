@@ -75,12 +75,13 @@ docs/
   stations/            Stations and data (networks, sensors, credits)
   developers/          architecture, data sources, adding an app
 planning/              roadmap, decisions, sensors, Stage 0 report, source logs (not on site)
-tests/                 node --test (162 tests at Stage 1)
+tests/                 node --test (250 tests at Stage 2)
 tools/
   serve.mjs            local server for docs/ (apps only, no MkDocs build)
   site-check.mjs       every page in headless Chrome at desktop widths (needs tools/check/ npm install)
   launches/            fetch-recent.mjs: recent launches from LL2 at build time (D8)
-  samples/             make_sample.py: the offline samples in docs/app/data/samples/ (D13)
+  samples/             make_sample.py: the offline samples in docs/app/data/samples/ (D13);
+                       make_day_sample.py: the sample days in docs/app/data/day-samples/
   stage0/              Stage 0 checks (Python): inventory, launches, proof of concept,
                        envelopes, coupling
   research/            research-track checks (Python): the coastal corridor, ascent booms,
@@ -126,7 +127,7 @@ tools/
 | --- | --- | --- | --- |
 | M1-master | Plan, set up the repo, run Stage 0, write prompts, review, integrate | main | active |
 | P1-coupling-proposal | A short research proposal asking the BYU acoustics group to share PASCAL data (`Outgoing/coupling-proposal.md` and `.docx`, built with Shake's `tools/planning-docx/md_to_docx.py`); behind it, the literature log and the research plan (D11) | main folder: `planning/literature.md`, `planning/research-coupling.md` | proposal drafted (private Claude Doc, master; `.docx` in `Outgoing/`); literature log and research plan committed (ccab34a, f87dd95, a9f2b85, 1a0dae6); proposal has both figures (record section; corridor map, 6083d3e) and a Methods subsection for the corridor; research plan updated with D4's ascent-boom results (94a74b0); Gus finishing the proposal |
-| D3-stage2-viewer | Stage 2: Station Day Viewer (port of Shake's School Shake Viewer), plus the LL2 partial-fetch fix | worktree `-stage2`, branch `stage2` | running: Task 0 (LL2 partial-fetch fix) done on stage2 (c499e6e, not merged); Station Day Viewer under way |
+| D3-stage2-viewer | Stage 2: Station Day Viewer (port of Shake's School Shake Viewer), plus the LL2 partial-fetch fix | worktree `-stage2`, branch `stage2` | done; merged 2026-12-01 (9a5a1c8: c499e6e LL2 fix, then 70e4c40 to a91f22d); worktree removed |
 | D4-research-booms | Research track: what the corridor seismometers record at the fall 2026 launches beyond the LZ-4 booms (ascent booms in Ventura County, the late arrival at NROL-136), first approximate trajectories, a shared map base | main folder: `tools/research/`, `tools/maps/`, `planning/research-booms-fall2026.md`, `planning/img/research/` | done 2026-12-01 (a2e1184, aada637, dda7696, b3e15ab, 37beab9; pushed); reviewed by M1; its plan updates go to P1 |
 | D2-stage1-apps | Stage 1: Launch List and Launch Explorer, seven samples, guides, tests (D13) | worktree `-stage1`, branch `stage1` | done; merged 2026-11-30 (1f44097, follow-ups c122134); worktree removed; the LL2 partial-fetch fix moved to D3 |
 | D1-stage0-proof | Stage 0 proof of concept: record sections for recent launches at both sites and a 2019 Falcon Heavy at the pads; a go/no-go recommendation (report sections 5–6) | main folder: `tools/stage0/proof.py`, `planning/img/stage0/`, `planning/stage0-report.md` §5–6 | done 2026-11-30 (9e613c2, 808947c): recommends go; reviewed by M1 |
@@ -153,15 +154,19 @@ tools/
   before; the upper winds turned westerly then. NROL-136's late arrival is most likely the
   flyback boom returned from the stratosphere. Low coastal sites shake about ten times more
   than hill sites at the same boom (H1). A windless trajectory model puts no boom on land.
-  Shared map base `tools/maps/basemap.py`. Stage 2: the LL2 partial-fetch fix is done on
-  `stage2`.
+  Shared map base `tools/maps/basemap.py`.
+- 2026-12-01 (later): **Stage 2 merged** (D3-stage2-viewer, 9a5a1c8): Station Day Viewer
+  (one channel, one UTC day: helicorder, launch flags with sound and boom marks, zoom with
+  spectrogram and Listen, hourly noise, the user's own marks, CSV out; ways in from the
+  Launch List and the Explorer). Two sample days, 6.1 MB, stored at reduced rates. The LL2
+  build fetch now keeps the pages that came back. `npm test` 250. Proposal: Methods
+  subsection added; Gus is finishing it.
 
 ## Next steps
 
-1. Stage 2 (D3-stage2-viewer, worktree `-stage2`): the Station Day Viewer (Task 0, the LL2
-   partial-fetch fix, is done on `stage2`). M1 reviews and merges the branch, then ticks the
-   roadmap's LL2 item. P1 folds D4's suggested updates (`research-booms-fall2026.md` §7) into
-   `planning/research-coupling.md`.
+1. Choose what comes next (Gus): Stage 3 (the science pages and the onboarding path), the
+   research track's winds and ray tracing, or Stage 2's follow-ups (`planning/stage2-notes.md`:
+   screenshots in the guide, full response correction in the browser).
 2. Open from Stage 0:
    - For Gus: ask EarthScope (or 1R's principal investigator) whether 1R's pad microphones,
      including S39A1 to S39A3 at pad 39A in 2022, were archived. EarthScope returns no data.
