@@ -86,8 +86,9 @@ launch can differ, and finding out how much is part of the work.
   The flat-looking top of each trace is the plot's scaling: each trace is scaled to its
   launch peak.
 - It **ends fairly abruptly about 6 to 7 min after liftoff** at every station: probably the
-  last engine sound from far up and downrange. Confirming it needs the rocket's trajectory,
-  which is planned for later.
+  last engine sound from far up and downrange, sent at main-engine cutoff
+  ([The shape of the rumble](../science/rocket-source.md#the-shape-of-the-rumble-at-vandenberg)).
+  Confirming it launch by launch needs each launch's trajectory.
 - **With a land landing at LZ-4:** the sharp spike 7.5 to 10 min after liftoff is the
   returning booster's **sonic boom**. It reaches the stations in order of distance from the
   landing zone, it is the strongest signal of all, and the ground rings for 30 to 60 s
@@ -100,8 +101,9 @@ launch can differ, and finding out how much is part of the work.
 ### The Cape: stations about 100 to 210 km away
 
 - **Pressure sensors show it best.** The arrivals come late, at apparent speeds of 0.16 to
-  0.24 km/s from the pad, because the sound comes from high up and downrange and bends
-  through the atmosphere. Explaining it needs the rocket's trajectory (planned).
+  0.29 km/s from the pad, probably because the sound comes from high up and downrange and
+  bends through the atmosphere
+  ([Why far Cape stations hear launches late](../science/atmosphere.md#why-far-cape-stations-hear-launches-late)).
 - **Not every launch is seen:** wind, season and the path of the sound matter. Artemis II,
   the biggest rocket in the samples, is the example: the far stations did not hear it.
 - **Booster booms** from LZ-40, LZ-1 and LZ-2 arrive as sharp spikes on the pressure
@@ -158,11 +160,12 @@ the ground (recent rain, for example)?
   with the season, and on the path the sound takes. In Stage 0 they heard three of five
   launches. Artemis II, a very big rocket, is the sample of a launch they missed.
 - **Late, slow arrivals at far stations.** The biggest arrivals at far stations often come
-  late, at apparent speeds of 0.16 to 0.24 km/s from the pad. That sound was made high up and
-  downrange by the climbing rocket, and bent back to the ground by the atmosphere (the
-  stratosphere's winds and temperatures). Explaining it needs the rocket's trajectory and a
-  model of the atmosphere. That work is planned for later; for now the app shows these
-  arrivals as they are.
+  late, at apparent speeds of 0.16 to 0.29 km/s from the pad. That sound was probably made
+  high up and downrange by the climbing rocket; the atmosphere's winds and temperatures
+  bend sound on its way ([Sound in the atmosphere](../science/atmosphere.md#shadow-zones-and-celerity)
+  and [Why far Cape stations hear launches late](../science/atmosphere.md#why-far-cape-stations-hear-launches-late)).
+  Testing it launch by launch needs the trajectory and the day's atmosphere; the app shows
+  these arrivals as they are.
 - **Local noise can look like a signal.** A car, a door or wind near a seismometer can
   make a burst at any time. Check the pressure channel and the predicted lines: a launch
   arrives at a sensible time at every station in turn.

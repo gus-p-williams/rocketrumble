@@ -37,7 +37,7 @@ test('Vandenberg with a droneship (Starlink 17-45): the rumble but no boom near 
 test('Cape (Crew-12, Artemis II): far pressure sensors, not every launch seen, booms only with a land landing', async () => {
   const crew = await notesFor('crew-12');
   assert.deepEqual(crew.ids, ['c-pressure', 'c-missed', 'c-boom', 'c-seismic']);
-  assert.match(crew.text, /0\.16 to 0\.24 km\/s/);
+  assert.match(crew.text, /0\.16 to 0\.29 km\/s/);
   assert.match(crew.text, /Booster booms<\/strong> from LZ-40/);
   const artemis = await notesFor('artemis-ii');
   assert.deepEqual(artemis.ids, ['c-pressure', 'c-missed', 'c-noboom', 'c-seismic']);
