@@ -30,6 +30,7 @@ For each launch the table gives:
 | Site and pad | Vandenberg or the Cape, and the launch pad, for example SLC-4E. |
 | Booster landing | Where the first stage came down: "LZ-4, land" (back to a landing zone near the pad), "droneship" (far out at sea), "expended" (not recovered), or "none" (a rocket that does not land its boosters). |
 | Source | LL2 (Launch Library 2), Sample, or Uploaded. |
+| Station day | The whole UTC day of the launch at one station, in the [Station Day Viewer](station-day-viewer.md): CI.LOC (a seismometer 16 km from Vandenberg's pad) or IU.DWPF's pressure sensor (98 km from the Cape's pads). |
 
 A booster that flies back **to land** makes a **sonic boom** near the pad, which nearby
 stations record a few minutes after the launch itself. Those launches are shown in color in

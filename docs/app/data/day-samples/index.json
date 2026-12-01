@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-01T15:15:19Z",
+ "generated": "2026-12-01T15:44:07Z",
  "samples": [
   {
    "slug": "sda-t1tl-a",
@@ -13,7 +13,7 @@
    "site": "vandenberg",
    "launch": "sda-t1tl-a",
    "blurb": "A day on a seismometer 16 km from the pad. The ground shakes more by day than at night (traffic and people nearby), yet the launch rumble just after midnight local time and, seven minutes later, the returning booster's sonic boom are the strongest signals of the whole day.",
-   "sizeBytes": 2823119,
+   "sizeBytes": 2823203,
    "sampleRate": 25.0,
    "decimatedFrom": 100.0
   },
@@ -29,7 +29,7 @@
    "site": "cape",
    "launch": "fh-roman",
    "blurb": "A day on a pressure sensor 98 km from the pad. In the quiet morning the Falcon Heavy launch and its boosters' booms stand out; the launch's loudest sound arrives 9 to 10 minutes after liftoff, too late for a straight path from the pad (it came down from high in the atmosphere). In the afternoon, wind and most likely a thunderstorm are louder still.",
-   "sizeBytes": 3289878,
+   "sizeBytes": 3289964,
    "sampleRate": 20.0,
    "decimatedFrom": 40.0
   }

@@ -39,12 +39,15 @@ It reuses the Launch Explorer's band-pass (`launch-explorer/process.js`), sound
 | `station=NET.STA.LOC.CHA` | the channel; an empty location code is written `..` (`CI.LOC..HHZ`) |
 | `date=YYYY-MM-DD` | the UTC day |
 | `sample=<slug>` | an offline sample day instead (`data/day-samples/<slug>/`) |
-| `t=HH:MM:SS` | zoom there (UTC); within 2 min of a launch's T0, zoom to that launch |
+| `t=HH:MM:SS` | zoom there (UTC; a full ISO time on sample days); within 2 min of a launch's T0 and without `len`, zoom to that launch |
+| `len=<min>` | the zoom's length (2, 5, 10, 20, 30, 60); absent for a launch's own window |
 | `band=<id>` | a band of `config.js` `BANDS`, or `raw`; default `auto` |
 | `rows=<min>` | minutes per helicorder line (10, 15, 20, 30, 60); default 30 |
 
-`parseDayAddress` and `dayAddress` in `lib/day-view.js` read and write it; the page rewrites
-the address after each change (`history.replaceState`), so a link reopens what was shown. The
+`parseDayAddress` and `dayAddress` in `lib/day-view.js` read and write it (`len` is read and
+written by `app.js`); the page rewrites the address after each change
+(`history.replaceState`), so a link reopens what was shown. A launch's window is written as
+its T0, kept inside the day for a launch the evening before (so `t=00:00:00`). The
 Launch List and the Launch Explorer build their links with `dayViewerAddress` in
 `lib/day-flags.js` (the station: `launchDayStation` in `config.js`: CI.LOC at Vandenberg,
 IU.DWPF's pressure sensor at the Cape, or the next one running that day).
@@ -59,8 +62,9 @@ if typed as three parts, is taken from it). The day is then fetched in 24 hourly
 (`hourPieces`), four requests at a time, each through `FdsnSource.getWaveforms` (the data
 center routing of decision D2), with progress in the status line. `assemblePieces` places each
 piece's samples in one Float32Array for the day (NaN where nothing came). A piece that fails
-keeps its reason; the gap note names the failed hours and offers **Try again**, which
-refetches only those.
+(the center could not be reached, or answered with an error) keeps its reason; the gap note
+names those hours and offers **Try again**, which refetches only them. An hour the center
+answered "no data" for is not a failure: it is a gap like any other.
 
 **Offline.** `SampleSource` with `base` = `data/day-samples/` reads the sample day's
 `stations.json` and `waveforms.mseed` (the same layout as the launch samples).
@@ -93,18 +97,25 @@ short `label` (the legend) and `tip` lines (the hover box), written for students
 ## The zoom panel
 
 `ZoomView` draws the window's band-passed trace (min/max per pixel column) and a spectrogram
-of the unfiltered record (`stft`; 1024-point windows at 150 samples/s or more, 512 at 75, 256
-at 30, 128 below; 75% overlap). The band rule of Shake's decision D44: the spectrogram is
-never dimmed or filtered; the trace's band is drawn as two dashed lines, with the label
-"Trace above: 1–10 Hz · the spectrogram shows every frequency". The axis is linear (0 Hz to
-Nyquist) or log (from 2 frequency bins or 0.05 Hz, whichever is higher); `freqToFrac` and
-`fracToFreq` map it. A launch zooms from 2 min before T0 to 3 min after its last mark; the
-Zoom length menu then shows that length.
+of the unfiltered record (`stft`, 75% overlap). `stftLength` picks the window: about 5 s
+(1024 points at 150 samples/s or more, 512 at 75, 256 at 30, 128 below), or, for a band whose
+lower edge is under 0.5 Hz (0.05–1 Hz), long enough for frequency steps of at most half that
+edge (about 40 s), but no more than a quarter of the window shown. The band rule of Shake's
+decision D44: the spectrogram is never dimmed or filtered; the trace's band is drawn as two
+dashed lines, with the label "Trace above: 1–10 Hz · the spectrogram shows every frequency".
+The axis is linear (0 Hz to Nyquist) or log (from 2 frequency steps or 0.05 Hz, whichever is
+higher, but below the band's lower edge, so that edge is always drawn); `freqToFrac` and
+`fracToFreq` map it (`tests/zoom-view.test.js`). A launch zooms from 2 min before T0 to 3 min
+after its last mark; the Zoom length menu then shows that length.
 
 ## The reader's marks
 
 `{id, timeMs, note}`, kept per station (all days) in localStorage under
-`rocketrumble.dayViewer.marks.<NET.STA>`, in the same JSON as the file the reader saves:
+`rocketrumble.dayViewer.marks.<NET.STA>`. Every change (add, delete, load a file) is applied
+to the marks as stored at that moment (`changeMarks`), and a `storage` listener redraws them
+when another tab changes them, so two tabs on the same station don't overwrite each other's
+marks. A delete matches by time and note (ids differ between tabs). The stored text is the
+same JSON as the file the reader saves:
 
 ```json
 { "format": "rocketrumble-day-marks", "version": 1, "station": "CI.LOC..HHZ",
@@ -137,6 +148,7 @@ also lets the site check open the viewer with the first launch sample's slug.
 labels, hourly noise on synthetic records, the CSV, marks files), `helicorder.test.js` (lines,
 columns, pen, gap bridging, points and times across lines, the zoom window), `day-flags.test.js`
 (the marks of SDA T1TL-A at CI.LOC, assumed landings, droneships, a launch across midnight,
-legend, uploads, addresses), `day-time.test.js` (UTC days, local times, the picker's groups)
-and `day-samples.test.js` (the sample days against their index). Try the page with
+legend, uploads, addresses), `day-time.test.js` (UTC days, local times, the picker's groups),
+`zoom-view.test.js` (the frequency axis, time ticks, the spectrogram's window) and
+`day-samples.test.js` (the sample days against their index). Try the page with
 `node tools/serve.mjs` and open `/app/day-viewer/?sample=sda-t1tl-a`.

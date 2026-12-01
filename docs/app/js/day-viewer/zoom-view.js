@@ -113,10 +113,13 @@ export class ZoomView {
    * @param {string} d.label e.g. "CI.LOC HHZ"
    */
   setData(d) {
-    const sameSpec = this.d && this.d.raw === d.raw && this.d.startMs === d.startMs && this.d.endMs === d.endMs;
+    const nfft = stftLength(d.raw.sampleRate, d.band, d.endMs - d.startMs);
+    const sameSpec = this.d && this.d.raw === d.raw && this.d.startMs === d.startMs && this.d.endMs === d.endMs
+      && this.nfft === nfft;
     this.d = d;
     if (!sameSpec) {
-      this.s = computeStft(d.raw, d.startMs, d.endMs);
+      this.nfft = nfft;
+      this.s = computeStft(d.raw, d.startMs, d.endMs, nfft);
       this.img = null;
     }
     this.draw();
@@ -250,9 +253,11 @@ export class ZoomView {
 
   _axis() {
     const s = this.s;
-    const fHi = s.fHi;
-    const fLo = Math.max(0.05, 2 * s.df);
-    return { log: this.logFreq, fLo, fHi };
+    // The log axis starts two frequency steps up (the lowest steps hold the record's slow
+    // drift), but never above the trace's lower band edge, so that edge is always drawn.
+    const lo = this.d.band?.lo;
+    const fLo = Math.max(s.df, Math.min(Math.max(0.05, 2 * s.df), lo ? lo * 0.9 : Infinity));
+    return { log: this.logFreq, fLo, fHi: s.fHi };
   }
 
   _drawSpec() {
@@ -343,14 +348,33 @@ export class ZoomView {
   }
 }
 
-/** The STFT of the raw record over [startMs, endMs], or null if too little data. */
-function computeStft(raw, startMs, endMs) {
+/**
+ * The spectrogram's window length (samples, a power of 2): about 5 s, the Launch Explorer's
+ * choice, which resolves 0.2 to 0.4 Hz. A band reaching lower (0.05–1 Hz, the ocean's slow
+ * waves) gets a window long enough for frequency steps of at most half its lower edge, so the
+ * slow waves show; never more than a quarter of the window shown, so there are several
+ * columns.
+ * @param {number} sr samples per second
+ * @param {{lo:number, hi:number}|null} band
+ * @param {number} spanMs the window shown
+ */
+export function stftLength(sr, band, spanMs) {
+  let nfft = sr >= 150 ? 1024 : sr >= 75 ? 512 : sr >= 30 ? 256 : 128;
+  if (band && band.lo < 0.5) {
+    const want = 2 ** Math.ceil(Math.log2((2 * sr) / band.lo));
+    const most = 2 ** Math.floor(Math.log2(Math.max(2, (spanMs / 1000) * sr / 4)));
+    nfft = Math.max(nfft, Math.min(want, most));
+  }
+  return nfft;
+}
+
+/** The STFT of the raw record over [startMs, endMs] with nfft-sample windows, or null. */
+function computeStft(raw, startMs, endMs, nfft) {
   const sr = raw.sampleRate;
   const i0 = Math.max(0, Math.round(((startMs - raw.startMs) / 1000) * sr));
   const i1 = Math.min(raw.data.length, Math.round(((endMs - raw.startMs) / 1000) * sr));
-  if (i1 - i0 < 64) return null;
+  if (i1 - i0 < Math.max(64, nfft)) return null;
   const seg = raw.data.subarray(i0, i1);
-  const nfft = sr >= 150 ? 1024 : sr >= 75 ? 512 : sr >= 30 ? 256 : 128;
   const fHi = sr / 2;
   const s = stft(seg, sr, { nfft, overlap: 0.75, fMin: 0, fMax: fHi });
   if (!s.nT || !s.nF) return null;

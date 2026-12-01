@@ -39,8 +39,8 @@ EarthScope) for the day one hour at a time, four hours at once, and says how far
 A day at 100 samples per second is 8.6 million numbers, about 10 to 20 MB. If an hour cannot
 be loaded, the page says why and offers to try it again; the rest of the day is shown.
 
-The page's address always describes what you see (station, day, zoom, band), so you can
-bookmark it or send it to someone.
+The page's address keeps the station, the day, the band, the minutes per line and the zoom,
+so you can bookmark what you see or send it to someone.
 
 ## The day on one page: the helicorder
 
@@ -62,11 +62,14 @@ at the right is local.
 - a **green flag** at each launch's liftoff (T0);
 - a **teal triangle** where sound from the pad would arrive at 0.34 km/s, the speed of sound
   near the ground (sound can come later, or not at all: wind and temperature bend it);
-- a **red marker** for the booster's **sonic boom** when it lands back on land: landing time
+- a **red diamond** for the booster's **sonic boom** when it lands back on land: landing time
   − 40 s + (distance to the landing zone) ÷ 0.34 km/s, the earliest the boom can arrive. It is
-  dashed when the landing time is not known and assumed (T0 + 7.5 min);
-- your own marks (purple), "no data" labels where the record has a gap of a minute or more,
-  and the yellow **zoom box**: the minutes shown in the zoom panel.
+  hollow, on a dashed line, when the landing time is not known and assumed (T0 + 7.5 min);
+- your own marks (a purple line with a dot), "no data" labels where the record has a gap of
+  a minute or more, and the yellow **zoom box**: the minutes shown in the zoom panel.
+
+A station more than 600 km from the pad gets only the liftoff flag: sound would take hours
+to get there, if it arrived at all.
 
 **Point at a mark** to read what it is, with its time and distance. **Click a launch's flag**
 to zoom in on that launch; click anywhere else on the record to zoom in there.
@@ -86,7 +89,9 @@ time across, frequency up, brightness for how loud each frequency is. The spectr
 never filtered: it always shows every frequency, and two **dashed lines** mark the band of
 the trace above, so you can see what the filter keeps and what it throws away. Switch the
 frequency axis between **linear** and **log**: on log, the low frequencies, where launches
-and booms live, get more room.
+and booms live, get more room. With the 0.05–1 Hz band the spectrogram uses longer pieces
+of the record (about 40 s instead of 5), so the slow waves of the ocean show; it is then less
+sharp in time.
 
 - **◀ Earlier** and **Later ▶** move by half the window; **Zoom length** on the helicorder's
   toolbar sets its length (zooming to a launch opens it from 2 minutes before liftoff to 3
@@ -129,8 +134,10 @@ can differ: finding out is part of the work.
 
 - **Day and night.** People, traffic and machines make the daytime louder than the night,
   mostly at 1–10 Hz. On the hourly noise the bars rise in the local morning and fall in the
-  evening; weekends and holidays are quieter. Because days are UTC, local midnight falls in the
-  middle of the helicorder (07:00 or 08:00 UTC in California).
+  evening; weekends and holidays are quieter. Because days are UTC, local midnight falls about
+  a third of the way down the helicorder in California (07:00 or 08:00 UTC) and a sixth of the
+  way down at the Cape (04:00 or 05:00 UTC). On the CI.LOC sample day the ground shakes about
+  3 times more by day than at night.
 - **Wind.** Wind shakes pressure sensors directly and shakes the ground through trees,
   buildings and the sensor's shelter. Near the coast the afternoon sea breeze often makes the
   afternoon the noisiest time of day.
@@ -143,7 +150,7 @@ can differ: finding out is part of the work.
 - **A launch near Vandenberg** (for example SDA T1TL-A at CI.LOC, 16 km from the pad): the
   launch rumble starts on the sound triangle, about 50 s after liftoff, and lasts a few
   minutes, louder than anything else that night. About seven minutes after liftoff the
-  booster's **sonic boom** is a short, sharp spike just after its red marker: often the
+  booster's **sonic boom** is a short, sharp spike just after its red diamond: often the
   biggest thing in the whole day. The hourly noise's dot for that hour jumps; the bar barely
   moves.
 - **A launch at the Cape**, seen on a pressure sensor about 100 km away: the sound arrives
@@ -170,7 +177,7 @@ they were made.
 
 ## The data
 
-The records come from the FDSN data centers: SCEDC for network CI, NCEDC for BK, NC and PG,
+The records come from the FDSN data centers: SCEDC for network CI, NCEDC for BK, NC, PG and CE,
 EarthScope for the rest (the same as the Launch Explorer). The page converts counts to Pa or
 m/s with the sensor's overall sensitivity; it says so if the metadata give none. The credits
 under the page name the network, with its DOI, and the launch list. See

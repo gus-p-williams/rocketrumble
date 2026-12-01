@@ -385,8 +385,10 @@ def write_about(d, spec, launch, info, native, rate, check):
                     "frequency). It was run with its delay removed (scipy resample_poly), so "
                     "arrivals are not shifted, and the result rounded to whole counts. The "
                     "sensitivity is unchanged below "
-                    f"{f_pass:g} Hz, so the apps' bands (up to 10 Hz, capped at 0.9 x Nyquist "
-                    f"= {0.45 * rate:g} Hz) are kept. Made with ObsPy and scipy."),
+                    f"{f_pass:g} Hz, so any band that stays below {f_pass:g} Hz is kept as "
+                    "recorded (the suggested bands are 1-10 Hz, and 0.5-5 Hz for pressure at "
+                    f"the Cape); above {f_pass:g} Hz the filter cuts in. Made with ObsPy and "
+                    "scipy."),
         ]
     lands = [lg for lg in launch["landings"] if lg["type"] == "RTLS" and lg["time"]]
     lines += [

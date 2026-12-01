@@ -14,7 +14,7 @@ import { FdsnSource, SampleSource } from '../data/datasource.js';
 import { dataCenterFor } from '../lib/fdsn.js';
 import { esc, setupEmbed, followDocsTheme, showCredits, showSourceBadge, downloadCsv, downloadText } from '../ui/page.js';
 import { BANDS, bandFor, creditItems, CREDITS, dayStationGroups } from '../config.js';
-import { normalizeLaunch, explorerHref, SITES } from '../lib/launch.js';
+import { normalizeLaunch, explorerHref, landsOnLand, SITES } from '../lib/launch.js';
 import { toPhysical } from '../lib/units.js';
 import { distanceKm } from '../lib/geo.js';
 import { allowedSpeedUps } from '../lib/audify.js';
@@ -24,7 +24,9 @@ import {
   utcDayRange, utcDateOf, addDays, fmtUtc, fmtLocal, fmtWhen, fmtDuration, nearestSite, timeZoneFor,
   tzAbbrev, HOUR_MS, MIN_MS,
 } from '../lib/day-time.js';
-import { dayFlags, flagLegend, collectLaunches, uploadedLaunches, UPLOAD_STORE_KEY } from '../lib/day-flags.js';
+import {
+  dayFlags, flagLegend, collectLaunches, uploadedLaunches, UPLOAD_STORE_KEY, MARK_RANGE_KM,
+} from '../lib/day-flags.js';
 import { bandpass } from '../launch-explorer/process.js';
 import { TraceAudio } from '../launch-explorer/audio.js';
 import { HelicorderView } from './helicorder-view.js';
@@ -84,12 +86,14 @@ async function main() {
   followDocsTheme(() => redrawAll());
   heli = new HelicorderView($('heli'), {
     tipEl: $('heli-tip'),
+    liveEl: $('heli-readout'), // the keyboard cursor's time and marks, read aloud
     onPick: (ms) => zoomAt(ms),
     onPickFlag: (flag) => zoomToFlag(flag),
     onPickMark: (mark) => zoomAt(mark.timeMs),
   });
   noise = new NoiseView($('noise'), {
     tipEl: $('noise-tip'),
+    liveEl: $('noise-live'),
     onPickHour: (hourStartMs) => zoomAt(hourStartMs + HOUR_MS / 2, 60),
   });
   zoomView = new ZoomView($('zoom-wave'), $('zoom-spec'), {
@@ -118,8 +122,10 @@ async function main() {
   $('pick-date').value = date;
   fillStationMenu(date, a.station);
   if (a.errors.length) showPickError(a.errors.join(' '));
-  if (a.sample) await openDay({ sample: a.sample, t: a.t });
-  else if (a.station && a.date) await openDay({ station: a.station, date: a.date, t: a.t });
+  const len = Number(new URLSearchParams(location.search).get('len'));
+  const lenMin = ZOOM_MINUTES.includes(len) ? len : null;
+  if (a.sample) await openDay({ sample: a.sample, t: a.t, lenMin });
+  else if (a.station && a.date) await openDay({ station: a.station, date: a.date, t: a.t, lenMin });
 }
 
 function fillStaticMenus() {
@@ -159,12 +165,18 @@ function fillStationMenu(date, want = null) {
     const what = s.kind === 'pressure' ? 'pressure' : 'seismic';
     return `<option value="${esc(code)}">${esc(`${s.net}.${s.sta} ${s.cha} (${what})${s.note ? ` · ${s.note}` : ''}`)}</option>`;
   }).join('')}</optgroup>`).join('');
-  if (old && [...sel.options].some((o) => o.value === old)) sel.value = old;
-  else if (want) $('pick-text').value = DV.stationCode(want);
+  if (old && [...sel.options].some((o) => o.value === old)) {
+    sel.value = old;
+    if (want) $('pick-text').value = '';
+  } else if (want) {
+    $('pick-text').value = DV.stationCode(want); // not in the menu: shown as typed
+  }
 }
 
 function wireControls() {
   $('pick-date').addEventListener('change', () => fillStationMenu($('pick-date').value));
+  // A station chosen from the menu wins over one typed before (or copied from the address).
+  $('pick-station').addEventListener('change', () => { $('pick-text').value = ''; });
   $('pick-form').addEventListener('submit', (e) => {
     e.preventDefault();
     showPickError('');
@@ -262,8 +274,8 @@ async function openDay(spec) {
   if (myId !== S.dayId) return;
   if (spec.t != null) {
     const flag = S.flags.find((f) => Math.abs(f.t0Ms - spec.t) <= 2 * MIN_MS);
-    if (flag) zoomToFlag(flag);
-    else zoomAt(spec.t);
+    if (flag && !spec.lenMin) zoomToFlag(flag);
+    else zoomAt(spec.t, spec.lenMin);
   }
 }
 
@@ -310,9 +322,15 @@ async function loadLive(req, date, myId) {
 
 const DAY_MS_HALF = 12 * HOUR_MS;
 
-/** Fetch the pieces that have no data yet, PARALLEL at a time. */
-async function fetchPieces(pieces, myId, onProgress) {
-  const todo = pieces.filter((p) => !p.trace);
+/**
+ * A piece that failed (the data center could not be reached, or answered with an error), as
+ * opposed to one it answered "no data" for: only failures are worth trying again.
+ */
+const pieceFailed = (p) => !p.trace && !!p.reason && !/^no data\b/i.test(p.reason);
+
+/** Fetch the pieces that have no data yet (or only `only`), PARALLEL at a time. */
+async function fetchPieces(pieces, myId, onProgress, only = null) {
+  const todo = only ?? pieces.filter((p) => !p.trace);
   let next = 0;
   let done = pieces.length - todo.length;
   const worker = async () => {
@@ -334,11 +352,11 @@ async function fetchPieces(pieces, myId, onProgress) {
 
 async function retryMissing() {
   const myId = S.dayId;
-  const failed = S.pieces.filter((p) => !p.trace);
+  const failed = S.pieces.filter(pieceFailed);
   if (!failed.length || !S.source?.live) return;
   for (const p of failed) p.reason = null;
   setStatus(`Trying ${failed.length} hour${failed.length > 1 ? 's' : ''} again…`);
-  await fetchPieces(S.pieces, myId, (done) => setStatus(`Trying again: ${done} of ${S.pieces.length} hours…`));
+  await fetchPieces(S.pieces, myId, (done) => setStatus(`Trying again: ${done} of ${S.pieces.length} hours…`), failed);
   if (myId !== S.dayId) return;
   const zoom = S.zoom;
   await showDay(myId);
@@ -389,6 +407,8 @@ async function showDay(myId) {
   await applyBand();
   if (myId !== S.dayId) return;
   setStatus('');
+  $('pick-date').value = S.date; // the picker shows the day shown
+  fillStationMenu(S.date, S.station);
   updateAddress();
 }
 
@@ -551,13 +571,18 @@ function renderLaunches() {
       const l = launchOf(f);
       const prev = f.t0Ms < S.day.startMs ? ' <span class="muted">(the day before)</span>' : '';
       const name = l ? `<a href="../launch-explorer/${esc(explorerHref(l, S.launches))}" title="Open it in the Launch Explorer">${esc(f.name)}</a>` : esc(f.name);
+      const far = Number.isFinite(f.dPadKm) && f.dPadKm > MARK_RANGE_KM;
+      const sounds = f.marks.filter((m) => m.kind === 'sound');
       const booms = f.marks.filter((m) => m.kind === 'boom');
-      const boomCell = booms.length ? cell(booms) : `<span class="muted">${l?.landings?.length ? 'no landing on land' : '–'}</span>`;
+      let noBoom = l?.landings?.length ? 'no landing on land' : '–';
+      if (l && landsOnLand(l)) noBoom = far ? `too far (over ${MARK_RANGE_KM} km)` : 'landing zone position unknown';
+      const soundCell = sounds.length || !far ? cell(sounds) : `<span class="muted">too far (over ${MARK_RANGE_KM} km)</span>`;
+      const boomCell = booms.length ? cell(booms) : `<span class="muted">${noBoom}</span>`;
       return `<tr>
         <td>${esc(fmtUtc(f.t0Ms))} UTC${prev}${S.tz ? `<br><span class="muted">${esc(fmtLocal(f.t0Ms, S.tz))}</span>` : ''}</td>
         <td class="dv-name">${name}</td>
         <td class="num">${Number.isFinite(f.dPadKm) ? f.dPadKm.toFixed(1) : '–'}</td>
-        <td>${cell(f.marks.filter((m) => m.kind === 'sound'))}</td>
+        <td>${soundCell}</td>
         <td>${boomCell}</td>
         <td><button type="button" data-flag="${i}">Zoom in</button></td>
       </tr>`;
@@ -571,10 +596,10 @@ function renderLaunches() {
 function renderLegend() {
   const items = flagLegend(S.flags).map((e) => ({ cls: `dv-sym-${e.kind}${e.assumed ? ' assumed' : ''}`, label: e.label, text: e.text }));
   if (dayMarks().length) items.push({ cls: 'dv-sym-mark', label: 'Your mark', text: 'a time you noted (see Your marks)' });
-  if (S.gaps.length) items.push({ cls: 'dv-sym-gap', label: 'No data', text: 'the data center has nothing for these minutes' });
+  if (S.gaps.length) items.push({ cls: 'dv-sym-gap', label: 'No data', text: 'nothing for these minutes: none was recorded, or the hour could not be loaded (see under the plot)' });
   if (S.zoom) items.push({ cls: 'dv-sym-zoom', label: 'Zoom box', text: 'the minutes shown in the zoom panel' });
   $('heli-legend').innerHTML = items.map((it) => `<li><span class="dv-sym ${esc(it.cls)}" aria-hidden="true"></span>
-    <strong>${esc(it.label)}</strong>${it.text && it.text !== it.label ? `: ${esc(stripLabel(it.text, it.label))}` : ''}</li>`).join('');
+    <span><strong>${esc(it.label)}</strong>${it.text && it.text !== it.label ? `: ${esc(stripLabel(it.text, it.label))}` : ''}</span></li>`).join('');
   $('heli-legend').hidden = !items.length;
 }
 
@@ -585,7 +610,7 @@ function stripLabel(text, label) {
 }
 
 function renderGaps() {
-  const failed = S.pieces.filter((p) => !p.trace && p.reason);
+  const failed = S.pieces.filter(pieceFailed);
   const parts = [];
   if (S.gaps.length) {
     const shown = S.gaps.slice(0, 6).map((g) => g.label);
@@ -611,13 +636,21 @@ function showDayCredits() {
 
 function updateAddress() {
   if (!S.station) return;
+  // A launch's zoom is written as its T0 (kept inside the day for a launch the evening
+  // before), so the link reopens that launch's window; any other zoom as its middle and
+  // its length (len, minutes).
+  let t;
+  if (S.zoom) {
+    t = S.zoomFlagT0 != null ? Math.max(S.zoomFlagT0, S.day.startMs)
+      : Math.round((S.zoom.startMs + S.zoom.endMs) / 2 / 1000) * 1000;
+  }
   const extra = {
-    // a launch's zoom is written as its T0, so the link reopens that launch's window
-    t: S.zoom ? (S.zoomFlagT0 ?? Math.round((S.zoom.startMs + S.zoom.endMs) / 2 / 1000) * 1000) : undefined,
+    t,
     band: S.bandId !== 'auto' ? S.bandId : undefined,
     rowMin: S.rowMin !== DV.DEFAULT_ROW_MINUTES ? S.rowMin : undefined,
   };
-  const q = S.sample ? DV.dayAddress({ sample: S.sample.slug, ...extra }) : DV.dayAddress({ station: S.station, date: S.date, ...extra });
+  let q = S.sample ? DV.dayAddress({ sample: S.sample.slug, ...extra }) : DV.dayAddress({ station: S.station, date: S.date, ...extra });
+  if (S.zoom && S.zoomFlagT0 == null) q += `&len=${Math.round((S.zoom.endMs - S.zoom.startMs) / MIN_MS)}`;
   try { history.replaceState(null, '', q); } catch { /* file: pages */ }
 }
 
@@ -758,24 +791,48 @@ function marksKey() {
   return DV.marksStorageKey(S.station);
 }
 
-function loadMarks() {
-  S.marks = [];
+/** This station's marks as stored now ([] if none), or null if storage is blocked. */
+function storedMarks() {
   try {
     const raw = localStorage.getItem(marksKey());
-    if (raw) S.marks = DV.parseMarksFile(raw).marks;
-  } catch { /* storage blocked: marks last for this page only */ }
+    return raw ? DV.parseMarksFile(raw).marks : [];
+  } catch {
+    return null;
+  }
+}
+
+function loadMarks() {
+  S.marks = storedMarks() ?? [];
 }
 
 function saveMarks() {
   try {
     localStorage.setItem(marksKey(), JSON.stringify(DV.marksToJson({ station: DV.stationCode(S.station), marks: S.marks })));
-  } catch { /* storage full or blocked */ }
+  } catch { /* storage full or blocked: marks last for this page only */ }
 }
+
+/**
+ * Change the marks: `fn` gets the marks as stored now (another tab may have added some since
+ * this page read them), returns the new list, which is saved and drawn.
+ */
+function changeMarks(fn) {
+  S.marks = fn(storedMarks() ?? S.marks);
+  saveMarks();
+  marksChanged();
+}
+
+// Another tab changed this station's marks: show them here too.
+window.addEventListener('storage', (e) => {
+  if (S.station && e.key === marksKey()) {
+    loadMarks();
+    marksChanged();
+  }
+});
 
 const dayMarks = () => (S.day ? S.marks.filter((m) => m.timeMs >= S.day.startMs && m.timeMs < S.day.endMs) : []);
 
+/** Draw the marks everywhere (after a change). */
 function marksChanged() {
-  saveMarks();
   renderMarks();
   heli.setMarks(dayMarks());
   noise.setMarks(dayMarks());
@@ -803,8 +860,8 @@ function onMarksListClick(e) {
   if (!m) return;
   if (b.dataset.act === 'zoom') zoomAt(m.timeMs);
   if (b.dataset.act === 'delete') {
-    S.marks = S.marks.filter((x) => x.id !== id);
-    marksChanged();
+    // by time and note: ids differ between tabs
+    changeMarks((list) => list.filter((x) => !(x.timeMs === m.timeMs && x.note === m.note)));
   }
 }
 
@@ -819,13 +876,13 @@ function addMarkFromForm() {
   const timeMs = S.day.startMs + ((+t[1] * 60 + +t[2]) * 60 + Number(t[3] ?? 0)) * 1000;
   const mark = DV.makeMark({ timeMs, note });
   if (!mark.note) { showMarkError('Write a few words for the mark.'); return; }
-  S.marks = DV.mergeMarks(S.marks, [mark]);
+  changeMarks((list) => DV.mergeMarks(list, [mark]));
   $('mark-note').value = '';
-  marksChanged();
 }
 
-function showMarkError(text) {
+function showMarkError(text, kind = 'error') {
   $('mark-error').textContent = text;
+  $('mark-error').className = `status ${kind}`;
   $('mark-error').hidden = false;
 }
 
@@ -841,13 +898,11 @@ async function loadMarksFile() {
   if (!file) return;
   try {
     const { marks, errors } = DV.parseMarksFile(await file.text());
-    S.marks = DV.mergeMarks(S.marks, marks);
-    marksChanged();
+    changeMarks((list) => DV.mergeMarks(list, marks));
     const inDay = marks.filter((m) => m.timeMs >= S.day.startMs && m.timeMs < S.day.endMs).length;
     let msg = `Read ${marks.length} mark${marks.length === 1 ? '' : 's'} from ${file.name} (${inDay} on this day).`;
     if (errors.length) msg += ` Not read: ${errors.slice(0, 3).join('; ')}${errors.length > 3 ? '; …' : ''}`;
-    showMarkError(msg);
-    $('mark-error').className = `status ${errors.length ? 'warn' : 'ok'}`;
+    showMarkError(msg, errors.length ? 'warn' : 'ok');
   } catch (err) {
     showMarkError(`That file could not be read (${err.message}).`);
   } finally {

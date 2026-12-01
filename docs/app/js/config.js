@@ -40,7 +40,13 @@ export function creditItems(nets, launchCredits = ['ll2']) {
   const items = [];
   for (const code of [...new Set(nets)].sort()) {
     const n = NETWORKS[code];
-    if (!n) { items.push({ text: `Network ${code}.` }); continue; }
+    if (!n) {
+      // A network typed in by hand (Station Day Viewer): point to its entry in the FDSN
+      // registry, which gives its name, operator and DOI.
+      items.push({ text: `Network ${code}: its name, operator and DOI are in the FDSN network registry.`,
+        url: `https://www.fdsn.org/networks/detail/${encodeURIComponent(code)}/` });
+      continue;
+    }
     items.push({ text: `${code}: ${n.name}, via ${n.center}.`, doi: n.doi || undefined });
   }
   for (const k of launchCredits) if (CREDITS[k]) items.push(CREDITS[k]);

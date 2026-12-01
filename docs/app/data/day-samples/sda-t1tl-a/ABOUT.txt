@@ -28,8 +28,9 @@ Decimation
   linear-phase FIR filter (Kaiser window, 259 taps, scipy firwin): flat to 10 Hz, at least
   100 dB down from 12.5 Hz (the new Nyquist frequency). It was run with its delay removed
   (scipy resample_poly), so arrivals are not shifted, and the result rounded to whole
-  counts. The sensitivity is unchanged below 10 Hz, so the apps' bands (up to 10 Hz,
-  capped at 0.9 x Nyquist = 11.25 Hz) are kept. Made with ObsPy and scipy.
+  counts. The sensitivity is unchanged below 10 Hz, so any band that stays below 10 Hz is
+  kept as recorded (the suggested bands are 1-10 Hz, and 0.5-5 Hz for pressure at the
+  Cape); above 10 Hz the filter cuts in. Made with ObsPy and scipy.
 
 Launch on this day
   Falcon 9 Block 5 | SDA Tranche 1 Transport Layer A (Falcon 9 Block 5, SpaceX), pad Space
