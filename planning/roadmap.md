@@ -132,7 +132,11 @@ partial-fetch fix from Stage 1).
       v/p depends on the band (0.94 µm/s per Pa at 1–10 Hz). Preliminary (R7): to be
       reproduced independently, its thresholds tested, the 10 Hz peak reported as a
       measurement (D8's fix round).
-- [ ] After D8's fix round: the science pages' coupling numbers, marked preliminary (`air-to-ground.md`, `index.md`), the
+- [x] R7's fix round (a5a3e32): reruns byte-identical, recomputed independently (6 and 4
+      launches), thresholds swept; the science pages carry the benchmark as preliminary
+      (827e549), with Stage 0's first look kept.
+- [ ] Still to do with the benchmark (P1): the research plan and the proposal's numbers, marked
+      preliminary. Was: the science pages' coupling numbers, marked preliminary (`air-to-ground.md`, `index.md`), the
       research plan (`research-coupling.md` §2, §5, H3, H4), a decision on reporting
       displacement per pascal, and the proposal's numbers (P1).
 - [ ] Coupling against rain and soil moisture at SB.CPSLO (H2; the benchmark's §11).
