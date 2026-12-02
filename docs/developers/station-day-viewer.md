@@ -43,14 +43,20 @@ It reuses the Launch Explorer's band-pass (`launch-explorer/process.js`), sound
 | `len=<min>` | the zoom's length (2, 5, 10, 20, 30, 60); absent for a launch's own window |
 | `band=<id>` | a band of `config.js` `BANDS`, or `raw`; default `auto` |
 | `rows=<min>` | minutes per helicorder line (10, 15, 20, 30, 60); default 30 |
+| `scale=day` | the spectrogram's colors set once from the whole day (`dayDbRange` in `lib/spectral.js`); absent: each view scales itself |
+| `flog=1` | the spectrogram's frequency axis logarithmic |
 
-`parseDayAddress` and `dayAddress` in `lib/day-view.js` read and write it (`len` is read and
-written by `app.js`); the page rewrites the address after each change
-(`history.replaceState`), so a link reopens what was shown. A launch's window is written as
-its T0, kept inside the day for a launch the evening before (so `t=00:00:00`). The
-Launch List and the Launch Explorer build their links with `dayViewerAddress` in
-`lib/day-flags.js` (the station: `launchDayStation` in `config.js`: CI.LOC at Vandenberg,
-IU.DWPF's pressure sensor at the Cape, or the next one running that day).
+`parseDayAddress` and `dayAddress` in `lib/day-view.js` read and write it; `view-address.js`
+adds `len`, how a zoom is written, and the sample days (whose address needs no date, but a
+`date` with `t` must be the sample's day). Each change the reader makes is one history entry
+(`history.pushState`), and Back and Forward restore it (`popstate`), so a link reopens what
+was shown. A launch's window is written as its T0, kept inside the day for a launch the
+evening before (so `t=00:00:00`). The Launch List and the Launch Explorer build their links
+with `dayViewerAddress` in `lib/day-flags.js` (the station: `launchDayStation` in
+`config.js`: CI.LOC at Vandenberg, IU.DWPF's pressure sensor at the Cape, or the next one
+running that day); when that station and day are a bundled sample day (`sampleDayFor` in
+`lib/day-view.js`), they link to `?sample=<slug>&date=<day>&t=<T0>` instead, so no data
+center is asked.
 
 With `station` and `date` the day loads at once (the reader followed a link to it). Without
 them nothing loads until **Show the day** is pressed; the picker then goes to the new address.
@@ -151,4 +157,7 @@ columns, pen, gap bridging, points and times across lines, the zoom window), `da
 legend, uploads, addresses), `day-time.test.js` (UTC days, local times, the picker's groups),
 `zoom-view.test.js` (the frequency axis, time ticks, the spectrogram's window) and
 `day-samples.test.js` (the sample days against their index). Try the page with
-`node tools/serve.mjs` and open `/app/day-viewer/?sample=sda-t1tl-a`.
+`node tools/serve.mjs` and open `/app/day-viewer/?sample=sda-t1tl-a`. The smoke check
+(`tools/smoke-check.mjs`, run in CI) opens that sample day at 07:39:44 UTC, checks the
+helicorder, the zoom view and its keys, and reaches the viewer from the Explorer's station
+table.

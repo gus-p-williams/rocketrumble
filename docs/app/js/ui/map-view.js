@@ -4,6 +4,10 @@
 // By state: shown = filled, hidden (not on the plots) = hollow, missing (no data) = gray with
 // a dashed outline. The symbol functions are exported so a page can draw a matching legend.
 // Marker colors are fixed (the map tiles look the same in light and dark), set in app.css.
+//
+// The tiles come from tile.openstreetmap.org, outside this site (R4 P-01): when they cannot
+// load, onTileError tells the page once, and the markers (which need no tiles) still work by
+// mouse and keyboard (Tab to a marker; Enter or Space clicks it).
 import * as L from '../../vendor/leaflet.js';
 import { esc } from './page.js';
 
@@ -48,15 +52,21 @@ function named(marker, label) {
 export class MapView {
   /**
    * @param {HTMLElement} el
-   * @param {{onStationClick?: (key:string) => void}} [opt]
+   * @param {{onStationClick?: (key:string) => void, onTileError?: () => void}} [opt]
+   *   onTileError: called once, the first time a map tile fails to load
    */
-  constructor(el, { onStationClick } = {}) {
+  constructor(el, { onStationClick, onTileError } = {}) {
     // No initial view: the first fitTo() sets it, so no tiles are fetched and then
     // thrown away (kinder to the OpenStreetMap tile servers).
     this.map = L.map(el, { zoomSnap: 0.5, scrollWheelZoom: true });
+    this.tileFailed = false;
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 15,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    }).on('tileerror', () => {
+      if (this.tileFailed) return;
+      this.tileFailed = true;
+      onTileError?.();
     }).addTo(this.map);
     this.stations = L.layerGroup().addTo(this.map);
     this.landings = L.layerGroup().addTo(this.map);
@@ -92,18 +102,29 @@ export class MapView {
   }
 
   /**
-   * Stations, one symbol each; a click (or Enter on a focused symbol) calls onStationClick(key).
+   * Stations, one symbol each; a click (or Enter on a focused symbol) calls onStationClick(key),
+   * for every state (the page shows a hidden station, or says why a missing one has no data).
+   * The tooltip and the accessible name are the label and the note, e.g.
+   * "CI.LOC (hidden: click to show it)"; without a note, "(hidden)" or "(no data)".
    * @param {Array<{key:string, label:string, lat:number, lon:number,
-   *   kind:'pressure'|'seismic'|'both', state:'shown'|'hidden'|'missing'}>} stations
+   *   kind:'pressure'|'seismic'|'both', state:'shown'|'hidden'|'missing', note?:string}>} stations
    */
   showStations(stations = []) {
     this.stations.clearLayers();
     for (const s of stations) {
-      const note = s.state === 'missing' ? ' (no data)' : s.state === 'hidden' ? ' (hidden)' : '';
+      const text = s.note || (s.state === 'missing' ? 'no data' : s.state === 'hidden' ? 'hidden' : '');
+      const note = text ? ` (${text})` : '';
       named(L.marker([s.lat, s.lon], { icon: icon(stationSymbol(s.kind, s.state), 20, 'station'), keyboard: true,
         zIndexOffset: s.state === 'missing' ? 0 : 100 }), `${s.label}${note}`)
         .bindTooltip(`${esc(s.label)}${esc(note)}`)
         .on('click', () => this.onStationClick(s.key))
+        // Leaflet makes the symbol focusable but turns no key into a click: Enter (or Space) does.
+        .on('keydown', (e) => {
+          const k = e.originalEvent?.key;
+          if (k !== 'Enter' && k !== ' ') return;
+          e.originalEvent.preventDefault();
+          this.onStationClick(s.key);
+        })
         .addTo(this.stations);
     }
   }

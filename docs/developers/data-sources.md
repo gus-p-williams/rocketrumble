@@ -94,6 +94,22 @@ span that neither source covers (`gaps`); the Launch List names the gaps. Pages 
 kept: 3 pages of 50 would hold only 150 launches, and the two sites had 152 in the 12 months
 to 2026-11-30.
 
+**The build log says how current the list is (R4 P-11).** After the fetch, the script reads
+the file now on disk (no further request) and prints one line: its count, span, fetch time
+and age, server, complete or partial, and stale after 3 days (`listFreshness` in
+`lib/launch.js`, the same check behind the Launch List's warning), then whether this run's
+fetch succeeded, was partial or failed, and why. For example:
+
+```text
+Launch list: 152 launches, 2025-12-02 to 2026-12-01, fetched 2026-12-02 09:20:00 UTC (0.1 days old), from prod, complete. This run: fetch succeeded (152 launches, 2 requests).
+```
+
+In GitHub Actions it also adds a "Launch list" section to the run's summary page and one
+warning per problem (a failed or partial fetch, a stale or partial list, a list from the
+development server), which show on the run's page. The build still deploys: the site keeps
+the list it had. Pull-request checks do not fetch at all; they build with the committed
+snapshot.
+
 Make a new snapshot from the development server, which has no rate limit but lags by days:
 
 ```bash
@@ -139,7 +155,14 @@ decimation). `tools/samples/make_day_sample.py` builds them; the
 Every page that shows data ends with a credits footer: each network shown with its DOI
 (`NETWORKS` in `config.js`), the launch-data source (Launch Library 2; GCAT where its time is
 used), and OpenStreetMap. `creditItems()` in `config.js` builds the list and `showCredits()`
-in `ui/page.js` writes it.
+in `ui/page.js` writes it. A network with no DOI of its own (PG: none in the FDSN registry,
+checked 2026-12-02) is cited by name, with its registry entry and the DOI of the data center
+that serves it (`CENTER_DOIS`: NCEDC's 10.7932/NCEDC); a network typed into the Station Day
+Viewer that is not in `NETWORKS` gets a link to its registry entry. The
+[Stations and data](../stations/index.md#networks) page says the same.
+
+The bundled libraries' licenses and notices are in `docs/app/vendor/THIRD_PARTY_LICENSES.txt`
+(see [Vendored libraries](architecture.md#vendored-libraries)).
 
 ## Rules
 

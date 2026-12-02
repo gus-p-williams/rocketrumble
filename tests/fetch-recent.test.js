@@ -1,7 +1,7 @@
 // tools/launches/fetch-recent.mjs: writes recent.json from LL2 pages, at most 3 requests; keeps
 // the old file when nothing comes back, and merges the pages that did come back into it when a
-// later page fails. No real network: a fake fetch, and a refused localhost port for the command
-// line.
+// later page fails; then summarizes the list on disk for the build log (R4 P-11). No real
+// network: a fake fetch, and a refused localhost port for the command line.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -9,7 +9,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { fetchRecent, firstUrl, formatRecent, sinceDate, withLimit, MAX_REQUESTS } from '../tools/launches/fetch-recent.mjs';
+import {
+  fetchRecent, firstUrl, formatRecent, sinceDate, withLimit, MAX_REQUESTS, buildSummary, report,
+} from '../tools/launches/fetch-recent.mjs';
 import { fromLL2 } from '../docs/app/js/lib/launch.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -240,11 +242,15 @@ test('no earlier file: page 1 alone, the missing span named; a later merge keeps
 
 test('command line: a server that does not answer exits 0 and keeps the file', () => {
   const out = tmpFile();
+  // Not in GitHub Actions (CI runs these tests there): no annotations, no job summary.
+  const env = { ...process.env, GITHUB_ACTIONS: '', GITHUB_STEP_SUMMARY: '' };
   const run = spawnSync(process.execPath, [script, '--server', 'http://127.0.0.1:9', '--out', out], {
-    encoding: 'utf8', timeout: 60000,
+    encoding: 'utf8', timeout: 60000, env,
   });
   assert.equal(run.status, 0, run.stderr);
   assert.match(run.stderr, /Keeping .* as it is/);
+  assert.match(run.stdout, /^Launch list: no readable list on disk\. This run: fetch failed \(request failed/m);
+  assert.doesNotMatch(run.stdout, /::warning/);
   assert.equal(fs.readFileSync(out, 'utf8'), '{"old": true}\n');
   const bad = spawnSync(process.execPath, [script, '--bogus'], { encoding: 'utf8' });
   assert.equal(bad.status, 2);
@@ -263,4 +269,70 @@ test('the committed snapshot is in the schema', () => {
     assert.ok(Array.isArray(l.landings), l.name);
     assert.equal(l.source, 'll2');
   }
+});
+
+// The build log's summary (R4 P-11): fixed provenance and clock.
+const AT = Date.parse('2026-12-02T12:00:00Z');
+const FRESH = { fetched: '2026-12-02T09:20:00Z', server: 'prod', count: 152, first: '2025-12-02T10:00:00Z',
+  last: '2026-12-01T18:08:00Z', complete: true, truncated: false };
+const OLD_DEV = { fetched: '2026-11-28T09:00:00Z', server: 'dev', count: 151, first: '2025-12-01T07:44:10Z',
+  last: '2026-11-27T15:47:23Z', truncated: false };
+
+test('summary: a complete fetch of a fresh list has one line and no problems', () => {
+  const s = buildSummary(FRESH, { ok: true, complete: true, count: 152, requests: 2, stoppedBy: null }, AT);
+  assert.equal(s.run, 'succeeded');
+  assert.equal(s.line, 'Launch list: 152 launches, 2025-12-02 to 2026-12-01, fetched 2026-12-02 09:20:00 UTC ' +
+    '(0.1 days old), from prod, complete. This run: fetch succeeded (152 launches, 2 requests).');
+  assert.deepEqual(s.problems, []);
+  assert.deepEqual(s.annotations, []);
+  assert.equal(s.markdown, `### Launch list\n\n${s.line}\n\nNo problems.\n`);
+});
+
+test('summary: a failed fetch that kept an old development-server list names all three problems', () => {
+  const s = buildSummary(OLD_DEV, { ok: false, reason: 'HTTP 429 (rate limit reached) from https://x/' }, AT);
+  assert.equal(s.run, 'failed');
+  assert.match(s.line, /^Launch list: 151 launches, .*\(4\.1 days old\), from dev, complete, STALE\. /);
+  assert.match(s.line, /This run: fetch failed \(HTTP 429 \(rate limit reached\) from https:\/\/x\/\); the existing file was kept\.$/);
+  assert.equal(s.problems.length, 3);
+  assert.match(s.problems[0], /^This build's fetch from Launch Library 2 failed \(HTTP 429/);
+  assert.match(s.problems[1], /4 days old/);
+  assert.match(s.problems[2], /development server/);
+  assert.deepEqual(s.annotations, s.problems.map((p) => `::warning title=Launch list::${p}`));
+  assert.match(s.markdown, /^### Launch list\n\nLaunch list: .*\n\n- This build's fetch .*\n- The launch list is 4 days old.*\n- This list came from .*\n$/);
+});
+
+test('summary: a partial fetch says why and names the missing span; annotations are escaped', () => {
+  const prov = { ...FRESH, complete: false, gaps: [{ from: '2025-12-02T00:00:00Z', to: '2026-06-25T03:30:38Z' }] };
+  const s = buildSummary(prov, { ok: true, complete: false, count: 80, requests: 3, stoppedBy: 'page 2 failed (HTTP 504)' }, AT);
+  assert.equal(s.run, 'partial');
+  assert.match(s.line, /PARTIAL \(may be missing: 2025-12-02 to 2026-06-25\)\. This run: fetch was partial \(page 2 failed \(HTTP 504\)\); /);
+  assert.equal(s.problems[0], 'This build\'s fetch from Launch Library 2 was partial: page 2 failed (HTTP 504).');
+  assert.match(s.problems[1], /^Launches from 2025-12-02 to 2026-06-25 may be missing/);
+
+  const odd = buildSummary(FRESH, { ok: false, reason: '100% gone\nsecond line' }, AT);
+  assert.equal(odd.annotations[0], '::warning title=Launch list::This build\'s fetch from Launch Library 2 failed ' +
+    '(100%25 gone%0Asecond line): the site keeps the list it had.');
+  const none = buildSummary(null, null, AT);
+  assert.equal(none.run, 'failed');
+  assert.match(none.line, /^Launch list: no readable list on disk\. This run: fetch failed \(unknown reason\)/);
+  assert.equal(none.problems.length, 2);
+});
+
+test('report: reads the file on disk; annotations and a job summary only in GitHub Actions', async () => {
+  const out = earlierSnapshot(); // provenance: dev, fetched 2026-11-30T23:27:48Z
+  const r = await fetchRecent({ out, fetchImpl: fakeFetch([p1, 504, 504]), now: NOW, ...quiet });
+  assert.equal(r.stoppedBy, 'page 2 failed (HTTP 504)');
+  const lines = [];
+  const summaryFile = path.join(path.dirname(out), 'summary.md');
+  const s = report(out, r, { env: { GITHUB_ACTIONS: 'true', GITHUB_STEP_SUMMARY: summaryFile }, nowMs: AT, log: (m) => lines.push(m) });
+  assert.equal(s.run, 'partial');
+  assert.equal(lines[0], s.line);
+  assert.match(s.line, /^Launch list: 10 launches, .*from prod, PARTIAL.* This run: fetch was partial \(page 2 failed \(HTTP 504\)\)/);
+  assert.equal(lines.filter((l) => l.startsWith('::warning title=Launch list::')).length, s.problems.length);
+  assert.equal(fs.readFileSync(summaryFile, 'utf8'), `${s.markdown}\n`);
+
+  const quietLines = [];
+  report(out, r, { env: {}, nowMs: AT, log: (m) => quietLines.push(m) });
+  assert.ok(!quietLines.some((l) => l.startsWith('::')));
+  assert.equal(fs.readFileSync(summaryFile, 'utf8'), `${s.markdown}\n`); // not appended again
 });

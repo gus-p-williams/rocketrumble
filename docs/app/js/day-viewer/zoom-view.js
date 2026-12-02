@@ -5,15 +5,24 @@
 // minutes, how loud each frequency is over time. The spectrogram is never band-passed: it
 // always shows every frequency, and the trace's band is marked by two dashed lines (the rule
 // of the School Shake Viewer in the Shake project, its decision D44). Its frequency axis is
-// linear or logarithmic. Launch marks and the reader's own marks are vertical lines on both;
-// a cursor follows the sound while it plays.
+// linear or logarithmic. A color bar on its right gives the colors in dB: scaled to this
+// view (the loudest point here is the brightest), or one scale for the whole day, set by
+// the page (setDayScale), so two hours can be compared. Launch marks and the reader's own
+// marks are vertical lines on both; a cursor follows the sound while it plays.
+//
+// Pointer: moving over either plot reports the time and the trace's value (and, over the
+// spectrogram, the frequency and its level); a click picks that time. Keyboard (R3 A-07):
+// both plots take focus; left and right move a time cursor (Shift: bigger steps; Home and
+// End: the window's ends), up and down move a frequency cursor on the spectrogram, Enter
+// picks the cursor's time as a click does, Escape hides the cursor.
 import { minMaxColumns } from '../lib/signal.js';
-import { stft, dbRange } from '../lib/spectral.js';
-import { colors, setupCanvas, fmtAmp, heat } from '../launch-explorer/draw.js';
-import { fmtUtc, tzAbbrev, tzOffsetMin } from '../lib/day-time.js';
+import { stft, dbRange, colorBarTicks, psdUnitLabel } from '../lib/spectral.js';
+import { colors, setupCanvas, fmtAmp, heat, drawColorBar, COLOR_BAR_SPACE } from '../launch-explorer/draw.js';
+import { fmtUtc, fmtWhen, tzAbbrev, tzOffsetMin } from '../lib/day-time.js';
 
-const M = { left: 62, right: 14, top: 18, bottom: 32 };
+const M = { left: 62, right: COLOR_BAR_SPACE + 8, top: 18, bottom: 32 };
 const TICK_STEPS_S = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600];
+const KEY_STEPS_S = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600];
 const SPEC_ROWS = 220;
 
 /**
@@ -44,12 +53,135 @@ export function fracToFreq(u, { log, fLo, fHi }) {
   return u * fHi;
 }
 
-/** An amplitude with its unit (counts when the record could not be converted). */
-export const fmtValue = (v, unit, digits = 2) => (unit === 'counts'
-  ? (Number.isFinite(v) ? `${Number(v.toPrecision(digits))} counts` : '–') : fmtAmp(v, unit, digits));
+/** ', approx.' after a value when tag is 'approx.' (lib/units.js amplitudeTrust), else nothing. */
+const tagged = (text, tag) => (tag && text !== '–' ? `${text}, ${tag}` : text);
+
+/**
+ * An amplitude with its unit (counts when the record could not be converted), and the
+ * amplitude tag after it ("370 nm/s, approx."; counts are never tagged: nothing was
+ * converted).
+ * @param {number} v
+ * @param {string} unit 'Pa', 'm/s' or 'counts'
+ * @param {number} [digits=2]
+ * @param {string} [tag] '' or 'approx.' (amplitudeTrust(...).tag)
+ */
+export const fmtValue = (v, unit, digits = 2, tag = '') => (unit === 'counts'
+  ? (Number.isFinite(v) ? `${Number(v.toPrecision(digits))} counts` : '–') : tagged(fmtAmp(v, unit, digits), tag));
 
 /** '1–10 Hz', '0.5–5 Hz'. */
 export const bandText = (b) => `${b.lo}–${b.hi} Hz`;
+
+/** A frequency to three digits: '0.0488 Hz', '4.25 Hz', '12.5 Hz'. */
+export const fmtHz = (f) => `${Number(f.toPrecision(3))} Hz`;
+
+/** A level in dB with a real minus sign: '−142'. */
+const fmtDb = (db) => `${Math.round(db)}`.replace('-', '−');
+
+/**
+ * The keyboard cursor's step through a zoom window of spanMs: a round number of seconds
+ * (1, 2, 5, 10, 15, 30 s, 1, 2, 5, 10 min), about 1/120 of the window, or 1/12 with Shift.
+ * A 10-minute window: 5 s, Shift 1 min.
+ * @param {number} spanMs
+ * @param {boolean} [big] Shift held
+ * @returns {number} ms
+ */
+export function keyStepMs(spanMs, big = false) {
+  const want = spanMs / 1000 / (big ? 12 : 120);
+  return (KEY_STEPS_S.find((s) => s >= want) ?? KEY_STEPS_S[KEY_STEPS_S.length - 1]) * 1000;
+}
+
+/**
+ * Where the time cursor goes for a key: ArrowLeft and ArrowRight one step (keyStepMs; Shift a
+ * bigger one), landing on whole multiples of the step; Home and End the window's ends. A
+ * cursor not yet placed starts from the window's middle. Null for any other key.
+ * @param {string} key KeyboardEvent.key
+ * @param {{ms:number|null, startMs:number, endMs:number, shift?:boolean}} at
+ * @returns {number|null}
+ */
+export function keyTime(key, { ms, startMs, endMs, shift = false }) {
+  const from = ms ?? (startMs + endMs) / 2;
+  const clamp = (t) => Math.max(startMs, Math.min(endMs, t));
+  if (key === 'Home') return startMs;
+  if (key === 'End') return endMs;
+  if (key !== 'ArrowLeft' && key !== 'ArrowRight') return null;
+  const step = keyStepMs(endMs - startMs, shift);
+  const dir = key === 'ArrowRight' ? 1 : -1;
+  const onGrid = Math.round(from / step) * step;
+  // on the grid: the next grid point that way; off it: the first one that way
+  const next = Math.abs(onGrid - from) < 1 ? onGrid + dir * step
+    : (dir > 0 ? Math.ceil(from / step) : Math.floor(from / step)) * step;
+  return clamp(next);
+}
+
+/**
+ * Where the frequency cursor goes for a key, as a fraction of the axis (freqToFrac): ArrowUp
+ * and ArrowDown move it by 1/40 of the axis (Shift: 1/8), within 0 to 1. Null for any other key.
+ * @param {string} key
+ * @param {number} u the fraction now
+ * @param {boolean} [shift]
+ * @returns {number|null}
+ */
+export function keyFreqFrac(key, u, shift = false) {
+  if (key !== 'ArrowUp' && key !== 'ArrowDown') return null;
+  const step = shift ? 1 / 8 : 1 / 40;
+  return Math.max(0, Math.min(1, u + (key === 'ArrowUp' ? step : -step)));
+}
+
+/**
+ * A spectrogram's level (dB) at a moment and a frequency: the column nearest in time, the two
+ * nearest frequency steps blended (as the picture is drawn). NaN outside the spectrogram or
+ * in a gap.
+ * @param {{nT:number, nF:number, power:ArrayLike<number>, freqs:ArrayLike<number>, df:number,
+ *   t0Ms:number, hopMs:number, tFirstMs:number, tLastMs:number}} s the zoom's STFT
+ *   (column t is centered at t0Ms + t * hopMs)
+ * @param {number} ms
+ * @param {number} f Hz
+ */
+export function stftDbAt(s, ms, f) {
+  if (!s || !s.nT || !s.nF || ms < s.tFirstMs || ms > s.tLastMs) return NaN;
+  if (f < s.freqs[0] - 1e-9 || f > s.freqs[s.nF - 1] + 1e-9) return NaN;
+  const t = Math.max(0, Math.min(s.nT - 1, Math.round((ms - s.t0Ms) / s.hopMs)));
+  const kf = Math.max(0, Math.min(s.nF - 1, (f - s.freqs[0]) / s.df));
+  const ka = Math.floor(kf);
+  const kb = Math.min(s.nF - 1, ka + 1);
+  const a = s.power[t * s.nF + ka];
+  const b = s.power[t * s.nF + kb];
+  return a + (b - a) * (kf - ka);
+}
+
+/**
+ * The caption under the spectrogram (#zoom-spec-scale): the colors' unit and range, and
+ * whether they are scaled to this view or the same all day.
+ * @param {{unit:string, tag?:string, lo:number, hi:number, scope:'view'|'day'}} s
+ *   unit of the record ('Pa', 'm/s', 'counts'); tag 'approx.' or ''
+ */
+export function specScaleText({ unit, tag = '', lo, hi, scope }) {
+  const u = `${psdUnitLabel(unit)}${tag && unit !== 'counts' ? `, ${tag}` : ''}`;
+  if (!Number.isFinite(lo) || !Number.isFinite(hi)) return `Colors: power per hertz in ${u}.`;
+  const range = `${fmtDb(lo)} (dark) to ${fmtDb(hi)} (bright)`;
+  return scope === 'day'
+    ? `Colors: power per hertz in ${u}, ${range}: the same scale all day, set once from the `
+      + 'whole day, so the colors of different hours can be compared.'
+    : `Colors: power per hertz in ${u}, ${range}: scaled to this view (its loudest point is `
+      + 'the brightest), so the same color can mean a different level in another view.';
+}
+
+/**
+ * The zoom readout's words for a point (pointer or keyboard cursor): the time in UTC and
+ * local time, the trace's value, and over the spectrogram the frequency and its level.
+ * @param {{ms:number, value:number, freq?:number|null, db?:number}} p
+ * @param {{tz:string|null, unit:string, tag?:string}} o
+ */
+export function readoutText(p, { tz, unit, tag = '' }) {
+  const v = Number.isFinite(p.value) ? fmtValue(p.value, unit, 3, tag) : 'no data';
+  let text = `${fmtWhen(p.ms, tz)} · trace ${v}`;
+  if (p.freq != null && Number.isFinite(p.freq)) {
+    const level = Number.isFinite(p.db)
+      ? `${fmtDb(p.db)} ${psdUnitLabel(unit)}${tag && unit !== 'counts' ? `, ${tag}` : ''}` : 'no data';
+    text += ` · at ${fmtHz(p.freq)}: ${level}`;
+  }
+  return text;
+}
 
 /** Day Viewer colors: the shared ones plus the marks (css/day-viewer.css). */
 export function dvColors() {
@@ -70,28 +202,49 @@ export class ZoomView {
   /**
    * @param {HTMLCanvasElement} waveCanvas
    * @param {HTMLCanvasElement} specCanvas
-   * @param {{onPoint?:(info:{ms:number, value:number}|null)=>void, onPick?:(ms:number)=>void}} [opt]
-   *   onPoint: the pointer moved over the trace (null when it leaves); onPick: a click on it
+   * @param {object} [opt]
+   * @param {(info:{ms:number, value:number, freq:number|null, db:number, keyboard:boolean}|null)=>void} [opt.onPoint]
+   *   the pointer moved over a plot, or the keyboard cursor moved (keyboard: true); freq and
+   *   db only over the spectrogram; null when the pointer leaves
+   * @param {(ms:number)=>void} [opt.onPick] a click on a plot, or Enter on one
+   * @param {(nfft:number)=>({lo:number, hi:number}|null)} [opt.dayRange] the whole day's color
+   *   range for this window length (lib/spectral.js dayDbRange), used while setDayScale(true)
    */
-  constructor(waveCanvas, specCanvas, { onPoint = () => {}, onPick = () => {} } = {}) {
+  constructor(waveCanvas, specCanvas, { onPoint = () => {}, onPick = () => {}, dayRange = () => null } = {}) {
     this.wave = waveCanvas;
     this.spec = specCanvas;
+    this.onPoint = onPoint;
+    this.dayRange = dayRange;
     this.d = null;
     this.s = null; // the spectrogram's numbers (STFT), for this window
-    this.img = null; // its picture for the current axis
+    this.img = null; // its picture for the current axis and colors
+    this.imgKey = '';
     this.logFreq = false;
-    this.cursorMs = null;
+    this.dayScale = false;
+    this.cursorMs = null; // the sound's cursor
+    this.keyMs = null; // the keyboard's time cursor
+    this.keyU = null; // the keyboard's frequency cursor, as a fraction of the axis
+    this.keyOn = null; // the plot that has the keyboard cursor
     this.flags = [];
     this.marks = [];
     for (const cv of [waveCanvas, specCanvas]) {
+      cv.tabIndex = 0;
       cv.addEventListener('mousemove', (e) => {
         const ms = this._timeAt(cv, e);
-        onPoint(ms == null ? null : { ms, value: this._valueAt(ms) });
+        if (ms == null) { onPoint(null); return; }
+        const freq = cv === specCanvas ? this._freqAt(e) : null;
+        onPoint(this._info(ms, freq, false));
       });
       cv.addEventListener('mouseleave', () => onPoint(null));
       cv.addEventListener('click', (e) => {
         const ms = this._timeAt(cv, e);
         if (ms != null) onPick(ms);
+      });
+      cv.addEventListener('keydown', (e) => this._key(cv, e, onPick));
+      cv.addEventListener('blur', (e) => {
+        // moving between the two plots keeps the cursor; leaving them hides it
+        if (e.relatedTarget === waveCanvas || e.relatedTarget === specCanvas) return;
+        this._clearKey();
       });
     }
     if (typeof ResizeObserver === 'function') {
@@ -108,6 +261,7 @@ export class ZoomView {
    * @param {{startMs:number, sampleRate:number, data:Float32Array}} d.filtered the day, band-passed
    * @param {{startMs:number, sampleRate:number, data:Float32Array}} d.raw the day, not band-passed
    * @param {string} d.unit 'Pa', 'm/s' or 'counts'
+   * @param {string} [d.tag] 'approx.' when amplitudes are approximate (amplitudeTrust), else ''
    * @param {'pressure'|'seismic'} d.kind
    * @param {{lo:number, hi:number}|null} d.band null: unfiltered
    * @param {string} d.label e.g. "CI.LOC HHZ"
@@ -122,6 +276,7 @@ export class ZoomView {
       this.s = computeStft(d.raw, d.startMs, d.endMs, nfft);
       this.img = null;
     }
+    if (this.keyMs != null) this.keyMs = Math.max(d.startMs, Math.min(d.endMs, this.keyMs));
     this.draw();
   }
 
@@ -129,6 +284,23 @@ export class ZoomView {
   setMarks(marks) { this.marks = marks ?? []; this.draw(); }
   setLogFreq(on) { this.logFreq = !!on; this.img = null; this.draw(); }
   setCursor(ms) { this.cursorMs = ms; this.draw(); }
+
+  /** One color scale for the whole day (true; from opt.dayRange) or each view its own (false). */
+  setDayScale(on) { this.dayScale = !!on; this.img = null; this.draw(); }
+
+  /**
+   * The spectrogram's colors now: {lo, hi} in dB and scope 'day' (the whole day's range) or
+   * 'view' (this window's own); null when there is no spectrogram.
+   * @returns {{lo:number, hi:number, scope:'view'|'day'}|null}
+   */
+  colorScale() {
+    if (!this.s) return null;
+    if (this.dayScale) {
+      const r = this.dayRange(this.nfft);
+      if (r && Number.isFinite(r.lo) && Number.isFinite(r.hi) && r.hi > r.lo) return { lo: r.lo, hi: r.hi, scope: 'day' };
+    }
+    return { lo: this.s.lo, hi: this.s.hi, scope: 'view' };
+  }
 
   draw() {
     if (!this.d || !this.wave.clientWidth) return;
@@ -152,13 +324,81 @@ export class ZoomView {
     return this.d.startMs + ((x - x0) / (x1 - x0)) * (this.d.endMs - this.d.startMs);
   }
 
+  /** The frequency under the pointer on the spectrogram, or null off its plot. */
+  _freqAt(e) {
+    if (!this.s) return null;
+    const r = this.spec.getBoundingClientRect();
+    const y0 = M.top;
+    const y1 = this.spec.clientHeight - M.bottom;
+    const y = e.clientY - r.top;
+    if (y < y0 || y > y1) return null;
+    return fracToFreq((y1 - y) / (y1 - y0), this._axis());
+  }
+
   _valueAt(ms) {
     const tr = this.d.filtered;
     const i = Math.round(((ms - tr.startMs) / 1000) * tr.sampleRate);
     return i >= 0 && i < tr.data.length ? tr.data[i] : NaN;
   }
 
-  /** Vertical lines for the launch marks and the reader's marks (and the play cursor). */
+  /** What onPoint reports for a moment (and a frequency on the spectrogram). */
+  _info(ms, freq, keyboard) {
+    return {
+      ms, value: this._valueAt(ms), freq: freq ?? null,
+      db: freq != null && this.s ? stftDbAt(this.s, ms, freq) : NaN, keyboard,
+    };
+  }
+
+  /** Keyboard on a plot: move the cursors, pick the cursor's time, or hide the cursors. */
+  _key(cv, e, onPick) {
+    if (!this.d || e.altKey || e.ctrlKey || e.metaKey) return;
+    const onSpec = cv === this.spec && !!this.s;
+    const { startMs, endMs } = this.d;
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      this.keyMs ??= (startMs + endMs) / 2;
+      onPick(this.keyMs);
+      return;
+    }
+    if (e.key === 'Escape') {
+      if (this.keyMs == null) return;
+      this._clearKey();
+      this.onPoint(null);
+      return;
+    }
+    let ms = keyTime(e.key, { ms: this.keyMs, startMs, endMs, shift: e.shiftKey });
+    let u = this.keyU ?? (onSpec ? this._bandFrac() : null);
+    if (ms == null) {
+      if (!onSpec) return;
+      u = keyFreqFrac(e.key, u, e.shiftKey);
+      if (u == null) return;
+      ms = this.keyMs ?? (startMs + endMs) / 2;
+    }
+    e.preventDefault();
+    this.keyMs = ms;
+    this.keyOn = cv;
+    if (onSpec) this.keyU = u;
+    this.draw();
+    this.onPoint(this._info(ms, onSpec ? fracToFreq(this.keyU, this._axis()) : null, true));
+  }
+
+  /** The frequency cursor's start: the middle of the trace's band (or of the axis). */
+  _bandFrac() {
+    const b = this.d.band;
+    if (!b || !this.s) return 0.5;
+    const axis = this._axis();
+    return Math.max(0, Math.min(1, freqToFrac(Math.sqrt(b.lo * Math.min(b.hi, axis.fHi)), axis)));
+  }
+
+  _clearKey() {
+    if (this.keyMs == null && this.keyOn == null) return;
+    this.keyMs = null;
+    this.keyU = null;
+    this.keyOn = null;
+    this.draw();
+  }
+
+  /** Vertical lines for the launch marks and the reader's marks (and the play and keyboard cursors). */
   _lines(ctx, xOf, y0, y1, c, labels) {
     const { startMs, endMs } = this.d;
     const inside = (t) => t >= startMs && t <= endMs;
@@ -199,6 +439,7 @@ export class ZoomView {
       ctx.lineWidth = 1.5;
       vline(ctx, xOf(this.cursorMs), y0, y1);
     }
+    if (this.keyMs != null && this.keyOn && inside(this.keyMs)) haloLine(ctx, c, () => vline(ctx, xOf(this.keyMs), y0, y1));
   }
 
   _drawWave() {
@@ -212,7 +453,7 @@ export class ZoomView {
     const y1 = H - 6;
     ctx.fillStyle = c.bg;
     ctx.fillRect(0, 0, W, H);
-    const { startMs, endMs, filtered: tr, unit, kind } = this.d;
+    const { startMs, endMs, filtered: tr, unit, kind, tag = '' } = this.d;
     const nCols = Math.max(1, Math.round(x1 - x0));
     const iA = ((startMs - tr.startMs) / 1000) * tr.sampleRate;
     const iB = ((endMs - tr.startMs) / 1000) * tr.sampleRate;
@@ -243,7 +484,11 @@ export class ZoomView {
     ctx.font = '10px system-ui, sans-serif';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
-    if (any) ctx.fillText(`±${fmtValue(peak, unit)}`, x0 - 4, y0 + 6);
+    if (any) {
+      ctx.fillText(`±${fmtValue(peak, unit)}`, x0 - 4, y0 + 6);
+      // the amplitude tag under the peak's value (the margin is too narrow for both on one line)
+      if (tag && unit !== 'counts') ctx.fillText(tag, x0 - 4, y0 + 18);
+    }
     ctx.fillText('0', x0 - 4, ym);
     if (!any) {
       ctx.textAlign = 'center';
@@ -282,7 +527,12 @@ export class ZoomView {
       return;
     }
     const axis = this._axis();
-    this.img ||= specImage(s, axis);
+    const scale = this.colorScale();
+    const key = `${axis.log}|${axis.fLo}|${scale.lo}|${scale.hi}`;
+    if (!this.img || this.imgKey !== key) {
+      this.img = specImage(s, axis, scale);
+      this.imgKey = key;
+    }
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(this.img, xOf(s.tFirstMs), y0, xOf(s.tLastMs) - xOf(s.tFirstMs), y1 - y0);
     const yOfF = (f) => y1 - freqToFrac(f, axis) * (y1 - y0);
@@ -317,12 +567,19 @@ export class ZoomView {
       ctx.setLineDash([]);
     }
     this._lines(ctx, xOf, y0, y1, c, false);
+    // the keyboard's frequency cursor
+    if (this.keyOn === cv && this.keyU != null) {
+      haloLine(ctx, c, () => hline(ctx, x0, x1, y1 - this.keyU * (y1 - y0)));
+    }
     const label = `Trace above: ${band ? bandText(band) : 'unfiltered'} · the spectrogram shows every frequency`;
     ctx.fillStyle = c.text;
     ctx.fillText(label, x0 + 2, 3);
     this._timeAxis(ctx, xOf, x0, x1, y1, c);
     ctx.strokeStyle = c.grid;
     ctx.strokeRect(x0 + 0.5, y0 + 0.5, x1 - x0 - 1, y1 - y0 - 1);
+    // the color bar, in dB (the unit and the scale's scope are in the caption under the plot)
+    drawColorBar(ctx, { x: x1 + 8, y: y0, h: y1 - y0, w: 10 },
+      { lo: scale.lo, hi: scale.hi, ticks: colorBarTicks(scale.lo, scale.hi), title: 'dB' });
   }
 
   _timeAxis(ctx, xOf, x0, x1, y1, c) {
@@ -368,7 +625,12 @@ export function stftLength(sr, band, spanMs) {
   return nfft;
 }
 
-/** The STFT of the raw record over [startMs, endMs] with nfft-sample windows, or null. */
+/**
+ * The STFT of the raw record over [startMs, endMs] with nfft-sample windows, or null. Its
+ * own color range (lo, hi) scales the picture to this window; a whole-day range for the same
+ * nfft (lib/spectral.js dayDbRange, with fMin 0 and fMax the Nyquist frequency, as here)
+ * replaces it when the page asks for one scale all day.
+ */
 function computeStft(raw, startMs, endMs, nfft) {
   const sr = raw.sampleRate;
   const i0 = Math.max(0, Math.round(((startMs - raw.startMs) / 1000) * sr));
@@ -380,16 +642,18 @@ function computeStft(raw, startMs, endMs, nfft) {
   if (!s.nT || !s.nF) return null;
   const { lo, hi } = dbRange(s.power, { lowPercentile: 20, maxRangeDb: 60 });
   const segStartMs = raw.startMs + (i0 / sr) * 1000;
-  const halfMs = (s.hop / sr / 2) * 1000;
+  const hopMs = (s.hop / sr) * 1000;
   return {
     ...s, lo, hi, fHi: s.freqs[s.nF - 1],
-    tFirstMs: segStartMs + s.times[0] * 1000 - halfMs,
-    tLastMs: segStartMs + s.times[s.nT - 1] * 1000 + halfMs,
+    t0Ms: segStartMs + s.times[0] * 1000,
+    hopMs,
+    tFirstMs: segStartMs + s.times[0] * 1000 - hopMs / 2,
+    tLastMs: segStartMs + s.times[s.nT - 1] * 1000 + hopMs / 2,
   };
 }
 
-/** The spectrogram as a picture (time across, frequency up) for the axis. */
-function specImage(s, axis) {
+/** The spectrogram as a picture (time across, frequency up) for the axis and color range. */
+function specImage(s, axis, { lo, hi }) {
   const canvas = document.createElement('canvas');
   canvas.width = s.nT;
   canvas.height = SPEC_ROWS;
@@ -408,7 +672,7 @@ function specImage(s, axis) {
       const db = a + (b - a) * w;
       const p = (r * s.nT + t) * 4;
       if (!Number.isFinite(db)) { im.data[p + 3] = 0; continue; }
-      const [R, G, B] = heat((db - s.lo) / (s.hi - s.lo));
+      const [R, G, B] = heat((db - lo) / (hi - lo));
       im.data[p] = R; im.data[p + 1] = G; im.data[p + 2] = B; im.data[p + 3] = 255;
     }
   }
@@ -426,6 +690,19 @@ function freqTicks({ log, fLo, fHi }) {
 }
 
 const truncate = (s, n) => (String(s).length > n ? `${String(s).slice(0, n - 1)}…` : String(s));
+
+/** The keyboard cursor: a line in the text color on a halo of the background, so it shows on any color. */
+function haloLine(ctx, c, stroke) {
+  ctx.save();
+  ctx.setLineDash([]);
+  ctx.strokeStyle = c.bg;
+  ctx.lineWidth = 4;
+  stroke();
+  ctx.strokeStyle = c.text;
+  ctx.lineWidth = 2;
+  stroke();
+  ctx.restore();
+}
 
 function vline(ctx, x, y0, y1) {
   ctx.beginPath();

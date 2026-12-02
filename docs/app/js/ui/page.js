@@ -27,6 +27,7 @@
 //   csvRow(values)               One CSV line; quotes fields that contain a quote, comma or newline.
 //   downloadCsv(filename, lines) Save lines (strings) as a .csv file on the reader's device.
 //   downloadText(filename, text, mimeType)  Save any text (JSON, ...) as a file.
+//   setAppState(state, detail)   body[data-app-state]: loading, ready or error (for tools/smoke-check.mjs).
 
 /** HTML-escape a value (text or attribute). */
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -120,4 +121,17 @@ export function downloadText(filename, text, mimeType = 'text/plain') {
 /** Save lines (strings, e.g. from csvRow) as a .csv file. */
 export function downloadCsv(filename, lines) {
   downloadText(filename, lines.join('\n') + '\n', 'text/csv');
+}
+
+/**
+ * Tell the browser checks (tools/smoke-check.mjs) where the page is: 'loading', 'ready'
+ * (the main view is drawn and can be used) or 'error' (a message is shown). Sets
+ * data-app-state on <body>; `detail` (a few words) goes in data-app-detail.
+ * @param {'loading'|'ready'|'error'} state
+ * @param {string} [detail]
+ */
+export function setAppState(state, detail = '') {
+  document.body.dataset.appState = state;
+  if (detail) document.body.dataset.appDetail = String(detail).slice(0, 200);
+  else delete document.body.dataset.appDetail;
 }

@@ -1,6 +1,7 @@
 // Air and ground at one site: the pressure record (Pa) above the vertical ground velocity
 // (µm/s) from the seismometer beside it, on one time axis, with the launch and boom windows
-// shaded. The peaks and their ratio go in a table (app.js).
+// shaded. The peaks and their ratio go in a table (app.js). Amplitudes that are only
+// approximate (live data: one sensitivity, R4 P-03) carry "approx." under their scale.
 import { minMaxColumns } from '../lib/signal.js';
 import { indexRange } from '../lib/arrivals.js';
 import { colors, setupCanvas, timeTicks, fmtAmp } from './draw.js';
@@ -18,8 +19,9 @@ export class CouplingView {
    * @param {number} d.t0Ms
    * @param {number} d.preSec
    * @param {number} d.postSec
-   * @param {{label:string, unit:string, trace:object}} d.pressure band-passed, Pa
-   * @param {{label:string, unit:string, trace:object}} d.seismic band-passed, m/s
+   * @param {{label:string, unit:string, trace:object, tag?:string}} d.pressure band-passed, Pa;
+   *   tag 'approx.' when its amplitudes are approximate
+   * @param {{label:string, unit:string, trace:object, tag?:string}} d.seismic band-passed, m/s
    * @param {Array<{name:string, from:number, to:number}>} d.windows s after T0
    * @param {number[]} [d.marks] pressure peaks where the coupling was measured (s after T0)
    */
@@ -94,6 +96,7 @@ export class CouplingView {
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
       ctx.fillText(`±${fmtAmp(peak, p.unit)}`, x0 - 4, y0 + 7);
+      if (p.tag) ctx.fillText(p.tag, x0 - 4, y0 + 19);
       ctx.fillText('0', x0 - 4, ym);
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';

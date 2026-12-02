@@ -1,7 +1,8 @@
 # Stations and data
 
 The apps use only **open data**: anyone can download the same records from the data centers
-below, with no account. Every page that shows data names each network with its DOI.
+below, with no account. Every page that shows data names each network with its DOI (for a
+network without one, see [Networks](#networks)).
 
 ## The sensors
 
@@ -40,24 +41,28 @@ from SLC-4E). Any other channel can be typed in.
 | CI | Southern California Seismic Network | [10.7914/SN/CI](https://doi.org/10.7914/SN/CI) | SCEDC (Caltech) |
 | BK | Berkeley Digital Seismograph Network | [10.7932/BDSN](https://doi.org/10.7932/BDSN) | NCEDC (Berkeley) |
 | NC | USGS Northern California Seismic Network | [10.7914/SN/NC](https://doi.org/10.7914/SN/NC) | NCEDC (Berkeley) |
-| PG | Central Coast Seismic Network, PG&E | none listed | NCEDC (Berkeley) |
+| PG | Central Coast Seismic Network, PG&E | none registered: cited with NCEDC's [10.7932/NCEDC](https://doi.org/10.7932/NCEDC) | NCEDC (Berkeley) |
 | SB | UC Santa Barbara Engineering Seismology Network | [10.7914/SN/SB](https://doi.org/10.7914/SN/SB) | EarthScope |
 | IU | Global Seismograph Network (GSN, IRIS/USGS) | [10.7914/SN/IU](https://doi.org/10.7914/SN/IU) | EarthScope |
 | N4 | Central and Eastern US Network | [10.7914/SN/N4](https://doi.org/10.7914/SN/N4) | EarthScope |
 | 1R | Seismo Acoustic Study of Rocket Launches from Kennedy Space Center (2016 to 2023) | [10.7914/SN/1R_2018](https://doi.org/10.7914/SN/1R_2018) | EarthScope |
 
 DOIs are from the [FDSN network registry](https://www.fdsn.org/networks/), checked
-2026-11-30.
+2026-11-30. PG has no DOI there ([its entry](https://www.fdsn.org/networks/detail/PG/),
+checked 2026-12-02), so the apps cite it by name, with a link to its registry entry and the
+DOI of NCEDC, the data center that serves its data. A network typed into the Station Day
+Viewer that is not in this table is cited with a link to its registry entry, which gives its
+name, operator and DOI.
 
 ## Data centers
 
 The apps fetch stations and waveforms straight from the data centers' FDSN web services,
 which allow requests from any web page:
 
-- [SCEDC](https://scedc.caltech.edu/) (Southern California Earthquake Data Center, Caltech)
-  for network CI;
-- [NCEDC](https://ncedc.org/) (Northern California Earthquake Data Center, UC Berkeley) for
-  BK, NC, PG and CE;
+- [SCEDC](https://scedc.caltech.edu/) (Southern California Earthquake Data Center, Caltech,
+  [10.7909/C3WD3xH1](https://doi.org/10.7909/C3WD3xH1)) for network CI;
+- [NCEDC](https://ncedc.org/) (Northern California Earthquake Data Center, UC Berkeley,
+  [10.7932/NCEDC](https://doi.org/10.7932/NCEDC)) for BK, NC, PG and CE;
 - [EarthScope](https://www.earthscope.org/) Data Services for the rest (IU, N4, SB, 1R).
 
 ## Launches
@@ -75,4 +80,16 @@ which allow requests from any web page:
 ## Map
 
 Map tiles © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
+
+## Software
+
+The apps use [Leaflet](https://leafletjs.com) 1.9.4 (BSD-2-Clause) for the maps and
+[seisplotjs](https://github.com/crotwell/seisplotjs) 3.3.0 (MIT) to read miniSEED and build
+filters. The seisplotjs bundle also contains luxon 3.7.2 (MIT),
+[OregonDSP](https://github.com/crotwell/OregonDSP-kotlin) 1.3.1 (GNU LGPL v3; Copyright
+2011 Deschutes Signal Processing LLC), which designs the filters, and the Kotlin/JS standard
+library (Apache 2.0). Their copyright notices, where to get their source code and the full
+license texts are in
+[THIRD_PARTY_LICENSES.txt](../app/vendor/THIRD_PARTY_LICENSES.txt). RocketRumble's own code
+is under the MIT license.
 

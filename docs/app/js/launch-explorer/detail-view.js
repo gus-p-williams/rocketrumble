@@ -1,13 +1,16 @@
 // One sensor in detail: its band-passed record above, and a spectrogram of the whole record
 // below (how loud each frequency is over time), on the same time axis as the record section.
 // Marks: sound from the pad (gray) and the predicted boom (red). A cursor follows the sound
-// while it plays.
+// while it plays. The spectrogram's colors are scaled to this view (labels.js SPEC_SCALE), so
+// a color bar in dB sits at its right (R4 P-04); the page writes the caption with the unit.
+// Both plots keep the bar's room on the right, so their time axes line up.
 import { minMaxColumns } from '../lib/signal.js';
-import { stft, dbRange } from '../lib/spectral.js';
-import { colors, setupCanvas, timeTicks, fmtAmp, heat } from './draw.js';
+import { stft, dbRange, colorBarTicks } from '../lib/spectral.js';
+import { colors, setupCanvas, timeTicks, fmtAmp, heat, drawColorBar, COLOR_BAR_SPACE } from './draw.js';
 import { indexRange } from '../lib/arrivals.js';
+import { SPEC_SCALE } from './labels.js';
 
-const M = { left: 56, right: 12, top: 8, bottom: 26 };
+const M = { left: 56, right: 12 + COLOR_BAR_SPACE, top: 8, bottom: 26 };
 
 export class DetailView {
   constructor(waveCanvas, specCanvas) {
@@ -30,6 +33,7 @@ export class DetailView {
    * @param {{startMs:number, sampleRate:number, data:Float32Array}} d.raw physical, not filtered
    * @param {number[]} d.soundSec arrival times of sound from the pad (0.34, 0.31, 0.28 km/s)
    * @param {Array<{tSec:number, assumed:boolean}>} d.booms
+   * @param {string} [d.tag] 'approx.' when the amplitudes are approximate (units.js amplitudeTrust)
    */
   setData(d) {
     this.d = d;
@@ -40,6 +44,15 @@ export class DetailView {
   setCursor(sec) {
     this.cursorSec = sec;
     this.draw();
+  }
+
+  /**
+   * The spectrogram's color range in dB (lo, hi) and its frequencies in Hz (fLo, fHi); NaN
+   * without a spectrogram.
+   */
+  get colorRange() {
+    const m = this.img;
+    return m ? { lo: m.lo, hi: m.hi, fLo: m.fLo, fHi: m.fHi } : { lo: NaN, hi: NaN, fLo: NaN, fHi: NaN };
   }
 
   draw() {
@@ -117,6 +130,7 @@ export class DetailView {
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
     ctx.fillText(`±${fmtAmp(peak, unit)}`, x0 - 4, y0 + 6);
+    if (this.d.tag) ctx.fillText(this.d.tag, x0 - 4, y0 + 18);
     ctx.fillText('0', x0 - 4, ym);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
@@ -173,6 +187,8 @@ export class DetailView {
     ctx.fillText('minutes since liftoff', (x0 + x1) / 2, y1 + 13);
     ctx.strokeStyle = c.grid;
     ctx.strokeRect(x0 + 0.5, y0 + 0.5, x1 - x0 - 1, y1 - y0 - 1);
+    drawColorBar(ctx, { x: x1 + 8, y: y0 + 12, h: y1 - y0 - 12, w: 10 },
+      { lo: img.lo, hi: img.hi, ticks: colorBarTicks(img.lo, img.hi), title: 'dB' });
   }
 }
 
@@ -187,7 +203,7 @@ function makeSpectrogram(d) {
   if (!s.nT || !s.nF) return null;
   const fLo = Math.max(0.05, 2 * s.df);
   const fHi = 0.9 * sr / 2;
-  const { lo, hi } = dbRange(s.power, { lowPercentile: 20, maxRangeDb: 60 });
+  const { lo, hi } = dbRange(s.power, SPEC_SCALE);
   const rows = 160;
   const canvas = document.createElement('canvas');
   canvas.width = s.nT;
@@ -208,7 +224,7 @@ function makeSpectrogram(d) {
   ctx.putImageData(im, 0, 0);
   const segStartSec = (tr.startMs - d.t0Ms) / 1000 + i0 / sr;
   const half = s.hop / sr / 2;
-  return { canvas, fLo, fHi, tFirst: segStartSec + s.times[0] - half,
+  return { canvas, fLo, fHi, lo, hi, tFirst: segStartSec + s.times[0] - half,
     tLast: segStartSec + s.times[s.nT - 1] + half };
 }
 

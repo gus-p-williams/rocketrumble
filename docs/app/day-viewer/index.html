@@ -48,12 +48,13 @@
     </section>
 
     <div id="status" class="status" role="status" aria-live="polite"></div>
+    <p id="offline-offer" class="hint dv-offer" hidden></p>
 
     <div id="workspace" hidden>
       <section id="day-card" class="card" aria-labelledby="day-title">
         <h2 id="day-title">The day</h2>
         <dl id="day-summary" class="dv-summary"></dl>
-        <p id="offline-offer" class="hint" hidden></p>
+        <p id="trust-note" class="hint" hidden></p>
         <div id="launches-box">
           <h3>Launches this day</h3>
           <div class="table-wrap">
@@ -73,6 +74,7 @@
           <span class="dv-size" role="group" aria-label="Trace size">Size
             <button id="size-down" type="button" aria-label="Smaller traces">−</button>
             <button id="size-up" type="button" aria-label="Bigger traces">+</button></span>
+          <span id="heli-scale" class="dv-scale" aria-live="polite"></span>
           <label>Zoom length <select id="zoom-len"></select></label>
         </div>
         <ul id="heli-legend" class="dv-legend" aria-label="Legend of the helicorder"></ul>
@@ -95,17 +97,26 @@
           <button id="play" type="button">▶ Listen</button>
         </div>
         <p id="audio-note" class="hint"></p>
-        <canvas id="zoom-wave" class="dv-canvas dv-wave" aria-label="The record in the chosen band, up close"></canvas>
-        <canvas id="zoom-spec" class="dv-canvas dv-spec" aria-label="Spectrogram of the same minutes"></canvas>
-        <div class="dv-axis-toggle" role="radiogroup" aria-label="Frequency axis">
-          Frequency axis:
-          <label><input type="radio" name="freq-axis" value="linear" checked> linear</label>
-          <label><input type="radio" name="freq-axis" value="log"> log</label>
+        <canvas id="zoom-wave" class="dv-canvas dv-wave" tabindex="0" role="application"
+          aria-roledescription="trace" aria-describedby="zoom-readout"
+          aria-label="The record in the chosen band, up close. Left and right arrows move a time cursor (Shift: bigger steps; Home and End: the ends); Enter puts that time in Your marks."></canvas>
+        <canvas id="zoom-spec" class="dv-canvas dv-spec" tabindex="0" role="application"
+          aria-roledescription="spectrogram" aria-describedby="zoom-readout zoom-spec-scale"
+          aria-label="Spectrogram of the same minutes. Left and right arrows move a time cursor, up and down a frequency cursor (Shift: bigger steps); Enter puts that time in Your marks."></canvas>
+        <div class="dv-spec-controls">
+          <span class="dv-axis-toggle" role="radiogroup" aria-label="Frequency axis">Frequency axis:
+            <label><input type="radio" name="freq-axis" value="linear" checked> linear</label>
+            <label><input type="radio" name="freq-axis" value="log"> log</label></span>
+          <label class="dv-check"><input id="spec-dayscale" type="checkbox"> Same color scale all day</label>
         </div>
-        <p id="zoom-readout" class="hint dv-readout" aria-live="off">Point at the trace to read the
-          time and the value; click it to put that time in "Your marks".</p>
+        <p id="zoom-spec-scale" class="hint"></p>
+        <p id="zoom-readout" class="hint dv-readout" aria-live="polite">Point at the trace or the
+          spectrogram to read the time and the value; click to put that time in "Your marks". By
+          keyboard: Tab to a plot, then ← and → move a cursor (Shift: bigger steps; Home, End),
+          ↑ and ↓ choose a frequency on the spectrogram, and Enter puts the time in "Your marks".</p>
         <p class="hint">The spectrogram shows how loud each frequency is over time (bright: loud).
-          It is not band-passed: the dashed lines mark the band of the trace above.</p>
+          It is not band-passed: the dashed lines mark the band of the trace above. Tick "Same
+          color scale all day" to compare the colors of different hours.</p>
       </section>
 
       <section id="noise-card" class="card" aria-labelledby="noise-title">

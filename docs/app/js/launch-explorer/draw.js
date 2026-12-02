@@ -1,6 +1,7 @@
 // Small drawing helpers shared by the Launch Explorer's canvases: theme colors (CSS
 // variables, so light and dark both work), sharp canvases on high-density screens, time
-// ticks, amplitude labels and the spectrogram's color scale.
+// ticks, amplitude labels, and the spectrogram's color scale and color bar. The Station Day
+// Viewer uses them too (day-viewer/zoom-view.js), so a change here touches both apps.
 
 /** Colors from the page's CSS variables (css/launch-explorer.css), read at draw time. */
 export function colors() {
@@ -88,4 +89,50 @@ export function heat(u) {
     }
   }
   return STOPS[STOPS.length - 1][1];
+}
+
+/** Space to keep right of a spectrogram for drawColorBar (CSS px): the bar, ticks and labels. */
+export const COLOR_BAR_SPACE = 52;
+
+/**
+ * A vertical color bar for a spectrogram: the color scale from lo (bottom) to hi (top) dB,
+ * with round-number ticks on its right and "dB" above it. The full unit (psdUnitLabel in
+ * lib/spectral.js) and whether the scale belongs to this view or to the whole day go in a
+ * caption beside the plot (HTML), where there is room for words.
+ * @param {CanvasRenderingContext2D} ctx in CSS pixels (setupCanvas)
+ * @param {{x:number, y:number, h:number, w?:number}} r the bar: left, top, height, width (default 10)
+ * @param {{lo:number, hi:number, ticks?:number[], title?:string}} scale ticks: colorBarTicks(lo, hi)
+ */
+export function drawColorBar(ctx, r, { lo, hi, ticks = [], title = 'dB' }) {
+  if (!Number.isFinite(lo) || !Number.isFinite(hi) || hi <= lo || r.h < 8) return;
+  const c = colors();
+  const w = r.w ?? 10;
+  const n = Math.max(2, Math.round(r.h));
+  for (let i = 0; i < n; i++) {
+    const [R, G, B] = heat(1 - i / (n - 1));
+    ctx.fillStyle = `rgb(${R},${G},${B})`;
+    ctx.fillRect(r.x, r.y + (i * r.h) / n, w, r.h / n + 0.5);
+  }
+  ctx.strokeStyle = c.muted;
+  ctx.lineWidth = 1;
+  ctx.strokeRect(r.x + 0.5, r.y + 0.5, w - 1, r.h - 1);
+  ctx.fillStyle = c.muted;
+  ctx.font = '10px system-ui, sans-serif';
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'left';
+  for (const v of ticks) {
+    if (v < lo || v > hi) continue;
+    const y = r.y + (1 - (v - lo) / (hi - lo)) * r.h;
+    ctx.beginPath();
+    ctx.moveTo(r.x + w, y);
+    ctx.lineTo(r.x + w + 3, y);
+    ctx.stroke();
+    const label = String(Math.round(v * 10) / 10).replace('-', '−');
+    ctx.fillText(label, r.x + w + 5, Math.max(r.y + 4, Math.min(r.y + r.h - 4, y)));
+  }
+  if (title) {
+    ctx.textBaseline = 'bottom';
+    ctx.textAlign = 'center';
+    ctx.fillText(title, r.x + w / 2, r.y - 2);
+  }
 }

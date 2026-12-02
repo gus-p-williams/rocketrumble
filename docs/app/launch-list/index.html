@@ -27,9 +27,14 @@
     <section class="card" aria-labelledby="list-title">
       <div class="card-head">
         <h2 id="list-title">Launches</h2>
-        <div class="toolbar export-bar" role="group" aria-label="Download the launches shown">
-          <button type="button" id="export-csv" disabled>Download CSV</button>
-          <button type="button" id="export-json" disabled>Download JSON</button>
+        <div class="head-actions">
+          <!-- The first stop after the top bar, so the keyboard need not cross the table's
+               ~300 links to reach the upload (R3 A-01). -->
+          <a id="skip-upload" class="skip-upload" href="#upload">Add your own list ↓</a>
+          <div class="toolbar export-bar" role="group" aria-label="Download the launches shown">
+            <button type="button" id="export-csv" disabled>Download CSV</button>
+            <button type="button" id="export-json" disabled>Download JSON</button>
+          </div>
         </div>
       </div>
       <p class="hint">Launches from Vandenberg and the Cape in the last 12 months, the offline
@@ -68,6 +73,9 @@
         <button type="button" id="f-reset">Show all</button>
       </div>
 
+      <!-- Shown when the list built with the site is old, partial or from the development
+           server (lib/launch.js listFreshness; R4 P-11). -->
+      <div id="list-warning" class="list-warning" role="status" hidden></div>
       <div id="list-status" class="status" role="status" aria-live="polite">Loading the launch list…</div>
       <div class="table-wrap launch-table-wrap">
         <table id="launch-table" class="launches">
@@ -88,7 +96,7 @@
       </div>
     </section>
 
-    <section class="card" aria-labelledby="upload-title">
+    <section class="card upload-card" id="upload" tabindex="-1" aria-labelledby="upload-title">
       <div class="card-head">
         <h2 id="upload-title">Add your own list</h2>
         <button type="button" id="remove-upload" hidden>Remove uploaded rows</button>

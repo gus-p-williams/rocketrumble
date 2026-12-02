@@ -65,7 +65,13 @@ with its DOI, the launch-data source and the map.
 npm test                      # logic, samples, links from the apps into the docs, the app list
 mkdocs build --strict         # the site, with links and #anchors between pages
 node tools/site-check.mjs site   # after a build into site/: every page in headless Chrome
+node tools/smoke-check.mjs site  # the apps used as a reader would (CI runs it on pull requests)
 ```
+
+Call `setAppState('ready')` from `ui/page.js` once the app's main view is drawn, and
+`setAppState('error', why)` when it shows an error: the smoke check waits for it. To check a
+new app there, add a group to `flows()` in `tools/smoke-check.mjs` (see
+[Checking the built site](architecture.md#checking-the-built-site)).
 
 ## Copying code from Shake
 

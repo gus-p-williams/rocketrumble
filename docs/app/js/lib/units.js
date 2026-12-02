@@ -11,6 +11,8 @@
 // sensor, roughly 0.02 Hz up to a few tens of Hz), which covers launch rumble and sonic
 // booms. Outside it, the full instrument response would be needed (see response.js).
 
+import { bandResponse } from './response.js';
+
 /** Canonical units string: "M/S", "M", "M/S**2", "PA" (or the input upper-cased). */
 function canon(units) {
   return String(units || '').toUpperCase().replace(/\s+/g, '').replace('M/S^2', 'M/S**2')
@@ -170,4 +172,121 @@ export function formatAmplitude(value, unit, digits = 2) {
   if (unit === 'm/s') return formatVelocity(value, digits);
   if (!Number.isFinite(value)) return '–';
   return `${Number(value.toPrecision(digits))}${unit ? ` ${unit}` : ''}`;
+}
+
+// --- How far to trust amplitudes in physical units (R4 P-03) ---------------------------------
+
+/**
+ * What the one-number conversion leaves out, for captions, tooltips and exported files.
+ * Live data come with channel metadata only (no poles and zeros), so the apps cannot check
+ * the response in the band shown.
+ */
+export const SINGLE_GAIN_NOTE = 'Approximate: counts divided by one number, the sensitivity in the '
+  + 'station metadata. The full instrument response is not removed, so amplitudes can be off by '
+  + 'tens of percent, and by more outside the sensor\'s flat band.';
+
+// Short-period sensors (natural frequency in Hz) by model name, for descriptions that give no
+// frequency. Makers' data sheets: Mark Products L-4C 1 Hz, L-22D 2 Hz, L-28 4.5 Hz; Geotech
+// S-13 1 Hz; Geospace GS-11D 4.5 Hz.
+const SHORT_PERIOD_MODELS = [
+  [/\bL-?4(?:C|-?3D)?\b/i, 1], [/\bL-?22(?:D|E)?\b/i, 2], [/\bL-?28\b/i, 4.5],
+  [/\bS-?13\b/i, 1], [/\bGS-?11D?\b/i, 4.5],
+];
+
+/**
+ * The natural (corner) frequency in Hz of a short-period sensor (a geophone) named in a
+ * text: a sensor description from the station metadata ("Mark Products L-4C"), or a note
+ * such as config.js's "1 Hz geophone (L-4C): weak below 1 Hz" or a sample's "its poles are
+ * those of a 2.0 Hz geophone". A frequency written next to "geophone" or "short period" wins;
+ * else a known model. Null for broadband sensors, pressure sensors and unknown text.
+ * @param {string|null|undefined} text
+ * @returns {number|null}
+ */
+export function sensorCornerHz(text) {
+  const s = String(text ?? '');
+  if (!s) return null;
+  if (/geophone|short[- ]?period/i.test(s)) {
+    const m = /(\d+(?:\.\d+)?)\s*-?\s*Hz/i.exec(s);
+    const f = m ? Number(m[1]) : NaN;
+    if (f >= 0.5 && f <= 30) return f;
+  }
+  for (const [re, f] of SHORT_PERIOD_MODELS) if (re.test(s)) return f;
+  return null;
+}
+
+/**
+ * A geophone's output relative to its flat level at f Hz: a mass on a spring with natural
+ * frequency f0 and damping h (0.7 is usual) gives (f/f0)² / sqrt((1 − (f/f0)²)² + (2h f/f0)²)
+ * for ground velocity. About 1 well above f0; 0.71 at f0; falling as f² below it (a 2 Hz
+ * geophone gives about a quarter at 1 Hz).
+ * @param {number} f Hz
+ * @param {number} f0 Hz
+ * @param {number} [h=0.7]
+ */
+export function geophoneGain(f, f0, h = 0.7) {
+  const x = f / f0;
+  return (x * x) / Math.sqrt((1 - x * x) ** 2 + (2 * h * x) ** 2);
+}
+
+const pct = (x) => `${Math.round(100 * x)}%`;
+const hz = (f) => `${Number(Number(f).toPrecision(3))} Hz`;
+
+/**
+ * How far to trust a channel's amplitudes in Pa or m/s in a band (R4 P-03).
+ *
+ * - A channel with its full response (the offline samples carry poles and zeros): the
+ *   response is checked across the band; within 0.7 to 1.4 of the stated sensitivity at both
+ *   edges the amplitudes count as checked, otherwise a note says how far off and which way.
+ * - A channel without (live data): amplitudes are approximate (SINGLE_GAIN_NOTE). If the
+ *   sensor is a geophone (sensorCornerHz of the metadata's description or of `note`) and the
+ *   band reaches below its corner, a note says how much too small they are at the band's
+ *   lower edge.
+ * - A displacement sensitivity turned into velocity (physicalUnits(...).approx) is
+ *   approximate too.
+ * No band (the raw record, every frequency): approximate, since one number is right only in
+ * the sensor's flat band.
+ *
+ * Show `tag` beside every amplitude unit (axis labels, readouts: "µm/s, approx.") and the
+ * notes in a caption or tooltip and in exported files.
+ * @param {{response?:{stages?:Array, sensitivity?:number}, sensor?:string, units?:string,
+ *   sensitivity?:number, sensitivityFreq?:number}|null} meta channel metadata
+ * @param {{lo:number, hi:number}|null} band Hz
+ * @param {{note?:string}} [extra] e.g. config.js's station note
+ * @returns {{approx:boolean, checked:boolean, tag:string, cornerHz:number|null, notes:string[]}}
+ */
+export function amplitudeTrust(meta, band, extra = {}) {
+  const notes = [];
+  let approx = false;
+  let checked = false;
+  const resp = meta?.response;
+  const cornerHz = sensorCornerHz(meta?.sensor) ?? sensorCornerHz(extra.note);
+  const hasBand = band && Number.isFinite(band.lo) && Number.isFinite(band.hi);
+  if (resp?.stages?.length && resp.sensitivity > 0) {
+    if (!hasBand) {
+      approx = true;
+      notes.push('The raw record holds every frequency; one sensitivity is right only in the sensor\'s flat band.');
+    } else {
+      const b = bandResponse(resp, band.lo, band.hi);
+      if (b.worst >= 0.7 && b.worst <= 1.4) checked = true;
+      else {
+        approx = true;
+        notes.push(`At ${hz(b.worstHz)} this sensor gives ${pct(b.worst)} of its stated sensitivity, `
+          + `so amplitudes there look too ${b.worst < 1 ? 'small' : 'big'}.`);
+      }
+    }
+  } else {
+    approx = true;
+    notes.push(SINGLE_GAIN_NOTE);
+    if (cornerHz && (!hasBand || band.lo < cornerHz)) {
+      const at = hasBand ? band.lo : cornerHz / 2;
+      notes.push(`This sensor is a ${hz(cornerHz)} geophone: at ${hz(at)} it gives about `
+        + `${pct(geophoneGain(at, cornerHz))} of its stated sensitivity, so amplitudes `
+        + `${hasBand ? `in the ${hz(band.lo).replace(' Hz', '')}–${hz(band.hi)} band` : `below ${hz(cornerHz)}`} are too small.`);
+    }
+  }
+  if (meta && physicalUnits(meta).approx) {
+    approx = true;
+    notes.push('The metadata give a displacement sensitivity at one frequency; it is turned into velocity at that frequency.');
+  }
+  return { approx, checked, tag: approx ? 'approx.' : '', cornerHz, notes };
 }

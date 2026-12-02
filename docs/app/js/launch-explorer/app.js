@@ -7,19 +7,27 @@
 //                     so it never leaves the browser (decision D8).
 // Without any of these the page offers the samples.
 //
+// The view (band, scale, the sensor in detail, the stations shown) is kept in the address as
+// well (view-state.js): &band=0.5-5&scale=own&detail=SB.CPSLO..HHZ&show=..., so a bookmark or
+// a shared link opens the same view, and Back and Forward step through the reader's changes
+// without fetching again what is already loaded (R3 A-06).
+//
 // Data go through a DataSource (js/data/datasource.js). Counts become pascals or m/s with a
-// single gain, then each record is band-passed (process.js). Arrival times come from
+// single gain, then each record is band-passed (process.js). How far to trust those
+// amplitudes comes from lib/units.js amplitudeTrust: live data are approximate, and say so
+// ("approx.") wherever an amplitude is shown (R4 P-03). Arrival times come from
 // lib/arrivals.js. Views: record-section-view.js, detail-view.js (spectrogram), audio.js
-// (listen), coupling-view.js; the map is ui/map-view.js.
+// (listen), coupling-view.js; the map is ui/map-view.js. body[data-app-state] tells the
+// browser checks when the page is loading, ready or showing an error (ui/page.js setAppState).
 import { FdsnSource, SampleSource } from '../data/datasource.js';
 import { MapView } from '../ui/map-view.js';
-import { esc, showCredits, showSourceBadge, csvRow, downloadCsv } from '../ui/page.js';
+import { esc, showCredits, showSourceBadge, csvRow, downloadCsv, setAppState } from '../ui/page.js';
 import * as launchLib from '../lib/launch.js';
 import { allowedSpeedUps } from '../lib/audify.js';
-import { bandResponse } from '../lib/response.js';
+import { amplitudeTrust, SINGLE_GAIN_NOTE } from '../lib/units.js';
+import { readState, saveState } from '../lib/url-state.js';
 import { couplingIn, COUPLING } from '../lib/coupling.js';
 import { readingNotes, legendItems } from '../lib/reading.js';
-import { dayViewerAddress } from '../lib/day-flags.js';
 import {
   stationsAt, STATIONS, BANDS, bandFor, EXPLORER, COUPLING_PAIRS, creditItems,
 } from '../config.js';
@@ -32,6 +40,8 @@ import { DetailView } from './detail-view.js';
 import { CouplingView } from './coupling-view.js';
 import { TraceAudio } from './audio.js';
 import { fmtAmp, fmtSci } from './draw.js';
+import { viewSpec, showParam, selectionFrom, autoDetailKey, detailParam, dayLinkFor } from './view-state.js';
+import { withTag, jointTag, calibrationText, spectrogramCaption } from './labels.js';
 
 const $ = (id) => document.getElementById(id);
 const MARGIN_SEC = 60; // fetched beyond the plot on each side, for the filters to settle
@@ -41,6 +51,8 @@ const SITE_NAME = { vandenberg: 'Vandenberg SFB, California', cape: 'Cape Canave
 // working. Working sensors in the samples read 3 to 150 mPa; N4.060A at Crew-12, dead in
 // Stage 0, reads 0.5 mPa.
 const QUIET_PA = 0.002;
+/** The view settings kept in the address (view-state.js). */
+const VIEW = viewSpec(BANDS.map((b) => b.id));
 
 const S = {
   launch: null,
@@ -55,11 +67,14 @@ const S = {
   sampleLaunches: null, // [{slug, launch}] once loaded
   chans: new Map(), // key -> channel state (see addChannel)
   selected: new Set(),
+  defaultSelected: new Set(), // shown when the address does not say (view-state.js)
+  daySamples: [], // data/day-samples/index.json entries, for the day links
   landings: [],
   bandId: 'auto',
   scaleMode: 'launch',
   detailKey: null,
   couplingIdx: 0,
+  failed: false, // an error message replaced the view
 };
 
 const keyOf = (c) => `${c.net}.${c.sta}.${c.loc ?? ''}.${c.cha}`;
@@ -70,10 +85,11 @@ let rs = null;
 let detail = null;
 let coupling = null;
 const audio = new TraceAudio();
+let readoutHelp = '';
 
 // ------------------------------------------------------------------ start
 
-main().catch((err) => setStatus(`Something went wrong: ${err.message}`, true));
+main().catch((err) => fail(`Something went wrong: ${err.message}`));
 
 async function main() {
   const params = new URLSearchParams(location.search);
@@ -87,7 +103,8 @@ async function main() {
   const slug = params.get('sample');
   const id = params.get('launch');
   const code = hash.get('launch');
-  if (!slug && !id && !code) return; // the chooser stays
+  if (!slug && !id && !code) { setAppState('ready', 'choose a launch'); return; } // the chooser stays
+  setAppState('loading');
   setStatus('Loading the launch…');
   try {
     if (slug) {
@@ -102,7 +119,7 @@ async function main() {
       S.source = new FdsnSource();
     }
   } catch (err) {
-    setStatus(err.message, true);
+    fail(err.message);
     return;
   }
   S.live = !!S.source.live;
@@ -159,12 +176,14 @@ async function start() {
   $('chooser').hidden = true;
   $('workspace').hidden = false;
   showSummary();
+  const daySamples = loadDaySamples();
   await showSourceSwitch();
 
-  map = new MapView($('map'), { onStationClick: (staKey) => chooseStation(staKey) });
+  map = new MapView($('map'), { onStationClick: (staKey) => chooseStation(staKey), onTileError: tilesFailed });
+  readoutHelp = $('rs-readout').textContent.replace(/\s+/g, ' ').trim();
   rs = new RecordSectionView({ pressure: $('rs-pressure'), seismic: $('rs-seismic') }, {
-    onSelect: (key) => setDetail(key),
-    onHover: (t) => { $('rs-readout').textContent = t || 'Point at a trace to read its time; click it to see its spectrogram below.'; },
+    onSelect: (key) => { setDetail(key); saveView(); },
+    onHover: (t) => { $('rs-readout').textContent = t || readoutHelp; },
   });
   detail = new DetailView($('detail-wave'), $('detail-spec'));
   coupling = new CouplingView($('coupling-canvas'));
@@ -174,16 +193,19 @@ async function start() {
   try {
     if (S.live) await liveChannels(); else await sampleChannels();
   } catch (err) {
-    setStatus(`Could not get the station list: ${err.message}`, true);
+    fail(`Could not get the station list: ${err.message}`);
     return;
   }
+  S.defaultSelected = new Set(S.selected);
+  applyView(readState(location.search, VIEW));
+  S.daySamples = await daySamples;
   drawMap();
   fillStationTable();
-  const load = [...S.selected];
-  for (const k of couplingPartners()) if (!load.includes(k)) load.push(k);
-  await loadWaveforms(S.live ? load : [...S.chans.keys()]);
-  finishStatus();
+  await loadWaveforms(S.live ? toLoad() : [...S.chans.keys()]);
+  const ok = finishStatus();
   render();
+  if (ok) setAppState('ready');
+  window.addEventListener('popstate', onPopState);
   let lastWidth = $('workspace').clientWidth;
   new ResizeObserver(debounce(() => {
     const w = $('workspace').clientWidth;
@@ -248,6 +270,24 @@ async function liveChannels() {
   }
 }
 
+/** The channels the view needs loaded: those shown, their coupling partners and the detail. */
+function toLoad() {
+  const load = [...S.selected];
+  for (const k of couplingPartners()) if (!load.includes(k)) load.push(k);
+  if (S.detailKey && !load.includes(S.detailKey)) load.push(S.detailKey);
+  return load;
+}
+
+/** The bundled station days (data/day-samples/index.json), for the day links; [] if none. */
+async function loadDaySamples() {
+  try {
+    const res = await fetch('../data/day-samples/index.json');
+    return res.ok ? (await res.json()).samples || [] : [];
+  } catch {
+    return [];
+  }
+}
+
 /** Keys of the seismometers that pair with a shown pressure sensor (coupling panel). */
 function couplingPartners() {
   const out = [];
@@ -270,6 +310,7 @@ async function loadWaveforms(keys) {
   const need = keys.map((k) => S.chans.get(k)).filter((ch) => ch && ch.status === 'available');
   if (!need.length) return;
   for (const ch of need) ch.status = 'loading';
+  setAppState('loading');
   fillStationTable();
   setStatus(S.live
     ? `Loading ${need.length} record${need.length > 1 ? 's' : ''} from the data centers (this can take a minute)…`
@@ -325,17 +366,22 @@ function acceptTrace(ch, tr) {
   }
 }
 
-/** After the first load: say so plainly when nothing could be shown. */
+/** After the first load: say so plainly when nothing could be shown. True when something can be. */
 function finishStatus() {
   const all = [...S.chans.values()];
-  if (all.some((ch) => ch.status === 'shown')) return;
-  if (unreachable(all)) {
-    setStatus('No records could be loaded: a data center could not be reached (network blocked or offline?). Try again later, or open an offline sample from the Launch List.', true);
-  } else if (all.some((ch) => ch.status === 'available')) {
-    setStatus('None of the default stations has data for this launch. Tick other stations in the list beside the map.', true);
-  } else {
-    setStatus('No station has data for this launch. The offline samples in the Launch List always work.', true);
+  if (all.some((ch) => ch.status === 'shown')) return true;
+  if (!S.selected.size && all.some((ch) => ch.status === 'available')) {
+    setStatus('No station is shown (the address says none): tick one in the list beside the map.');
+    return true;
   }
+  if (unreachable(all)) {
+    fail('No records could be loaded: a data center could not be reached (network blocked or offline?). Try again later, or open an offline sample from the Launch List.');
+  } else if (all.some((ch) => ch.status === 'available')) {
+    fail('None of the default stations has data for this launch. Tick other stations in the list beside the map.');
+  } else {
+    fail('No station has data for this launch. The offline samples in the Launch List always work.');
+  }
+  return false;
 }
 
 function unreachable(chans) {
@@ -352,6 +398,18 @@ function windowIndexes(tr) {
 /** The band used for a channel kind (the 'auto' choice depends on site and kind). */
 function bandOf(kind) {
   return bandFor(S.bandId, S.site, kind);
+}
+
+/**
+ * How far to trust a channel's amplitudes in a band, or in the raw record (band null): the
+ * "approx." tag and its notes (lib/units.js amplitudeTrust, with config.js's station note
+ * for a geophone's corner). Cached per band.
+ */
+function trustOf(ch, band) {
+  ch.trust ||= new Map();
+  const k = band ? band.id : 'raw';
+  if (!ch.trust.has(k)) ch.trust.set(k, amplitudeTrust(ch.meta, band, { note: ch.cand?.note || ch.note }));
+  return ch.trust.get(k);
 }
 
 /** A channel band-passed (cached). zeroPhase: forward and backward, for the coupling panel. */
@@ -466,29 +524,19 @@ function statusText(ch) {
       const bits = [S.selected.has(ch.key) ? 'shown' : 'hidden'];
       if (ch.gap > 0.005) bits.push(`<span class="le-warn">gaps: ${(100 * ch.gap).toFixed(0)}% missing</span>`);
       if (ch.quiet) bits.push('<span class="le-warn">very quiet before liftoff: the sensor may not be working</span>');
-      if (ch.phys?.approx) bits.push('<span class="le-warn">units approximate</span>');
-      const flat = flatnessNote(ch);
-      if (flat) bits.push(`<span class="le-warn">${esc(flat)}</span>`);
+      // Amplitudes: approximate for live data (one sensitivity; the general note is under
+      // the table), or for a sample whose response is far from flat in this band.
+      const trust = trustOf(ch, bandOf(ch.kind));
+      if (trust.approx) {
+        const own = trust.notes.filter((n) => n !== SINGLE_GAIN_NOTE);
+        bits.push(`<span class="le-warn" title="${esc(trust.notes.join(' '))}">units approx.</span>${own.length ? ` <span class="le-warn">${esc(own.join(' '))}</span>` : ''}`);
+      }
       return bits.join('; ');
     }
   }
 }
 
 /** Channels nearest first; those without data after the rest. */
-/**
- * When the sensor's response (from the sample's poles and zeros) is far from flat in the
- * current band, a note: the single gain makes those notes look too small or too big.
- * Live channels carry no poles and zeros, so they get no note.
- */
-function flatnessNote(ch) {
-  const r = ch.meta.response;
-  if (!r?.stages || !(r.sensitivity > 0)) return '';
-  const band = bandOf(ch.kind);
-  const b = bandResponse(r, band.lo, band.hi);
-  if (b.worst >= 0.7 && b.worst <= 1.4) return '';
-  return `at ${b.worstHz} Hz this sensor gives ${Math.round(100 * b.worst)}% of its stated sensitivity, so notes there look too ${b.worst < 1 ? 'small' : 'big'}`;
-}
-
 function sortedChans() {
   const rank = (ch) => (ch.status === 'missing' ? 1 : 0);
   return [...S.chans.values()].sort((a, b) => rank(a) - rank(b)
@@ -510,6 +558,10 @@ function fillStationTable() {
       <td class="num">${ch.geom ? ch.geom.dPad.toFixed(0) : '–'}</td>
       <td>${statusText(ch)}</td></tr>`;
   }).join('');
+  const units = $('units-note');
+  const single = sortedChans().some((ch) => ch.status === 'shown' && trustOf(ch, bandOf(ch.kind)).notes.includes(SINGLE_GAIN_NOTE));
+  units.hidden = !single;
+  units.textContent = single ? `Units marked "approx.": ${SINGLE_GAIN_NOTE.replace(/^Approximate:\s*/, '')}` : '';
   const miss = sortedChans().filter((ch) => ch.status === 'missing');
   const note = $('missing-note');
   note.hidden = !miss.length;
@@ -520,13 +572,17 @@ function fillStationTable() {
     : '';
 }
 
-/** A link to this station's whole UTC day in the Station Day Viewer, with the launch flagged. */
+/**
+ * A link to this station's whole UTC day in the Station Day Viewer, opening at liftoff with
+ * the launch flagged: the bundled day sample when there is one for this channel and day
+ * (view-state.js dayLinkFor), else the live day.
+ */
 function dayLink(ch) {
   if (ch.status === 'missing') return '';
   const m = ch.meta;
-  let q = null;
-  try { q = dayViewerAddress(S.launch, { net: m.net, sta: m.sta, loc: m.loc ?? '', cha: m.cha }); } catch { /* no day */ }
-  return q ? `<br><a class="le-day" href="../day-viewer/${esc(q)}">this station's day</a>` : '';
+  const link = dayLinkFor(S.launch, { net: m.net, sta: m.sta, loc: m.loc ?? '', cha: m.cha }, S.daySamples);
+  if (!link) return '';
+  return `<br><a class="le-day" href="${esc(link.href)}">this station's day${link.sample ? ' (offline sample)' : ''}</a>`;
 }
 
 function drawMap() {
@@ -539,16 +595,19 @@ function drawMap() {
   for (const ch of S.chans.values()) {
     if (!ch.geom) continue;
     const k = `${ch.meta.net}.${ch.meta.sta}`;
-    const s = bySta.get(k) || { key: k, label: k, lat: ch.meta.lat, lon: ch.meta.lon, kinds: new Set(), states: [] };
+    const s = bySta.get(k) || { key: k, label: k, lat: ch.meta.lat, lon: ch.meta.lon, kinds: new Set(), states: [], reasons: [] };
     s.kinds.add(ch.kind);
     s.states.push(ch.status === 'missing' ? 'missing' : S.selected.has(ch.key) ? 'shown' : 'hidden');
+    if (ch.status === 'missing' && ch.reason && !s.reasons.includes(ch.reason)) s.reasons.push(ch.reason);
     bySta.set(k, s);
   }
-  const list = [...bySta.values()].map((s) => ({
-    key: s.key, label: s.label, lat: s.lat, lon: s.lon,
-    kind: s.kinds.size > 1 ? 'both' : [...s.kinds][0],
-    state: s.states.includes('shown') ? 'shown' : s.states.every((x) => x === 'missing') ? 'missing' : 'hidden',
-  }));
+  const list = [...bySta.values()].map((s) => {
+    const state = s.states.includes('shown') ? 'shown' : s.states.every((x) => x === 'missing') ? 'missing' : 'hidden';
+    const why = s.reasons.join('; ') || 'none for this launch';
+    const note = state === 'missing' ? (/^no data/i.test(why) ? why : `no data: ${why}`)
+      : state === 'hidden' ? 'hidden: click to show it' : '';
+    return { key: s.key, label: s.label, lat: s.lat, lon: s.lon, kind: s.kinds.size > 1 ? 'both' : [...s.kinds][0], state, note };
+  });
   map.showStations(list);
   if (!map._fitted) {
     map.fitTo([{ lat: L.pad.lat, lon: L.pad.lon }, ...list.filter((s) => s.state !== 'missing')]);
@@ -556,13 +615,44 @@ function drawMap() {
   }
 }
 
-function chooseStation(staKey) {
-  const chans = sortedChans().filter((ch) => `${ch.meta.net}.${ch.meta.sta}` === staKey && ch.status === 'shown');
-  const pick = chans.find((ch) => ch.kind === 'pressure') || chans[0];
-  if (pick) {
-    setDetail(pick.key);
-    $('detail-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+/**
+ * A click on a station's map marker (or Enter on it, R3 A-04): a shown station opens in
+ * the detail plot; a hidden one is shown first (its default channels, or all of them),
+ * loading its records if needed; a station without data says why.
+ */
+async function chooseStation(staKey) {
+  const chans = sortedChans().filter((ch) => `${ch.meta.net}.${ch.meta.sta}` === staKey);
+  const usable = chans.filter((ch) => ch.status !== 'missing');
+  if (!usable.length) {
+    const why = [...new Set(chans.map((ch) => ch.reason).filter(Boolean))].join('; ');
+    setStatus(`${staKey} has no data for this launch${why ? ` (${why})` : ''}.`);
+    return;
   }
+  let shown = usable.filter((ch) => S.selected.has(ch.key));
+  if (!shown.length) {
+    const defaults = usable.filter((ch) => !ch.cand || ch.cand.def);
+    shown = defaults.length ? defaults : usable;
+    for (const ch of shown) S.selected.add(ch.key);
+    await loadWaveforms([...shown.map((ch) => ch.key), ...couplingPartners()]);
+  }
+  const ready = shown.filter((ch) => ch.status === 'shown');
+  const pick = ready.find((ch) => ch.kind === 'pressure') || ready[0];
+  if (pick) {
+    audio.stop();
+    S.detailKey = pick.key;
+  }
+  fillStationTable();
+  drawMap();
+  render();
+  settle();
+  saveView();
+  if (pick) {
+    $('detail-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // Keyboard and screen-reader users go where the page went (the marker's map pane
+    // otherwise leaves focus on <body>).
+    $('detail-title').focus({ preventScroll: true });
+  }
+  else setStatus(`${staKey}: no record could be loaded. The reason is in the station table.`);
 }
 
 // ------------------------------------------------------------------ controls
@@ -570,8 +660,8 @@ function chooseStation(staKey) {
 function setupControls() {
   $('band').innerHTML = BANDS.map((b) => `<option value="${esc(b.id)}">${esc(b.label)}</option>`).join('');
   $('band').value = S.bandId;
-  $('band').addEventListener('change', () => { S.bandId = $('band').value; fillStationTable(); render(); });
-  $('scale').addEventListener('change', () => { S.scaleMode = $('scale').value; render(); });
+  $('band').addEventListener('change', () => { S.bandId = $('band').value; fillStationTable(); render(); saveView(); });
+  $('scale').addEventListener('change', () => { S.scaleMode = $('scale').value; render(); saveView(); });
   $('station-table').addEventListener('change', async (e) => {
     const key = e.target?.dataset?.key;
     if (!key) return;
@@ -581,8 +671,10 @@ function setupControls() {
     fillStationTable();
     drawMap();
     render();
+    settle();
+    saveView();
   });
-  $('detail-select').addEventListener('change', () => setDetail($('detail-select').value));
+  $('detail-select').addEventListener('change', () => { setDetail($('detail-select').value); saveView(); });
   $('speedup').addEventListener('change', () => { audio.stop(); audioNote(); });
   $('play').addEventListener('click', togglePlay);
   $('coupling-select').addEventListener('change', () => { S.couplingIdx = Number($('coupling-select').value); renderCoupling(); });
@@ -614,9 +706,9 @@ function rowFor(ch) {
   const maxPeak = peakIn(tr, S.t0Ms, -S.preSec, S.postSec).peak;
   const scale = S.scaleMode === 'launch' && launchPeak > 0 ? launchPeak : maxPeak;
   const unit = ch.phys.unit;
-  const scaleNote = S.scaleMode === 'launch'
+  const scaleNote = withTag(S.scaleMode === 'launch'
     ? `launch ${fmtAmp(launchPeak, unit)} · max ${fmtAmp(maxPeak, unit)}`
-    : `max ${fmtAmp(maxPeak, unit)}`;
+    : `max ${fmtAmp(maxPeak, unit)}`, trustOf(ch, band).tag);
   return { key: ch.key, label: labelOf(ch.meta), kind: ch.kind, dPad, trace: tr, unit, scale, scaleNote,
     booms: boomTimes(S.landings, dLz, EXPLORER), band, launchPeak, maxPeak, win };
 }
@@ -665,13 +757,21 @@ function renderKey() {
   }).join('');
 }
 
+/** Channels that can be shown in detail (they have a record), nearest first. */
+function detailChoices() {
+  return sortedChans().filter((ch) => ch.status === 'shown' && ch.geom);
+}
+
+/** The sensor shown in detail when the reader has not chosen one (view-state.js). */
+function autoDetail() {
+  return autoDetailKey(detailChoices(), S.selected);
+}
+
 function renderDetailOptions() {
   const sel = $('detail-select');
-  const opts = sortedChans().filter((ch) => ch.status === 'shown' && ch.geom);
+  const opts = detailChoices();
   if (!opts.length) { sel.innerHTML = ''; return; }
-  if (!S.detailKey || !opts.find((ch) => ch.key === S.detailKey)) {
-    S.detailKey = (opts.find((ch) => ch.kind === 'pressure' && S.selected.has(ch.key)) || opts.find((ch) => S.selected.has(ch.key)) || opts[0]).key;
-  }
+  if (!S.detailKey || !opts.find((ch) => ch.key === S.detailKey)) S.detailKey = autoDetail();
   sel.innerHTML = opts.map((ch) => `<option value="${esc(ch.key)}">${esc(labelOf(ch.meta))} (${ch.kind}, ${ch.geom.dPad.toFixed(0)} km)</option>`).join('');
   sel.value = S.detailKey;
 }
@@ -698,7 +798,13 @@ function renderDetail() {
     filtered: processed(ch, band), raw: ch.phys,
     soundSec: EXPLORER.speeds.map((v) => soundTime(dPad, v)),
     booms: boomTimes(S.landings, dLz, EXPLORER),
+    tag: trustOf(ch, band).tag,
   });
+  // The spectrogram is not band-passed: its amplitudes are checked over its own frequencies.
+  const spec = detail.colorRange;
+  const specBand = Number.isFinite(spec.fLo) ? { id: `spec ${spec.fLo}-${spec.fHi}`, lo: spec.fLo, hi: spec.fHi } : null;
+  $('detail-spec-scale').textContent = spectrogramCaption({ unit: ch.phys.unit, lo: spec.lo, hi: spec.hi,
+    approx: trustOf(ch, specBand).approx });
   fillSpeedups(ch.phys.sampleRate);
   audioNote();
 }
@@ -795,28 +901,32 @@ function renderCoupling() {
   const windows = [{ name: 'Launch', from: win.launch[0], to: win.launch[1] },
     ...win.booms.map((b) => ({ name: `Boom (${b.zone})`, from: b.from, to: b.to }))];
   const results = windows.map((w) => ({ w, c: couplingIn(p, s, S.t0Ms, w.from, w.to) }));
+  const tp = trustOf(o.pr, band);
+  const ts = trustOf(o.se, band);
+  const tr = jointTag(tp, ts);
   coupling.setData({ t0Ms: S.t0Ms, preSec: S.preSec, postSec: S.postSec, windows,
     marks: results.filter((r) => Number.isFinite(r.c.tSec)).map((r) => r.c.tSec),
-    pressure: { label: `${labelOf(o.pr.meta)}: pressure, ${band.lo}–${band.hi} Hz`, unit: 'Pa', trace: p },
-    seismic: { label: `${labelOf(o.se.meta)}: ground velocity, ${band.lo}–${band.hi} Hz`, unit: o.se.phys.unit, trace: s } });
+    pressure: { label: `${labelOf(o.pr.meta)}: pressure, ${band.lo}–${band.hi} Hz`, unit: 'Pa', trace: p, tag: tp.tag },
+    seismic: { label: `${labelOf(o.se.meta)}: ground velocity, ${band.lo}–${band.hi} Hz`, unit: o.se.phys.unit, trace: s, tag: ts.tag } });
   tbody.innerHTML = results.map(({ w, c }) => {
     const range = `${(w.from / 60).toFixed(1)} to ${(w.to / 60).toFixed(1)} min`;
     const um = (x) => Number((x * 1e6).toPrecision(2));
     let ratio = '–';
+    const approx = tr ? `, ${tr}` : '';
     if (Number.isFinite(c.ratio) && c.seen) {
-      ratio = `<strong>${um(c.ratio)} µm/s per Pa</strong> <span class="hint">(${esc(fmtSci(c.ratio))} m/s per Pa)</span>`;
+      ratio = `<strong>${um(c.ratio)} µm/s per Pa</strong>${approx} <span class="hint">(${esc(fmtSci(c.ratio))} m/s per Pa)</span>`;
     } else if (Number.isFinite(c.ratio)) {
-      ratio = `<span class="le-bad">below the seismic noise</span> <span class="hint">(at most ${um(c.ratio)} µm/s per Pa)</span>`;
+      ratio = `<span class="le-bad">below the seismic noise</span> <span class="hint">(at most ${um(c.ratio)} µm/s per Pa${approx})</span>`;
     }
     const snr = Number.isFinite(c.snr) ? ` <span class="hint">(${c.snr.toFixed(1)} × noise)</span>` : '';
     return `<tr><td>${esc(w.name)} <span class="hint">${esc(range)}</span></td>
-      <td class="num">${esc(fmtAmp(c.pPeak, 'Pa'))}${Number.isFinite(c.tSec) ? ` <span class="hint">at ${(c.tSec / 60).toFixed(2)} min</span>` : ''}</td>
-      <td class="num">${esc(fmtAmp(c.vPeak, 'm/s'))}${snr}</td>
-      <td class="num">${esc(fmtAmp(c.vNoise, 'm/s'))}</td>
+      <td class="num">${esc(withTag(fmtAmp(c.pPeak, 'Pa'), tp.tag))}${Number.isFinite(c.tSec) ? ` <span class="hint">at ${(c.tSec / 60).toFixed(2)} min</span>` : ''}</td>
+      <td class="num">${esc(withTag(fmtAmp(c.vPeak, 'm/s'), ts.tag))}${snr}</td>
+      <td class="num">${esc(withTag(fmtAmp(c.vNoise, 'm/s'), ts.tag))}</td>
       <td>${ratio}</td>
       <td class="num">${Number.isFinite(c.cc) ? c.cc.toFixed(2) : '–'}</td></tr>`;
   }).join('');
-  $('coupling-method').textContent = `The ground peak is the largest within ${COUPLING.halfSec} s of the pressure peak (blue lines). A ratio is given only where it is at least ${COUPLING.minSnr} times the seismic noise before it (the ${COUPLING.noisePercentile}th percentile of the ground velocity from ${-COUPLING.noiseSec[0]} to ${-COUPLING.noiseSec[1]} s before); otherwise the seismometer did not clearly feel the air wave, and the ratio is only an upper bound. Correlation: how alike the two records are in those ${2 * COUPLING.halfSec} s (1: the same shape; up to ${COUPLING.maxLagSec} s of lag allowed). Both records are band-passed at ${band.lo}–${band.hi} Hz, forward and backward, so neither is shifted in time.`;
+  $('coupling-method').textContent = `The ground peak is the largest within ${COUPLING.halfSec} s of the pressure peak (blue lines). A ratio is given only where it is at least ${COUPLING.minSnr} times the seismic noise before it (the ${COUPLING.noisePercentile}th percentile of the ground velocity from ${-COUPLING.noiseSec[0]} to ${-COUPLING.noiseSec[1]} s before); otherwise the seismometer did not clearly feel the air wave, and the ratio is only an upper bound. Correlation: how alike the two records are in those ${2 * COUPLING.halfSec} s (1: the same shape; up to ${COUPLING.maxLagSec} s of lag allowed). Both records are band-passed at ${band.lo}–${band.hi} Hz, forward and backward, so neither is shifted in time.${tr ? ' Values marked approx. come from one sensitivity per sensor (live data: the full response is not removed), so the ratio is approximate too.' : ''}`;
 }
 
 function renderCredits() {
@@ -833,28 +943,89 @@ function renderCredits() {
 function downloadTable() {
   const zones = S.landings.map((l) => l.zone);
   const head = ['station', 'channel', 'location', 'kind', 'km_to_pad', ...zones.map((z) => `km_to_${z}`),
-    'sound_0.34_s', ...zones.map((z) => `boom_${z}_s`), 'band_hz', 'launch_window_peak', 'max_peak', 'unit', 'status'];
+    'sound_0.34_s', ...zones.map((z) => `boom_${z}_s`), 'band_hz', 'launch_window_peak', 'max_peak', 'unit', 'status', 'calibration'];
   const lines = [csvRow(head)];
   for (const ch of sortedChans()) {
     if (!ch.geom) continue;
     const { dPad, dLz } = ch.geom;
     const booms = boomTimes(S.landings, dLz, EXPLORER);
     let peaks = ['', '', '', ''];
+    let calibration = '';
     if (ch.status === 'shown') {
       const r = rowFor(ch);
       peaks = [`${r.band.lo}-${r.band.hi}`, r.launchPeak.toPrecision(3), r.maxPeak.toPrecision(3), r.unit];
+      calibration = calibrationText(trustOf(ch, r.band));
     }
     lines.push(csvRow([`${ch.meta.net}.${ch.meta.sta}`, ch.meta.cha, ch.meta.loc ?? '', ch.kind, dPad.toFixed(1),
       ...zones.map((z) => dLz[z].toFixed(1)), soundTime(dPad, 0.34).toFixed(0),
       ...booms.map((b) => b.tSec.toFixed(0)), ...peaks,
-      ch.status === 'missing' ? `not available: ${ch.reason}` : ch.status]));
+      ch.status === 'missing' ? `not available: ${ch.reason}` : ch.status, calibration]));
   }
   const day = new Date(S.t0Ms).toISOString().slice(0, 10);
   const name = (S.launch.title || S.launch.name).replace(/[^\w-]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
   downloadCsv(`${day}-${name}-stations.csv`, lines);
 }
 
+// ------------------------------------------------------------------ the address (view-state.js)
+
+/** The view as address settings. */
+function currentView() {
+  const order = sortedChans().filter((ch) => ch.status !== 'missing').map((ch) => ch.key);
+  return { band: S.bandId, scale: S.scaleMode, show: showParam(S.selected, S.defaultSelected, order),
+    detail: detailParam(S.detailKey, autoDetail()) };
+}
+
+/** After a change by the reader: write the view into the address, one history entry each. */
+function saveView() {
+  saveState(VIEW, currentView(), { push: true });
+}
+
+/** Take the view from the address's settings (on load, and on Back and Forward). */
+function applyView(st) {
+  S.bandId = st.band;
+  S.scaleMode = st.scale;
+  $('band').value = S.bandId;
+  $('scale').value = S.scaleMode;
+  const usable = [...S.chans.values()].filter((ch) => ch.status !== 'missing').map((ch) => ch.key);
+  S.selected = selectionFrom(st.show, S.defaultSelected, usable);
+  const d = st.detail ? S.chans.get(st.detail) : null;
+  S.detailKey = d && d.status !== 'missing' ? d.key : null;
+}
+
+/** Back or Forward: the view of that entry; only records not loaded yet are fetched. */
+async function onPopState() {
+  if (!S.launch || !rs) return;
+  audio.stop();
+  applyView(readState(location.search, VIEW));
+  await loadWaveforms(toLoad());
+  fillStationTable();
+  drawMap();
+  render();
+  settle();
+}
+
 // ------------------------------------------------------------------ helpers
+
+/** The map tiles (an outside server) did not load: say so, and that the markers still work. */
+function tilesFailed() {
+  const el = $('map-tiles-note');
+  el.textContent = 'The map tiles (OpenStreetMap, from tile.openstreetmap.org, outside this site) could not load, so the map may be blank. The station markers still work: click one, or Tab to it and press Enter, to show it and open its spectrogram below.';
+  el.classList.add('le-warn');
+}
+
+/** An error message replaces the view (body[data-app-state] = 'error'). */
+function fail(text) {
+  S.failed = true;
+  setStatus(text, true);
+  setAppState('error', text);
+}
+
+/** After a change: 'ready', unless an error replaced the view and still nothing is shown. */
+function settle() {
+  if ([...S.chans.values()].some((ch) => ch.status === 'shown')) S.failed = false;
+  if (S.failed) setAppState('error', $('status').textContent);
+  else setAppState('ready');
+}
 
 function setStatus(text, isError = false) {
   const el = $('status');
