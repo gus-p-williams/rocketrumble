@@ -21,7 +21,7 @@ test('Vandenberg with a land landing (SDA T1TL-A): rumble, peak, fade, end, the 
   const { ids, text } = await notesFor('sda-t1tl-a');
   assert.deepEqual(ids, ['v-onset', 'v-peak', 'v-fade', 'v-end', 'v-boom', 'v-cpslo']);
   assert.match(text, /about 40 s after liftoff at 13 km/);
-  assert.match(text, /4 to 7 dB per minute/);
+  assert.match(text, /3\.5 to 7 dB per minute/);
   assert.match(text, /7\.5 to 10 min after liftoff is the returning booster's sonic boom/);
   assert.match(text, /order of distance from LZ-4/);
   assert.match(text, /coupling panel/);
@@ -37,7 +37,7 @@ test('Vandenberg with a droneship (Starlink 17-45): the rumble but no boom near 
 test('Cape (Crew-12, Artemis II): far pressure sensors, not every launch seen, booms only with a land landing', async () => {
   const crew = await notesFor('crew-12');
   assert.deepEqual(crew.ids, ['c-pressure', 'c-missed', 'c-boom', 'c-seismic']);
-  assert.match(crew.text, /0\.16 to 0\.24 km\/s/);
+  assert.match(crew.text, /0\.16 to 0\.29 km\/s/);
   assert.match(crew.text, /Booster booms<\/strong> from LZ-40/);
   const artemis = await notesFor('artemis-ii');
   assert.deepEqual(artemis.ids, ['c-pressure', 'c-missed', 'c-noboom', 'c-seismic']);

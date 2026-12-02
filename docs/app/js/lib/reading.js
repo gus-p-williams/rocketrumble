@@ -32,9 +32,9 @@ export function readingNotes(launch, stations = []) {
 
   if (launch.site === 'vandenberg') {
     add('v-onset', '<strong>The launch rumble</strong> starts on the gray sound lines from the pad (about 40 s after liftoff at 13 km). It is sound in the air shaking the ground.');
-    add('v-peak', 'It is <strong>loudest 1.5 to 2 min after liftoff</strong> at the nearest stations, whatever their distance: the loudest sound comes from the rocket a few kilometers up, not from the pad.');
-    add('v-fade', 'It then <strong>fades steadily</strong>, about 4 to 7 dB per minute. The flat-looking top is the plot\'s scaling: each trace is scaled to its launch peak.');
-    add('v-end', 'It <strong>ends fairly abruptly 6 to 7 min after liftoff</strong>: probably the last engine sound from far up and downrange (checking needs the rocket\'s trajectory: planned).');
+    add('v-peak', 'It is <strong>loudest 95 to 110 s after liftoff</strong> at the nearest stations, CI.GATR and CI.LOC (farther out the peak comes later or spreads): the loudest sound comes from the rocket a few kilometers up, not from the pad.');
+    add('v-fade', 'It then <strong>fades steadily</strong>, about 3.5 to 7 dB per minute. The flat-looking top is the plot\'s scaling: each trace is scaled to its launch peak.');
+    add('v-end', 'It <strong>ends fairly abruptly 6 to 7 min after liftoff</strong>: probably the last engine sound, sent at main-engine cutoff from far up and downrange (see The Science: The rocket as a sound source).');
     if (land.length) {
       add('v-boom', `<strong>The sharp spike 7.5 to 10 min after liftoff is the returning booster's sonic boom</strong> (red ticks). It reaches the stations in order of distance from ${zoneList}, is the strongest signal of all, and the ground rings for 30 to 60 s after it.`);
     } else {
@@ -53,7 +53,7 @@ export function readingNotes(launch, stations = []) {
     const booms = land.length > 1 ? 'both side boosters\' booms' : land.length ? 'the booster\'s boom' : 'no boom';
     add('p-pad', `<strong>The pad seismometers</strong> (network 1R, 5 to 11 km away): a clean liftoff, then ${booms}${land.length ? ' (about 9 min after liftoff at STP-2, where the landing time is assumed, so the red ticks come early)' : ''}.`);
   }
-  add('c-pressure', '<strong>The far pressure sensors show it best</strong> (about 100 to 210 km away). The arrivals come late, at apparent speeds of 0.16 to 0.24 km/s from the pad: the sound comes from high up and downrange and bends through the atmosphere (explaining it needs the rocket\'s trajectory: planned).');
+  add('c-pressure', '<strong>The far pressure sensors show it best</strong> (about 100 to 210 km away). The arrivals come late, at apparent speeds of 0.16 to 0.29 km/s from the pad: the sound probably comes from high up and downrange and bends on its way (see The Science: Sound in the atmosphere).');
   add('c-missed', '<strong>Not every launch is seen:</strong> wind, season and the path of the sound matter. Artemis II, a very big rocket that the far stations did not hear, is the example.');
   if (land.length) {
     add('c-boom', `<strong>Booster booms</strong> from ${zoneList} arrive as sharp spikes on the pressure sensors (red ticks).`);

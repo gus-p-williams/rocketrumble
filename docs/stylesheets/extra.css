@@ -1,0 +1,27 @@
+/* Figures on the science pages: drawn on white, so they keep a white card in dark mode. */
+.md-typeset figure img {
+  background: #ffffff;
+  border-radius: 4px;
+}
+[data-md-color-scheme="slate"] .md-typeset figure img {
+  padding: 6px;
+}
+.md-typeset figcaption {
+  max-width: none;
+  text-align: left;
+}
+/* Wide equations scroll inside their block instead of widening the page. */
+.md-typeset .arithmatex {
+  overflow-x: auto;
+}
+/* If MathJax did not load (mathjax.js): a notice, and the LaTeX source in code type. */
+.md-typeset .math-notice {
+  border-left: 4px solid var(--md-accent-fg-color);
+  padding: 0.4em 0.8em;
+  background: var(--md-code-bg-color);
+  font-size: 0.85em;
+}
+.math-unrendered .md-typeset .arithmatex {
+  font-family: var(--md-code-font-family);
+  font-size: 0.85em;
+}

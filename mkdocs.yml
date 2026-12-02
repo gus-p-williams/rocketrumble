@@ -31,6 +31,14 @@ markdown_extensions:
   - toc: {permalink: true}
   - pymdownx.details
   - pymdownx.superfences
+  # Equations: arithmatex wraps $...$ and $$...$$ for MathJax 3 (as in the Material docs).
+  - pymdownx.arithmatex:
+      generic: true
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js
+extra_css:
+  - stylesheets/extra.css
 validation:
   nav:
     omitted_files: warn  # with --strict in CI, a page missing from nav fails the build
@@ -44,7 +52,15 @@ nav:
       - Launch List: apps/launch-list.md
       - Launch Explorer: apps/launch-explorer.md
       - Station Day Viewer: apps/station-day-viewer.md
-  - The Science: science/index.md
+  - The Science:
+      - science/index.md
+      - Sound and infrasound: science/sound.md
+      - The rocket as a sound source: science/rocket-source.md
+      - Sound in the atmosphere: science/atmosphere.md
+      - Sonic booms: science/sonic-booms.md
+      - Ascent booms: science/ascent-booms.md
+      - Air waves that shake the ground: science/air-to-ground.md
+      - Sensors and signals: science/sensors.md
   - Stations and data: stations/index.md
   - Developers:
       - developers/index.md
