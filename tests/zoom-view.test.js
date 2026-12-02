@@ -107,21 +107,29 @@ test('stftDbAt: the nearest column in time, frequency blended; NaN outside', () 
   assert.ok(Number.isNaN(stftDbAt(null, 1000, 1)));
 });
 
-test('readouts: time in UTC and local time, the value, and over the spectrogram the level', () => {
+test('readouts: time in UTC (tenths) and local time, the value, and over the spectrogram the level', () => {
   const ms = Date.parse('2026-10-10T07:47:20Z');
   const tz = 'America/Los_Angeles';
   assert.equal(readoutText({ ms, value: 3.1e-6 }, { tz, unit: 'm/s', tag: 'approx.' }),
-    '07:47:20 UTC (12:47:20 AM PDT) · trace 3.1 µm/s, approx.');
+    '07:47:20.0 UTC (12:47:20 AM PDT) · trace 3.1 µm/s, approx.');
   assert.equal(readoutText({ ms, value: 0.0123, freq: 4.25, db: -41.6 }, { tz: null, unit: 'Pa', tag: '' }),
-    '07:47:20 UTC · trace 12.3 mPa · at 4.25 Hz: −42 dB re 1 Pa²/Hz');
+    '07:47:20.0 UTC · trace 12.3 mPa · at 4.25 Hz: −42 dB re 1 Pa²/Hz');
   assert.equal(readoutText({ ms, value: NaN, freq: 1, db: NaN }, { tz: null, unit: 'm/s', tag: 'approx.' }),
-    '07:47:20 UTC · trace no data · at 1 Hz: no data');
+    '07:47:20.0 UTC · trace no data · at 1 Hz: no data');
   assert.match(readoutText({ ms, value: 1, freq: 2, db: -100 }, { tz: null, unit: 'm/s', tag: 'approx.' }),
     /\(m\/s\)²\/Hz, approx\.$/);
   // the tag follows physical units only: counts were not converted
   assert.equal(fmtValue(3.7e-7, 'm/s', 2, 'approx.'), '370 nm/s, approx.');
   assert.equal(fmtValue(1234.5, 'counts', 2, 'approx.'), '1200 counts');
   assert.equal(fmtValue(NaN, 'Pa', 2, 'approx.'), '–');
+  // a click puts the readout's time in the marks: tenths, rounded as the mark rounds them
+  assert.match(readoutText({ ms: ms + 349, value: 1e-6 }, { tz: null, unit: 'm/s' }), /^07:47:20\.3 UTC · /);
+  // negative values and levels with a real minus sign (U+2212), not a hyphen
+  assert.equal(fmtValue(-3.7e-7, 'm/s', 2, 'approx.'), '−370 nm/s, approx.');
+  assert.equal(fmtValue(-0.5, 'Pa'), '−500 mPa');
+  assert.equal(fmtValue(-1234.5, 'counts'), '−1200 counts');
+  assert.match(readoutText({ ms, value: -2e-6, freq: 2, db: -120 }, { tz: null, unit: 'm/s' }),
+    /trace −2 µm\/s · at 2 Hz: −120 dB/);
 });
 
 test('the color scale caption: unit, range, and whether it is this view or the whole day', () => {

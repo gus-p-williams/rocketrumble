@@ -12,9 +12,11 @@
 // - the reader's own marks: a thin line with a dot on top;
 // - stretches with no data: the line is left empty, with a label where it fits;
 // - what the zoom panel shows: the yellow box.
-// Pointing at a mark (within 7 px) shows what it is in a small box (mark-tip.js); clicking it
-// calls onPickFlag or onPickMark. Clicking anywhere else on a line calls onPick with that
-// moment. Keyboard: Tab to the plot; the arrows move a cursor (left and right one minute,
+// Pointing at a line shows the time there (UTC and local) in a small label by the pointer and
+// in the readout under the plot (liveEl), so a time such as 16:22 UTC is found without
+// counting along the line. Pointing at a mark (within 7 px) shows what it is in a small box
+// (mark-tip.js) instead; clicking it calls onPickFlag or onPickMark. Clicking anywhere else on
+// a line calls onPick with that moment. Keyboard: Tab to the plot; the arrows move a cursor (left and right one minute,
 // Shift five; up and down one line); Home and End; Enter picks what is under the cursor.
 //
 // A day at 200 samples/s is 17 million samples, far more than the screen has pixels, so each
@@ -27,7 +29,7 @@ import {
   helicorderLayout, timeAtPoint, pointAtTime, spanSegments, markHits, localClock, zoneHeading,
   DEFAULT_ROW_MINUTES,
 } from '../lib/day-view.js';
-import { fmtUtc, fmtWhen, HOUR_MS, MIN_MS } from '../lib/day-time.js';
+import { fmtUtc, fmtLocal, fmtWhen, HOUR_MS, MIN_MS } from '../lib/day-time.js';
 import { niceStep } from '../lib/signal.js';
 import { tipBlocks, sayBlock, showTip, hideTip } from './mark-tip.js';
 
@@ -46,14 +48,16 @@ export class HelicorderView {
    * @param {(mark:object)=>void} [opt.onPickMark] a click on one of the reader's marks
    * @param {HTMLElement} [opt.tipEl] the hover box: absolutely positioned, a sibling of the
    *   canvas inside a position: relative wrapper
-   * @param {HTMLElement} [opt.liveEl] optional visually hidden status line (aria-live) that
-   *   tells screen readers where the keyboard cursor is
+   * @param {HTMLElement} [opt.liveEl] optional status line (aria-live) under the plot: the
+   *   time under the pointer (not read aloud) or the keyboard cursor (read aloud); its first
+   *   words come back when the pointer leaves
    */
   constructor(canvas, { onPick, onPickFlag, onPickMark, tipEl = null, liveEl = null } = {}) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.tip = tipEl;
     this.live = liveEl;
+    this.hint = liveEl ? liveEl.textContent.replace(/s+/g, ' ').trim() : '';
     this.onPick = onPick || (() => {});
     this.onPickFlag = onPickFlag || (() => {});
     this.onPickMark = onPickMark || (() => {});
@@ -418,6 +422,10 @@ export class HelicorderView {
       ctx.setLineDash([]);
     }
 
+    // the time under the pointer (or the keyboard cursor), unless a mark's box says more
+    const at = this.hoverMs ?? this.cursorMs;
+    if (at != null && !this.hits.length) this._timeLabel(L, at, W);
+
     // minutes into each line
     const rowMin = L.rowMs / MIN_MS;
     const step = niceStep(rowMin, 7);
@@ -432,6 +440,39 @@ export class HelicorderView {
       ctx.textAlign = m === 0 ? 'left' : m >= rowMin - 1e-9 ? 'right' : 'center';
       ctx.fillText(m >= rowMin - 1e-9 ? `${m} min` : String(m), x, yAxis + 1);
     }
+  }
+
+  /**
+   * The time at ms in a small label beside its line's top, right of the moment (left of it
+   * near the right edge): '16:22:10 UTC · 9:22:10 AM PDT'.
+   */
+  _timeLabel(L, ms, W) {
+    const p = pointAtTime(ms, this.rows, L.rowMs);
+    if (!p) return;
+    const { ctx } = this;
+    const col = this._col;
+    const tz = this.day.tz;
+    const text = `${fmtUtc(ms)} UTC${tz ? ` · ${fmtLocal(ms, tz)}` : ''}`;
+    ctx.save();
+    ctx.font = FONT;
+    const w = Math.ceil(ctx.measureText(text).width) + 10;
+    const h = 16;
+    const x = this._xOf(L, p.f);
+    const y0 = L.top + p.row * L.rowH;
+    let bx = x + 7;
+    if (bx + w > W - 2) bx = x - 7 - w;
+    let by = y0 - h - 3;
+    if (by < 1) by = y0 + L.rowH + 3;
+    ctx.fillStyle = col.bg;
+    ctx.strokeStyle = col.border;
+    ctx.lineWidth = 1;
+    ctx.fillRect(Math.round(bx), Math.round(by), w, h);
+    ctx.strokeRect(Math.round(bx) + 0.5, Math.round(by) + 0.5, w - 1, h - 1);
+    ctx.fillStyle = col.text;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, Math.round(bx) + 5, Math.round(by) + h / 2 + 0.5);
+    ctx.restore();
   }
 
   /** One launch mark at x on the line whose top is y0. */
@@ -534,9 +575,23 @@ export class HelicorderView {
 
   _say(ms) {
     if (!this.live) return;
+    this.live.setAttribute('aria-live', 'polite');
     const p = pointAtTime(ms, this.rows, this._layout().rowMs);
     const marks = this.hits.length ? `. ${tipBlocks(this.hits, this.day.tz).map(sayBlock).join('. ')}` : '';
     this.live.textContent = p ? `${fmtWhen(ms, this.day.tz, { seconds: false })}, line ${p.row + 1} of ${this.rows.length}${marks}` : '';
+  }
+
+  /**
+   * The readout under the plot for the pointer: the time there and what a click does (not
+   * read aloud: it changes with every move); its first words when ms is null.
+   */
+  _sayPointer(ms) {
+    if (!this.live) return;
+    this.live.setAttribute('aria-live', 'off');
+    const p = ms == null ? null : pointAtTime(ms, this.rows, this._layout().rowMs);
+    if (!p) { this.live.textContent = this.hint; return; }
+    const what = this.hits.length ? 'click to zoom in on the mark' : 'click to zoom in here';
+    this.live.textContent = `Pointer: ${fmtWhen(ms, this.day.tz)}, line ${p.row + 1} of ${this.rows.length} · ${what}`;
   }
 
   /** A click or Enter at ms: the mark there, or the moment. */
@@ -582,11 +637,12 @@ export class HelicorderView {
         this._hideTip();
         c.style.cursor = '';
       } else this._explain(ms);
+      this._sayPointer(ms);
       this.draw();
     });
     c.addEventListener('pointerleave', () => {
       this.hoverMs = null;
-      if (this.cursorMs == null) { this.hits = []; this._hideTip(); }
+      if (this.cursorMs == null) { this.hits = []; this._hideTip(); this._sayPointer(null); }
       c.style.cursor = '';
       this.draw();
     });
@@ -629,6 +685,7 @@ export class HelicorderView {
       this.cursorMs = null;
       this.hits = [];
       this._hideTip();
+      if (this.hoverMs == null) this._sayPointer(null);
       this.draw();
     });
   }

@@ -4,7 +4,8 @@
 // boom should arrive and why), and for one of the reader's marks, its time and note. The
 // page provides the box: an absolutely positioned <div> beside the canvas, inside a wrapper
 // with position: relative. Adapted from the Shake project's shake-viewer/mark-tip.js.
-import { fmtWhen } from '../lib/day-time.js';
+import { fmtLocal } from '../lib/day-time.js';
+import { markTimeText } from '../lib/day-view.js';
 
 const MAX_BLOCKS = 3;
 
@@ -13,21 +14,30 @@ const MAX_BLOCKS = 3;
  * 'and N more'). The first line of each block is drawn bold.
  * - a launch mark {type: 'flag', flag, mark}: the mark's tip lines; sound and boom marks get
  *   the launch's name first (the liftoff tip already starts with it).
- * - a reader's mark {type: 'mark', mark}: 'Your mark, 07:41:02 UTC (12:41:02 AM PDT)', then
- *   its note.
+ * - a reader's mark {type: 'mark', mark}: 'Your mark, 07:41:02.3 UTC (12:41:02 AM PDT)', then
+ *   its note, then what it was picked with ('± 1 s, HHZ, m/s, 1–10 Hz') when it says.
  * @param {Array<{type:'flag', flag:{name:string}, mark:{kind:string, tip?:string[], label?:string}}
- *   |{type:'mark', mark:{timeMs:number, note:string}}>} hits
+ *   |{type:'mark', mark:{timeMs:number, note:string, uncSec?:number|null, chan?:string, unit?:string, band?:string}}>} hits
  * @param {string|null} tz the zone shown beside UTC (null: UTC only)
  * @returns {string[][]}
  */
 export function tipBlocks(hits, tz) {
   const blocks = hits.slice(0, MAX_BLOCKS).map((h) => {
-    if (h.type === 'mark') return [`Your mark, ${fmtWhen(h.mark.timeMs, tz)}`, h.mark.note || '(no note)'];
+    if (h.type === 'mark') return markBlock(h.mark, tz);
     const tip = h.mark.tip?.length ? h.mark.tip : [h.mark.label ?? ''];
     return h.mark.kind === 't0' ? [...tip] : [h.flag.name, ...tip].filter(Boolean);
   });
   if (hits.length > MAX_BLOCKS) blocks.push([`and ${hits.length - MAX_BLOCKS} more`]);
   return blocks;
+}
+
+/** A reader's mark in the box: its time, its note, and the ± and view it was picked with. */
+function markBlock(m, tz) {
+  const utc = `${markTimeText(m.timeMs)} UTC`;
+  const lines = [`Your mark, ${tz ? `${utc} (${fmtLocal(m.timeMs, tz)})` : utc}`, m.note || '(no note)'];
+  const how = [m.uncSec != null ? `± ${m.uncSec} s` : '', m.chan, m.unit, m.band].filter(Boolean);
+  if (how.length) lines.push(how.join(', '));
+  return lines;
 }
 
 /** A block as one line of text, for a screen reader. */

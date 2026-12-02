@@ -131,7 +131,7 @@ export function launchMarks(launch, station, { tz = null } = {}) {
     const tip = [
       `Booster boom from ${b.zone}: marker ${fmtWhen(roundS(timeMs), tz)}`,
       `Landing ${fmtWhen(roundS(landMs), null)}${b.assumed ? ' (assumed)' : ''} − ${LEAD} s + ${km(d)} at ${speedText}`,
-      'The loudest part usually comes 10 to 30 s after the marker',
+      'The boom usually comes within about 30 s of the marker, before or after it',
     ];
     if (b.assumed) tip.push(`Landing time unknown: assumed ${ASSUMED / 60} min after liftoff`);
     marks.push({

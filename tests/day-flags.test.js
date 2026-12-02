@@ -87,7 +87,7 @@ test('SDA T1TL-A at CI.LOC: liftoff, sound from the pad, the LZ-4 boom marker', 
   assert.deepEqual(boom.tip, [
     'Booster boom from LZ-4: marker 07:47:12 UTC (12:47:12 AM PDT)',
     'Landing 07:47:03 UTC − 40 s + 16.7 km at 0.34 km/s',
-    'The loudest part usually comes 10 to 30 s after the marker',
+    'The boom usually comes within about 30 s of the marker, before or after it',
   ]);
 });
 
