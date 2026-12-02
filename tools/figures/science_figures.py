@@ -780,9 +780,8 @@ def fig_compliance(c_app: float = 340.0, rho: float = 2000.0):
     ax.axhspan(2.0, 7.0, xmin=0.0, xmax=0.955, color=COLORS["land"], lw=0, zorder=0.5)
     ax.text(1750, 3.7, "booms and blasts, published: 2–7", ha="right", va="center", fontsize=8.5,
             color=COLORS["text"])
-    ax.axhspan(0.4, 1.6, xmin=0.0, xmax=0.955, color=COLORS["sky"], lw=0, zorder=0.5)
-    ax.text(1750, 0.8, "SB.CPSLO, Stage 0: 0.4–1.6", ha="right", va="center", fontsize=8.5,
-            color=BLUE_DARK)
+    # SB.CPSLO is not drawn: its measured v/p depends on the band (0.4, 0.9 and 2.3 um/s per
+    # Pa at 0.5-5, 1-10 and 2-20 Hz; planning/cpslo-benchmark.md), and these curves do not
     tr = ax.get_yaxis_transform()
     ax.plot([0.975, 0.975], [0.09, 50.0], transform=tr, color=COLORS["muted"], lw=3.5,
             solid_capstyle="butt", clip_on=False)

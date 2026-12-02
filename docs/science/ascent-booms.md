@@ -28,9 +28,12 @@ Launches whose booster returns to LZ-4 climb steeper
 | | T+106 s | 29 | 2.9 | 49 | 21 |
 | | T+120 s | 40 | 3.7 | 45 | 30 |
 | | T+146 s (MECO) | 66 | 6.2 | 39 | 42 |
-| LZ-4 (SDA T1TL-A) | T+54.5 s | 7.3 | 1.0 | 78 | up |
+| LZ-4 (SDA T1TL-A) | T+55 s | 7.3 | 1.0 | 78 | up |
 | | T+94 s | 24 | 2.3 | 65 | 0 |
 | | T+134 s (MECO) | 63 | 5.0 | 62 | 16 |
+
+The angles are computed from the model's unrounded values, so $\delta$ worked from the
+table's rounded $\gamma$ and Mach can differ by a degree (29° rather than 30° at T+120 s).
 
 ## Where the booms go
 
@@ -50,7 +53,7 @@ vertically and booms skyward [3, p. 92]. In the model that lasts until 86 s afte
 (94 s for LZ-4 launches).
 
 <figure markdown="span">
-  ![Two side views of the model ascents to main-engine cutoff, height against distance downrange, drawn with equal scales so the angles are true. (a) Droneship launch: the track curves over from vertical; at T+58, 86, 106, 120 and 146 s a small rocket points along the track, two short lines trailing behind it form the Mach cone (at Mach 1, nearly one line across the track), and an arrow marks the boom ray below the track: it points up at Mach 1 (T+58 s), level at T+86 s, then down at 21°, 30° and 42°. (b) LZ-4 launch, a steeper climb: up at T+54.5 s, level at T+94 s, 16° down at MECO, T+134 s. An enlarged inset shows the angles at T+106 s: γ = 49° above the horizontal, μ = 20° between the cone and the track behind, the ray at right angles to the cone, δ = 21° below the horizontal.](img/ascent-boom-angles.svg){ width="700" }
+  ![Two side views of the model ascents to main-engine cutoff, height against distance downrange, drawn with equal scales so the angles are true. (a) Droneship launch: the track curves over from vertical; at T+58, 86, 106, 120 and 146 s a small rocket points along the track, two short lines trailing behind it form the Mach cone (at Mach 1, nearly one line across the track), and an arrow marks the boom ray below the track: it points up at Mach 1 (T+58 s), level at T+86 s, then down at 21°, 30° and 42°. (b) LZ-4 launch, a steeper climb: up at T+55 s, level at T+94 s, 16° down at MECO, T+134 s. An enlarged inset shows the angles at T+106 s: γ = 49° above the horizontal, μ = 20° between the cone and the track behind, the ray at right angles to the cone, δ = 21° below the horizontal.](img/ascent-boom-angles.svg){ width="700" }
   <figcaption markdown="span">The boom ray along the two model ascents, at the table's points: (a) Starlink 15-25, booster to a droneship; (b) SDA T1TL-A, booster to LZ-4. As the rocket pitches over and speeds up, the ray below the track turns from up (light blue, at Mach 1) through level (T+86 and 94 s) to down, at $\delta = 90^\circ - \gamma - \mu$ (inset: T+106 s). The steeper LZ-4 ascent's rays stay flatter: 16° at MECO against 42°. Rocket: the flight direction, at $\gamma$; blue lines: the Mach cone, half-angle $\mu$; arrows: directions only, not drawn to the ground. Equal scales on both axes, so the drawn angles are true. Only the vertical plane of the track: rays also leave to the sides. No wind (the next figure adds winds). Model: our ascent to MECO, one template per landing type [1, §5].</figcaption>
 </figure>
 

@@ -3,10 +3,10 @@
 !!! abstract "In short"
     A rocket turns a small part of its exhaust's power into sound; the sound crosses tens to
     hundreds of kilometers of air at about 0.34 km/s, bent by the atmosphere's temperature
-    and winds; where it meets the ground it shakes it (booms at two launches gave 0.4 to
-    1.6 µm/s per pascal, depending on the band, at one site: SB.CPSLO, station CPSLO of
-    network SB); pressure sensors and seismometers record both. These pages follow that
-    path.
+    and winds; where it meets the ground it shakes it (at one site, SB.CPSLO, station CPSLO
+    of network SB, a preliminary benchmark of 22 selected booms gives a median of about
+    0.9 µm/s per pascal at 1–10 Hz, less in lower bands and more in higher ones); pressure
+    sensors and seismometers record both. These pages follow that path.
 
 The apps show what launches look like on the sensors. These pages explain why they look
 that way, with the numbers a new member of the group needs. They assume college physics,
@@ -55,7 +55,7 @@ not seismology or acoustics.
 | Stratospheric and thermospheric returns | 0.28 to 0.31 and 0.23 to 0.28 km/s | [Atmosphere](atmosphere.md) |
 | Late arrivals at the Cape's far stations | apparent 0.16 to 0.29 km/s from the pad | [Atmosphere](atmosphere.md) |
 | Ascent booms on the corridor seismometers, fall 2026 | 14 of 15 launches from 09-20 on, 79 to 164 km | [Ascent booms](ascent-booms.md) |
-| Ground velocity per pascal at SB.CPSLO (one site; booms at two launches; 0.5–10 Hz bands) | 0.4 to 1.6 µm/s per Pa | [Air to ground](air-to-ground.md) |
+| Ground velocity per pascal at SB.CPSLO (one site; preliminary: medians of 22 selected booms at 1–10 Hz, 2022–2026; 15 and 18 in the other bands) | about 0.4, 0.9 and 2.3 µm/s per Pa at 0.5–5, 1–10 and 2–20 Hz (Stage 0, two launches: 0.4 to 1.6) | [Air to ground](air-to-ground.md) |
 | Published values for booms and blasts | 2 to 7 µm/s per Pa (0.09 to 50 across sites) | [Air to ground](air-to-ground.md) |
 | Ocean microseisms | 0.1 to 0.3 Hz | [Sensors](sensors.md) |
 | The apps' usual band | 1 to 10 Hz | [Sensors](sensors.md) |
@@ -70,8 +70,9 @@ If you will mostly work with the data, read [Sensors and signals](sensors.md) ea
 a launch open in the [Launch Explorer](../apps/launch-explorer.md) as you read; each page
 ends with links into the offline samples.
 
-The ascent-boom page reports the group's own exploratory results from fall 2026; the
-others summarize published work and our Stage 0 checks.
+The ascent-boom page reports the group's own exploratory results from fall 2026, and the
+air-to-ground page a preliminary benchmark at SB.CPSLO; the others summarize published
+work and our Stage 0 checks.
 
 ## See it yourself
 
@@ -85,6 +86,8 @@ others summarize published work and our Stage 0 checks.
 
 The numbers above come from the pages they link to, each with its own source list. Our
 own results: the Stage 0 report
-([planning/stage0-report.md](https://github.com/gus-p-williams/rocketrumble/blob/main/planning/stage0-report.md))
-and the fall 2026 ascent-boom report
-([planning/research-booms-fall2026.md](https://github.com/gus-p-williams/rocketrumble/blob/main/planning/research-booms-fall2026.md)).
+([planning/stage0-report.md](https://github.com/gus-p-williams/rocketrumble/blob/main/planning/stage0-report.md)),
+the fall 2026 ascent-boom report
+([planning/research-booms-fall2026.md](https://github.com/gus-p-williams/rocketrumble/blob/main/planning/research-booms-fall2026.md))
+and the SB.CPSLO coupling benchmark, preliminary
+([planning/cpslo-benchmark.md](https://github.com/gus-p-williams/rocketrumble/blob/main/planning/cpslo-benchmark.md)).

@@ -480,7 +480,7 @@ def print_flight_checks() -> bool:
 TABLE = {
     STARLINK: [("mach1", "T+58 s", 73, "up"), (86, "T+86 s", 58, 0), (106, "T+106 s", 49, 21),
                (120, "T+120 s", 45, 30), ("meco", "T+146 s, MECO", 39, 42)],
-    SDA: [("mach1", "T+54.5 s", 78, "up"), (94, "T+94 s", 65, 0),
+    SDA: [("mach1", "T+55 s", 78, "up"), (94, "T+94 s", 65, 0),
           ("meco", "T+134 s, MECO", 62, 16)],
 }
 

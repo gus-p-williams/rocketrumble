@@ -236,6 +236,9 @@ With live data the peaks and the coupling are marked "approx." (see Units below)
 
 At SB.CPSLO, where the seismometer clearly feels the boom (NROL-179, and CSG-3 at 1–10 and
 2–8 Hz), Stage 0 found about 0.4 to 1.6 µm/s per Pa, depending on the launch and the band.
+A preliminary benchmark of 22 selected booms at SB.CPSLO (2022–2026) gives medians of about
+0.4, 0.9 and 2.3 µm/s per Pa at 0.5–5, 1–10 and 2–20 Hz
+([Air waves that shake the ground](../science/air-to-ground.md#what-we-and-others-measure)).
 At NROL-179 the panel passes the boom (7.3 times the noise) but not the launch (2.1 times);
 at SDA T1TL-A the boom too stays below the seismic noise. IU.DWPF's seismometer, in a
 borehole 162 m deep, barely moves. Compare launches and sites: is the coupling the same

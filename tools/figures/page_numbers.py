@@ -13,8 +13,9 @@ Carlson's sample problems, the cutoff Mach number, the apps' boom marker, the ha
 coupling (Sorrells and the moving load, implied shear-wave speeds, resonance), seismometer
 and infrasound-sensor responses from poles and zeros, Nyquist and spectrogram resolution,
 Peterson's noise models over 1-10 Hz, Butterworth ringing, station distances and bearings
-from the samples' metadata, and the numbers measured from the offline samples that the
-figure captions quote (launch envelopes, boom pulses at SB.CPSLO, CI.LOC noise). The
+from the samples' metadata, the numbers measured from the offline samples that the
+figure captions quote (launch envelopes, boom pulses at SB.CPSLO, CI.LOC noise), and the
+SB.CPSLO benchmark's medians recomputed from its per-launch table (preliminary; D8). The
 tolerance fits the rounding on the page: by default half a unit in the last digit the page
 writes ("0.38" -> 0.005; "94" -> 0.5); coarser where the page says "about".
 
@@ -51,8 +52,8 @@ Inputs. The figure scripts' own numbers come from tools/figures/science_figures.
 functions are imported here (USSA76, ISO 9613-1, ray tracing, envelopes, responses, coupling
 formulas). Offline and deterministic: reads only files in this repository (the pages; the
 apps' offline samples and day samples; D4's trajectories.json, ascent-booms.json and
-ascent-booms-vs-model.json in tools/research/data/; the apps' config.js and
-launch-explorer/detail-view.js). Takes about 10 s. Hard-coded inputs: the L-4C poles of
+ascent-booms-vs-model.json and D8's cpslo-benchmark.csv in tools/research/data/; the apps'
+config.js and launch-explorer/detail-view.js). Takes about 10 s. Hard-coded inputs: the L-4C poles of
 CI.SMT and CI.CFD (SCEDC StationXML, requested 2026-12-01; not in the repository), and from
 planning/stage0-report.md the launch onsets (STAGE0_ONSETS) and the per-station peak times
 used for the emission times.
@@ -434,6 +435,40 @@ def cpslo_coupling() -> dict:
 
 
 @lru_cache(maxsize=None)
+def cpslo_benchmark() -> dict:
+    """D8's SB.CPSLO benchmark (planning/cpslo-benchmark.md, preliminary), recomputed from its
+    per-launch table tools/research/data/cpslo-benchmark.csv: per band, the booms with a ratio
+    (status 'ratio' or 'ratio (waveform)'; controls and bounds left out), their median peak
+    v/p (um/s per Pa) and, at 1-10 Hz, the median fitted C (nm per Pa), its observed scatter
+    (SD of ln C between launches, %) and the years."""
+    import csv
+    path = ROOT / "tools" / "research" / "data" / "cpslo-benchmark.csv"
+    with path.open(encoding="utf-8", newline="") as fh:
+        rows = list(csv.DictReader(line for line in fh if not line.startswith("#")))
+    out = {}
+    for band in ("0.5-5", "1-10", "2-20"):
+        sel = [r for r in rows if r["band_hz"] == band and r["status"].startswith("ratio")]
+        out[band] = dict(n=len(sel), vp=float(np.median([float(r["ratio_v_um_s_per_pa"])
+                                                          for r in sel])))
+        if band == "1-10":
+            c = np.array([float(r["fit_c_nm_per_pa"]) for r in sel])
+            out.update(n=len(sel), c=float(np.median(c)),
+                       scatter=100 * float(np.std(np.log(c), ddof=1)),
+                       years=(min(int(r["date"][:4]) for r in sel),
+                              max(int(r["date"][:4]) for r in sel)))
+    return out
+
+
+def bench_values() -> dict:
+    """The benchmark's numbers as the pages quote them (keys bench_*)."""
+    b = cpslo_benchmark()
+    return {"bench_n": b["n"], "bench_years": b["years"], "bench_c": b["c"],
+            "bench_scatter": b["scatter"], "bench_vp05": b["0.5-5"]["vp"],
+            "bench_vp1": b["1-10"]["vp"], "bench_vp2": b["2-20"]["vp"],
+            "bench_n05": b["0.5-5"]["n"], "bench_n2": b["2-20"]["n"]}
+
+
+@lru_cache(maxsize=None)
 def loc_noise() -> dict:
     """noise-spectra.png's numbers: CI.LOC HHZ on 2026-10-10, night hour 10 UTC and morning
     hour 17 UTC; Welch PSD of ground velocity (as fig_noise_spectra)."""
@@ -482,6 +517,7 @@ def compute_index() -> dict:
         "boom_pa": (boom_pulses()["sda-t1tl-a"]["absmax"], boom_pulses()["nrol-179"]["absmax"]),
         "cape_app": compute_atmosphere()["cape_app"],
         "micro": (1 / 10.0, 1 / 3.0),
+        **bench_values(),
     }
 
 
@@ -820,7 +856,6 @@ def compute_air_to_ground() -> dict:
         "res_both": (340.0 / cr[0.40], 340.0 / cr[0.25]),
         "dwpf_depth": chan("crew-12", "IU", "DWPF", "BHZ")["depthM"],
         "b009": implied_beta(0.09, 0.25),
-        "b_cpslo": (implied_beta(1.6, 0.25), implied_beta(0.4, 0.25)),
         "b_2_7": max(implied_beta(x, 0.25) for x in (2.0, 7.0)) / b_res - 1,
         "b_50": implied_beta(50.0, 0.25) / b_res - 1,
         "sqrt10": math.sqrt(10),
@@ -829,6 +864,7 @@ def compute_air_to_ground() -> dict:
         "cpslo_depth": cpslo_coupling()["depth"],
         "cpslo_km": cpslo_km(),
         "sweep": ascent_table()["v"],
+        **bench_values(),
     }
     for b in (2000, 1000, 500, 270, 150):
         out[f"st{b}"] = (st(b, 0.25), st(b, 0.40))
@@ -971,6 +1007,21 @@ PAGES = {
         ("boom_pa", "booster boom at SB.CPSLO, peak |p| SDA T1TL-A / NROL-179 (Pa)", "1..2", 0.5),
         ("cape_app", "late Cape arrivals, apparent speed from the pad (km/s; Stage 0 times)", "0.16..0.29", None),
         ("micro", "ocean microseisms, periods 3-10 s (Hz)", "0.1..0.3", 0.05),
+        # D8's SB.CPSLO benchmark (preliminary), from tools/research/data/cpslo-benchmark.csv
+        ("bench_n", "In short / table: SB.CPSLO benchmark, selected booms at 1-10 Hz", "22", None,
+         "22 selected booms"),
+        ("bench_vp1", "In short: median peak v/p at 1-10 Hz (µm/s per Pa)", "0.9", None,
+         "about 0.9 µm/s per pascal at 1–10 Hz"),
+        ("bench_years", "table: ... launch years", "2022..2026", None),
+        ("bench_n05", "table: ... booms with a ratio at 0.5-5 Hz", "15", None,
+         "15 and 18 in the other bands"),
+        ("bench_n2", "table: ... at 2-20 Hz", "18", None, "15 and 18 in the other bands"),
+        ("bench_vp05", "table: median peak v/p at 0.5-5 Hz (µm/s per Pa)", "0.4", None,
+         "about 0.4, 0.9 and 2.3 µm/s per Pa at 0.5–5, 1–10 and 2–20 Hz"),
+        ("bench_vp1", "table: ... at 1-10 Hz", "0.9", None,
+         "about 0.4, 0.9 and 2.3 µm/s per Pa at 0.5–5, 1–10 and 2–20 Hz"),
+        ("bench_vp2", "table: ... at 2-20 Hz", "2.3", None,
+         "about 0.4, 0.9 and 2.3 µm/s per Pa at 0.5–5, 1–10 and 2–20 Hz"),
     ],
     "sound": [
         ("L1", "In short / rules of thumb: 1 Pa (dB)", "94", None),
@@ -1240,9 +1291,9 @@ PAGES = {
         ("d_meco_m", "... Mach", "6.2", None),
         ("d_meco_g", "... γ (deg)", "39", None),
         ("d_meco_d", "... δ (deg)", "42", None),
-        ("s_mach1_t", "table, LZ-4 (SDA T1TL-A): Mach 1 (s)", "54.5", None),
+        ("s_mach1_t", "table, LZ-4 (SDA T1TL-A): Mach 1 (s)", "55", None),
         ("s_mach1_h", "... height (km)", "7.3", None),
-        ("s_mach1_m", "... Mach", "1.0", None, "| T+54.5 s | 7.3 | 1.0 |"),
+        ("s_mach1_m", "... Mach", "1.0", None, "| T+55 s | 7.3 | 1.0 |"),
         ("s_mach1_g", "... γ (deg)", "78", None),
         ("s_mach1_d", "... δ", "up", None, "| 78 | up |"),
         ("first_s", "table: first downward ray, every LZ-4 launch (s)", "94", None),
@@ -1336,7 +1387,6 @@ PAGES = {
         ("res_both", "compliance alt text: sharp peaks near (m/s; ν 0.40, 0.25)", "361..370", None,
          "re:near 370 m/s \\(Poisson's ratio 0\\.25\\) and 361 m/s \\(0\\.40\\)"),
         ("b009", "β for 0.09 µm/s per Pa, 'about' (m/s)", "1200", 50),
-        ("b_cpslo", "β for SB.CPSLO's 0.4 to 1.6 (m/s)", "440..640", 5),
         ("b_2_7", "β for 2 to 7: within ... of resonance (fraction)", "<=0.15", None,
          "re:within 15 % of resonance"),
         ("b_50", "β for 50: 'resonance itself' (fraction above)", "<0.01", None,
@@ -1350,6 +1400,27 @@ PAGES = {
         ("cpslo_p", "... peak pressure (Pa)", "1.74", None),
         ("cpslo_v", "... peak ground velocity (µm/s)", "1.49", None),
         ("cpslo_r", "... ratio (µm/s per Pa)", "0.85", None),
+        # D8's SB.CPSLO benchmark (preliminary), from tools/research/data/cpslo-benchmark.csv
+        ("bench_n", "In short: SB.CPSLO benchmark, selected booms at 1-10 Hz", "22", None,
+         "benchmark of 22 selected booms"),
+        ("bench_vp1", "In short: median peak v/p at 1-10 Hz (µm/s per Pa)", "0.9", None,
+         "a median of about 0.9 at 1–10 Hz"),
+        ("bench_n", "SB.CPSLO bullet: selected booster booms at 1-10 Hz", "22", None,
+         "benchmark of 22 selected booster booms"),
+        ("bench_years", "... launch years", "2022..2026", None),
+        ("bench_c", "... displacement per pascal, median fitted C, 'about' (nm per Pa)", "30", 1,
+         "at about 30 nm per pascal"),
+        ("bench_scatter", "... observed scatter of the selected booms, SD of ln C (%)", "11", None,
+         "observed scatter of the selected booms ±11 %"),
+        ("bench_vp05", "... median peak v/p at 0.5-5 Hz (µm/s per Pa)", "0.4", None,
+         "medians of about 0.4, 0.9 and 2.3 µm/s per Pa at 0.5–5, 1–10 and 2–20 Hz"),
+        ("bench_vp1", "... at 1-10 Hz", "0.9", None,
+         "medians of about 0.4, 0.9 and 2.3 µm/s per Pa at 0.5–5, 1–10 and 2–20 Hz"),
+        ("bench_vp2", "... at 2-20 Hz", "2.3", None,
+         "medians of about 0.4, 0.9 and 2.3 µm/s per Pa at 0.5–5, 1–10 and 2–20 Hz"),
+        ("bench_n05", "... booms with a ratio at 0.5-5 Hz", "15", None, "(15, 22 and 18 booms measured)"),
+        ("bench_n", "... at 1-10 Hz", "22", None, "(15, 22 and 18 booms measured)"),
+        ("bench_n2", "... at 2-20 Hz", "18", None, "(15, 22 and 18 booms measured)"),
     ],
     "sensors": [
         ("short_bb", "In short: broadband corner (s)", "120", 2),

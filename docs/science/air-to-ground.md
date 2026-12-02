@@ -4,8 +4,9 @@
     An air wave sweeping along the ground presses it down: on uniform ground
     $v_z \approx (1-\nu)\,c_\mathrm{app}\,p/G$, about 0.1 µm/s per Pa on rock and 0.5 on soft
     rock, and far more where the ground's surface (Rayleigh) waves travel near 0.34 km/s. Measured
-    values run from 0.09 to 50 µm/s per Pa; Stage 0 found 0.4 to 1.6 at SB.CPSLO (booms at
-    two launches, depending on the band).
+    values run from 0.09 to 50 µm/s per Pa. At SB.CPSLO, Stage 0 found 0.4 to 1.6 (booms at
+    two launches, depending on the band); a preliminary benchmark of 22 selected booms gives
+    a median of about 0.9 at 1–10 Hz.
 
 Most Vandenberg launch signals are air waves coupled into the ground [1]. How does the
 coupling vary from site to site?
@@ -103,32 +104,39 @@ in Vermont [11]; under one blast they formed on alluvium, where coupling was hig
 a bolide's boom was best modeled with coupling in a surface layer about 10 m thick [13].
 
 <figure markdown="span">
-  ![Graph: coupling in micrometers per second per pascal, log scale, against the ground's shear-wave speed from 100 to 3000 m/s. The quasi-static curves fall as one over beta squared; the moving-load curves follow them at high beta and rise to sharp peaks near 370 m/s (Poisson's ratio 0.25) and 361 m/s (0.40). Horizontal bands mark the measured ranges.](img/compliance.png){ width="700" }
-  <figcaption markdown="span">Coupling $v_z/p$ against the ground's shear-wave speed for $c_\mathrm{app}$ = 0.34 km/s. Dashed: the quasi-static formula; solid: the moving-load result, which grows without limit where $c_R = c_\mathrm{app}$. Left of $\beta$ = 340 m/s (shaded; quasi-static curves faded) the air wave outruns the ground's shear waves and neither applies. Bands: SB.CPSLO (0.4–1.6, Stage 0), published booms and blasts (2–7), Camp Minden's 105 sites (0.09–50). Computed for a uniform elastic half-space, $\rho$ = 2000 kg/m³, $\nu$ = 0.25 and 0.40.</figcaption>
+  ![Graph: coupling in micrometers per second per pascal, log scale, against the ground's shear-wave speed from 100 to 3000 m/s. The quasi-static curves fall as one over beta squared; the moving-load curves follow them at high beta and rise to sharp peaks near 370 m/s (Poisson's ratio 0.25) and 361 m/s (0.40). A horizontal band marks the published booms and blasts, 2 to 7, and a vertical bar at the right one blast's 105 sites, 0.09 to 50.](img/compliance.png){ width="700" }
+  <figcaption markdown="span">Coupling $v_z/p$ against the ground's shear-wave speed for $c_\mathrm{app}$ = 0.34 km/s. Dashed: the quasi-static formula; solid: the moving-load result, which grows without limit where $c_R = c_\mathrm{app}$. Left of $\beta$ = 340 m/s (shaded; quasi-static curves faded) the air wave outruns the ground's shear waves and neither applies. Measured: published booms and blasts (band, 2–7), Camp Minden's 105 sites (bar, 0.09–50). SB.CPSLO is not drawn: its ratio depends on the band ([below](#what-we-and-others-measure)), and the curves do not. Computed for a uniform elastic half-space, $\rho$ = 2000 kg/m³, $\nu$ = 0.25 and 0.40.</figcaption>
 </figure>
 
 ## What we and others measure
 
 Where a pressure sensor and a seismometer sit together:
 
-- **SB.CPSLO**: 0.4 to 1.6 µm/s per Pa where the seismometer clearly feels the boom, at
-  NROL-179 and CSG-3, depending on the band (0.5–5, 1–10 or 2–8 Hz); at SDA T1TL-A the
-  boom stayed below the seismic noise, so only an upper bound, about 0.4 [1, §8].
+- **SB.CPSLO**: Stage 0's first look gave 0.4 to 1.6 µm/s per Pa where the seismometer
+  clearly feels the boom, at NROL-179 and CSG-3, depending on the band (0.5–5, 1–10 or
+  2–8 Hz); at SDA T1TL-A the boom stayed below the seismic noise, so only an upper bound,
+  about 0.4 [1, §8]. A preliminary benchmark of 22 selected booster booms at SB.CPSLO
+  (2022–2026) found the ground's displacement following the pressure at about 30 nm per
+  pascal (a waveform fit; observed scatter of the selected booms ±11 %); peak velocity per
+  pascal depends on the band: medians of about 0.4, 0.9 and 2.3 µm/s per Pa at 0.5–5, 1–10
+  and 2–20 Hz (15, 22 and 18 booms measured) [20, §4–5].
 - **N4.060A**: about 1; a 10 Pa arrival gave 10 µm/s [1].
 - **Published booms and blasts**: 2 to 7 [11, 14, 15].
 - **One blast at 105 sites**: 0.09 to 50, high on alluvium, low on weathered bedrock [12].
   Space Shuttle booms, too, shook soft sediment more than hard rock [16].
 
 Solving the moving-load formula for $\beta$ ($\nu$ = 0.25): 0.09 needs about 1200 m/s,
-rock; SB.CPSLO's 0.4 to 1.6 needs 440 to 640 m/s, dense soil or soft rock. But 2 to 7
-needs $\beta$ within 15 % of resonance, and 50 resonance itself: a coincidence in uniform
-ground, less so in layered ground, where air-coupled Rayleigh waves can form. Even on a playa, ideal theory
-gave half the measured amplitude [14]. Only 1 to 2 % of the sound's energy enters the ground
-[14, 15, 17].
+rock. But 2 to 7 needs $\beta$ within 15 % of resonance, and 50 resonance itself: a
+coincidence in uniform ground, less so in layered ground, where air-coupled Rayleigh waves
+can form. Even on a playa, ideal theory gave half the measured amplitude [14]. Only 1 to 2 %
+of the sound's energy enters the ground [14, 15, 17].
 
 Coupling also depends on frequency: one site acted as a high-pass filter near 10 Hz [17]. At
-SB.CPSLO, NROL-179's boom gave 0.36 µm/s per Pa at 0.5–5 Hz and 0.86 at 1–10 Hz [1], as if
-shorter waves felt softer ground. One launch proves nothing yet.
+SB.CPSLO the displacement-to-pressure ratio is flat from about 1 to 4 Hz, so there the
+velocity per pascal grows in proportion to frequency, which is why the band matters; the
+ratio has a peak near 10 Hz, and whether that peak is the ground or the sensors is not yet
+known [20, §5]. The uniform half-space formulas above do not depend on frequency, so they
+cannot turn SB.CPSLO's ratios into a shear-wave speed.
 
 <figure markdown="span">
   ![Two traces on one time axis: air pressure at SB.CPSLO (HDF, blue) and vertical ground velocity (HHZ, brown), both band-passed 1 to 10 Hz, around the booster's sonic boom from NROL-179. The boom appears on both at the same moment.](img/cpslo-air-ground.png){ width="700" }
@@ -227,6 +235,9 @@ pairs network seismometers with microphones such as the BYU acoustics group's.
     relationships and precision of direct acoustic-to-seismic coupling measurements from
     local explosions. *Geophys. J. Int.* 230(3), 2019–2035.
     [doi:10.1093/gji/ggac154](https://doi.org/10.1093/gji/ggac154)
+20. RocketRumble (2026). SB.CPSLO: an open benchmark for air-to-ground coupling
+    (preliminary: one station, a selected sample), In short and §4–5.
+    [planning/cpslo-benchmark.md](https://github.com/gus-p-williams/rocketrumble/blob/main/planning/cpslo-benchmark.md)
 
 Further reading: Edwards, W. N., Eaton, D. W. and Brown, P. G. (2008), Seismic observations
 of meteors: coupling theory and observations, *Rev. Geophys.* 46(4), RG4007,
