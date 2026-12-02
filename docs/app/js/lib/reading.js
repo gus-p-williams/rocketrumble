@@ -53,8 +53,8 @@ export function readingNotes(launch, stations = []) {
     const booms = land.length > 1 ? 'both side boosters\' booms' : land.length ? 'the booster\'s boom' : 'no boom';
     add('p-pad', `<strong>The pad seismometers</strong> (network 1R, 5 to 11 km away): a clean liftoff, then ${booms}${land.length ? ' (about 9 min after liftoff at STP-2, where the landing time is assumed, so the red ticks come early)' : ''}.`);
   }
-  add('c-pressure', '<strong>When a Cape launch is seen, the far pressure sensors show it best</strong> (about 100 to 210 km away). The arrivals come late, at apparent speeds of 0.16 to 0.29 km/s from the pad: the sound probably comes from high up and downrange and bends on its way (see The Science: Sound in the atmosphere).');
-  add('c-missed', '<strong>Not every launch is seen:</strong> wind, season and the path of the sound matter. Artemis II, a very big rocket that the far stations did not hear, is the example.');
+  add('c-pressure', '<strong>When a Cape launch is seen, the far pressure sensors show it best</strong> (about 100 to 210 km away). The loudest sound comes late, at apparent speeds of 0.16 to 0.29 km/s (distance from the pad ÷ time since liftoff, not the speed along its path): it was probably made high up and downrange, and came down either directly or back from the stratosphere; the arrival times alone cannot tell which (see The Science: Sound in the atmosphere).');
+  add('c-missed', '<strong>Not every launch is seen:</strong> wind noise, season and the path of the sound matter. Before calling a wiggle an arrival, compare it with the same trace before liftoff and with the other stations.');
   if (land.length) {
     add('c-boom', `<strong>Booster booms</strong> from ${zoneList} arrive as sharp spikes on the pressure sensors (red ticks).`);
   } else {

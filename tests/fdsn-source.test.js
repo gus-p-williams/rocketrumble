@@ -123,17 +123,46 @@ test('no data (204) and channels not in the station list go to missing, with a r
   assert.deepEqual(wf.missing, reqs.map((r) => ({ ...r, reason: 'no data at SCEDC for this time' })));
 });
 
-test('a center that cannot be reached or fails does not stop the others', async () => {
-  for (const [how, why] of [['offline', 'network blocked or offline?'], ['503', 'it answered 503 Service Unavailable']]) {
+test('a center that cannot be reached or fails does not stop the others; the reason says which (R5-03)', async () => {
+  for (const [how, want] of [
+    ['offline', { reason: 'NCEDC could not be reached (network blocked or offline?)', failure: 'network' }],
+    ['503', { reason: 'NCEDC answered with an error (HTTP 503)', failure: 'http', status: 503 }],
+  ]) {
     const w = world({ behave: { [NCEDC]: how } });
-    const src = new FdsnSource({ fetch: w.fetch });
+    const src = new FdsnSource({ fetch: w.fetch, retryMs: 0 });
     const wf = await src.getWaveforms(VANDENBERG, FROM, TO);
     assert.deepEqual(keys(wf.traces), ['CI.LOC..HHZ', 'SB.CPSLO.00.HDF', 'SB.CPSLO.01.HHZ'], how);
-    assert.deepEqual(wf.missing, [{ ...VANDENBERG[1], reason: `NCEDC could not be reached (${why})` }], how);
+    assert.deepEqual(wf.missing, [{ ...VANDENBERG[1], ...want }], how);
     const ch = await src.getChannels(VANDENBERG, T0);
     assert.equal(ch.channels.length, 3, how);
-    assert.deepEqual(ch.missing, [{ ...VANDENBERG[1], reason: `NCEDC could not be reached (${why})` }], how);
+    assert.deepEqual(ch.missing, [{ ...VANDENBERG[1], ...want }], how);
   }
+});
+
+test('a 5xx answer is tried once more; a second success is used, a 4xx is not retried', async () => {
+  const calls = [];
+  let fails = 1;
+  const base = world();
+  const fetch = async (url, init) => {
+    calls.push(url);
+    if (url.startsWith(SCEDC) && fails > 0) { fails -= 1; return fakeResponse('busy', { status: 500 }); }
+    return base.fetch(url, init);
+  };
+  const src = new FdsnSource({ fetch, retryMs: 0 });
+  const wf = await src.getWaveforms([VANDENBERG[0]], FROM, TO);
+  assert.deepEqual(wf.missing, []);
+  assert.deepEqual(keys(wf.traces), ['CI.LOC..HHZ']);
+  assert.equal(calls.length, 2, 'one 500, then the retry');
+  fails = 5;
+  calls.length = 0;
+  const again = await src.getWaveforms([VANDENBERG[0]], FROM, TO);
+  assert.equal(calls.length, 2, 'only one retry');
+  assert.equal(again.missing[0].reason, 'SCEDC answered with an error (HTTP 500)');
+  const bad = async (url) => { calls.push(url); return fakeResponse('bad request', { status: 400 }); };
+  calls.length = 0;
+  const r400 = await new FdsnSource({ fetch: bad, retryMs: 0 }).getChannels([VANDENBERG[0]], T0);
+  assert.equal(calls.length, 1, 'a 4xx is the request\'s fault: no retry');
+  assert.deepEqual(r400.missing[0], { ...VANDENBERG[0], reason: 'SCEDC answered with an error (HTTP 400)', failure: 'http', status: 400 });
 });
 
 test('a center that is too slow times out; the others still answer', async () => {
@@ -141,11 +170,11 @@ test('a center that is too slow times out; the others still answer', async () =>
   const src = new FdsnSource({ fetch: w.fetch, stationTimeoutMs: 40, dataselectTimeoutMs: 60 });
   const wf = await src.getWaveforms(VANDENBERG, FROM, TO);
   assert.deepEqual(keys(wf.traces), ['CI.LOC..HHZ', 'BK.PABC.00.HHZ']);
-  assert.deepEqual(wf.missing.map((m) => m.reason),
-    ['EarthScope could not be reached (no answer within 60 ms)', 'EarthScope could not be reached (no answer within 60 ms)']);
+  assert.deepEqual(wf.missing.map((m) => [m.reason, m.failure]),
+    [['EarthScope did not answer within 60 ms', 'timeout'], ['EarthScope did not answer within 60 ms', 'timeout']]);
   const ch = await src.getChannels(VANDENBERG, T0);
   assert.equal(ch.missing.length, 2);
-  assert.match(ch.missing[0].reason, /^EarthScope could not be reached \(no answer within 40 ms\)$/);
+  assert.match(ch.missing[0].reason, /^EarthScope did not answer within 40 ms$/);
 });
 
 test('data that is not miniSEED is reported, not thrown', async () => {
@@ -153,6 +182,13 @@ test('data that is not miniSEED is reported, not thrown', async () => {
   const wf = await new FdsnSource({ fetch: w.fetch }).getWaveforms(VANDENBERG, FROM, TO);
   assert.equal(wf.traces.length, 3);
   assert.match(wf.missing[0].reason, /^SCEDC sent data that could not be read/);
+  assert.equal(wf.missing[0].failure, 'unreadable');
+});
+
+test('no data (204) is not a failure: no failure field', async () => {
+  const w = world({ behave: { [SCEDC]: 'nodata' } });
+  const wf = await new FdsnSource({ fetch: w.fetch }).getWaveforms([VANDENBERG[0]], FROM, TO);
+  assert.deepEqual(wf.missing, [{ ...VANDENBERG[0], reason: 'no data at SCEDC for this time' }]);
 });
 
 test("location '*': the location with the most samples; ties prefer 00, then empty", async () => {

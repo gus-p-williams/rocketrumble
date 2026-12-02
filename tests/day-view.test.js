@@ -369,9 +369,12 @@ test('readIsoTime: Z or an offset required, real clock times only', () => {
 
 // --- the reader's marks ----------------------------------------------------------------------------
 
-test('makeMark: whole milliseconds, a cleaned note, a new id unless one is given', () => {
+test('makeMark: tenths of a second, a cleaned note, a new id unless one is given', () => {
   const m = DV.makeMark({ timeMs: T0 + 0.6, note: '  first\nboom?\u0007  heard   outside ' });
-  assert.equal(m.timeMs, T0 + 1);
+  assert.equal(m.timeMs, T0);
+  assert.equal(DV.makeMark({ timeMs: T0 + 349 }).timeMs, T0 + 300, 'to 0.1 s, not truncated to whole seconds');
+  assert.equal(DV.makeMark({ timeMs: T0 + 351 }).timeMs, T0 + 400);
+  assert.deepEqual([m.uncSec, m.unit, m.band, m.chan], [null, '', '', ''], 'old marks: the new fields empty');
   assert.equal(m.note, 'first boom? heard outside');
   assert.match(m.id, /^m[0-9a-z]+$/);
   assert.notEqual(DV.makeMark({ timeMs: 1 }).id, DV.makeMark({ timeMs: 1 }).id);
@@ -382,6 +385,32 @@ test('makeMark: whole milliseconds, a cleaned note, a new id unless one is given
   assert.equal(DV.makeMark({ timeMs: '2026-10-10T07:39:44Z' }), null, 'times are numbers (ms)');
   assert.equal(DV.makeMark({}), null);
   assert.equal(DV.marksStorageKey(LOC), 'rocketrumble.dayViewer.marks.CI.LOC');
+});
+
+test('makeMark: uncertainty in s (to 0.1, never negative), unit, band and channel of the view', () => {
+  const m = DV.makeMark({ timeMs: T0, uncSec: 1.26, unit: 'm/s', band: '1–10 Hz', chan: '00.hdf', note: 'boom peak' });
+  assert.deepEqual([m.uncSec, m.unit, m.band, m.chan], [1.3, 'm/s', '1–10 Hz', '00.HDF']);
+  assert.equal(DV.cleanUncertainty('± 2 s'), 2);
+  assert.equal(DV.cleanUncertainty('0.25'), 0.3);
+  assert.equal(DV.cleanUncertainty(0), 0, 'zero is a value, not "unknown"');
+  for (const bad of [-1, 'soon', '', null, undefined, NaN]) assert.equal(DV.cleanUncertainty(bad), null, String(bad));
+  assert.equal(DV.makeMark({ timeMs: T0, chan: '--.HHZ' }).chan, 'HHZ', 'no location code: just the channel');
+  assert.equal(DV.makeMark({ timeMs: T0, unit: 'x'.repeat(100) }).unit.length, 24);
+});
+
+test('mark times to a tenth of a second, and a mark as a pick line in the group\'s format', () => {
+  assert.equal(DV.markIso(T0 + 30), '2026-10-10T07:39:44.0Z');
+  assert.equal(DV.markIso(T0 + 3260), '2026-10-10T07:39:47.3Z');
+  assert.equal(DV.markIso(T0 + 59960), '2026-10-10T07:40:44.0Z', 'rounding carries into the minute');
+  assert.equal(DV.markTimeText(T0 + 3260), '07:39:47.3');
+  const m = DV.makeMark({ timeMs: T0 + 3260, uncSec: 1, unit: 'm/s', band: '1–10 Hz', note: 'boom peak' });
+  assert.equal(DV.markPickLine(m, LOC), '2026-10-10T07:39:47.3Z ± 1 s, CI.LOC, HHZ, m/s, 1–10 Hz, boom peak');
+  assert.equal(DV.markPickLine(m, 'CI.LOC..HHZ'), '2026-10-10T07:39:47.3Z ± 1 s, CI.LOC, HHZ, m/s, 1–10 Hz, boom peak');
+  const cpslo = { net: 'SB', sta: 'CPSLO', loc: '00', cha: 'HDF' };
+  assert.equal(DV.markPickLine(DV.makeMark({ timeMs: T0, uncSec: 0.5, unit: 'Pa', band: '1–10 Hz', note: 'x' }), cpslo),
+    '2026-10-10T07:39:44.0Z ± 0.5 s, SB.CPSLO, 00.HDF, Pa, 1–10 Hz, x');
+  assert.equal(DV.markPickLine(DV.makeMark({ timeMs: T0, chan: 'HHN', note: 'old' }), LOC),
+    '2026-10-10T07:39:44.0Z ± ? s, CI.LOC, HHN, old', 'the mark\'s own channel wins; unknowns left out or "?"');
 });
 
 test('mergeMarks: sorted by time; the same time and note is the same mark; ids stay unique', () => {
@@ -402,35 +431,62 @@ test('mergeMarks: sorted by time; the same time and note is the same mark; ids s
 });
 
 test('marks as JSON: no ids, UTC times; read back as the same marks with new ids', () => {
-  const marks = [DV.makeMark({ timeMs: T0 + 125, note: 'boom, "sharp"' }), DV.makeMark({ timeMs: T0 - 60000, note: 'wind' })];
+  const marks = [
+    DV.makeMark({ timeMs: T0 + 125, note: 'boom, "sharp"', uncSec: 2, unit: 'm/s', band: '1–10 Hz', chan: 'HHZ' }),
+    DV.makeMark({ timeMs: T0 - 60000, note: 'wind' }),
+  ];
   const json = DV.marksToJson({ station: LOC, marks });
   assert.deepEqual(json, {
-    format: 'rocketrumble-day-marks', version: 1, station: 'CI.LOC..HHZ',
-    marks: [{ time: '2026-10-10T07:38:44Z', note: 'wind' }, { time: '2026-10-10T07:39:44.125Z', note: 'boom, "sharp"' }],
+    format: 'rocketrumble-day-marks', version: 2, station: 'CI.LOC..HHZ',
+    marks: [
+      { time: '2026-10-10T07:38:44.0Z', uncertainty_s: null, channel: 'HHZ', unit: '', band: '', note: 'wind' },
+      { time: '2026-10-10T07:39:44.1Z', uncertainty_s: 2, channel: 'HHZ', unit: 'm/s', band: '1–10 Hz', note: 'boom, "sharp"' },
+    ],
   });
   const back = DV.parseMarksFile(JSON.stringify(json, null, 2));
   assert.deepEqual(back.errors, []);
-  assert.deepEqual(back.marks.map(({ timeMs, note }) => ({ timeMs, note })), [
-    { timeMs: T0 - 60000, note: 'wind' }, { timeMs: T0 + 125, note: 'boom, "sharp"' },
+  assert.deepEqual(back.marks.map(({ timeMs, note, uncSec, unit, band }) => ({ timeMs, note, uncSec, unit, band })), [
+    { timeMs: T0 - 60000, note: 'wind', uncSec: null, unit: '', band: '' },
+    { timeMs: T0 + 100, note: 'boom, "sharp"', uncSec: 2, unit: 'm/s', band: '1–10 Hz' },
   ]);
   assert.ok(back.marks.every((m) => !marks.some((x) => x.id === m.id)), 'new ids');
   assert.equal(DV.mergeMarks(marks, back.marks).length, 2, 'merging them back adds nothing');
 });
 
-test('marks as CSV: local time beside UTC, quoted notes; read back the same', () => {
-  const marks = [DV.makeMark({ timeMs: T0, note: 'liftoff, felt "a rumble"' }), DV.makeMark({ timeMs: T0 + 400000, note: '' })];
+test('marks as CSV: one pick per row in the group\'s order, local time last, quoted notes; read back the same', () => {
+  const marks = [
+    DV.makeMark({ timeMs: T0 + 250, note: 'liftoff, felt "a rumble"', uncSec: 1, unit: 'm/s', band: '1–10 Hz', chan: 'HHZ' }),
+    DV.makeMark({ timeMs: T0 + 400000, note: '' }),
+  ];
   const lines = DV.marksToCsv({ station: LOC, marks, tz: LA });
   assert.deepEqual(lines, [
-    'time_utc,time_local,station,note',
-    '2026-10-10T07:39:44Z,2026-10-10 00:39:44 PDT,CI.LOC..HHZ,"liftoff, felt ""a rumble"""',
-    '2026-10-10T07:46:24Z,2026-10-10 00:46:24 PDT,CI.LOC..HHZ,',
+    'time_utc,uncertainty_s,station,channel,unit,band,note,time_local',
+    '2026-10-10T07:39:44.3Z,1,CI.LOC,HHZ,m/s,1–10 Hz,"liftoff, felt ""a rumble""",2026-10-10 00:39:44 PDT',
+    '2026-10-10T07:46:24.0Z,,CI.LOC,HHZ,,,,2026-10-10 00:46:24 PDT',
   ]);
-  assert.equal(DV.marksToCsv({ station: LOC, marks, tz: null })[1], '2026-10-10T07:39:44Z,,CI.LOC..HHZ,"liftoff, felt ""a rumble"""');
+  assert.equal(DV.MARKS_CSV_HEADER, lines[0]);
+  assert.equal(DV.marksToCsv({ station: LOC, marks, tz: null })[1], '2026-10-10T07:39:44.3Z,1,CI.LOC,HHZ,m/s,1–10 Hz,"liftoff, felt ""a rumble""",');
+  assert.equal(DV.marksToCsv({ station: { net: 'SB', sta: 'CPSLO', loc: '00', cha: 'HDF' }, marks: [marks[1]] })[1],
+    '2026-10-10T07:46:24.0Z,,SB.CPSLO,00.HDF,,,,', 'the location code goes with the channel');
+  const fields = ({ timeMs, note, uncSec, unit, band, chan }) => ({ timeMs, note, uncSec, unit, band, chan });
   for (const eol of ['\n', '\r\n']) {
-    const back = DV.parseMarksFile(`﻿${lines.join(eol)}${eol}`);
+    const back = DV.parseMarksFile(`\ufeff${lines.join(eol)}${eol}`);
     assert.deepEqual(back.errors, []);
-    assert.deepEqual(back.marks.map(({ timeMs, note }) => ({ timeMs, note })), marks.map(({ timeMs, note }) => ({ timeMs, note })));
+    assert.deepEqual(back.marks.map(fields), marks.map((m) => fields({ ...m, chan: 'HHZ' })));
   }
+});
+
+test('marks files saved before D9 (whole seconds, no uncertainty, unit or band) still load', () => {
+  const oldCsv = 'time_utc,time_local,station,note\n2026-10-10T07:39:44Z,2026-10-10 00:39:44 PDT,CI.LOC..HHZ,"boom, sharp"\n';
+  const a = DV.parseMarksFile(oldCsv);
+  assert.deepEqual(a.errors, []);
+  assert.deepEqual(a.marks.map(({ timeMs, note, uncSec, unit, band, chan }) => [timeMs, note, uncSec, unit, band, chan]),
+    [[T0, 'boom, sharp', null, '', '', '']]);
+  const oldJson = { format: 'rocketrumble-day-marks', version: 1, station: 'CI.LOC..HHZ', marks: [{ time: '2026-10-10T07:39:44.125Z', note: 'x' }] };
+  const b = DV.parseMarksFile(JSON.stringify(oldJson));
+  assert.deepEqual(b.errors, []);
+  assert.deepEqual(b.marks.map((m) => [m.timeMs, m.note, m.uncSec]), [[T0 + 100, 'x', null]]);
+  assert.equal(DV.markPickLine(b.marks[0], 'CI.LOC..HHZ'), '2026-10-10T07:39:44.1Z ± ? s, CI.LOC, HHZ, x');
 });
 
 test('marks from a CSV made by hand: a time column, a note column, rows that can\'t be read listed', () => {
@@ -461,7 +517,8 @@ test('marks from a CSV made by hand: a time column, a note column, rows that can
 test('marks from JSON: other files refused in plain words; bad marks listed by number; ids ignored', () => {
   assert.match(DV.parseMarksFile('{nope').errors[0], /could not be read as JSON/);
   assert.match(DV.parseMarksFile('{"format":"uhsn-notes","marks":[]}').errors[0], /not a marks file/);
-  assert.match(DV.parseMarksFile('{"format":"rocketrumble-day-marks","version":2,"marks":[]}').errors[0], /version 2/);
+  assert.match(DV.parseMarksFile('{"format":"rocketrumble-day-marks","version":3,"marks":[]}').errors[0], /version 3; this page reads versions 1 and 2/);
+  assert.deepEqual(DV.parseMarksFile('{"format":"rocketrumble-day-marks","version":2,"marks":[]}').errors, []);
   assert.match(DV.parseMarksFile('{"notes":[]}').errors[0], /no "marks" list/);
   const r = DV.parseMarksFile(JSON.stringify({ format: 'rocketrumble-day-marks', version: 1, marks: [
     { id: 'keep-me', time: '2026-10-10T07:39:44Z', note: 'ok' }, { time: 'later' }, null, { note: 'no time' },

@@ -213,7 +213,8 @@ test('flagLegend lists only the kinds present, in order', () => {
   assert.deepEqual(flagLegend([assumed, sda]).map((x) => [x.kind, x.assumed]),
     [['t0', false], ['sound', false], ['boom', false], ['boom', true]]);
   const boom = flagLegend([sda]).find((x) => x.kind === 'boom');
-  assert.equal(boom.text, 'Booster boom marker: landing − 40 s + distance at 0.34 km/s (the earliest the boom can arrive)');
+  assert.equal(boom.text, 'Booster boom marker: landing − 40 s + distance at 0.34 km/s, a prediction: the boom usually comes within about 30 s of it, before or after');
+  assert.doesNotMatch(boom.text, /earliest/, 'R5-01: booms come before the marker too');
   for (const x of flagLegend([assumed, sda])) assert.ok(x.label && x.text);
   assert.deepEqual(flagLegend([launchMarks(CREW, LOC)]).map((x) => x.kind), ['t0']);
 });

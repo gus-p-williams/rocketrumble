@@ -100,8 +100,8 @@ test("SDA T1TL-A: the booster's boom arrives inside its predicted window at ever
     const [marker] = boomTimes(lands, dLz, EXPLORER);
     const win = phaseWindows(dPad, lands, dLz);
     const [boom] = win.booms;
-    // The loudest second inside the boom window comes a little after the marker (the marker
-    // is the boom's earliest likely arrival; Stage 0 onsets fell on it).
+    // The loudest second inside the boom window comes near the marker, before or after it
+    // (the marker is a prediction, not the earliest arrival: R5-01).
     const loud = loudestIn(tr, s.t0Ms, boom.from, boom.to, 1);
     assert.ok(loud.tSec >= marker.tSec - 15 && loud.tSec <= marker.tSec + 45,
       `${what}: loudest at ${loud.tSec.toFixed(1)} s, marker ${marker.tSec.toFixed(1)} s`);
