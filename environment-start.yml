@@ -1,0 +1,29 @@
+# Python environment for students on Start here, week 2: the notebook
+# docs/start/notebooks/week-2-obspy.ipynb (docs/start/week-2.md). Only what the notebook needs:
+# ObsPy, NumPy, Matplotlib and JupyterLab (D19). Project scripts use environment.yml instead;
+# a package the notebook needs goes in both files.
+#
+#   conda env create -f environment-start.yml           # first time (Miniforge Prompt on Windows)
+#   conda env update -n rocketrumble-start -f environment-start.yml   # after this file changes
+#   conda activate rocketrumble-start
+#   jupyter lab docs/start/notebooks/week-2-obspy.ipynb
+#
+# Packages come from conda-forge only ("nodefaults"), so it works the same with Miniforge or
+# Anaconda. Two choices keep it small (on Windows, 2026-12: about 170 MB to download instead
+# of 420 MB): matplotlib-base, which is Matplotlib without the Qt window toolkit (Jupyter draws
+# the figures itself), and OpenBLAS instead of Intel's MKL under NumPy and SciPy.
+name: rocketrumble-start
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.12
+  - obspy          # brings SciPy, used by remove_response
+  - numpy
+  - matplotlib-base
+  - libblas=*=*openblas
+  # notebooks: JupyterLab to work in; nbclient and ipykernel to run it from
+  # tools/start/check_notebook.py
+  - jupyterlab
+  - nbclient
+  - ipykernel
