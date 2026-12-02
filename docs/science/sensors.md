@@ -166,13 +166,13 @@ the hours around it. A color bar and a fixed scale are planned [10]; the figure 
   times more by day than at night at 1–10 Hz [11]; between the two hours in the figure
   below, 4 times.
 
-The new low and high noise models (NLNM, NHNM) trace the quietest and noisiest spectra
-from a worldwide network [14]. Both show the microseism peak near 0.2 Hz; over 1–10 Hz they amount to
+Peterson's noise models of 1993, the NLNM and NHNM (named "new" low and high noise
+models then), trace the quietest and noisiest spectra from a worldwide network [14]. Both show the microseism peak near 0.2 Hz; over 1–10 Hz they amount to
 0.6 nm/s and 1.1 µm/s RMS (our integration of the models).
 
 <figure markdown="span">
-  ![Graph: ground-acceleration noise spectra in dB against frequency from 0.03 to 10 Hz for a night hour and a morning hour at CI.LOC, between the low- and high-noise model curves. Both hours share a peak near 0.2 Hz from the ocean; above 2 Hz the morning hour lies 10 to 20 dB higher.](img/noise-spectra.png){ width="700" }
-  <figcaption markdown="span">Noise at CI.LOC HHZ on 2026-10-10, the Station Day Viewer's sample day, as ground-acceleration power spectral density (the noise models' units): a night hour (03:00–04:00 PDT) and a morning hour (10:00–11:00 PDT), between the 1993 low- and high-noise models (NLNM, NHNM). Both share the ocean's microseism peak near 0.2 Hz; above 2 Hz, people, traffic and machines make the morning 10 to 20 dB louder. Data: Southern California Seismic Network (CI, [doi:10.7914/SN/CI](https://doi.org/10.7914/SN/CI)) via SCEDC.</figcaption>
+  ![Graph: ground-acceleration noise spectra in dB against frequency from 0.03 to 10 Hz for a night hour and a morning hour at CI.LOC, between Peterson's low- and high-noise model curves (NLNM, NHNM). Both hours share a peak near 0.2 Hz from the ocean; above 2 Hz the morning hour lies 10 to 20 dB higher.](img/noise-spectra.png){ width="700" }
+  <figcaption markdown="span">Noise at CI.LOC HHZ on 2026-10-10, the Station Day Viewer's sample day, as ground-acceleration power spectral density (Peterson's units): a night hour (03:00–04:00 PDT) and a morning hour (10:00–11:00 PDT), between Peterson's (1993) low- and high-noise models (NLNM, NHNM). Both share the ocean's microseism peak near 0.2 Hz; above 2 Hz, people, traffic and machines make the morning 10 to 20 dB louder. Data: Southern California Seismic Network (CI, [doi:10.7914/SN/CI](https://doi.org/10.7914/SN/CI)) via SCEDC.</figcaption>
 </figure>
 
 ## See it yourself

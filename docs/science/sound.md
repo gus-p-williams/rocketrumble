@@ -46,8 +46,8 @@ where $\lambda$ is the wavelength (m), $c$ the speed of sound (m/s) and $f$ the 
 
 Infrasound is sound below 20 Hz, the usual lower limit of human hearing. Below 20 Hz the
 ear needs far more pressure: the threshold of hearing is 78.5 dB at 20 Hz [4] and rises
-steeply below that: in a review of the measurements, to about 97 dB at 10 Hz and 109 dB
-at 5 Hz, roughly 12 dB per octave [5]. A
+steeply below that: in Møller and Pedersen's review of the measurements, to about 97 dB
+at 10 Hz and 109 dB at 5 Hz, roughly 12 dB per octave [5]. A
 1 Pa (94 dB) wave at 5 Hz goes unheard. Our sensors record what we cannot hear.
 
 <figure markdown="span">

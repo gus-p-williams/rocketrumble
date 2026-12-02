@@ -47,7 +47,7 @@ for aircraft 15 to 18 km up [2, pp. 56–59].
 
 ### How strong, how long
 
-A simplified prediction method from NASA [1, eqs. 1 and 2]:
+Carlson's simplified method [1, eqs. 1 and 2]:
 
 $$
 \Delta p = K_p K_R \sqrt{p_v\,p_g}\,(M^2-1)^{1/8}\left(\frac{l}{h_e}\right)^{3/4} K_S
@@ -61,15 +61,15 @@ where $p_v$, $p_g$ are the air pressure at the vehicle and the ground (Pa); $c_v
 speed at the vehicle (m/s); $l$ the vehicle's length and $h_e$ its height above the ground
 (m); $K_S$ a shape factor (about 0.05 to 0.15 for airplanes); $K_R = 2$ for the ground's
 reflection; $K_p$, $K_t$ chart corrections for the real atmosphere; all $K$ without units.
-The method's first example, a 33 m airplane at Mach 1.99, 14.5 km above the ground
+Carlson's first example, a 33 m airplane at Mach 1.99, 14.5 km above the ground
 ($K_S$ = 0.087, $K_p$ = 1.10, $K_t$ = 0.85, $p_v$ = 11.6 kPa, $p_g$ = 92.3 kPa,
 $c_v$ = 295 m/s), gives $\Delta p$ = 74 Pa and $\tau$ = 0.17 s; our arithmetic agrees.
 Airplanes at their usual heights make 1 to 2 psf (48 to 96 Pa); NASA lists Concorde at
 93 Pa (1.94 psf), Mach 2, 16 km up [3, p. 2].
 
 So, far away, $\Delta p \propto r^{-3/4}$ and $\tau \propto r^{1/4}$ with distance $r$
-(the far-field law [2, p. 188; 4]): twice as far, 0.59 times the overpressure. And
-fatter bodies boom louder and longer. A rocket's plume makes it very fat: the method's
+(Whitham's far-field law [2, p. 188; 4]): twice as far, 0.59 times the overpressure. And
+fatter bodies boom louder and longer. A rocket's plume makes it very fat: Carlson's
 climbing Saturn V (Mach 4.1, 36 km up) has $K_S$ = 0.68: 184 Pa lasting 3.9 s [1].
 
 ## The boom carpet and its edges
@@ -89,7 +89,7 @@ $$
 
 where $c_g$ and $c_v$ are the sound speeds at the ground and at the vehicle (m/s): the
 speed over the ground must beat the sound speed at the ground [2, p. 83]. At 18.6 km in
-the standard atmosphere [12], $M_c$ = 340 / 295 = 1.15, as the method's chart gives [1].
+the standard atmosphere [12], $M_c$ = 340 / 295 = 1.15, as Carlson's chart gives [1].
 Winds shift both limits.
 
 <figure markdown="span">

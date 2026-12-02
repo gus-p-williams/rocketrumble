@@ -3,9 +3,10 @@
 !!! abstract "In short"
     A rocket turns a small part of its exhaust's power into sound; the sound crosses tens to
     hundreds of kilometers of air at about 0.34 km/s, bent by the atmosphere's temperature
-    and winds; where it meets the ground it shakes it (at one site, SB.CPSLO, booms at two
-    launches gave 0.4 to 1.6 µm/s per pascal, depending on the band); pressure sensors and
-    seismometers record both. These pages follow that path.
+    and winds; where it meets the ground it shakes it (booms at two launches gave 0.4 to
+    1.6 µm/s per pascal, depending on the band, at one site: SB.CPSLO, station CPSLO of
+    network SB); pressure sensors and seismometers record both. These pages follow that
+    path.
 
 The apps show what launches look like on the sensors. These pages explain why they look
 that way, with the numbers a new member of the group needs. They assume college physics,

@@ -10,6 +10,8 @@ window.MathJax = {
     processEscapes: true,
     processEnvironments: true,
   },
+  // TeX input only: with MathML input too, MathJax typesets its own assistive MathML again.
+  startup: { input: ['tex'] },
   options: {
     ignoreHtmlClass: '.*|',
     processHtmlClass: 'arithmatex',

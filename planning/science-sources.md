@@ -36,8 +36,17 @@ All accessed 2026-12-01.
    5 Hz thresholds are read from the figure, ±2–3 dB.
 5. **Sutherland, L. C. and Bass, H. E. (2004).** Atmospheric absorption in the atmosphere
    up to 160 km. *JASA* 115(3), 1012–1032. https://doi.org/10.1121/1.1631937 (erratum
-   https://doi.org/10.1121/1.2355481). **Verified** (record and abstract). Supports:
-   absorption grows with height.
+   https://doi.org/10.1121/1.2355481). **Verified** (record and abstract; the publisher's
+   full text was not fetched). Supports: absorption grows with height; through Bass et al.
+   (2006, below), which cites it as its ref. 31, the thermospheric value on the ascent page.
+5a. **Bass, H. E., Bhattacharyya, J., Garcés, M. A., Hedlin, M., Olson, J. V. and Woodward,
+   R. L. (2006).** Infrasound. *Acoustics Today* 2(1), 9–18.
+   https://acousticstoday.org/wp-content/uploads/2019/10/INFRASOUND-Henry-E.-Bass.pdf.
+   **Verified** (PDF, read 2026-12-01). p. 13: "At an altitude of 30 km ... absorption of
+   3dB/1000 km at 1 Hz. At 120 km, in the thermosphere, the absorption increases to near a
+   1000 dB/1000 km. For all practical purposes, a 1 Hz signal cannot get to the
+   thermosphere and back" (ref. 31: Sutherland and Bass 2004). Supports the ascent page's
+   NROL-136 argument: a thermospheric return keeps little above about 1 Hz.
 6. **Garcés, M. A., Willis, M., Hetzer, C. and Businger, S. (2004).** The hunt for leaky
    elevated infrasonic waveguides. Proc. 26th Seismic Research Review, 624–634.
    https://www.ldeo.columbia.edu/res/pi/Monitoring/Doc/Srr_2004/PAPERS/07-04.pdf.

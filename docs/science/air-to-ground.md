@@ -53,7 +53,7 @@ the speed of shear (S) waves, which shake the ground across their direction of t
 $c_\mathrm{app}$ = 340 m/s: $G$ = 2.0 GPa and $v_z/p$ = 1.3 × 10⁻⁷ m/s per Pa, or 0.13 µm/s
 per Pa.
 
-It was first derived for pressure changes blown along by the wind [4, 5]. The dent's depth,
+Sorrells derived it for pressure changes blown along by the wind [4, 5]. The dent's depth,
 $(1-\nu)\,p/(Gk)$, grows with the wavelength, but the ground's speed is that depth times
 $\omega = c_\mathrm{app}k$, so the wavelength cancels: the coupling is the same at every
 frequency. And because $G = \rho\beta^2$, soft ground couples far more than rock. Building

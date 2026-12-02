@@ -82,7 +82,7 @@ launch can differ, and finding out how much is part of the work.
 - It is **loudest about 1.5 to 2 min after liftoff** at the nearest stations, whatever their
   distance. So the loudest sound comes from the rocket a few kilometers up, not from the
   pad.
-- It then **fades steadily**, about 4 to 7 dB per minute (a straight line on a log scale).
+- It then **fades steadily**, about 3.5 to 7 dB per minute (a straight line on a log scale).
   The flat-looking top of each trace is the plot's scaling: each trace is scaled to its
   launch peak.
 - It **ends fairly abruptly about 6 to 7 min after liftoff** at every station: probably the

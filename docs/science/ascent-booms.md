@@ -60,7 +60,7 @@ $$
 
 where $c_s$, $c_g$ are the sound speeds at the source height and the ground, and $u_s$,
 $u_g$ the wind along the ray's direction there (all m/s); the left side must also beat
-$c + u$ at every height in between. This is the cutoff test of [2], with wind. At 106 s,
+$c + u$ at every height in between. This is Carlson's cutoff test [2] with wind. At 106 s,
 in still air: $c_s$ = 301 m/s at 29 km (standard atmosphere [8]), and 301 / cos 21° =
 322 m/s, below 340 m/s: the ray turns back up 4.6 km above the sea. A tailwind of about
 20 m/s high up would bring it down. Rays toward the coast, east of the track, leave
@@ -148,8 +148,10 @@ edge of thermospheric ones (0.23 to 0.28 km/s;
 Its frequencies do. At CI.CVW, CI.GDF, CI.FMO and CI.CHK it carries energy at 6 to 12 Hz,
 13 to 19 dB above the noise, as strong as the direct boom or stronger [1, §4]. Absorption
 grows as $f^2$ ([Sound and infrasound](sound.md#why-infrasound-travels-far)) and as the
-air thins ([Sound in the atmosphere](atmosphere.md#ducts)): sound returned from 110 km or
-higher keeps little above about 1 Hz, while a path turning at 35 to 50 km keeps it. It
+air thins ([Sound in the atmosphere](atmosphere.md#ducts)). In Sutherland and Bass's
+absorption model, sound at 1 Hz loses about 1 dB per km near 120 km, so "a 1 Hz signal
+cannot get to the thermosphere and back" [9; 10, p. 13]: a thermospheric return keeps
+little above about 1 Hz, while a path turning at 35 to 50 km keeps the 6 to 12 Hz. It
 also showed only at the farthest stations, as a return should (from a high source, closer
 than a ground source's 200 km). A stratospheric duct needs winds at 35 to 50 km, which no
 balloon reaches [1, §4]. Our reading: most likely a stratospheric return; the
@@ -223,3 +225,11 @@ The ascent booms reached stations 79 to 164 km away, beyond the offline samples.
 8. NOAA, NASA and U.S. Air Force (1976). *U.S. Standard Atmosphere, 1976*. NOAA-S/T
    76-1562, NASA-TM-X-74335.
    [NTRS 19770009539](https://ntrs.nasa.gov/citations/19770009539). Accessed 2026-12-01.
+9. Sutherland, L. C. and Bass, H. E. (2004). Atmospheric absorption in the atmosphere up
+   to 160 km. *Journal of the Acoustical Society of America* 115(3), 1012–1032.
+   [doi:10.1121/1.1631937](https://doi.org/10.1121/1.1631937)
+10. Bass, H. E., Bhattacharyya, J., Garcés, M. A., Hedlin, M., Olson, J. V. and Woodward,
+    R. L. (2006). Infrasound. *Acoustics Today* 2(1), 9–18 (p. 13: absorption at 30 and
+    120 km, from [9]).
+    [PDF (Acoustical Society of America)](https://acousticstoday.org/wp-content/uploads/2019/10/INFRASOUND-Henry-E.-Bass.pdf).
+    Accessed 2026-12-01.
