@@ -88,6 +88,7 @@ tools/
   research/            research-track checks (Python): the coastal corridor, ascent booms,
                        approximate trajectories (D11)
   maps/                basemap.py: the shared base for static maps (D15)
+  figures/             the science pages' figures and page_numbers.py (D17)
 ```
 
 ## Environment notes
@@ -128,8 +129,8 @@ tools/
 | --- | --- | --- | --- |
 | M1-master | Plan, set up the repo, run Stage 0, write prompts, review, integrate | main | active |
 | P1-coupling-proposal | A short research proposal asking the BYU acoustics group to share PASCAL data (`Outgoing/coupling-proposal.md` and `.docx`, built with Shake's `tools/planning-docx/md_to_docx.py`); behind it, the literature log and the research plan (D11) | main folder: `planning/literature.md`, `planning/research-coupling.md` | proposal drafted (private Claude Doc, master; `.docx` in `Outgoing/`); literature log and research plan committed (ccab34a, f87dd95, a9f2b85, 1a0dae6); proposal has both figures (record section; corridor map, 6083d3e) and a Methods subsection for the corridor; research plan updated with D4's ascent-boom results (94a74b0); corrections from the science review (a406a17); Gus finishing the proposal |
-| D5-science-pages | Stage 3: the science pages (eight pages, equations, cartoons, figures from scripts in `tools/figures/`) | worktree `-science`, branch `science` | reported 2026-12-01: eight pages, 25 figures (2.7 MB), sources in `planning/science-sources.md`, nine corrections for M1 in `planning/stage3-notes.md` (b37fb18 to 79ee150; not merged); fix round from R1 and R2 next |
-| R1-science-review | Read-only review of D5's pages: physics, numbers, clarity, figures | worktree `-science` (read only) | done 2026-12-01: four must-fix, nine should-fix; details copied to `planning/reviews/R1-science-review.md` |
+| D5-science-pages | Stage 3: the science pages (eight pages, equations, cartoons, figures from scripts in `tools/figures/`) | worktree `-science`, branch `science` | done; merged 2026-12-02 (103a97a: b37fb18 to 2e8f12c, one fix round); worktree removed |
+| R1-science-review | Read-only review of D5's pages: physics, numbers, clarity, figures | worktree `-science` (read only) | done 2026-12-02: review (`planning/reviews/R1-science-review.md`) and a check of the fixes |
 | R2-codex-science | Codex: adversarial review of the science branch (math, numbers, consistency, organization, wordiness), alongside R1 | main folder (reads the `-science` worktree); writes `planning/reviews/R2-codex-science.md` only | done 2026-12-01: no must-fix, five should-fix or minor; MathJax not rendered (no network) |
 | R3-codex-apps | Codex: adversarial review of the three apps' interface and GUI (offline samples, 1366 and 1093 px) and their guides | main folder; writes `planning/reviews/R3-codex-apps.md` only | done 2026-12-01: no must-fix, eight findings (keyboard access, a map click that does nothing, URL state); no live data (no network) |
 | R4-codex-project | Codex: review of the whole project (what is good, missing, needs more or less work), after the science merge | main folder; writes `planning/reviews/R4-codex-project.md` only | done 2026-12-01: 22 findings, 10 ranked next steps (Start here path first) |
@@ -167,14 +168,17 @@ tools/
   Launch List and the Explorer). Two sample days, 6.1 MB, stored at reduced rates. The LL2
   build fetch now keeps the pages that came back. `npm test` 250. Proposal: Methods
   subsection added; Gus is finishing it.
+- 2026-12-02: **Stage 3's science pages merged** (D5-science-pages, 103a97a): eight pages from
+  rocket to record, with equations (MathJax, D17), 25 figures from `tools/figures/`, a source
+  log and a number check. Reviewed by R1 and two Codex sessions (R2 science, R4 the whole
+  project; R3 reviewed the apps); one fix round. Planning reports corrected from the reviews
+  (b31ca1b, a406a17). D16: the onboarding path and the app fixes next; new breadth waits.
 
 ## Next steps
 
-1. Stage 3: D5 is fixing the findings of R1, R2 and R4 (`planning/reviews/`); R1 then checks
-   the fixes; M1 merges, records the math and figures decision (D17), fixes the README and
-   trims duplicated status. Then, in parallel (D16): D6-start-here (the two-week onboarding
-   path) and D7-app-fixes (R3, R4 P-01 to P-04, P-11 to P-13, P-16, Stage 2's follow-ups,
-   the spectrogram color scale). Research next: SB.CPSLO as an open benchmark, then an
+1. In parallel (D16): D6-start-here (the two-week onboarding path, worktree `-start`) and
+   D7-app-fixes (worktree `-appfix`: R3, R4 P-01 to P-04, P-11 to P-13, P-16, Stage 2's
+   follow-ups, the spectrogram color scale, the Cape day-sample captions from P-21). Research next: SB.CPSLO as an open benchmark, then an
    independent check of the corridor picks. Postponed: new app features, more sites, a full
    season of ray tracing.
 2. Open from Stage 0:

@@ -86,7 +86,7 @@ partial-fetch fix from Stage 1).
 
 ## Stage 3: the science and onboarding path
 
-- [ ] The Science (session D5-science-pages, worktree `-science`; then R1-science-review).
+- [x] The Science (session D5-science-pages; reviewed by R1, R2 and R4; merged 2026-12-02, 103a97a).
       Eight pages, quantitative and short, with equations, cartoons and figures made by
       scripts in `tools/figures/`: overview; sound and infrasound; the rocket as a sound
       source; sound in the atmosphere (why far stations hear late); sonic booms; ascent

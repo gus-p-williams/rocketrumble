@@ -4,7 +4,8 @@ Browser apps and guides for new students in our research group: what rocket laun
 the sonic booms of returning boosters, look like on seismometers and infrasound (pressure)
 sensors near **Vandenberg Space Force Base** and **Cape Canaveral / Kennedy Space Center**.
 
-**Status:** Stage 0 (skeleton and data checks). See `planning/roadmap.md`.
+Three apps (Launch List, Launch Explorer, Station Day Viewer) and the science pages are on
+the site. Current status and next steps: `planning/roadmap.md`.
 
 ## Quick start
 
@@ -22,7 +23,7 @@ node tools/serve.mjs  # http://127.0.0.1:8001/app/
 npm test
 ```
 
-Stage 0 data checks (Python with ObsPy):
+Data checks, figures and maps (Python with ObsPy; figures in `tools/figures/`):
 
 ```bash
 conda env create -f environment.yml
@@ -37,13 +38,15 @@ python tools/stage0/inventory.py
 - `planning/roadmap.md`: staged plan
 - `planning/decisions.md`: decision log
 - `planning/sensors.md`: the stations near each launch site
+- `planning/reviews/`: outside reviews of the science pages, the apps and the project
 
 ## Data credits
 
 Waveforms and station metadata come from open FDSN data centers: the Southern California
 Seismic Network (CI) via SCEDC; the Berkeley Digital Seismic Network (BK) via NCEDC; and the
 Global Seismographic Network (IU), the Central and Eastern US Network (N4) and others via
-EarthScope. Launch times and pads come from The Space Devs' Launch Library 2.
+EarthScope. Launch times and pads come from The Space Devs' Launch Library 2, and older launches from
+GCAT (J. McDowell, planet4589.org/space/gcat, CC BY 4.0).
 
 Code is partly adapted from the Shake project (github.com/gus-p-williams/utahshake).
 

@@ -2,6 +2,23 @@
 
 Newest first. Each entry: date, decision, why, consequences. Numbers are never reused.
 
+## 2026-12-02
+
+**D17. Science pages: equations by MathJax, figures by scripts.** Stage 3 (D5-science-pages,
+merged 2026-12-02). Equations are LaTeX, rendered in the browser by MathJax 3 through
+`pymdownx.arithmatex` (generic mode), as the Material for MkDocs docs recommend. MathJax
+loads from jsDelivr at a pinned version (3.2.2), settings in `docs/javascripts/mathjax.js`;
+it is not vendored (about 2 MB, guides only). If the CDN fails, the pages keep working and
+show a notice where equations would be. Figures come from re-runnable Python scripts in
+`tools/figures/` on one style module (`style.py`): data figures as PNG at about twice display
+width, schematics as SVG with text as paths, white backgrounds (the site has a dark mode),
+the apps' pressure and seismic colors; outputs committed in `docs/science/img/`. Four figures
+need the git-ignored research cache (`ascent_figures.py --cache`). `tools/figures/page_numbers.py`
+recomputes the pages' derived numbers and finds each in the page text. Rules in
+`planning/science-style.md`; sources in `planning/science-sources.md`. Author names stay in
+the text for published methods and models; the acoustics group's members are cited by
+number or as the group (D12).
+
 ## 2026-12-01
 
 **D16. After Stage 3: the onboarding path first, then fixes; new breadth waits.** Gus,
