@@ -219,9 +219,9 @@ tools/
    displacement per pascal, and the proposal's numbers (P1). Then an independent check of
    the corridor picks. Postponed: new app features, more sites, a full season of ray
    tracing. The Start pages keep "the group's usual channel" for questions and hand-ins
-   (Gus, 2026-12-02). For Gus: whether linking oregondsp's source meets the LGPL
-   (`docs/app/vendor/THIRD_PARTY_LICENSES.txt`); a first GitHub release would end the
-   theme's console 404 (optional).
+   (Gus, 2026-12-02). Gus judges that the oregondsp notice and source link meet the LGPL
+   (`docs/app/vendor/THIRD_PARTY_LICENSES.txt`; 2026-12-02). Release **v0.1** (first
+   student-ready version) published 2026-12-02 at 903f497; it also ends the theme's 404.
 3. Open from Stage 0:
    - For Gus: ask EarthScope (or 1R's principal investigator) whether 1R's pad microphones,
      including S39A1 to S39A3 at pad 39A in 2022, were archived. EarthScope returns no data.
