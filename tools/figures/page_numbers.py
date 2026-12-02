@@ -1329,9 +1329,9 @@ PAGES = {
         ("tab_seen", "... with the ascent boom on the mainland", "0..14", None),
         ("tab_no_boom", "... the launch without it", "09-26", None),
         ("tab_stations", "... stations", "7..24", None),
-        # 79-164 km and 5.8-10.5 min are quoted from research-booms-fall2026.md; the data give
-        # 79.x-163.4 km and 5.75-10.5 min, so allow the report's rounding.
-        ("tab_km", "... distance from the pad (km; also In short, index)", "79..164", 1),
+        # 5.8-10.5 min is quoted from research-booms-fall2026.md; the data give 5.75-10.5 min,
+        # so allow the report's rounding.
+        ("tab_km", "... distance from the pad (km; also In short, index)", "79..163", None),
         ("tab_onset", "... arrival after liftoff (min)", "5.8..10.5", 0.1),
         ("tab_az", "... sweep from (deg)", "254..271", None),
         # The page says "mostly 0.33-0.37": Transporter 18 (10-01) fits 0.47 +- 0.07.

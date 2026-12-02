@@ -143,7 +143,7 @@ both. LZ-4 landings since 2016: 38, of which 36 since SB.CPSLO began recording (
 
 **The seismometers record the ascent booms too**
 ([`research-booms-fall2026.md`](research-booms-fall2026.md), exploratory). From 09-20 on, 14
-of the 15 launches gave an ascent boom on 7 to 24 corridor stations, 79–164 km from the pad,
+of the 15 launches gave an ascent boom on 7 to 24 corridor stations, 79–163 km from the pad,
 5.8–10.5 min after liftoff, sweeping in from the west-southwest at 0.33–0.37 km/s. This
 held for droneship and LZ-4 launches alike. The four launches before 09-20 gave nothing
 coherent on the mainland. The switch matches the upper winds over Vandenberg, which turned

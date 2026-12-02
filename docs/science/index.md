@@ -54,7 +54,7 @@ not seismology or acoustics.
 | Booster boom at SB.CPSLO, 75 km | about 1 to 2 Pa | [Sonic booms](sonic-booms.md) |
 | Stratospheric and thermospheric returns | 0.28 to 0.31 and 0.23 to 0.28 km/s | [Atmosphere](atmosphere.md) |
 | Late arrivals at the Cape's far stations | apparent 0.16 to 0.29 km/s from the pad | [Atmosphere](atmosphere.md) |
-| Ascent booms on the corridor seismometers, fall 2026 | 14 of 15 launches from 09-20 on, 79 to 164 km | [Ascent booms](ascent-booms.md) |
+| Ascent booms on the corridor seismometers, fall 2026 | 14 of 15 launches from 09-20 on, 79 to 163 km | [Ascent booms](ascent-booms.md) |
 | Ground velocity per pascal at SB.CPSLO (one site; preliminary: medians of 22 selected booms at 1–10 Hz, 2022–2026; 15 and 18 in the other bands) | about 0.4, 0.9 and 2.3 µm/s per Pa at 0.5–5, 1–10 and 2–20 Hz (Stage 0, two launches: 0.4 to 1.6) | [Air to ground](air-to-ground.md) |
 | Published values for booms and blasts | 2 to 7 µm/s per Pa (0.09 to 50 across sites) | [Air to ground](air-to-ground.md) |
 | Ocean microseisms | 0.1 to 0.3 Hz | [Sensors](sensors.md) |

@@ -3,7 +3,7 @@
 !!! abstract "In short"
     **Exploratory.** Falcon 9 goes supersonic about a minute after liftoff, 7 to 8 km up
     (our model). In still air its ascent booms land far out at sea; winds blowing east above
-    about 15 km can bend them onto land. In fall 2026 the corridor seismometers, 79 to 164 km
+    about 15 km can bend them onto land. In fall 2026 the corridor seismometers, 79 to 163 km
     from the pad, recorded them (coherent picks, checked by eye) at 14 of 15 launches from
     09-20 on and at none of the four before. The upper winds turned westerly days after
     09-20: a candidate cause, not yet tested.
@@ -109,7 +109,7 @@ three or more stations, and every record section was then checked by eye, which 
 | --- | --- | --- |
 | Falcon 9 launches | 4 | 15 |
 | With a coherent ascent-boom arrival on the mainland | 0 | 14 (not 09-26: four possible stations) |
-| Stations, distance from the pad | – | 7–24 stations, 79–164 km |
+| Stations, distance from the pad | – | 7–24 stations, 79–163 km |
 | Arrival after liftoff | – | 5.8–10.5 min |
 | Sweep: from, apparent speed | – | 254–271° (west-southwest), mostly 0.33–0.37 km/s (plane-wave fits, errors up to 8 s) |
 | Mean zonal wind at 25–32 km over Vandenberg | −12 to −8 m/s (from the east) | +2 to +29 m/s (from the west) at the launches with the boom and a sounding to 31 km, except 09-20 (−7); 09-26, no boom: −3 |
@@ -194,7 +194,7 @@ The full study: [Ascent booms and other arrivals in the corridor, fall 2026](htt
 
 ## See it yourself
 
-The ascent booms reached stations 79 to 164 km away, beyond the offline samples.
+The ascent booms reached stations 79 to 163 km away, beyond the offline samples.
 
 - [SDA T1TL-A in the Launch Explorer](../app/launch-explorer/index.html?sample=sda-t1tl-a):
   the flyback boom, to compare with.

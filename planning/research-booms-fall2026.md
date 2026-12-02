@@ -17,7 +17,7 @@ Figures: `planning/img/research/`.
 
 - **The corridor seismometers record ascent booms.** At 14 of the 15 Falcon 9 launches from
   09-20 on, a sharp arrival crossed the corridor 5.8 to 10.5 min after liftoff, on 7 to 24
-  stations 79–164 km from the pad, from the hills behind Santa Barbara to eastern Ventura
+  stations 79–163 km from the pad, from the hills behind Santa Barbara to eastern Ventura
   County. It swept in from the west-southwest at 0.33–0.37 km/s. Droneship and LZ-4
   launches alike. The "ascent rumble" burst at 7–10 min in `corridor-check.md` §4 is
   largely this boom.
@@ -101,8 +101,8 @@ the Mach cone, and a flag for rays a windless standard atmosphere would turn bac
 Mainland stations only (CI.SMI apart). **Seen (possible)**: stations. **Sweep**: plane-wave
 apparent speed and the direction it came from. **Emission**: median (range) of the model
 time that would send each pick at 0.33 km/s, with the median altitude and Mach number.
-**u 25–32 km**: mean zonal wind (m/s, + toward the east) in the nearest sounding; "-": no
-sounding reached 25 km, or none after 11-23.
+**u 25–32 km**: mean zonal wind (m/s, + toward the east) in the nearest sounding; "-": it had
+too few levels (fewer than two) between 25 and 32 km for a mean, or there was none after 11-23.
 
 | Launch | Landing, azimuth | Seen (poss.) | km | Onset (s) | Max SNR10 | Max PGV (µm/s) | Sweep (km/s, from) | Emission (T+ s; km; Mach) | SMI (s; µm/s) | u 25–32 km |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -160,10 +160,10 @@ Metrozet MBB-2 (a 120 s "mini broadband"; CHR's since 2025-10-08); short-period 
 1. **What it is.** A short impulse, often with ringing for 10–30 s, on a clear line across the
    record section (Figures 1 and 6). It is not the rumble: it is sharp, and it sweeps the
    ground faster than sound. Onsets are good to 1–3 s.
-2. **Where and when.** 79–164 km from the pad, mostly Ventura County and the hills behind
+2. **Where and when.** 79–163 km from the pad, mostly Ventura County and the hills behind
    Santa Barbara, 345–628 s after T0. At 11-07, the stations near Santa Barbara (HHL, EOC,
-   SBC; 79–85 km) got it first, at 345–360 s; eastern Ventura County (CHK, MOP; 162–163 km)
-   at 525–545 s, and CVW (156 km, to the north) last, at 587 s. Stations closer to the pad
+   SBC; 79–85 km) got it first, at 345–360 s; eastern Ventura County (CHK seen, MOP
+   possible; 162–163 km) at 525–545 s, and CVW (156 km, to the north) last, at 587 s. Stations closer to the pad
    show only the launch rumble.
 3. **Direction.** The plane-wave fits give arrivals from 254–271° (west-southwest), at an
    apparent speed of 0.33–0.37 km/s: the boom comes from the rocket over the ocean south of
@@ -250,7 +250,7 @@ fits their silence at SMI.
   night launches both show it, and at 1–10 µm/s it would stand far above the quiet
   stations' noise (10–20 nm/s).
 - **Upper winds.** At Vandenberg the radiosonde winds at 25–32 km were easterly through
-  mid-September (−7 to −16 m/s), weakened in late September, and turned westerly about
+  mid-September (−3 to −16 m/s), weakened in late September, and turned westerly about
   09-24 to 09-29, staying near zero into early October; at 20–25 km they turned about
   10-12; at 15–20 km they were westerly nearly all fall (briefly about −2 m/s at 09-09 and
   10-16). The reversal worked downward, so above 31 km, where the booms start (17–55 km),
@@ -459,7 +459,7 @@ What the seismic side can now offer, wherever the microphones turn out to be:
 
 - **§4.2:** after "most of the fall's microphone records will be ascent booms", add that
   the corridor seismometers recorded ascent booms at 14 of the 15 launches from 09-20 on
-  (7–24 stations, 79–164 km, 5.8–10.5 min after liftoff), and none before. Link this report.
+  (7–24 stations, 79–163 km, 5.8–10.5 min after liftoff), and none before. Link this report.
 - **§4.3:** replace the "ascent rumble shows at most stations out to 164 km" line: beyond
   about 80 km the late burst is largely the ascent boom. Replace "an extra arrival ... may
   be ... or an ascent boom" with: most likely the flyback boom returned from the
