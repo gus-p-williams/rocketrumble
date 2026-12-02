@@ -10,7 +10,8 @@ Canaveral / Kennedy Space Center** (Florida).
 
     Recent launches from both sites (from Launch Library 2, refreshed when the site is
     built), the offline samples, or a list of your own. Filter by site, rocket, date and
-    "booster lands on land", and open any launch in the Launch Explorer.
+    "booster lands on land", download what is shown, and open any launch in the Launch
+    Explorer or its whole day in the Station Day Viewer.
 
     [Open the Launch List](../app/launch-list/index.html){ .md-button .md-button--primary }
 

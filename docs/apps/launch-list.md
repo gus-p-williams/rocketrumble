@@ -2,10 +2,16 @@
 
 [Open the Launch List](../app/launch-list/index.html){ .md-button .md-button--primary }
 
-The Launch List shows rocket launches from **Vandenberg Space Force Base** (California) and
-**Cape Canaveral and Kennedy Space Center** (Florida). Pick a launch to open it in the
-[Launch Explorer](launch-explorer.md), which shows it on the pressure sensors and
-seismometers around its pad.
+The Launch List is where you choose a launch to study. It gathers rocket launches from
+**Vandenberg Space Force Base** (California) and **Cape Canaveral and Kennedy Space Center**
+(Florida) from three sources: the last year's launches from Launch Library 2, the offline
+samples, and lists you upload. You can filter them, bookmark a filtered list, and download
+what is shown as CSV or JSON. Then open the launch you picked in either viewer:
+
+- the [Launch Explorer](launch-explorer.md), which shows the launch on the pressure sensors
+  and seismometers around its pad;
+- the [Station Day Viewer](station-day-viewer.md), which shows the launch's whole UTC day at
+  one station chosen for its site, with the launch flagged (the **Station day** column).
 
 ## What the list holds
 
