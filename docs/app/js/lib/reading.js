@@ -32,7 +32,7 @@ export function readingNotes(launch, stations = []) {
 
   if (launch.site === 'vandenberg') {
     add('v-onset', '<strong>The launch rumble</strong> starts on the gray sound lines from the pad (about 40 s after liftoff at 13 km). It is sound in the air shaking the ground.');
-    add('v-peak', 'It is <strong>loudest 95 to 110 s after liftoff</strong> at the nearest stations, CI.GATR and CI.LOC (farther out the peak comes later or spreads): the loudest sound comes from the rocket a few kilometers up, not from the pad.');
+    add('v-peak', 'It is <strong>loudest 1.5 to 2 min after liftoff</strong> at the nearest stations, CI.GATR and CI.LOC (in the samples their largest swing comes 96 to 115 s after liftoff; farther out the peak comes later or spreads): the loudest sound comes from the rocket a few kilometers up, not from the pad.');
     add('v-fade', 'It then <strong>fades steadily</strong>, about 3.5 to 7 dB per minute. The flat-looking top is the plot\'s scaling: each trace is scaled to its launch peak.');
     add('v-end', 'It <strong>ends fairly abruptly 6 to 7 min after liftoff</strong>: probably the last engine sound, sent at main-engine cutoff from far up and downrange (see The Science: The rocket as a sound source).');
     if (land.length) {

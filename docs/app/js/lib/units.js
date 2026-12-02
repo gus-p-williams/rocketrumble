@@ -138,15 +138,19 @@ export function toPhysical(data, ch) {
   return v ? { data: v.data, unit: 'm/s', approx: v.approx } : null;
 }
 
+/** A number as text for people: negative with the minus sign '−' (U+2212), not a hyphen. */
+const shown = (n) => String(n).replace(/^-/, '−');
+
 /**
- * `value` in the first unit whose threshold it reaches, to `digits` significant figures.
+ * `value` in the first unit whose threshold it reaches, to `digits` significant figures, for
+ * display ('−' for negative values; files keep plain numbers).
  * @param {Array<[number, string, number]>} units [threshold, label, size of one label unit]
  */
 function scaled(value, units, digits) {
   const a = Math.abs(value);
   if (!Number.isFinite(a)) return '–';
   const [, label, size] = units.find(([t]) => a >= t) || units[units.length - 1];
-  return `${Number((value / size).toPrecision(digits))} ${label}`;
+  return `${shown(Number((value / size).toPrecision(digits)))} ${label}`;
 }
 
 /**
@@ -171,7 +175,7 @@ export function formatAmplitude(value, unit, digits = 2) {
   if (unit === 'Pa') return formatPressure(value, digits);
   if (unit === 'm/s') return formatVelocity(value, digits);
   if (!Number.isFinite(value)) return '–';
-  return `${Number(value.toPrecision(digits))}${unit ? ` ${unit}` : ''}`;
+  return `${shown(Number(value.toPrecision(digits)))}${unit ? ` ${unit}` : ''}`;
 }
 
 // --- How far to trust amplitudes in physical units (R4 P-03) ---------------------------------
