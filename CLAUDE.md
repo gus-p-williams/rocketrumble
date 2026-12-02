@@ -144,7 +144,7 @@ tools/
 | D7-app-fixes | Fixes to the three apps from R3 and R4 (keyboard, sample links, URL state, calibration labels, spectrogram color scale), a browser check in CI, license and citation gaps, D16 | worktree `-appfix`, branch `appfix` | done; merged 2026-12-02 (5557ab8: 95cb953 to 44ca90f); worktree removed; notes `planning/appfix-notes.md` |
 | R5-claude-recheck | Re-check of the fixed apps (R3, R4 items) and the Start here path as a new student uses it; R6's prompt, run in Claude by mistake and kept | main folder; writes `planning/reviews/R5-claude-recheck.md` only | done 2026-12-02 (7229fad): 1 must-fix (the boom marker called "the earliest"), 6 should-fix |
 | R6-codex-recheck | Codex, network on: the same re-check (the reviewer that did not write the code) | main folder; writes `planning/reviews/R6-codex-recheck.md` only | done 2026-12-02 (956afed; saved as R5-codex-recheck.md, renamed): 0 must-fix, 4 should-fix; all R3/R4 items fixed or partly |
-| D9-path-fixes | The fix round before the student test: R5, R6, the app items left in `planning/start-notes.md`, the hour-seam stripe, a lighter student environment (D16) | worktree `-pathfix`, branch `pathfix` | prompt written 2026-12-02 |
+| D9-path-fixes | The fix round before the student test: R5, R6, the app items left in `planning/start-notes.md`, the hour-seam stripe, a lighter student environment (D16) | worktree `-pathfix`, branch `pathfix` | running (started 2026-12-02) |
 | D8-cpslo-benchmark | Research: SB.CPSLO as an open benchmark for the coupling method (pressure against ground motion across known launches, full response removed, noise, uncertainty), D16 | main folder: `tools/research/`, `planning/cpslo-benchmark.md`, `planning/img/research/` | prompt written 2026-12-02 |
 | D3-stage2-viewer | Stage 2: Station Day Viewer (port of Shake's School Shake Viewer), plus the LL2 partial-fetch fix | worktree `-stage2`, branch `stage2` | done; merged 2026-12-01 (9a5a1c8: c499e6e LL2 fix, then 70e4c40 to a91f22d); worktree removed |
 | D4-research-booms | Research track: what the corridor seismometers record at the fall 2026 launches beyond the LZ-4 booms (ascent booms in Ventura County, the late arrival at NROL-136), first approximate trajectories, a shared map base | main folder: `tools/research/`, `tools/maps/`, `planning/research-booms-fall2026.md`, `planning/img/research/` | done 2026-12-01 (a2e1184, aada637, dda7696, b3e15ab, 37beab9; pushed); reviewed by M1; its plan updates go to P1 |
@@ -204,9 +204,9 @@ tools/
    (`planning/appfix-notes.md`). Then the acceptance test: a new student follows the path
    without help (Gus). In parallel, research: D8-cpslo-benchmark (SB.CPSLO as an open
    benchmark), then an independent check of the corridor picks. Postponed: new app
-   features, more sites, a full season of ray tracing. For Gus: where students ask and hand
-   in work (the pages say "the group's usual channel"); whether linking oregondsp's source
-   meets the LGPL (`docs/app/vendor/THIRD_PARTY_LICENSES.txt`).
+   features, more sites, a full season of ray tracing. The Start pages keep "the group's
+   usual channel" for questions and hand-ins (Gus, 2026-12-02). For Gus: whether linking
+   oregondsp's source meets the LGPL (`docs/app/vendor/THIRD_PARTY_LICENSES.txt`).
 2. Open from Stage 0:
    - For Gus: ask EarthScope (or 1R's principal investigator) whether 1R's pad microphones,
      including S39A1 to S39A3 at pad 39A in 2022, were archived. EarthScope returns no data.
