@@ -63,7 +63,7 @@ the env and the sizes; the repository ZIP is 32.9 MB.
 
 ## Tests and checks
 
-`npm test` 345 (316 before); `mkdocs build --strict`; the site check (27 pages at 1366 and
+`npm test` 351 (316 before); `mkdocs build --strict`; the site check (27 pages at 1366 and
 1093 px, no problems); the smoke check 67 of 67 (51 before; new: the Explorer readout's UTC
 and the checkbox focus, the Day Viewer's helicorder readout, zoom in view, a click that marks
 without moving the page, a sample day opening zoomed); `tools/figures/page_numbers.py` 399 of
