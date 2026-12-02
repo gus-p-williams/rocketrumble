@@ -60,7 +60,8 @@ tools/
   samples/make_day_sample.py builds the sample days
   stage0/                    the Stage 0 checks (inventory, launch history, proof of concept)
   site-check.mjs             every page of the built site in headless Chrome at two desktop widths
-  check/                     puppeteer-core for site-check.mjs (npm install there)
+  smoke-check.mjs            the apps used as a reader would, and the equations drawn (CI runs it)
+  check/                     puppeteer-core for both checks (npm install there)
   serve.mjs                  a small local server for docs/ (apps only)
 ```
 
@@ -105,6 +106,7 @@ links to the guides give "not found" there.
 mkdocs build --strict -d site
 cd tools/check && npm install && cd ../..   # once: puppeteer-core (Google Chrome must be installed)
 node tools/site-check.mjs site
+node tools/smoke-check.mjs site             # add --only explorer,science to run some groups
 ```
 
 The site check opens every page of the built site, and every app with the first offline
@@ -112,12 +114,41 @@ sample, at 1366 and 1093 px, and fails on errors, broken requests, missing image
 that scroll sideways. The apps are made for desktop and laptop browsers, not phones
 (decision D14).
 
+The smoke check goes deeper on a few pages, at the same two widths, and prints one line per
+check:
+
+- **Launch Explorer** with the SDA T1TL-A sample: the page reaches
+  `body[data-app-state="ready"]` (set by `setAppState` in `ui/page.js`), the record sections
+  are drawn, the arrow keys move the readout, and the spectrogram's color bar is labeled.
+- **Station Day Viewer** with that sample's day: the helicorder is drawn, the zoom view is
+  shown and answers the arrow keys, and the color bars are labeled.
+- **The path** Launch List → Explorer → Day Viewer, by clicking the links, ending on the
+  offline sample.
+- **The keyboard**: the Launch List's skip link to the upload form.
+- **The map without tiles** (OpenStreetMap blocked): the Explorer still works, with its
+  markers.
+- **Equations** on The Science's sound page: MathJax draws them with visible glyphs. An
+  earlier MathJax setting left every equation blank while all layout checks passed.
+
+Any script error, any failed request to the site, or any request to Launch Library 2 or the
+FDSN data centers fails it: the samples must work offline. GitHub Actions runs it on every
+pull request (after `npm test` and a strict build that uses the committed launch list, with
+no request to Launch Library 2) and in the Pages build before it deploys. Exit code 1 means a
+check failed; 2 means a setup problem (no built site, no Chrome, puppeteer-core missing). Set
+`CHROME=` if Chrome is not in the default place.
+
 ## Vendored libraries
 
 [seisplotjs](https://github.com/crotwell/seisplotjs) 3.3.0 (MIT) parses miniSEED and builds
 the Butterworth filters; [Leaflet](https://leafletjs.com) 1.9.4 (BSD-2-Clause) draws the map.
 Both are single ES module bundles in `docs/app/vendor/`, copied from Shake (which rebuilds
-them with esbuild), with their licenses in `THIRD_PARTY_LICENSES.txt`. The seisplotjs bundle
+them with esbuild). The seisplotjs bundle also contains luxon 3.7.2 (MIT), OregonDSP 1.3.1
+(GNU LGPL v3), which designs the filters, and the Kotlin/JS standard library 1.7.20 (Apache
+2.0) that OregonDSP is compiled with. `THIRD_PARTY_LICENSES.txt` in that folder has each
+one's copyright, where to get OregonDSP's source at that version, how to rebuild the bundle
+with a changed OregonDSP, and the full LGPL, GPL and Apache texts; the
+[Stations and data](../stations/index.md#software) page links it. Keep that file in step
+when a bundle changes. The seisplotjs bundle
 registers a web component when it loads, so code that imports it in Node must first define
 `globalThis.HTMLElement` and `globalThis.customElements` (see `tests/support/samples.js`).
 

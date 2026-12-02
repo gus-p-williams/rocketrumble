@@ -9,6 +9,7 @@ from the [Shake project](https://github.com/gus-p-williams/utahshake).
 mkdocs serve          # full site: http://127.0.0.1:8000/
 node tools/serve.mjs  # apps only: http://127.0.0.1:8001/app/
 npm test              # unit tests (Node 22+)
+node tools/smoke-check.mjs site   # after mkdocs build -d site: the apps in headless Chrome
 ```
 
 Project context, constraints and status are in `CLAUDE.md` at the top of the repository.
