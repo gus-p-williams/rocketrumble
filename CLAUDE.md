@@ -100,6 +100,8 @@ tools/
 
 - Gus's machine: Windows 11, Anaconda. MkDocs is in the base Anaconda env
   (`C:\Users\williagp\anaconda3\Scripts\mkdocs.exe`); Node 24.
+- Inkscape 1.4.4 (`C:\Program Files\Inkscape\bin\inkscape.exe`): render SVG figures to PNG
+  to look at them (`--export-type=png`). Figures are still made by scripts (D17), not by hand.
 - Git for Windows; GitHub CLI at `C:\Program Files\GitHub CLI\gh.exe`, signed in as
   gus-p-williams. If a push asks for credentials, push with
   `git -c credential.helper= -c "credential.helper=!'C:/Program Files/GitHub CLI/gh.exe' auth git-credential" push`.
