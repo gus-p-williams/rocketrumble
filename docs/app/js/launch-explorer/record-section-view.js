@@ -3,16 +3,23 @@
 // pad at T0 at 0.34, 0.31 and 0.28 km/s. Red ticks: the predicted booster boom at each
 // station (dashed when the landing time is assumed). Both canvases share the distance axis,
 // so a pressure sensor and a seismometer at one site sit at the same height.
+//
+// Reading it: the mouse (point for the time, click to choose a trace) or the keyboard (R3
+// A-05). Each canvas takes the focus (tabindex=0); the arrow keys then move a cursor in time
+// and from trace to trace, and Enter chooses the trace at the cursor (record-cursor.js). Both
+// write the same readout through onHover.
 import { minMaxColumns } from '../lib/signal.js';
 import { soundTime } from '../lib/arrivals.js';
 import { colors, setupCanvas, timeTicks, fmtAmp } from './draw.js';
+import { cursorKey, readoutText } from './record-cursor.js';
 
 const MARGIN = { left: 44, right: 10, top: 10, bottom: 30 };
 
 export class RecordSectionView {
   /**
    * @param {{pressure:HTMLCanvasElement, seismic:HTMLCanvasElement}} canvases
-   * @param {{onSelect?:(key:string)=>void, onHover?:(text:string)=>void}} [opt]
+   * @param {{onSelect?:(key:string)=>void, onHover?:(text:string)=>void}} [opt] onHover gets
+   *   the readout's text ('' when there is nothing to read: the page shows its instructions)
    */
   constructor(canvases, { onSelect = () => {}, onHover = () => {} } = {}) {
     this.canvases = canvases;
@@ -21,14 +28,67 @@ export class RecordSectionView {
     this.data = null;
     this.selected = null;
     this.cursorSec = null;
+    /** The keyboard cursor in each panel: {sec, key (the trace), on (drawn)}. */
+    this.kb = {};
     for (const [kind, cv] of Object.entries(canvases)) {
+      if (!cv.hasAttribute('tabindex')) cv.tabIndex = 0;
       cv.addEventListener('click', (e) => {
         const row = this._rowAt(kind, e);
+        // The keys carry on from where the mouse clicked.
+        const sec = this._secAt(kind, e);
+        if (sec != null) this.kb[kind] = { sec, key: row?.key ?? this.kb[kind]?.key ?? null, on: false };
         if (row) this.onSelect(row.key);
       });
       cv.addEventListener('mousemove', (e) => this._hover(kind, e));
-      cv.addEventListener('mouseleave', () => this.onHover(''));
+      cv.addEventListener('mouseleave', () => {
+        if (this.kb[kind]?.on && document.activeElement === cv) this._announce(kind);
+        else this.onHover('');
+      });
+      cv.addEventListener('focus', () => {
+        // Tabbing in shows the cursor at once; a mouse click waits for the first key.
+        if (cv.matches(':focus-visible')) this._keyCursor(kind, null);
+      });
+      cv.addEventListener('blur', () => {
+        if (!this.kb[kind]?.on) return;
+        this.kb[kind].on = false;
+        this.draw();
+        this.onHover('');
+      });
+      cv.addEventListener('keydown', (e) => {
+        if (e.altKey || e.ctrlKey || e.metaKey) return;
+        if (this._keyCursor(kind, e.key, e.shiftKey)) e.preventDefault();
+      });
     }
+  }
+
+  /**
+   * Move the keyboard cursor of a panel with a key (null: just show it) and update the
+   * readout; Enter chooses the trace at the cursor. Returns false for keys it does not use.
+   */
+  _keyCursor(kind, key, shift = false) {
+    if (!this.data) return false;
+    const rows = this._rows(kind);
+    const st = this.kb[kind] || { sec: 0, key: null, on: false };
+    let idx = rows.findIndex((r) => r.key === st.key);
+    if (idx < 0) idx = Math.max(0, rows.findIndex((r) => r.key === this.selected));
+    let next = { sec: st.sec, idx, select: false };
+    if (key != null) {
+      next = cursorKey({ sec: st.sec, idx }, key, { shift, preSec: this.data.preSec, postSec: this.data.postSec, rows: rows.length });
+      if (!next) return false;
+    }
+    this.kb[kind] = { sec: next.sec, key: rows[next.idx]?.key ?? null, on: true };
+    if (next.select) this.onSelect(rows[next.idx].key);
+    this.draw();
+    this._announce(kind);
+    return true;
+  }
+
+  /** The readout for a panel's keyboard cursor. */
+  _announce(kind) {
+    const st = this.kb[kind];
+    if (!st || !this.data) return;
+    const row = this._rows(kind).find((r) => r.key === st.key) || null;
+    this.onHover(readoutText(st.sec, row, 'key'));
   }
 
   /**
@@ -213,6 +273,26 @@ export class RecordSectionView {
       ctx.lineWidth = 1.5;
       line(ctx, g.xOf(this.cursorSec), g.y0, g.xOf(this.cursorSec), g.y1);
     }
+    // The keyboard cursor: a dashed line at its time and a ring on its trace.
+    const kb = this.kb[kind];
+    if (kb?.on) {
+      const x = Math.round(g.xOf(kb.sec)) + 0.5;
+      ctx.strokeStyle = c.accent;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 3]);
+      line(ctx, x, g.y0, x, g.y1);
+      ctx.setLineDash([]);
+      const row = rows.find((r) => r.key === kb.key);
+      if (row) {
+        const y = g.yOf(row.dPad);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(x, y, 6, 0, 2 * Math.PI);
+        ctx.stroke();
+        line(ctx, g.x0, y, g.x0 + 10, y);
+        line(ctx, g.x1 - 10, y, g.x1, y);
+      }
+    }
     ctx.restore();
     ctx.strokeStyle = c.grid;
     ctx.strokeRect(g.x0 + 0.5, g.y0 + 0.5, g.x1 - g.x0 - 1, g.y1 - g.y0 - 1);
@@ -238,20 +318,20 @@ export class RecordSectionView {
     return bestD <= Math.max(18, this._half(this._rows(kind), g)) ? best : null;
   }
 
-  _hover(kind, e) {
-    if (!this.data) return;
+  /** Seconds after liftoff under the mouse, or null outside the plot. */
+  _secAt(kind, e) {
+    if (!this.data) return null;
     const cv = this.canvases[kind];
     const g = this._geom(cv);
-    const rect = cv.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    if (x < g.x0 || x > g.x1) { this.onHover(''); return; }
-    const sec = g.secOf(x);
-    const row = this._rowAt(kind, e);
-    const t = `${sec >= 0 ? '+' : '−'}${Math.abs(sec / 60).toFixed(2)} min (${sec >= 0 ? '+' : '−'}${Math.abs(sec).toFixed(0)} s) after liftoff`;
-    if (!row) { this.onHover(t); return; }
-    const v = row.dPad / Math.max(sec, 1e-6);
-    const speed = sec > 0 ? `; from the pad at T0 that is ${v.toFixed(2)} km/s` : '';
-    this.onHover(`${t} · ${row.label}, ${row.dPad.toFixed(1)} km${speed}. Click for its spectrogram.`);
+    const x = e.clientX - cv.getBoundingClientRect().left;
+    return x < g.x0 || x > g.x1 ? null : g.secOf(x);
+  }
+
+  _hover(kind, e) {
+    if (!this.data) return;
+    const sec = this._secAt(kind, e);
+    if (sec == null) { this.onHover(''); return; }
+    this.onHover(readoutText(sec, this._rowAt(kind, e), 'mouse'));
   }
 }
 

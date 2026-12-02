@@ -47,7 +47,12 @@
   gap: 1rem;
   align-items: start;
 }
+.le-map-col { min-width: 0; }
 .le-map { height: 26rem; border-radius: 6px; border: 1px solid var(--border); }
+.le-tiles-note { margin: 0.3rem 0 0; font-size: 0.82rem; }
+/* Station markers by keyboard (Tab, then Enter): a ring the tiles cannot hide. */
+.le-map .map-icon:focus { outline: none; }
+.le-map .map-icon:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 50%; }
 .le-stations { min-width: 0; }
 .le-key { font-size: 0.95em; }
 .le-key-p { color: var(--le-pressure); }
@@ -69,7 +74,7 @@
 .le-wave { height: 110px; margin-top: 0.5rem; }
 .le-spec { height: 230px; margin-top: 0.4rem; cursor: default; }
 .le-coupling { height: 260px; margin: 0.5rem 0; cursor: default; }
-.le-readout { min-height: 1.4em; }
+.le-readout { min-height: 2.8em; }
 .le-day { font-size: 0.82em; }
 .le-notes li { margin: 0.4rem 0; }
 
