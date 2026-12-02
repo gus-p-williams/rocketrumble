@@ -80,7 +80,8 @@ tools/
    pressure sensor, for the coupling panel).
 4. **Units and band.** `process.js` divides by the channel's sensitivity (one gain: Pa or
    m/s), then, on each gap-free stretch, removes the mean and trend, tapers 30 s at each end
-   and band-passes with a causal 4-pole Butterworth filter.
+   and band-passes with a causal Butterworth filter with 4 corners (ObsPy's `corners=4`: 4 poles
+   at each edge of the band).
 5. **Times.** `lib/arrivals.js` gives each station's distance to the pad and the landing
    zones, the sound lines (d / v), the boom markers (landing − 40 s + d / 0.34 km/s; an
    unknown landing time is assumed at T0 + 7.5 min) and the launch and boom windows used for

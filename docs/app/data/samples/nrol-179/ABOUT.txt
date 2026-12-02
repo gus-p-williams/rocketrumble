@@ -1,8 +1,9 @@
 RocketRumble offline sample: nrol-179
 
-NROL-179. The best case at Cal Poly (SB.CPSLO), 74 km away: the launch and the booster
-boom show on the pressure sensor and, at the same moments, on the seismometer beside it.
-That is sound in the air shaking the ground.
+NROL-179. The best case at Cal Poly (SB.CPSLO), 75 km away: the booster's boom shows on
+the pressure sensor and, at the same moment, on the seismometer beside it. That is sound
+in the air shaking the ground. The launch shows on the pressure sensor but not clearly on
+the seismometer.
 
 What this is
   Raw records from seismometers and pressure (infrasound) sensors around one launch,

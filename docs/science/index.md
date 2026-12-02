@@ -49,9 +49,9 @@ not seismology or acoustics.
 | Infrasound | below 20 Hz | [Sound](sound.md) |
 | 1 Pa | 94 dB re 20 µPa | [Sound](sound.md) |
 | Falcon 9 goes supersonic (our model) | about 55 to 58 s after liftoff, 7 to 8 km up | [Rocket](rocket-source.md) |
-| Loudest launch sound at the nearest stations | 95 to 110 s after liftoff | [Rocket](rocket-source.md) |
-| Booster boom marker in the apps | landing − 40 s + distance ÷ 0.34 km/s | [Sonic booms](sonic-booms.md) |
-| Booster boom at SB.CPSLO, 74 km | about 1 to 2 Pa | [Sonic booms](sonic-booms.md) |
+| Loudest launch sound at the nearest stations, CI.GATR and CI.LOC | 95 to 110 s after liftoff (5 s RMS); largest single swing 96 to 115 s | [Rocket](rocket-source.md) |
+| Booster boom marker in the apps (a prediction) | landing − 40 s + distance from the landing zone ÷ 0.34 km/s; the boom usually within about 30 s of it, before or after | [Sonic booms](sonic-booms.md) |
+| Booster boom at SB.CPSLO, 75 km | about 1 to 2 Pa | [Sonic booms](sonic-booms.md) |
 | Stratospheric and thermospheric returns | 0.28 to 0.31 and 0.23 to 0.28 km/s | [Atmosphere](atmosphere.md) |
 | Late arrivals at the Cape's far stations | apparent 0.16 to 0.29 km/s from the pad | [Atmosphere](atmosphere.md) |
 | Ascent booms on the corridor seismometers, fall 2026 | 14 of 15 launches from 09-20 on, 79 to 164 km | [Ascent booms](ascent-booms.md) |

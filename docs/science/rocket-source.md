@@ -3,8 +3,8 @@
 !!! abstract "In short"
     Falcon 9's engines turn about 0.3 % of the exhaust's 12 GW into sound, about 35 MW
     (195 dB re 1 pW), loudest near 20–30 Hz. It passes Mach 1 about 55 to 58 s after
-    liftoff, 7 to 8 km up (our model). The nearest stations hear the loudest part 95 to 110 s after
-    liftoff: sound sent from 4 to 10 km up.
+    liftoff, 7 to 8 km up (our model). At the nearest stations the rumble's 5 s RMS peaks 95 to
+    110 s after liftoff: sound sent from 4 to 10 km up.
 
 The launch rumble in our records comes from a source that climbs and speeds up. This page
 estimates its power and pitch, works out when its sound reaches a station, and says what
@@ -121,8 +121,10 @@ Stage 0 measured the shape of the launch signal on the Vandenberg seismometers [
   fall on lines of 0.26 to 0.35 km/s [9, §5]. Sound from liftoff explains the early
   onsets. The late ones, at the farther stations, may be a signal that grows slowly out
   of the noise, so it is picked late. Not tested.
-- **Peak: mostly explained.** At CI.GATR (13 km) and CI.LOC (16 km) the rumble peaks
-  about 95 to 110 s after liftoff [9, §7] (our rerun of three launches: 92 to 111 s). By the
+- **Peak: mostly explained.** At CI.GATR (13 km) and CI.LOC (16 km) the rumble's 1–10 Hz
+  envelope (5 s RMS) peaks about 95 to 110 s after liftoff [9, §7] (our rerun of three
+  launches: 92 to 111 s). The single largest swing, the peak you read in the Launch
+  Explorer, comes at 96 to 115 s in its three Vandenberg samples [10]. By the
   equation above and the model track, that sound left the rocket 40 to 65 s after
   liftoff, 4 to 10 km up, around Mach 1 and Max-Q. Directivity is a likely reason: for a
   vertical rocket, the line to a station 13 to 16 km away makes 64° with the exhaust axis
@@ -146,7 +148,7 @@ Stage 0 measured the shape of the launch signal on the Vandenberg seismometers [
 - **The boom: explained.** The sharp arrival 7 to 11 min after liftoff is the returning
   booster's sonic boom ([Sonic booms](sonic-booms.md)).
 
-Not explained: at SB.CPSLO (74 km) the launch peaks 7 to 8 min after liftoff [9, §5].
+Not explained: at SB.CPSLO (75 km) the launch peaks 7 to 8 min after liftoff [9, §5].
 
 <figure markdown="span">
   ![Five stacked traces of ground velocity level in dB against minutes after liftoff, minus 1 to 10, for CI.GATR 13 km, CI.LOC 16 km, SB.VAFB2 24 km, CI.LCP 32 km and CI.NJQ 41 km. Each rises soon after a dashed line for sound from the pad, peaks (dot), falls along a straight fitted line of 3.5 to 5.9 dB per minute, drops at an upward triangle between 6.2 and 7.0 minutes (SB.VAFB2 has no clear end), then shows the sharp boom just after a red downward triangle at 7.3 to 8.7 minutes.](img/launch-envelope.png){ width="700" }
@@ -195,3 +197,6 @@ Not explained: at SB.CPSLO (74 km) the launch peaks 7 to 8 min after liftoff [9,
 9. RocketRumble (2026). Stage 0 report, §5 (results) and §7 (the shape of the traces at
    Vandenberg).
    [planning/stage0-report.md](https://github.com/gus-p-williams/rocketrumble/blob/main/planning/stage0-report.md)
+10. RocketRumble (2026). Launch peaks in the offline samples (SDA T1TL-A, NROL-179,
+    Starlink 17-45), 1–10 Hz, processed as the Launch Explorer does:
+    [`tools/start/reference_picks.py`](https://github.com/gus-p-williams/rocketrumble/blob/main/tools/start/reference_picks.py).

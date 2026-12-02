@@ -40,8 +40,8 @@ Launch on this day
   sample docs/app/data/samples/sda-t1tl-a/launch.json.
 
 What the day shows
-  Band-passed 1-10 Hz as the apps do (counts / sensitivity, a 4-pole causal Butterworth
-    filter). The median 1-minute RMS of the day is 3e-07 m/s.
+  Band-passed 1-10 Hz as the apps do (counts / sensitivity, a causal Butterworth
+    band-pass with 4 corners, as ObsPy's corners=4). The median 1-minute RMS of the day is 3e-07 m/s.
   Launch: sound straight from the pad (16 km at 0.34 km/s) is due at T0 + 48 s. Largest
     value in the next 5 min: 6.45e-05 m/s at T0 + 96 s, 215 times the median.
   Loudest second from then to T0 + 448 s: at T0 + 96 s, an apparent speed from the pad of

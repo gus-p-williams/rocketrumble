@@ -113,7 +113,7 @@ Where a pressure sensor and a seismometer sit together:
 
 - **SB.CPSLO**: 0.4 to 1.6 µm/s per Pa where the seismometer clearly feels the boom, at
   NROL-179 and CSG-3, depending on the band (0.5–5, 1–10 or 2–8 Hz); at SDA T1TL-A the
-  boom barely rose above the seismic noise, so only an upper bound, about 0.4 [1, §8].
+  boom stayed below the seismic noise, so only an upper bound, about 0.4 [1, §8].
 - **N4.060A**: about 1; a 10 Pa arrival gave 10 µm/s [1].
 - **Published booms and blasts**: 2 to 7 [11, 14, 15].
 - **One blast at 105 sites**: 0.09 to 50, high on alluvium, low on weathered bedrock [12].
@@ -132,7 +132,7 @@ shorter waves felt softer ground. One launch proves nothing yet.
 
 <figure markdown="span">
   ![Two traces on one time axis: air pressure at SB.CPSLO (HDF, blue) and vertical ground velocity (HHZ, brown), both band-passed 1 to 10 Hz, around the booster's sonic boom from NROL-179. The boom appears on both at the same moment.](img/cpslo-air-ground.png){ width="700" }
-  <figcaption markdown="span">NROL-179's booster boom at SB.CPSLO, 74 km from LZ-4, about 640 s after liftoff: air pressure (HDF, blue) and ground velocity (HHZ, brown, at the same site, 2.5 m down) in the same 1–10 Hz band. The ground moves when the air pushes it: within ±5 s the peaks are 1.74 Pa and 1.49 µm/s, 0.85 µm/s per Pa (Stage 0: 0.86), well above the ground's noise before the boom. Data: UC Santa Barbara Engineering Seismology Network (SB, [doi:10.7914/SN/SB](https://doi.org/10.7914/SN/SB)) via EarthScope; launch and landing times: Launch Library 2 (The Space Devs).</figcaption>
+  <figcaption markdown="span">NROL-179's booster boom at SB.CPSLO, 75 km away, about 640 s after liftoff: air pressure (HDF, blue) and ground velocity (HHZ, brown, at the same site, 2.5 m down) in the same 1–10 Hz band. The ground moves when the air pushes it: within ±5 s the peaks are 1.74 Pa and 1.49 µm/s, 0.85 µm/s per Pa (Stage 0: 0.86), well above the ground's noise before the boom. Data: UC Santa Barbara Engineering Seismology Network (SB, [doi:10.7914/SN/SB](https://doi.org/10.7914/SN/SB)) via EarthScope; launch and landing times: Launch Library 2 (The Space Devs).</figcaption>
 </figure>
 
 ## Same boom, different ground
@@ -158,12 +158,12 @@ pairs network seismometers with microphones such as the BYU acoustics group's.
 ## See it yourself
 
 - [NROL-179 in the Launch Explorer](../app/launch-explorer/index.html?sample=nrol-179):
-  **Air and ground at one site** at SB.CPSLO; the boom on HDF and HHZ together.
+  **Air and ground at the same site** at SB.CPSLO; the boom on HDF and HHZ together.
 - [SDA T1TL-A](../app/launch-explorer/index.html?sample=sda-t1tl-a): the same panel; the
   boom is below the seismic noise, so the ratio is only an upper bound.
 - [Falcon Heavy STP-2 (2019)](../app/launch-explorer/index.html?sample=fh-stp-2): N4.060A's
   pressure and ground; IU.DWPF's borehole seismometer barely moves.
-- How the panel works: [Air and ground at one site](../apps/launch-explorer.md#air-and-ground-at-one-site).
+- How the panel works: [Air and ground at the same site](../apps/launch-explorer.md#air-and-ground-at-the-same-site).
   Related: [Sonic booms](sonic-booms.md), [Ascent booms](ascent-booms.md),
   [Sensors and signals](sensors.md).
 

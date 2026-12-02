@@ -191,7 +191,7 @@ The ascent booms reached stations 79 to 164 km away, beyond the offline samples.
 - [SDA T1TL-A in the Launch Explorer](../app/launch-explorer/index.html?sample=sda-t1tl-a):
   the flyback boom, to compare with.
 - [Starlink 17-45](../app/launch-explorer/index.html?sample=starlink-17-45): a droneship
-  launch; within 74 km, only the launch rumble.
+  launch; within 75 km, only the launch rumble.
 - [CI.WGR (near Ojai) on 2026-11-07 in the Station Day Viewer](../app/day-viewer/index.html?station=CI.WGR..HHZ&date=2026-11-07&t=00:56:34):
   USSF-432's ascent boom, 472 s after liftoff at 00:48:42 UTC, 123 km from the pad. Live
   data from SCEDC, so it needs a connection.

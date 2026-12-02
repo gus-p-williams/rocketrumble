@@ -197,6 +197,20 @@ def dist(slug: str, net: str, sta: str, ref: tuple) -> float:
     return km_bearing(ref[0], ref[1], c["lat"], c["lon"])[0]
 
 
+def app_dist(slug: str, net: str, sta: str, ref: tuple) -> float:
+    """Distance (km) as the apps compute it: haversine on a 6371 km sphere (lib/geo.js)."""
+    c = chan(slug, net, sta)
+    la1, lo1, la2, lo2 = map(math.radians, (ref[0], ref[1], c["lat"], c["lon"]))
+    h = math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2
+    return 2 * R_EARTH * math.asin(math.sqrt(h))
+
+
+def cpslo_km() -> float:
+    """SB.CPSLO from SLC-4E as the apps give it (74.7 km; the pages write 75). On WGS84 it is
+    74.5 km from the pad and 74.4 km from LZ-4, 0.4 km away: the pages use the apps' number."""
+    return app_dist("nrol-179", "SB", "CPSLO", pad_of("nrol-179"))
+
+
 def t_landing(slug: str) -> float:
     lz = [x for x in launch(slug)["landings"] if x["type"] == "RTLS"][0]
     return UTCDateTime(lz["time"]) - UTCDateTime(launch(slug)["t0"])
@@ -464,7 +478,7 @@ def compute_index() -> dict:
         "W": 0.003 * 0.5 * 9 * 845e3 * 3092.0 / 1e6,
         "m1_t": (min(x["t"] for x in m1), max(x["t"] for x in m1)),
         "m1_h": (min(x["alt_km"] for x in m1), max(x["alt_km"] for x in m1)),
-        "cpslo_lz": dist("nrol-179", "SB", "CPSLO", lz_of("nrol-179")),
+        "cpslo_km": cpslo_km(),
         "boom_pa": (boom_pulses()["sda-t1tl-a"]["absmax"], boom_pulses()["nrol-179"]["absmax"]),
         "cape_app": compute_atmosphere()["cape_app"],
         "micro": (1 / 10.0, 1 / 3.0),
@@ -500,7 +514,7 @@ def compute_sound() -> dict:
         "L_sarah_launch": float(level_db(1652.0)), "L_sarah_boom": float(level_db(345.0)),
         "L_amb": float(level_db(P0)),
         "boom_max": boom_pulses()["nrol-179"]["absmax"],
-        "cpslo_lz": dist("nrol-179", "SB", "CPSLO", lz_of("nrol-179")),
+        "cpslo_km": cpslo_km(),
         "dwpf": dist("fh-stp-2", "IU", "DWPF", pad_of("fh-stp-2")),
     }
 
@@ -679,7 +693,7 @@ def compute_sonic_booms() -> dict:
     _, tau2 = carlson(1.42, 2.0, 6.88e3, 92.3e3, 2.0, 35100.0, 30.0, 0.088, 0.82, 296.0)
     # Carlson's sample problem 3 (Saturn V ascent): his effective height h_e = 50.2 km
     dp3, tau3 = carlson(1.40, 2.0, 0.490e3, 101e3, 4.08, 50200.0, 104.5, 0.68, 0.73, 310.0)
-    pred74 = 130.0 * (74.0 / 8.0) ** -0.75
+    pred75 = 130.0 * (75.0 / 8.0) ** -0.75  # to SB.CPSLO at the pages' 75 km
     lz = lz_of("sda-t1tl-a")
     # Stage 0 gives station distances from the pad (0.4 km from LZ-4)
     seis = [dist("sda-t1tl-a", c["net"], c["sta"], pad_of("sda-t1tl-a"))
@@ -705,11 +719,11 @@ def compute_sonic_booms() -> dict:
         "c186": float(c_ussa(18.6)), "Mc": float(c_ussa(0.0) / c_ussa(18.6)),
         "pad_lz": km_bearing(*pad_of("sda-t1tl-a"), *lz)[0],
         "seis": (min(seis), max(seis)),
-        "cpslo_lz": dist("sda-t1tl-a", "SB", "CPSLO", lz),
+        "cpslo_km": cpslo_km(),
         "pulses": (boom_pulses()["sda-t1tl-a"]["absmax"], boom_pulses()["nrol-179"]["absmax"]),
         "n_dp": n["dp"], "n_tau": n["tau"],
         "sda_round": boom_pulses()["sda-t1tl-a"]["absmax"],
-        "pred74": pred74, "factor": (pred74 / 2.0, pred74 / 1.0),
+        "pred75": pred75, "factor": (pred75 / 2.0, pred75 / 1.0),
         "lead": lead, "speed": speed, "assumed": config_number("assumedLandingSec"),
         "d_loc": d_loc, "t_land": t_landing("sda-t1tl-a"),
         "marker": t_landing("sda-t1tl-a") - lead + d_loc / speed,
@@ -812,7 +826,7 @@ def compute_air_to_ground() -> dict:
         "cpslo_p": cpslo_coupling()["p"], "cpslo_v": cpslo_coupling()["v"],
         "cpslo_r": cpslo_coupling()["ratio"], "cpslo_tb": cpslo_coupling()["tb"],
         "cpslo_depth": cpslo_coupling()["depth"],
-        "cpslo_lz": dist("nrol-179", "SB", "CPSLO", lz_of("nrol-179")),
+        "cpslo_km": cpslo_km(),
         "sweep": ascent_table()["v"],
     }
     for b in (2000, 1000, 500, 270, 150):
@@ -952,7 +966,7 @@ PAGES = {
         ("W", "Falcon 9's sound power (MW)", "35", None),
         ("m1_t", "goes supersonic, model, all fall 2026 launches (s after liftoff)", "55..58", None),
         ("m1_h", "... km up", "7..8", None),
-        ("cpslo_lz", "SB.CPSLO from LZ-4 (km)", "74", None),
+        ("cpslo_km", "SB.CPSLO from the pad, as the apps give it (km)", "75", None),
         ("boom_pa", "booster boom at SB.CPSLO, peak |p| SDA T1TL-A / NROL-179 (Pa)", "1..2", 0.5),
         ("cape_app", "late Cape arrivals, apparent speed from the pad (km/s; Stage 0 times)", "0.16..0.29", None),
         ("micro", "ocean microseisms, periods 3-10 s (Hz)", "0.1..0.3", 0.05),
@@ -963,7 +977,7 @@ PAGES = {
         ("loss1", "In short: absorption over 100 km at 1 Hz (dB)", "0.004", None,
          "barely absorbed: 0.004 dB per 100 km"),
         ("loss1k", "In short: ... at 1 kHz, 'about 400' (dB)", "400", 50),
-        ("cpslo_lz", "SB.CPSLO from the landing zone (km)", "74", None),
+        ("cpslo_km", "SB.CPSLO from the pad, as the apps give it (km)", "75", None),
         ("boom_max", "boom at SB.CPSLO, NROL-179, peak (Pa; boom-waveform, 0.1-40 Hz)", "2.0", None,
          "peaked at −2.0 Pa"),
         ("ppm2", "2 Pa in parts per million of the ambient pressure", "20", None, "20 parts per million"),
@@ -1172,14 +1186,14 @@ PAGES = {
         ("Mc", "M_c = c_g / c_v at 18.6 km", "1.15", None),
         ("pad_lz", "pad and LZ-4 apart (km)", "0.4", None),
         ("seis", "seismic stations within 70 km, from the pad (km)", "13..59", None),
-        ("cpslo_lz", "SB.CPSLO from LZ-4 (km)", "74", None),
+        ("cpslo_km", "SB.CPSLO from the pad, as the apps give it (km)", "75", None),
         ("pulses", "SB.CPSLO pulses, peak |p| SDA T1TL-A / NROL-179 (Pa)", "1..2", None),
         ("n_dp", "boom-waveform caption: clearest N-wave Δp (Pa)", "1.2", None),
         ("n_tau", "... τ (s)", "0.41", None),
         ("sda_round", "... SDA T1TL-A, rounded wave of about (Pa)", "1", None,
          "a rounded wave of about 1 Pa"),
-        ("pred74", "r^(-3/4) from 130 Pa at 8 km to 74 km, 'about' (Pa)", "25", 1),
-        ("factor", "... factor over the measured 1 to 2 Pa", "12..25", None),
+        ("pred75", "r^(-3/4) from 130 Pa at 8 km to 75 km, 'about' (Pa)", "24", None),
+        ("factor", "... factor over the measured 1 to 2 Pa", "12..24", None),
         ("lead", "boom marker lead (config.js boomLeadSec, s)", "40", None,
          r"t_\mathrm{land} - 40\,\mathrm{s}"),
         ("speed", "boom marker speed (config.js boomSpeed, km/s)", "0.34", None),
@@ -1191,7 +1205,8 @@ PAGES = {
         ("stp2_pad", "STP-2 pad seismometers 1R.FIREP, 1R.TANKP from LC-39A (km)", "7..11", None),
         ("stp2_dwpf", "IU.DWPF from LC-39A (km)", "98", None),
         ("nrol_km", "NROL-136: stations with the direct boom, from LZ-4 (km)", "157..164", None),
-        ("nrol_early", "... boom up to ... s before the marker ('a minute')", "60", 10),
+        ("nrol_early", "... boom up to ... s before the marker ('a minute')", "60", 10,
+         "re:up to a minute before it"),
         ("tens", "STP-2 at IU.DWPF over SB.CPSLO: tens of times", "in:10..99", None,
          "re:tens of times SB\\.CPSLO's boom"),
     ],
@@ -1326,7 +1341,7 @@ PAGES = {
         ("sqrt10", "ten times the coupling: β ... times slower (√10)", "3", None,
          "re:Softer ground, three times slower"),
         ("dwpf_depth", "IU.DWPF seismometer depth (m)", "162", None),
-        ("cpslo_lz", "cpslo-air-ground caption: SB.CPSLO from LZ-4 (km)", "74", None),
+        ("cpslo_km", "cpslo-air-ground caption: SB.CPSLO from the pad, as the apps give it (km)", "75", None),
         ("cpslo_tb", "... boom about ... s after liftoff", "640", 5),
         ("cpslo_depth", "... HHZ depth (m)", "2.5", None),
         ("cpslo_p", "... peak pressure (Pa)", "1.74", None),

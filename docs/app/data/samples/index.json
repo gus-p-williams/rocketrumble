@@ -7,7 +7,7 @@
    "site": "vandenberg",
    "t0": "2026-10-10T07:39:44Z",
    "name": "Falcon 9 Block 5 | SDA Tranche 1 Transport Layer A",
-   "blurb": "The clearest booster sonic boom: the launch rumble shows on six seismometers 13 to 58 km away, and about seven minutes later the returning booster's boom is the strongest signal of all, even on the pressure sensor 75 km away.",
+   "blurb": "The clearest booster sonic boom: the launch rumble shows on six seismometers 13 to 59 km away, and about seven minutes later the returning booster's boom is the strongest signal of all, even on the pressure sensor 75 km away.",
    "sizeBytes": 1708388
   },
   {
@@ -16,7 +16,7 @@
    "site": "vandenberg",
    "t0": "2026-06-19T08:50:45Z",
    "name": "Falcon 9 Block 5 | NROL-179",
-   "blurb": "The best case at Cal Poly (SB.CPSLO), 74 km away: the launch and the booster boom show on the pressure sensor and, at the same moments, on the seismometer beside it. That is sound in the air shaking the ground.",
+   "blurb": "The best case at Cal Poly (SB.CPSLO), 75 km away: the booster's boom shows on the pressure sensor and, at the same moment, on the seismometer beside it. That is sound in the air shaking the ground. The launch shows on the pressure sensor but not clearly on the seismometer.",
    "sizeBytes": 1481678
   },
   {
@@ -25,7 +25,7 @@
    "site": "vandenberg",
    "t0": "2026-06-25T03:30:38Z",
    "name": "Falcon 9 Block 5 | Starlink Group 17-45",
-   "blurb": "The booster landed on a droneship far out at sea, so there is no sonic boom near the base: compare it with SDA T1TL-A. The launch itself shows on the seismometers around the base and on the pressure sensor at 74 km.",
+   "blurb": "The booster landed on a droneship far out at sea, so there is no sonic boom near the base: compare it with SDA T1TL-A. The launch itself shows on the five seismometers 13 to 59 km from the pad and on the pressure sensor at 75 km.",
    "sizeBytes": 1608677
   },
   {
@@ -52,7 +52,7 @@
    "site": "cape",
    "t0": "2026-08-30T11:26:04Z",
    "name": "Falcon Heavy | Nancy Grace Roman Space Telescope",
-   "blurb": "The launch and the side boosters' booms reach pressure sensors 98 and 206 km away, but the biggest arrivals come much later than sound straight from the pad: sound sent back down from high in the atmosphere, or made by the rocket high up.",
+   "blurb": "The launch and the side boosters' booms reach pressure sensors 98 and 206 km away, but the biggest arrivals come much later than sound straight from the pad. That sound was probably made by the rocket high up and downrange, and came either straight down or turned back by the stratosphere: the arrival times alone cannot tell which.",
    "sizeBytes": 667740
   },
   {

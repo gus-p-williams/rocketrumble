@@ -151,7 +151,7 @@ more launches and each day's winds aloft.
 
 - [Falcon Heavy Roman in the Launch Explorer](../app/launch-explorer/index.html?sample=fh-roman):
   the biggest arrivals come minutes after the 0.34 km/s line; point at a trace for its
-  apparent speed.
+  apparent speed from the pad.
 - [Crew-12](../app/launch-explorer/index.html?sample=crew-12): IU.DWPF's first arrival,
   on the 0.31 km/s line.
 - [Falcon Heavy STP-2](../app/launch-explorer/index.html?sample=fh-stp-2) (June) and
