@@ -5,16 +5,19 @@
 // the left in UTC and, when the station is near a launch site, down the right in local time;
 // the axis under the lines counts minutes into each line.
 //
-// Drawn on it:
-// - each launch's marks (lib/day-flags.js): liftoff (T0) as a flag on a stem; when the sound
-//   from the pad should arrive, a small downward triangle; when the booster's sonic boom
-//   should arrive, a diamond (hollow, on a dashed line, when the landing time is assumed);
-// - the reader's own marks: a thin line with a dot on top;
+// Drawn on it, each mark as a symbol centered on its own line's trace and inside that line's
+// band (lib/day-view.js markSymbol), with no stem, so it never reaches the next line:
+// - each launch's marks (lib/day-flags.js): liftoff (T0) as a small flag (a pennant pointing
+//   right, its point at T0); when the sound from the pad should arrive, a triangle
+//   pointing down; when the booster's sonic boom should arrive, a diamond (hollow when the
+//   landing time is assumed);
+// - the reader's own marks: a dot;
 // - stretches with no data: the line is left empty, with a label where it fits;
 // - what the zoom panel shows: the yellow box.
 // Pointing at a line shows the time there (UTC and local) in a small label by the pointer and
 // in the readout under the plot (liveEl), so a time such as 16:22 UTC is found without
-// counting along the line. Pointing at a mark (within 7 px) shows what it is in a small box
+// counting along the line. Pointing at a mark's symbol (on its own line, within 7 px of its
+// moment or 2 px of the symbol: lib/day-view.js marksAtPoint) shows what it is in a small box
 // (mark-tip.js) instead; clicking it calls onPickFlag or onPickMark. Clicking anywhere else on
 // a line calls onPick with that moment. Keyboard: Tab to the plot; the arrows move a cursor (left and right one minute,
 // Shift five; up and down one line); Home and End; Enter picks what is under the cursor.
@@ -26,14 +29,14 @@
 // shake-viewer/helicorder-view.js.
 import { helicorderRows, rowColumns, penOffset } from '../lib/helicorder.js';
 import {
-  helicorderLayout, timeAtPoint, pointAtTime, spanSegments, markHits, localClock, zoneHeading,
-  DEFAULT_ROW_MINUTES,
+  helicorderLayout, timeAtPoint, pointAtTime, spanSegments, markHits, markSymbol, markBounds, marksAtPoint,
+  localClock, zoneHeading, DEFAULT_ROW_MINUTES,
 } from '../lib/day-view.js';
 import { fmtUtc, fmtLocal, fmtWhen, HOUR_MS, MIN_MS } from '../lib/day-time.js';
 import { niceStep } from '../lib/signal.js';
 import { tipBlocks, sayBlock, showTip, hideTip } from './mark-tip.js';
 
-const HIT_PX = 7; // how close (px) to a mark the pointer must be to read it
+const HIT_PX = 7; // how close (px) to a mark's moment the pointer must be to read it (or over its symbol)
 const KEY_TOL_MS = 30000; // the keyboard cursor reads a mark within half a minute
 const FONT = '11px system-ui, sans-serif';
 const EMPTY_HEIGHT = 160;
@@ -263,12 +266,15 @@ export class HelicorderView {
 
   _xOf(L, f) { return L.left + f * L.plotW; }
 
-  /** Launch marks and the reader's marks as one list for hit tests: [{type, flag?, mark, timeMs}]. */
+  /** A line's trace: the center of its band (as the record is drawn in _traceImage). */
+  _yOf(L, row) { return L.top + row * L.rowH + L.rowH / 2; }
+
+  /** Launch marks and the reader's marks as one list for hit tests: [{type, flag?, mark, timeMs, kind}]. */
   _hitItems() {
     if (!this._items) {
       this._items = [
-        ...this.flags.flatMap((flag) => (flag.marks || []).map((mark) => ({ type: 'flag', flag, mark, timeMs: mark.timeMs }))),
-        ...this.marks.map((mark) => ({ type: 'mark', mark, timeMs: mark.timeMs })),
+        ...this.flags.flatMap((flag) => (flag.marks || []).map((mark) => ({ type: 'flag', flag, mark, timeMs: mark.timeMs, kind: mark.kind }))),
+        ...this.marks.map((mark) => ({ type: 'mark', mark, timeMs: mark.timeMs, kind: 'mark' })),
       ];
     }
     return this._items;
@@ -384,20 +390,15 @@ export class HelicorderView {
       }
     }
 
-    // the reader's marks: a thin line through the row, a dot on top
+    // the reader's marks: a dot on the line's trace
     for (const m of this.marks) {
       const p = pointAtTime(m.timeMs, this.rows, L.rowMs);
       if (!p) continue;
-      const emph = this._emphMark(m);
-      const x = Math.round(this._xOf(L, p.f)) + 0.5;
-      const y0 = L.top + p.row * L.rowH;
-      ctx.strokeStyle = col.mark;
-      ctx.lineWidth = emph ? 2.5 : 1.5;
-      ctx.beginPath(); ctx.moveTo(x, y0 - 2); ctx.lineTo(x, y0 + L.rowH + 2); ctx.stroke();
+      const s = markSymbol('mark', Math.round(this._xOf(L, p.f)) + 0.5, this._yOf(L, p.row), L.rowH, this._emphMark(m), markBounds(L));
       ctx.fillStyle = col.mark;
       ctx.strokeStyle = col.bg;
       ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.arc(x, y0 - 2, emph ? 4.5 : 3, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc((s.x0 + s.x1) / 2, (s.y0 + s.y1) / 2, s.size / 2, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
     }
 
     // launch marks: sound and booms first, liftoff flags on top
@@ -407,11 +408,11 @@ export class HelicorderView {
     for (const { flag, mark } of launchMarks) {
       const p = pointAtTime(mark.timeMs, this.rows, L.rowMs);
       if (!p) continue;
-      this._drawLaunchMark(mark, Math.round(this._xOf(L, p.f)) + 0.5, L.top + p.row * L.rowH, L.rowH,
+      this._drawLaunchMark(mark, Math.round(this._xOf(L, p.f)) + 0.5, this._yOf(L, p.row), L,
         this._emphFlagMark(flag, mark));
     }
 
-    // pointer (dashed) and keyboard cursor
+    // pointer (dashed) and keyboard cursor, across their own line's band only
     for (const [ms, dashed] of [[this.hoverMs, true], [this.cursorMs, false]]) {
       if (ms == null) continue;
       const p = pointAtTime(ms, this.rows, L.rowMs);
@@ -421,7 +422,7 @@ export class HelicorderView {
       ctx.strokeStyle = col.text;
       ctx.lineWidth = dashed ? 1 : 2;
       ctx.setLineDash(dashed ? [2, 2] : []);
-      ctx.beginPath(); ctx.moveTo(x, y0 - 4); ctx.lineTo(x, y0 + L.rowH + 4); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y0 + L.rowH); ctx.stroke();
       ctx.setLineDash([]);
     }
 
@@ -479,83 +480,76 @@ export class HelicorderView {
     ctx.restore();
   }
 
-  /** One launch mark at x on the line whose top is y0. */
-  _drawLaunchMark(mark, x, y0, rowH, emph) {
+  /**
+   * One launch mark at x on the line whose trace is at yc: its symbol alone, centered on the
+   * trace and inside the line's band (markSymbol), so it reads as part of that line.
+   */
+  _drawLaunchMark(mark, x, yc, L, emph) {
     const { ctx } = this;
     const col = this._col;
-    const k = emph ? 1.5 : 1;
+    const s = markSymbol(mark.kind, x, yc, L.rowH, emph, markBounds(L));
+    const xm = (s.x0 + s.x1) / 2;
     ctx.save();
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
     if (mark.kind === 't0') {
-      // a flag: stem through the line, pennant on top
-      ctx.strokeStyle = col.t0;
-      ctx.lineWidth = emph ? 3 : 2;
-      ctx.beginPath(); ctx.moveTo(x, y0 - 8 * k); ctx.lineTo(x, y0 + rowH + 3); ctx.stroke();
-      ctx.fillStyle = col.t0;
-      ctx.strokeStyle = col.bg;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(x, y0 - 8 * k); ctx.lineTo(x + 10 * k, y0 - 4.5 * k); ctx.lineTo(x, y0 - 1 * k);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
+      // a small flag (pennant) pointing right, its point at T0
+      ctx.moveTo(s.x0, s.y0); ctx.lineTo(s.x1, yc); ctx.lineTo(s.x0, s.y1);
     } else if (mark.kind === 'sound') {
-      // a thin line through the line, a small triangle pointing down onto it
-      ctx.strokeStyle = col.sound;
-      ctx.globalAlpha = 0.7;
-      ctx.lineWidth = emph ? 2 : 1;
-      ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y0 + rowH); ctx.stroke();
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = col.sound;
+      // a triangle pointing down
+      ctx.moveTo(s.x0, s.y0); ctx.lineTo(s.x1, s.y0); ctx.lineTo(xm, s.y1);
+    } else if (mark.kind === 'boom') {
+      // a diamond
+      ctx.moveTo(xm, s.y0); ctx.lineTo(s.x1, yc); ctx.lineTo(xm, s.y1); ctx.lineTo(s.x0, yc);
+    } else {
+      ctx.restore();
+      return;
+    }
+    ctx.closePath();
+    const color = { t0: col.t0, sound: col.sound, boom: col.boom }[mark.kind];
+    if (mark.kind === 'boom' && mark.assumed) {
+      // hollow when the landing time is assumed
+      ctx.fillStyle = col.bg;
+      ctx.fill();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = color;
+      ctx.fill();
       ctx.strokeStyle = col.bg;
       ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(x - 5 * k, y0 - 4 * k); ctx.lineTo(x + 5 * k, y0 - 4 * k); ctx.lineTo(x, y0 + 3 * k);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-    } else if (mark.kind === 'boom') {
-      // a diamond on a line through the row; hollow on a dashed line when the landing time is assumed
-      ctx.strokeStyle = col.boom;
-      ctx.lineWidth = emph ? 2 : 1.25;
-      if (mark.assumed) ctx.setLineDash([3, 2]);
-      ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y0 + rowH + 2); ctx.stroke();
-      ctx.setLineDash([]);
-      const r = 5 * k;
-      ctx.beginPath();
-      ctx.moveTo(x, y0 - 1 - r); ctx.lineTo(x + r, y0 - 1); ctx.lineTo(x, y0 - 1 + r); ctx.lineTo(x - r, y0 - 1);
-      ctx.closePath();
-      if (mark.assumed) {
-        ctx.fillStyle = col.bg;
-        ctx.fill();
-        ctx.strokeStyle = col.boom;
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-      } else {
-        ctx.fillStyle = col.boom;
-        ctx.fill();
-        ctx.strokeStyle = col.bg;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-      }
+      ctx.stroke();
     }
     ctx.restore();
   }
 
-  // --- the marks under a moment, and the box that says what they are -----------------------
-  /** The marks under moment ms on its line, nearest first: within HIT_PX, or minTolMs for the keyboard cursor. */
-  _hitsAt(ms, minTolMs = 0) {
+  // --- the marks under the pointer or the cursor, and the box that says what they are -------
+  /** The marks under the pointer at (x, y) px: over their symbols on the pointer's own line. */
+  _hitsAtPoint(x, y) {
+    if (!this.day) return [];
+    return marksAtPoint(x, y, this._hitItems(), this._layout(), { minPx: HIT_PX });
+  }
+
+  /** The marks near the keyboard cursor at ms on its line, nearest first: within KEY_TOL_MS. */
+  _hitsAtCursor(ms) {
     if (!this.day || ms == null) return [];
     const L = this._layout();
     const p = pointAtTime(ms, this.rows, L.rowMs);
     if (!p) return [];
     const row = this.rows[p.row];
     const onRow = this._hitItems().filter((it) => it.timeMs >= row.startMs && it.timeMs < row.endMs);
-    return markHits(onRow, ms, Math.max(minTolMs, (HIT_PX * L.rowMs) / L.plotW));
+    return markHits(onRow, ms, Math.max(KEY_TOL_MS, (HIT_PX * L.rowMs) / L.plotW));
   }
 
-  /** Where a mark is drawn, for placing the box. */
-  _anchor(ms) {
+  /** Where a mark is drawn (its symbol, emphasized, on its line's trace), for placing the box. */
+  _anchor(item) {
     const L = this._layout();
-    const p = pointAtTime(ms, this.rows, L.rowMs);
+    const p = pointAtTime(item.timeMs, this.rows, L.rowMs);
     if (!p) return null;
-    const y0 = L.top + p.row * L.rowH;
-    return { x: this._xOf(L, p.f), top: y0 - 9, bottom: y0 + L.rowH + 3, width: this.canvas.clientWidth };
+    const x = this._xOf(L, p.f);
+    const s = markSymbol(item.kind, x, this._yOf(L, p.row), L.rowH, true, markBounds(L));
+    return { x: (s.x0 + s.x1) / 2, top: s.y0 - 1, bottom: s.y1 + 1, width: this.canvas.clientWidth };
   }
 
   _hideTip() { hideTip(this.tip); }
@@ -567,11 +561,11 @@ export class HelicorderView {
     if (!this.hits.length) this._hideTip();
   }
 
-  /** Show what is at moment ms (pointer or cursor): the marks there, if any. */
-  _explain(ms) {
+  /** Show these marks (under the pointer or the cursor) in the box, or hide it if there are none. */
+  _explain(hits) {
     const before = this.hits;
-    this.hits = this._hitsAt(ms, this.keyboard ? KEY_TOL_MS : 0);
-    if (this.hits.length) showTip(this.tip, tipBlocks(this.hits, this.day.tz), this._anchor(this.hits[0].timeMs));
+    this.hits = hits;
+    if (this.hits.length) showTip(this.tip, tipBlocks(this.hits, this.day.tz), this._anchor(this.hits[0]));
     else this._hideTip();
     this.canvas.style.cursor = this.hits.length && !this.keyboard ? 'pointer' : '';
     if (before.length !== this.hits.length || before.some((h, i) => h.mark !== this.hits[i]?.mark)) this.draw();
@@ -601,19 +595,22 @@ export class HelicorderView {
     this.live.textContent = `Pointer: ${fmtWhen(s, this.day.tz)}, line ${p.row + 1} of ${this.rows.length} · ${what}`;
   }
 
-  /** A click or Enter at ms: the mark there, or the moment. */
-  _use(ms) {
-    const hit = this._hitsAt(ms, this.keyboard ? KEY_TOL_MS : 0)[0];
+  /** A click or Enter: the first of the marks there, or else the moment ms (if any). */
+  _use(ms, hits) {
+    const hit = hits[0];
     const how = { keyboard: this.keyboard };
     if (hit?.type === 'flag') this.onPickFlag(hit.flag, hit.mark, how);
     else if (hit?.type === 'mark') this.onPickMark(hit.mark, how);
-    else this.onPick(ms, how);
+    else if (ms != null) this.onPick(ms, how);
   }
 
   // --- interaction -----------------------------------------------------------------------
+  /** The pointer on the canvas: the moment under it (or null) and the marks under it. */
   _hit(e) {
     const r = this.canvas.getBoundingClientRect();
-    return timeAtPoint(e.clientX - r.left, e.clientY - r.top, this._layout());
+    const x = e.clientX - r.left;
+    const y = e.clientY - r.top;
+    return { ms: timeAtPoint(x, y, this._layout())?.ms ?? null, hits: this._hitsAtPoint(x, y) };
   }
 
   _wire() {
@@ -627,24 +624,20 @@ export class HelicorderView {
       const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8;
       down = null;
       if (moved) return; // a drag, not a click
-      const hit = this._hit(e);
-      if (!hit) return;
+      const { ms, hits } = this._hit(e);
+      if (ms == null && !hits.length) return;
       this.keyboard = false;
       this.cursorMs = null;
-      this._use(hit.ms);
+      this._use(ms, hits);
     });
     c.addEventListener('pointermove', (e) => {
       if (!this.day || e.pointerType === 'touch') return;
-      const hit = this._hit(e);
-      const ms = hit ? hit.ms : null;
-      if (ms === this.hoverMs) return;
+      const { ms, hits } = this._hit(e);
+      const same = hits.length === this.hits.length && hits.every((h, i) => h.mark === this.hits[i].mark);
+      if (ms === this.hoverMs && same) return;
       this.hoverMs = ms;
       this.keyboard = false;
-      if (ms == null) {
-        this.hits = [];
-        this._hideTip();
-        c.style.cursor = '';
-      } else this._explain(ms);
+      this._explain(hits);
       this._sayPointer(ms);
       this.draw();
     });
@@ -670,7 +663,7 @@ export class HelicorderView {
         e.preventDefault();
         this.keyboard = true;
         this.cursorMs = Math.max(startMs, Math.min(endMs - 1, ms));
-        this._use(this.cursorMs);
+        this._use(this.cursorMs, this._hitsAtCursor(this.cursorMs));
         this.draw();
         return;
       } else if (k === 'Escape') {
@@ -684,7 +677,7 @@ export class HelicorderView {
       e.preventDefault();
       this.keyboard = true;
       this.cursorMs = Math.max(startMs, Math.min(endMs - 1, ms));
-      this._explain(this.cursorMs);
+      this._explain(this._hitsAtCursor(this.cursorMs));
       this._say(this.cursorMs);
       this.draw();
     });

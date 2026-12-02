@@ -74,16 +74,14 @@ h3 { font-size: .95rem; margin: .9rem 0 .35rem; }
 .dv-legend li { display: inline-flex; align-items: center; gap: .35rem; }
 .dv-legend strong { color: var(--text); font-weight: 600; }
 .dv-sym { display: inline-block; width: 14px; height: 14px; flex: none; position: relative; }
-.dv-sym-t0 { border-left: 2px solid var(--dv-t0); }
-.dv-sym-t0::after { content: ""; position: absolute; left: 0; top: 0; border-left: 9px solid var(--dv-t0); border-top: 4px solid transparent; border-bottom: 4px solid transparent; }
+/* as drawn on the helicorder: each symbol alone (no stem), as it sits on its own line's trace */
+.dv-sym-t0::after { content: ""; position: absolute; left: 1px; top: 2px; border-left: 12px solid var(--dv-t0); border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
 .dv-sym-sound { width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 10px solid var(--dv-sound); }
-/* as drawn on the helicorder: a diamond (hollow when the landing time is assumed) */
+/* a diamond (hollow when the landing time is assumed) */
 .dv-sym-boom { width: 9px; height: 9px; margin: 0 2px; transform: rotate(45deg); background: var(--dv-boom); }
 .dv-sym-boom.assumed { background: var(--trace-bg); border: 1.5px solid var(--dv-boom); box-sizing: border-box; }
-/* the reader's mark: a line with a dot on top */
-.dv-sym-mark { width: 8px; }
-.dv-sym-mark::before { content: ""; position: absolute; left: 3px; top: 3px; bottom: 0; border-left: 2px solid var(--dv-mark); }
-.dv-sym-mark::after { content: ""; position: absolute; left: 1px; top: 0; width: 6px; height: 6px; border-radius: 50%; background: var(--dv-mark); }
+/* the reader's mark: a dot */
+.dv-sym-mark { width: 8px; height: 8px; margin: 0 3px; border-radius: 50%; background: var(--dv-mark); }
 .dv-sym-gap { width: 18px; height: 4px; border-top: 2px dotted var(--dv-gap); }
 .dv-sym-zoom { width: 18px; height: 12px; border: 2px solid var(--dv-zoom); background: var(--dv-zoom-fill); }
 

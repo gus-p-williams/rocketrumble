@@ -1,12 +1,14 @@
 // The helicorder's geometry (lib/helicorder.js and the geometry in lib/day-view.js): a day
 // cut into lines, a pixel column's lowest and highest value, the pen, gaps bridged for a
 // filter, a point on the plot to a moment and back, spans across lines, the zoom window,
-// and the layout at each line length. Small made-up records with known answers.
+// the layout at each line length, and the marks' symbols and what is under the pointer.
+// Small made-up records with known answers.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { bridgeGaps, restoreGaps, helicorderRows, rowColumns, penOffset } from '../docs/app/js/lib/helicorder.js';
 import {
-  timeAtPoint, pointAtTime, spanSegments, zoomWindow, helicorderLayout, markHits, ROW_MINUTES,
+  timeAtPoint, pointAtTime, spanSegments, zoomWindow, helicorderLayout, markHits, markSymbol, markBounds,
+  marksAtPoint, ROW_MINUTES,
 } from '../docs/app/js/lib/day-view.js';
 
 const DAY = Date.parse('2026-10-10T00:00:00Z');
@@ -145,4 +147,115 @@ test('markHits: within reach, nearest first, ties in order', () => {
   assert.deepEqual(markHits(items, 85, 15).map((x) => x.timeMs), [100, 70], 'a tie keeps the order given');
   assert.deepEqual(markHits(items, 1000, 30), []);
   assert.deepEqual(markHits(null, 0, 1), []);
+});
+
+// The marks' symbols (markSymbol) and what is under the pointer (marksAtPoint). A reader saw
+// the liftoff flag of the Falcon Heavy sample day (IU.DWPF, 2026-08-30) on the wrong line: its
+// pennant sat half a line above its own trace and its stem reached into the next line, and a
+// click on the stem's foot zoomed to the next line's moment (11:56) instead of the launch.
+const KINDS = ['t0', 'sound', 'boom', 'mark'];
+
+test('mark symbols: on their own line\'s trace, inside its band, at every line spacing', () => {
+  for (const width of [1300, 1030]) { // the helicorder at 1366 and 1093 px windows
+    for (const rowMin of ROW_MINUTES) {
+      const L = helicorderLayout({ width, rowMin, tz: 'America/Los_Angeles' });
+      const yc = L.top + 5 * L.rowH + L.rowH / 2; // line 6's trace
+      const x = L.left + L.plotW / 2;
+      for (const kind of KINDS) {
+        const plain = markSymbol(kind, x, yc, L.rowH);
+        const emph = markSymbol(kind, x, yc, L.rowH, true);
+        for (const s of [plain, emph]) {
+          const at = `${width} px, ${rowMin} min, ${kind}`;
+          assert.equal((s.y0 + s.y1) / 2, yc, `${at}: centered on the trace`);
+          // its 1 px outline included, it stays inside its own band
+          assert.ok(s.y0 - 0.5 >= yc - L.rowH / 2 && s.y1 + 0.5 <= yc + L.rowH / 2, `${at}: ${s.y0}..${s.y1}`);
+          assert.ok(s.size >= (kind === 'mark' ? 5 : 6), `${at}: readable (${s.size} px)`);
+          if (kind === 't0') assert.equal(s.x1, x, `${at}: the pennant's point at T0, nothing after it covered`);
+          else assert.equal((s.x0 + s.x1) / 2, x, `${at}: centered on the moment`);
+        }
+        assert.ok(emph.size >= plain.size, 'emphasized: not smaller');
+        if (L.rowH >= 12) assert.ok(emph.size > plain.size, `${rowMin} min: emphasized is bigger`);
+      }
+    }
+  }
+});
+
+test('mark symbols at the ends of a line stay clear of the time labels', () => {
+  const L = helicorderLayout({ width: 1300, rowMin: 30, tz: 'America/Los_Angeles' });
+  const b = markBounds(L);
+  assert.deepEqual(b, { minX: L.left - 4, maxX: L.left + L.plotW + 4 });
+  for (const kind of KINDS) {
+    const start = markSymbol(kind, L.left, 50, L.rowH, true, b);
+    const end = markSymbol(kind, L.left + L.plotW, 50, L.rowH, true, b);
+    assert.ok(start.x0 >= b.minX && end.x1 <= b.maxX, kind);
+    assert.equal(start.x1 - start.x0, end.x1 - end.x0, `${kind}: moved, not squeezed`);
+  }
+  // in the middle of a line, the bounds change nothing
+  assert.deepEqual(markSymbol('sound', 500, 50, 12, false, b), markSymbol('sound', 500, 50, 12));
+});
+
+test('marksAtPoint: a mark is under the pointer only on its own line, over its symbol', () => {
+  const day = Date.parse('2026-08-30T00:00:00Z');
+  const at = (hms) => Date.parse(`2026-08-30T${hms}Z`);
+  const rowMs = 30 * MIN;
+  const L = { ...helicorderLayout({ width: 1300, rowMin: 30, tz: 'America/New_York' }), rows: helicorderRows(day, day + 24 * 60 * MIN, rowMs / 1000) };
+  const t0 = { kind: 't0', timeMs: at('11:26:04') };
+  const sound = { kind: 'sound', timeMs: at('11:30:52') };
+  const boomA = { kind: 'boom', timeMs: at('11:37:47') };
+  const boomB = { kind: 'boom', timeMs: at('11:37:51') };
+  const mine = { kind: 'mark', timeMs: at('11:35:30') };
+  const items = [t0, sound, boomA, boomB, mine];
+  const xOf = (ms) => L.left + (((ms - day) % rowMs) / rowMs) * L.plotW;
+  const bandTop = (ms) => L.top + Math.floor((ms - day) / rowMs) * L.rowH;
+  const trace = (ms) => bandTop(ms) + L.rowH / 2;
+  const x = xOf(t0.timeMs);
+
+  // the liftoff flag is on the 11:00 line (line 23), at minute 26
+  assert.equal(timeAtPoint(x, trace(t0.timeMs), L).row, 22);
+  assert.deepEqual(marksAtPoint(x - 4, trace(t0.timeMs), items, L), [t0], 'over the pennant');
+  assert.deepEqual(marksAtPoint(x, trace(t0.timeMs), items, L), [t0], 'at T0 on the trace');
+  assert.deepEqual(marksAtPoint(x - 3, bandTop(t0.timeMs) + 0.5, items, L), [t0], 'the top of its band');
+  assert.deepEqual(marksAtPoint(x - 3, bandTop(t0.timeMs) + L.rowH - 0.5, items, L), [t0], 'the bottom of its band');
+  // just outside its band, nothing: a click there picks that line's moment, as drawn
+  assert.deepEqual(marksAtPoint(x - 3, bandTop(t0.timeMs) - 0.5, items, L), [], 'the line above');
+  assert.deepEqual(marksAtPoint(x, bandTop(t0.timeMs) + L.rowH + 2, items, L), [], 'the line below (where the old stem ended)');
+  assert.equal(timeAtPoint(x, bandTop(t0.timeMs) + L.rowH + 2, L).ms, at('11:56:04'));
+  // across: the pennant's width before T0, but only 7 px after it (it covers nothing after T0)
+  const reach = markSymbol('t0', x, 0, L.rowH, true).x0 - 2;
+  assert.deepEqual(marksAtPoint(reach + 0.5, trace(t0.timeMs), items, L), [t0]);
+  assert.deepEqual(marksAtPoint(reach - 1, trace(t0.timeMs), items, L), []);
+  assert.deepEqual(marksAtPoint(x + 7, trace(t0.timeMs), items, L), [t0]);
+  assert.deepEqual(marksAtPoint(x + 8, trace(t0.timeMs), items, L), []);
+  // the sound and the booms are on the 11:30 line; the two booms 4 s apart: nearest first
+  assert.deepEqual(marksAtPoint(xOf(sound.timeMs), trace(sound.timeMs), items, L), [sound]);
+  assert.deepEqual(marksAtPoint(xOf(boomB.timeMs) + 1, trace(boomB.timeMs), items, L), [boomB, boomA]);
+  assert.deepEqual(marksAtPoint(xOf(boomA.timeMs) - 1, trace(boomA.timeMs), items, L), [boomA, boomB]);
+  assert.deepEqual(marksAtPoint(xOf(boomA.timeMs), trace(t0.timeMs), items, L), [], 'not from the line above');
+  // the reader's own mark, a dot
+  assert.deepEqual(marksAtPoint(xOf(mine.timeMs) + 3, trace(mine.timeMs), items, L), [mine]);
+  // a mark at the very end of a line is drawn at the start of the next, and found there
+  const edge = { kind: 'boom', timeMs: at('12:00:00') };
+  assert.deepEqual(marksAtPoint(L.left + 1, trace(edge.timeMs), [edge], L), [edge]);
+  assert.deepEqual(marksAtPoint(L.left + L.plotW - 1, trace(at('11:59:59')), [edge], L), []);
+  // outside the lines, or no marks
+  assert.deepEqual(marksAtPoint(x, L.top - 5, items, L), []);
+  assert.deepEqual(marksAtPoint(x, L.top + 48 * L.rowH + 1, items, L), []);
+  assert.deepEqual(marksAtPoint(x, trace(t0.timeMs), null, L), []);
+});
+
+test('marksAtPoint: the Start here click between the liftoff and sound flags picks the moment', () => {
+  // docs/start/compare.md, step 2: CI.LOC on 2026-10-10, 30 min per line, click "about halfway
+  // between the liftoff flag (green) and the sound flag (teal triangle), near 07:40:05"
+  const day = Date.parse('2026-10-10T00:00:00Z');
+  const rowMs = 30 * MIN;
+  for (const width of [1300, 1030]) {
+    const L = { ...helicorderLayout({ width, rowMin: 30, tz: 'America/Los_Angeles' }), rows: helicorderRows(day, day + 24 * 60 * MIN, rowMs / 1000) };
+    const t0 = { kind: 't0', timeMs: Date.parse('2026-10-10T07:39:44Z') };
+    const sound = { kind: 'sound', timeMs: Date.parse('2026-10-10T07:40:31Z') };
+    const at = Date.parse('2026-10-10T07:40:05Z');
+    const x = L.left + (((at - day) % rowMs) / rowMs) * L.plotW;
+    const y = L.top + 15 * L.rowH + L.rowH / 2;
+    assert.deepEqual(marksAtPoint(x, y, [t0, sound], L), [], `${width} px`);
+    assert.ok(Math.abs(timeAtPoint(x, y, L).ms - at) < 1000);
+  }
 });

@@ -63,19 +63,21 @@ at the right is local.
   record as it is, including its slow drifts.
 
 **The launch flags** are the page's predictions (the legend above the plot lists the ones
-drawn); "marks" are only your own (see [Your marks](#your-marks)):
+drawn); "marks" are only your own (see [Your marks](#your-marks)). Each one sits on the
+trace of the line its time falls on, so read it with that line's time:
 
-- the green **liftoff flag** at each launch's liftoff (T0);
+- the green **liftoff flag**, a small pennant pointing right, its point at the launch's
+  liftoff (T0);
 - the teal **sound flag**, a triangle, where sound from the pad would arrive at 0.34 km/s,
   the speed of sound near the ground (sound can come later, or not at all: wind and
   temperature bend it);
 - the red **boom flag**, a diamond, for the booster's **sonic boom** when it lands back on
   land: landing time − 40 s + (distance to the landing zone) ÷ 0.34 km/s. It is a
   prediction, not a limit: the boom usually comes within about 30 s of it, before or after,
-  so look on both sides. It is hollow, on a dashed line, when the landing time is not known
-  and assumed (T0 + 7.5 min).
+  so look on both sides. It is hollow when the landing time is not known and assumed
+  (T0 + 7.5 min).
 
-Also drawn: your own marks (a purple line with a dot), "no data" labels where the record has
+Also drawn: your own marks (a purple dot), "no data" labels where the record has
 a gap of a minute or more, and the yellow **zoom box**: the minutes shown in the zoom panel.
 
 A station more than 600 km from the pad gets only the liftoff flag: sound would take hours

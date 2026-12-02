@@ -137,3 +137,23 @@ by intercepting the requests; nothing went to LL2 or a real data center.
   (accurate).
 - Still open for Gus from earlier rounds: where students ask and hand in work; LGPL
   compliance for oregondsp.
+
+## Later fix: the Day Viewer's flags on the wrong line (2026-12-02, branch `flags`)
+
+Gus saw the Falcon Heavy sample day's liftoff flag (T0 11:26:04) on the 11:30 line at about
+11:56, after the rumble and the booms. The times were right; the drawing was not. Every
+launch symbol was drawn at the top edge of its line's band, half a line above its own trace;
+the liftoff stem ran down past its own line and ended level with the next line's sound and
+boom symbols, so the eye put the flag on that line. Hit tests took the line from the
+pointer's height, so a click on the stem's foot zoomed to 11:56:04 (and one on the pennant
+to 10:56).
+
+Changed (Gus's design): each mark is its symbol alone, no stem, centered on its own line's
+trace and inside its band (`markSymbol` in `lib/day-view.js`; 6 px on 8 px lines, up to
+12 px, bigger when emphasized but never past the band). The pennant's point is at T0, so it
+covers nothing after liftoff (pointing from T0 it hid up to a minute of the launch at 60 min
+per line, covered the sound triangle at near stations, and swallowed `compare.md` step 2's
+click at 07:40:05). The reader's marks are dots. Pointer hits come from the same boxes on
+the pointer's own line (`marksAtPoint`); the keyboard is unchanged. The pointer line stays
+inside its band. Legend, guide and "Things to know" wording, and `docs/start/img/ci-loc-day.png`
+remade.

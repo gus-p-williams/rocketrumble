@@ -100,6 +100,15 @@ These are the Launch Explorer's numbers (`EXPLORER` in `config.js`, `lib/arrival
 station more than 600 km from the pad gets only T0 (`MARK_RANGE_KM`). Each mark carries a
 short `label` (the legend) and `tip` lines (the hover box), written for students.
 
+On the helicorder each mark is a symbol alone, with no stem: a pennant whose point is at T0,
+a triangle pointing down (sound), a diamond (boom; hollow when the landing is assumed), and a
+dot for each of the reader's marks. `markSymbol` in `lib/day-view.js` centers it on its own
+line's trace and keeps it inside that line's band (0.7 of the line spacing, 6 to 12 px;
+bigger when emphasized, never past the band), because a symbol that reaches the next line
+reads as that line's. `marksAtPoint` finds the marks under the pointer from the same boxes,
+on the pointer's own line only, so a click picks what is drawn there; the keyboard cursor
+reads marks within 30 s of it on its line (`markHits`).
+
 ## The zoom panel
 
 `ZoomView` draws the window's band-passed trace (min/max per pixel column) and a spectrogram
@@ -152,7 +161,8 @@ also lets the site check open the viewer with the first launch sample's slug.
 
 `npm test` runs `day-view.test.js` (address round trips, station codes, pieces, gaps and their
 labels, hourly noise on synthetic records, the CSV, marks files), `helicorder.test.js` (lines,
-columns, pen, gap bridging, points and times across lines, the zoom window), `day-flags.test.js`
+columns, pen, gap bridging, points and times across lines, the zoom window, the marks'
+symbols at every line spacing and what is under the pointer), `day-flags.test.js`
 (the marks of SDA T1TL-A at CI.LOC, assumed landings, droneships, a launch across midnight,
 legend, uploads, addresses), `day-time.test.js` (UTC days, local times, the picker's groups),
 `zoom-view.test.js` (the frequency axis, time ticks, the spectrogram's window) and
