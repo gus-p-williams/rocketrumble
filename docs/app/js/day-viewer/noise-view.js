@@ -11,7 +11,9 @@
 //
 // Pointing at an hour shows its numbers in a small box; clicking it (or Enter) calls
 // onPickHour with the hour's start. Keyboard: Tab to the chart, left and right choose an
-// hour. Ported from the Shake project's shake-viewer/noise-view.js.
+// hour. When the amplitudes are approximate (lib/units.js amplitudeTrust), the tag
+// "approx." heads the amplitude axis and follows every value in the box. Ported from the
+// Shake project's shake-viewer/noise-view.js.
 import { nightSpans, noiseAxis, axisFrac, markHits, localClock } from '../lib/day-view.js';
 import { fmtUtc, tzAbbrev, HOUR_MS } from '../lib/day-time.js';
 import { formatAmplitude } from '../lib/units.js';
@@ -41,7 +43,7 @@ export class NoiseView {
     this.live = liveEl;
     this.onPickHour = onPickHour || (() => {});
     this.height = height;
-    this.d = null; // {startMs, endMs, tz, hours, unit, bandLabel}
+    this.d = null; // {startMs, endMs, tz, hours, unit, bandLabel, tag}
     this.flags = [];
     this.marks = [];
     this.gaps = [];
@@ -66,7 +68,8 @@ export class NoiseView {
   /**
    * Show a day's hours (or nothing, with null).
    * @param {{startMs:number, endMs:number, tz:string|null, hours:ReturnType<typeof import('../lib/day-view.js').hourlyNoise>,
-   *   unit:string, bandLabel:string}|null} d
+   *   unit:string, bandLabel:string, tag?:string}|null} d tag: 'approx.' when the amplitudes are
+   *   approximate (amplitudeTrust), else ''
    */
   setData(d) {
     this.d = d && d.hours ? { ...d } : null;
@@ -146,7 +149,7 @@ export class NoiseView {
       ctx.fillText(this.d ? 'No data in this day.' : 'No record yet.', G.w / 2, G.h / 2);
       return;
     }
-    const { startMs, endMs, tz, hours, unit, bandLabel } = this.d;
+    const { startMs, endMs, tz, hours, unit, bandLabel, tag } = this.d;
     const base = TOP + G.plotH;
     const yOf = (v) => base - Math.max(0, Math.min(1, axisFrac(v, axis))) * G.plotH;
 
@@ -171,8 +174,9 @@ export class NoiseView {
     ctx.textBaseline = 'alphabetic';
     ctx.fillText(`${bandLabel ? `${bandLabel} · ` : ''}bar: median 1-minute RMS · whisker: 10th to 90th percentile · dot: RMS of the hour`, LEFT, TOP - 7);
 
-    // y grid and amplitude labels
+    // y grid and amplitude labels, headed by the amplitude tag
     ctx.textAlign = 'right';
+    if (tag && unit !== 'counts') ctx.fillText(tag, LEFT - 6, TOP - 7);
     ctx.textBaseline = 'middle';
     for (const t of axis.ticks) {
       const y = Math.round(yOf(t)) + 0.5;
@@ -290,16 +294,20 @@ export class NoiseView {
   // --- the box and the hour under the pointer --------------------------------------------
   /** The box's lines for hour i: when, the median, the quiet to loud minutes, the hour's RMS, how much data. */
   _hourBlock(i) {
-    const { tz, unit } = this.d;
+    const { tz, unit, tag } = this.d;
     const h = this.d.hours[i];
-    const f = (v) => formatAmplitude(v, unit, 2);
+    // a value, then the tag ("66 mPa, approx."); a range carries the tag once, at its end
+    const f = (v, withTag = true) => {
+      const text = formatAmplitude(v, unit, 2);
+      return withTag && tag && unit !== 'counts' && text !== '–' ? `${text}, ${tag}` : text;
+    };
     const utc = `${fmtUtc(h.startMs, { seconds: false })}–${fmtUtc(h.endMs, { seconds: false }).replace(/^00:00$/, '24:00')} UTC`;
     const when = tz ? `${utc} (${localClock(h.startMs, tz)}–${localClock(h.endMs, tz)} ${tzAbbrev(h.startMs, tz)})` : utc;
     if (!Number.isFinite(h.rms)) return [when, 'No data in this hour'];
     const lines = [when];
     if (Number.isFinite(h.median)) {
       lines.push(`Median 1-minute RMS: ${f(h.median)}`);
-      lines.push(`Quiet to loud minutes (10th to 90th percentile): ${f(h.p10)} to ${f(h.p90)}`);
+      lines.push(`Quiet to loud minutes (10th to 90th percentile): ${f(h.p10, false)} to ${f(h.p90)}`);
     }
     lines.push(`RMS of the whole hour: ${f(h.rms)}`);
     lines.push(`Data: ${Math.round(h.coverage * 100)}% of the hour`);

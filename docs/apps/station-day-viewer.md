@@ -27,7 +27,8 @@ m/s) or a **pressure sensor** (infrasound microphone or microbarometer, Pa). See
   `NET.STA.LOC.CHA`, for example `CI.LOC..HHZ` (network CI, station LOC, an empty location
   code, channel HHZ). Stations of network AM (Raspberry Shake) are not used.
 - **The offline sample days** (below, and listed on the page): stored with the site, so they
-  always open, even without a network.
+  always open, even without a network. If the station and day you ask for are one of them,
+  the page offers **the offline copy** at once, while it loads the live day.
 
 **Days are UTC days**, midnight to midnight in Coordinated Universal Time, as the data are
 kept. At Vandenberg that is 5 PM to 5 PM Pacific daylight time in summer (4 PM to 4 PM in
@@ -39,8 +40,10 @@ EarthScope) for the day one hour at a time, four hours at once, and says how far
 A day at 100 samples per second is 8.6 million numbers, about 10 to 20 MB. If an hour cannot
 be loaded, the page says why and offers to try it again; the rest of the day is shown.
 
-The page's address keeps the station, the day, the band, the minutes per line and the zoom,
-so you can bookmark what you see or send it to someone.
+The page's address keeps the station, the day, the band, the minutes per line, the zoom and
+the spectrogram's settings (log axis, same color scale all day), so you can bookmark what you
+see or send it to someone. Each change you make is a step in the browser's history: **Back**
+undoes it.
 
 ## The day on one page: the helicorder
 
@@ -53,6 +56,7 @@ at the right is local.
 - **Size − +** makes the traces bigger or smaller. At the start, the usual shaking of the day
   fills about a tenth of the space between lines, so quiet hours are thin lines and anything
   unusual stands out. Big events spill over their neighbors, as ink did on the drum.
+  **Line spacing**, beside the buttons, says how big a wiggle reaches the next line.
 - **Band** filters the whole day, as in the Launch Explorer: "Suggested" is 1–10 Hz
   (0.5–5 Hz for pressure at the Cape). 0.05–1 Hz shows the slow waves; "Unfiltered" shows the
   record as it is, including its slow drifts.
@@ -93,13 +97,33 @@ and booms live, get more room. With the 0.05–1 Hz band the spectrogram uses lo
 of the record (about 40 s instead of 5), so the slow waves of the ocean show; it is then less
 sharp in time.
 
+The **color bar** on the right of the spectrogram gives its colors in decibels: power per
+hertz, in dB re 1 (m/s)²/Hz for a seismometer or dB re 1 Pa²/Hz for a pressure sensor. Each
+step of 10 dB is ten times more power. The caption under the plot says the range and how it
+was set:
+
+- **Scaled to this view** (the usual way): the loudest point in these minutes is the brightest
+  color, and the quietest fifth of them the darkest (at most 60 dB lower). Every view uses its
+  whole color range, but the same color can mean different levels in different views. In a launch hour the launch takes
+  the bright colors, so the background looks darker than in the hours around it.
+- **Same color scale all day** (tick the box): one range, set once from the whole day, so the
+  colors of a launch hour and a quiet hour can be compared. Its top is the loudest level that
+  at least three pieces of the day (about 5 s each) reach, so one glitch cannot set it; a
+  shorter, louder spike shows in the top color. A live day takes a second or so the first
+  time.
+
 - **◀ Earlier** and **Later ▶** move by half the window; **Zoom length** on the helicorder's
   toolbar sets its length (zooming to a launch opens it from 2 minutes before liftoff to 3
   minutes after its last mark).
 - **Listen** plays the minutes shown 25 to 1600 times faster, so the low rumble becomes
   audible; a cursor follows the sound. Turn your speakers down first.
-- Point at the trace to read the time and the value; click it to put that time into **Your
-  marks**.
+- Point at the trace to read the time and the value; over the spectrogram you also read the
+  frequency and its level in dB. Click to put that time into **Your marks**.
+- **By keyboard:** Tab to the trace or the spectrogram. **←** and **→** move a cursor (with
+  **Shift**, bigger steps; **Home** and **End** go to the ends); on the spectrogram **↑** and
+  **↓** move a frequency cursor. The readout under the plot says the time, the value and, on
+  the spectrogram, the frequency and its level; screen readers read it out. **Enter** puts the
+  cursor's time into **Your marks**, as a click does; **Escape** hides the cursor.
 
 ## Hourly noise
 
@@ -113,8 +137,9 @@ One bar per hour: how much the ground (or the air) moved in that hour, in the ba
   earthquake) can lift far above the bar.
 - **Shaded** hours are local night (6 PM to 6 AM).
 
-**Download the hourly noise (CSV)** saves the 24 hours with these numbers, the band, the unit
-and the share of each hour that has data, for a spreadsheet or Python.
+**Download the hourly noise (CSV)** saves the 24 hours with these numbers, the band, the unit,
+the share of each hour that has data and a calibration note (how far to trust the amplitudes;
+see [The data](#the-data)), for a spreadsheet or Python.
 
 ## Your marks
 
@@ -167,7 +192,7 @@ County, show the same boom on the same day?
 | Sample day | Station | What it shows |
 | --- | --- | --- |
 | [SDA T1TL-A](../app/day-viewer/index.html?sample=sda-t1tl-a) (2026-10-10) | CI.LOC HHZ, seismometer, 16 km from SLC-4E | The ground shakes about 3 times more by day than at night, yet the launch rumble just after local midnight and, seven minutes later, the booster's sonic boom from LZ-4 are the four loudest minutes of the day. The boom's peak is about 1200 times the day's usual one-minute level (1–10 Hz). |
-| [Falcon Heavy Nancy Grace Roman](../app/day-viewer/index.html?sample=fh-roman) (2026-08-30) | IU.DWPF BDF, pressure sensor, 98 km from LC-39A | In a quiet morning the launch and the side boosters' booms stand out. The launch's loudest sound arrives 9 to 10 minutes after liftoff, an apparent 0.17 km/s from the pad: too late for a straight path, so it came down from high in the atmosphere. In the afternoon, wind and most likely a thunderstorm are louder still. |
+| [Falcon Heavy Nancy Grace Roman](../app/day-viewer/index.html?sample=fh-roman) (2026-08-30) | IU.DWPF BDF, pressure sensor, 98 km from LC-39A | In a quiet morning the launch and the side boosters' booms stand out. The launch's loudest sound arrives 9 to 10 minutes after liftoff, an apparent 0.17 km/s from the pad: too late for sound sent from the pad along the ground. It was probably made high up and downrange, and reached the station either straight down from there or turned back by the stratosphere: the arrival time alone cannot tell which. In the afternoon, wind and most likely a thunderstorm are louder still. |
 
 To keep them small, the sample days store fewer samples per second than the stations record:
 25 instead of 100 at CI.LOC and 20 instead of 40 at IU.DWPF, after a low-pass filter that
@@ -175,11 +200,21 @@ keeps every frequency up to 0.8 of the new Nyquist frequency (10 and 8 Hz), so t
 bands (1–10 Hz at CI.LOC, 0.5–5 Hz at IU.DWPF) are untouched. Live days are at the full rate. Each folder's `ABOUT.txt` says how
 they were made.
 
-## The data
+## The data { #the-data }
 
 The records come from the FDSN data centers: SCEDC for network CI, NCEDC for BK, NC, PG and CE,
 EarthScope for the rest (the same as the Launch Explorer). The page converts counts to Pa or
 m/s with the sensor's overall sensitivity; it says so if the metadata give none. The credits
-under the page name the network, with its DOI, and the launch list. See
+under the page name the network, with its DOI, and the launch list.
+
+**Amplitudes marked "approx."** One number, the sensitivity, is right only where the sensor's
+response is flat. On a live day the page gets that number but not the full response, so it
+cannot check the band you chose: every amplitude in Pa or m/s is marked **approx.** (in the
+zoom's readout and scale, the helicorder's line spacing, the hourly noise chart and its CSV),
+and a note under the day's summary says why. For a geophone (a short-period sensor such as a
+1 Hz L-4C), the note also says how much too small the amplitudes are when the band reaches
+below its natural frequency. The offline sample days carry each sensor's full response: in
+the suggested band it is checked to be flat enough, and their amplitudes are not marked; with
+**Unfiltered** they are, since the raw record holds every frequency. See
 [Stations and data](../stations/index.md) and, for how the app works inside, the
 [developer notes](../developers/station-day-viewer.md).

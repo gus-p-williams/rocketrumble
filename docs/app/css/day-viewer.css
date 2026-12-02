@@ -96,6 +96,13 @@ h3 { font-size: .95rem; margin: .9rem 0 .35rem; }
 .dv-readout { min-height: 1.4em; }
 .dv-axis-toggle { display: inline-flex; gap: .7rem; align-items: center; font-size: .88rem; color: var(--muted); margin-top: .35rem; }
 .dv-axis-toggle label { display: inline-flex; gap: .25rem; align-items: center; color: var(--text); }
+/* under the spectrogram: the frequency axis and the color scale's setting on one line */
+.dv-spec-controls { display: flex; flex-wrap: wrap; gap: .3rem 1.6rem; align-items: center; }
+.dv-check { display: inline-flex; gap: .3rem; align-items: center; font-size: .88rem; margin-top: .35rem; }
+/* the helicorder's scale, beside its Size buttons */
+.dv-scale { font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; margin-right: .8rem; }
+/* the offer of a bundled copy of the day asked for, shown while the live day loads */
+.dv-offer { margin-top: 0; }
 
 .dv-tip {
   position: absolute; z-index: 5; pointer-events: none; max-width: 26rem;

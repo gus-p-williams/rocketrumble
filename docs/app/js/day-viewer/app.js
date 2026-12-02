@@ -3,19 +3,26 @@
 // A port of the Shake project's School Shake Viewer (docs/developers/station-day-viewer.md)
 // for FDSN stations near Vandenberg and the Cape. Address:
 //   ?station=NET.STA.LOC.CHA&date=YYYY-MM-DD   a live day, fetched hour by hour
-//   ?sample=<slug>                              an offline sample day (data/day-samples/)
-//   &t=HH:MM:SS  zoom there (a launch's T0 zooms to that launch)  &band=<id>  &rows=<min>
-// With neither station nor sample, the page waits for a choice.
+//   ?sample=<slug>[&date=<its day>]             an offline sample day (data/day-samples/)
+//   &t=HH:MM:SS  zoom there (a launch's T0 zooms to that launch)  &len=<min>  &band=<id>
+//   &rows=<min>  &scale=day (one color scale all day)  &flog=1 (log frequency axis)
+// With neither station nor sample, the page waits for a choice. view-address.js reads and
+// writes it; each change the reader makes is one entry in the browser's history, and Back
+// and Forward restore it. A live day that also comes with the site is offered offline at
+// once, while it loads.
 //
 // Pieces: lib/day-view.js (address, pieces, gaps, scale, hourly noise, marks), lib/day-flags.js
 // (the launches' marks), lib/day-time.js (UTC days, local time), lib/helicorder.js; views:
 // helicorder-view.js, noise-view.js, zoom-view.js; listen: launch-explorer/audio.js.
 import { FdsnSource, SampleSource } from '../data/datasource.js';
 import { dataCenterFor } from '../lib/fdsn.js';
-import { esc, setupEmbed, followDocsTheme, showCredits, showSourceBadge, downloadCsv, downloadText } from '../ui/page.js';
+import {
+  esc, setupEmbed, followDocsTheme, showCredits, showSourceBadge, downloadCsv, downloadText, setAppState,
+} from '../ui/page.js';
 import { BANDS, bandFor, creditItems, CREDITS, dayStationGroups } from '../config.js';
 import { normalizeLaunch, explorerHref, landsOnLand, SITES } from '../lib/launch.js';
-import { toPhysical } from '../lib/units.js';
+import { toPhysical, amplitudeTrust } from '../lib/units.js';
+import { dayDbRange } from '../lib/spectral.js';
 import { distanceKm } from '../lib/geo.js';
 import { allowedSpeedUps } from '../lib/audify.js';
 import { bridgeGaps, restoreGaps } from '../lib/helicorder.js';
@@ -31,12 +38,12 @@ import { bandpass } from '../launch-explorer/process.js';
 import { TraceAudio } from '../launch-explorer/audio.js';
 import { HelicorderView } from './helicorder-view.js';
 import { NoiseView } from './noise-view.js';
-import { ZoomView, fmtValue, bandText } from './zoom-view.js';
+import { ZoomView, fmtValue, bandText, readoutText, specScaleText } from './zoom-view.js';
+import { readAddress, viewAddress, ZOOM_MINUTES } from './view-address.js';
 
 const $ = (id) => document.getElementById(id);
 const DAY_BASE = new URL('../../data/day-samples/', import.meta.url);
 const PARALLEL = 4; // hourly requests in flight at once
-const ZOOM_MINUTES = [2, 5, 10, 20, 30, 60];
 const SPEED_UPS = [25, 50, 100, 200, 400, 800, 1600];
 const KIND_WORDS = { pressure: 'pressure sensor (infrasound microphone or microbarometer)', seismic: 'seismometer, vertical ground velocity' };
 
@@ -54,6 +61,7 @@ const S = {
   pieces: [],
   record: null, // {startMs, sampleRate, data} counts
   phys: null, // {data, unit, approx} or null (counts only)
+  trust: null, // how far to trust the amplitudes in this band (lib/units.js amplitudeTrust)
   raw: null, // {startMs, sampleRate, data}: physical (or counts), not band-passed
   filtered: null, // the same, in the band
   bandId: 'auto',
@@ -70,39 +78,49 @@ const S = {
   zoomLenMin: 10,
   customZoomMin: null,
   noiseLog: true,
+  dayScale: false, // the spectrogram's colors: one scale all day (else each view its own)
+  logFreq: false, // the spectrogram's frequency axis: log (else linear)
+  offer: null, // the bundled sample day of the live day asked for, if there is one
+  pushNext: false, // the next address change is the reader's: a new history entry
+  restoring: false, // Back or Forward is being applied: no new history entries
 };
 
 const audio = new TraceAudio();
 let heli = null;
 let noise = null;
 let zoomView = null;
+let zoomHint = ''; // the zoom readout's words when nothing is pointed at (from the page)
 
 main().catch((err) => setStatus(`Something went wrong: ${err.message}`, 'error'));
 
 // ------------------------------------------------------------------ start
 
 async function main() {
+  setAppState('loading');
   setupEmbed();
   followDocsTheme(() => redrawAll());
   heli = new HelicorderView($('heli'), {
     tipEl: $('heli-tip'),
     liveEl: $('heli-readout'), // the keyboard cursor's time and marks, read aloud
-    onPick: (ms) => zoomAt(ms),
-    onPickFlag: (flag) => zoomToFlag(flag),
-    onPickMark: (mark) => zoomAt(mark.timeMs),
+    onPick: (ms) => asked(() => zoomAt(ms)),
+    onPickFlag: (flag) => asked(() => zoomToFlag(flag)),
+    onPickMark: (mark) => asked(() => zoomAt(mark.timeMs)),
   });
   noise = new NoiseView($('noise'), {
     tipEl: $('noise-tip'),
     liveEl: $('noise-live'),
-    onPickHour: (hourStartMs) => zoomAt(hourStartMs + HOUR_MS / 2, 60),
+    onPickHour: (hourStartMs) => asked(() => zoomAt(hourStartMs + HOUR_MS / 2, 60)),
   });
+  // a click on the zoom's plots, or Enter on them, puts that time in "Your marks"
   zoomView = new ZoomView($('zoom-wave'), $('zoom-spec'), {
     onPoint: (p) => zoomReadout(p),
     onPick: (ms) => {
       $('mark-time').value = fmtUtc(ms);
       $('mark-note').focus();
     },
+    dayRange: (nfft) => dayRangeFor(nfft),
   });
+  zoomHint = $('zoom-readout').textContent.replace(/\s+/g, ' ').trim();
   fillStaticMenus();
   wireControls();
 
@@ -113,19 +131,68 @@ async function main() {
   }
   fillSampleList();
 
-  const a = DV.parseDayAddress(location.search);
-  if (a.band && (a.band === 'raw' || BANDS.some((b) => b.id === a.band))) S.bandId = a.band;
-  if (a.rowMin) S.rowMin = a.rowMin;
-  $('band').value = S.bandId;
-  $('rows').value = String(S.rowMin);
+  const a = readAddress(location.search, S.daySamples);
+  readViewSettings(a);
   const date = a.date ?? addDays(utcDateOf(Date.now()), -1);
   $('pick-date').value = date;
   fillStationMenu(date, a.station);
   if (a.errors.length) showPickError(a.errors.join(' '));
-  const len = Number(new URLSearchParams(location.search).get('len'));
-  const lenMin = ZOOM_MINUTES.includes(len) ? len : null;
-  if (a.sample) await openDay({ sample: a.sample, t: a.t, lenMin });
-  else if (a.station && a.date) await openDay({ station: a.station, date: a.date, t: a.t, lenMin });
+  if (a.sample) await openDay({ sample: a.sample, t: a.t, lenMin: a.lenMin });
+  else if (a.station && a.date) await openDay({ station: a.station, date: a.date, t: a.t, lenMin: a.lenMin });
+  else setAppState(a.errors.length ? 'error' : 'ready', a.errors.join(' ')); // the picker alone
+}
+
+/** The view's settings from the address (band, lines, the spectrogram's scale and axis), onto the page. */
+function readViewSettings(a) {
+  S.bandId = a.band && (a.band === 'raw' || BANDS.some((b) => b.id === a.band)) ? a.band : 'auto';
+  S.rowMin = a.rowMin ?? DV.DEFAULT_ROW_MINUTES;
+  S.dayScale = !!a.dayScale;
+  S.logFreq = !!a.logFreq;
+  $('band').value = S.bandId;
+  $('rows').value = String(S.rowMin);
+  $('spec-dayscale').checked = S.dayScale;
+  for (const r of document.querySelectorAll('input[name="freq-axis"]')) r.checked = r.value === (S.logFreq ? 'log' : 'linear');
+  zoomView.setLogFreq(S.logFreq);
+  zoomView.setDayScale(S.dayScale);
+}
+
+/**
+ * Run a change the reader asked for (a band, a zoom, a setting): the address it leaves is a
+ * new entry in the browser's history, so Back undoes it. Changes the page makes by itself
+ * (opening the day, restoring the zoom) only rewrite the address.
+ */
+async function asked(fn) {
+  S.pushNext = true;
+  try {
+    await fn();
+  } finally {
+    S.pushNext = false;
+  }
+}
+
+/** Back or Forward: show what the address says (the same day), or load it afresh (another day). */
+async function restoreAddress() {
+  const a = readAddress(location.search, S.daySamples);
+  const st = S.station;
+  const sameDay = S.record && (a.sample ? a.sample === S.sample?.slug
+    : !S.sample && a.station && a.date === S.date
+      && a.station.net === st.net && a.station.sta === st.sta && a.station.cha === st.cha);
+  if (!sameDay) {
+    location.reload();
+    return;
+  }
+  S.restoring = true;
+  try {
+    const { bandId, rowMin } = S;
+    readViewSettings(a);
+    if (S.rowMin !== rowMin) heli.setRowMinutes(S.rowMin);
+    if (S.bandId !== bandId) await applyBand();
+    if (a.t != null) zoomFromAddress(a.t, a.lenMin);
+    else closeZoom();
+    renderSpecScale();
+  } finally {
+    S.restoring = false;
+  }
 }
 
 function fillStaticMenus() {
@@ -195,33 +262,45 @@ function wireControls() {
     if (Date.parse(`${date}T00:00:00Z`) > Date.now()) { showPickError('That day has not happened yet.'); return; }
     location.search = DV.dayAddress({ station, date });
   });
-  $('band').addEventListener('change', async () => {
+  $('band').addEventListener('change', () => asked(async () => {
     S.bandId = $('band').value;
     if (S.record) await applyBand();
     updateAddress();
-  });
-  $('rows').addEventListener('change', () => {
+  }));
+  $('rows').addEventListener('change', () => asked(() => {
     S.rowMin = Number($('rows').value);
     heli.setRowMinutes(S.rowMin);
     updateAddress();
-  });
+  }));
   $('size-down').addEventListener('click', () => setGain(S.gain / 1.5));
   $('size-up').addEventListener('click', () => setGain(S.gain * 1.5));
-  $('zoom-len').addEventListener('change', () => {
+  $('zoom-len').addEventListener('change', () => asked(() => {
     const v = $('zoom-len').value;
     if (v === 'custom') return;
     S.zoomLenMin = Number(v);
     S.customZoomMin = null;
     fillZoomMenu();
     if (S.zoom) zoomAt((S.zoom.startMs + S.zoom.endMs) / 2);
-  });
-  $('zoom-prev').addEventListener('click', () => slideZoom(-0.5));
-  $('zoom-next').addEventListener('click', () => slideZoom(0.5));
+  }));
+  $('zoom-prev').addEventListener('click', () => asked(() => slideZoom(-0.5)));
+  $('zoom-next').addEventListener('click', () => asked(() => slideZoom(0.5)));
   $('speedup').addEventListener('change', () => { audio.stop(); audioNote(); });
   $('play').addEventListener('click', togglePlay);
   for (const r of document.querySelectorAll('input[name="freq-axis"]')) {
-    r.addEventListener('change', () => zoomView.setLogFreq(r.value === 'log' && r.checked));
+    r.addEventListener('change', () => asked(() => {
+      if (!r.checked) return;
+      S.logFreq = r.value === 'log';
+      zoomView.setLogFreq(S.logFreq);
+      updateAddress();
+    }));
   }
+  $('spec-dayscale').addEventListener('change', () => asked(async () => {
+    S.dayScale = $('spec-dayscale').checked;
+    if (S.dayScale) await prepareDayRange();
+    zoomView.setDayScale(S.dayScale);
+    renderSpecScale();
+    updateAddress();
+  }));
   for (const r of document.querySelectorAll('input[name="noise-axis"]')) {
     r.addEventListener('change', () => {
       if (!r.checked) return;
@@ -237,10 +316,13 @@ function wireControls() {
   $('marks-list').addEventListener('click', onMarksListClick);
   $('launch-table').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-flag]');
-    if (b) zoomToFlag(S.flags[Number(b.dataset.flag)]);
+    if (b) asked(() => zoomToFlag(S.flags[Number(b.dataset.flag)]));
   });
   $('gap-note').addEventListener('click', (e) => {
     if (e.target.closest('#retry-hours')) retryMissing();
+  });
+  window.addEventListener('popstate', () => {
+    restoreAddress().catch((err) => setStatus(`Something went wrong: ${err.message}`, 'error'));
   });
 }
 
@@ -251,32 +333,67 @@ function wireControls() {
  */
 async function openDay(spec) {
   const myId = ++S.dayId;
+  setAppState('loading');
   audio.stop();
   Object.assign(S, { zoom: null, zoomFlagT0: null, customZoomMin: null, record: null, flags: [], sample: null });
   fillZoomMenu();
   $('workspace').hidden = true;
+  showOfflineOffer(spec);
   try {
     if (spec.sample) await loadSample(spec.sample, myId);
     else await loadLive(spec.station, spec.date, myId);
   } catch (err) {
     if (myId !== S.dayId) return;
-    setStatus(err.message, 'error');
-    const code = spec.station ? DV.stationCode(spec.station) : null;
-    const offline = code && S.daySamples.find((s) => s.station === code && s.date === spec.date);
-    if (offline) {
-      $('status').insertAdjacentHTML('beforeend', ` This day also comes with the site:
-        <a href="?sample=${encodeURIComponent(offline.slug)}">open the offline copy</a>.`);
-    }
+    setStatus(err.message, 'error'); // a bundled copy of the day stays offered under it
     return;
   }
   if (myId !== S.dayId) return;
-  await showDay(myId);
-  if (myId !== S.dayId) return;
-  if (spec.t != null) {
-    const flag = S.flags.find((f) => Math.abs(f.t0Ms - spec.t) <= 2 * MIN_MS);
-    if (flag && !spec.lenMin) zoomToFlag(flag);
-    else zoomAt(spec.t, spec.lenMin);
+  if (!(await showDay(myId)) || myId !== S.dayId) return;
+  if (spec.t != null) zoomFromAddress(spec.t, spec.lenMin);
+  readyWhenDrawn(myId);
+}
+
+/** The helicorder draws on the next animation frame: the page is ready just after it. */
+function readyWhenDrawn(myId) {
+  requestAnimationFrame(() => {
+    if (myId === S.dayId && S.record) setAppState('ready');
+  });
+}
+
+/**
+ * A live day asked for that also comes with the site (R3 A-08): offer the offline copy at
+ * once, before any request to the data center has come back, and keep loading the live day.
+ */
+function showOfflineOffer(spec) {
+  S.offer = spec.station ? DV.sampleDayFor(S.daySamples, spec.station, spec.date) : null;
+  const el = $('offline-offer');
+  el.hidden = !S.offer;
+  if (!S.offer) return;
+  el.innerHTML = `This day also comes with the site as an offline sample day:
+    <a id="offline-link" href="${esc(offlineHref(spec))}">open the offline copy</a>
+    (it opens at once, with no data center needed).`;
+}
+
+/** The offered sample day's address, with the view shown now (or the time asked for, before the day is shown). */
+function offlineHref(spec = null) {
+  const o = S.offer;
+  const v = {
+    sample: o.slug, date: o.date, dayStartMs: Date.parse(`${o.date}T00:00:00Z`), zoom: S.zoom, zoomFlagT0: S.zoomFlagT0,
+    bandId: S.bandId, rowMin: S.rowMin, dayScale: S.dayScale, logFreq: S.logFreq,
+  };
+  if (!S.zoom && spec?.t != null) {
+    // written back as it was asked: a time and a length, or a time alone (a launch, or the default length)
+    v.zoom = { startMs: spec.t - (spec.lenMin ?? 0) * 30000, endMs: spec.t + (spec.lenMin ?? 0) * 30000 };
+    v.zoomFlagT0 = spec.lenMin ? null : spec.t;
   }
+  return viewAddress(v);
+}
+
+/** Zoom to the time in the address: a launch's T0 (without len) opens that launch's window. */
+function zoomFromAddress(t, lenMin) {
+  const flag = S.flags.find((f) => Math.abs(f.t0Ms - t) <= 2 * MIN_MS);
+  if (flag && !lenMin) zoomToFlag(flag);
+  else zoomAt(t, lenMin);
 }
 
 async function loadSample(slug, myId) {
@@ -355,22 +472,27 @@ async function retryMissing() {
   const failed = S.pieces.filter(pieceFailed);
   if (!failed.length || !S.source?.live) return;
   for (const p of failed) p.reason = null;
+  setAppState('loading');
   setStatus(`Trying ${failed.length} hour${failed.length > 1 ? 's' : ''} again…`);
   await fetchPieces(S.pieces, myId, (done) => setStatus(`Trying again: ${done} of ${S.pieces.length} hours…`), failed);
   if (myId !== S.dayId) return;
   const zoom = S.zoom;
-  await showDay(myId);
+  if (!(await showDay(myId))) return;
   if (zoom) showZoom(zoom);
+  readyWhenDrawn(myId);
 }
 
-/** Put the pieces together, convert, find gaps, flags and marks, and draw everything. */
+/**
+ * Put the pieces together, convert, find gaps, flags and marks, and draw everything.
+ * @returns {Promise<boolean>} false when there is nothing to show (or another day was opened)
+ */
 async function showDay(myId) {
   const rec = DV.assemblePieces(S.pieces, S.day.startMs, S.day.endMs);
   const code = DV.stationCode(S.station);
   if (!rec) {
     const why = [...new Set(S.pieces.map((p) => p.reason).filter(Boolean))].join('; ');
     setStatus(`No data for ${code} on ${S.date}${why ? ` (${why})` : ''}. Try another day or station.`, 'error');
-    return;
+    return false;
   }
   S.record = rec;
   S.phys = toPhysical(rec.data, S.channel);
@@ -384,7 +506,7 @@ async function showDay(myId) {
   } catch {
     S.launches = [];
   }
-  if (myId !== S.dayId) return;
+  if (myId !== S.dayId) return false;
   S.flags = dayFlags(S.launches, S.channel, S.day.startMs, S.day.endMs, { tz: S.tz });
   loadMarks();
   $('workspace').hidden = false;
@@ -405,11 +527,12 @@ async function showDay(myId) {
   zoomView.setFlags(S.flags);
   $('zoom-card').hidden = true;
   await applyBand();
-  if (myId !== S.dayId) return;
+  if (myId !== S.dayId) return false;
   setStatus('');
   $('pick-date').value = S.date; // the picker shows the day shown
   fillStationMenu(S.date, S.station);
   updateAddress();
+  return true;
 }
 
 async function getJson(url) {
@@ -476,14 +599,18 @@ async function applyBand() {
   }
   S.background = DV.backgroundLevel(S.filtered.data, rec.sampleRate);
   S.hours = DV.hourlyNoise(S.filtered.data, rec.sampleRate, rec.startMs, S.day.startMs);
+  S.trust = amplitudeTrust(S.channel, band, { note: stationNote() });
   heli.setDay({
     startMs: S.day.startMs, endMs: S.day.endMs, tz: S.tz, data: S.filtered.data,
     sampleRate: rec.sampleRate, dataStartMs: rec.startMs, unit: unitNow(), kind: S.channel.kind,
   });
   heli.setScale(scaleNow());
   heli.setMarks(dayMarks());
+  renderHeliScale();
+  renderTrust();
   noise.setData({
     startMs: S.day.startMs, endMs: S.day.endMs, tz: S.tz, hours: S.hours, unit: unitNow(), bandLabel: bandLabel(),
+    tag: tagNow(),
   });
   noise.setMarks(dayMarks());
   renderLegend();
@@ -494,14 +621,56 @@ async function applyBand() {
 const unitNow = () => (S.phys ? S.phys.unit : 'counts');
 const bandLabel = () => (bandNow() ? bandText(bandNow()) : 'unfiltered');
 
+/** 'approx.' beside amplitudes in Pa or m/s that are approximate in this band (P-03); '' for counts or checked ones. */
+const tagNow = () => (S.phys ? (S.trust?.tag ?? '') : '');
+
+/** config.js's note on this station, if it has one (it may name a geophone and its corner). */
+function stationNote() {
+  const st = S.station;
+  for (const g of dayStationGroups(S.date)) {
+    const s = g.stations.find((x) => x.net === st.net && x.sta === st.sta && x.cha === st.cha);
+    if (s?.note) return s.note;
+  }
+  return '';
+}
+
+/** How far to trust the amplitudes, in words: under the day's summary, and in the hourly noise CSV. */
+function trustText() {
+  if (!S.phys) return 'Counts: the metadata give no sensitivity, so the record is not converted.';
+  if (S.trust.checked) {
+    return `Checked: in the ${bandLabel()} band the sensor's full response, stored with this sample day, `
+      + 'stays within 0.7 to 1.4 times the one sensitivity used, so the amplitudes shown there are not marked approximate.';
+  }
+  return S.trust.notes.join(' ');
+}
+
+/** The caption under the day's summary: why amplitudes are marked "approx." (or why they are not). */
+function renderTrust() {
+  const el = $('trust-note');
+  el.hidden = !S.phys;
+  if (!S.phys) return;
+  const text = trustText().replace(/^(Approximate|Checked): /, '');
+  const lower = `${text.charAt(0).toLowerCase()}${text.slice(1)}`;
+  el.textContent = S.trust.approx ? `Amplitudes marked "approx." are approximate: ${lower}` : `Amplitudes checked: ${lower}`;
+}
+
 function scaleNow() {
   const per = DV.countsPerLine(S.background, S.gain);
   return Number.isFinite(per) && per > 0 ? per : 1;
 }
 
+/** The helicorder's scale in words, beside its Size buttons: how big a wiggle reaches the next line. */
+function renderHeliScale() {
+  const el = $('heli-scale');
+  el.textContent = S.record ? `Line spacing: ${fmtValue(scaleNow(), unitNow(), 2, tagNow())}` : '';
+  el.title = 'A wiggle this big reaches the next line.';
+}
+
 function setGain(g) {
   S.gain = Math.max(1 / 30, Math.min(30, g));
-  if (S.record) heli.setScale(scaleNow());
+  if (!S.record) return;
+  heli.setScale(scaleNow());
+  renderHeliScale();
 }
 
 function redrawAll() {
@@ -537,16 +706,9 @@ function renderSummary() {
   const unit = unitNow();
   rows.push(['Units', unit === 'counts'
     ? 'counts (the metadata gives no sensitivity, so the record is not converted)'
-    : `${unit === 'Pa' ? 'pascals (air pressure)' : 'meters per second (ground velocity)'}: counts divided by the sensor's sensitivity${S.phys?.approx ? ' (approximate)' : ''}`]);
+    : `${unit === 'Pa' ? 'pascals (air pressure)' : 'meters per second (ground velocity)'}: counts divided by the sensor's sensitivity`]);
   if (S.tz) rows.push(['Local time', `${tzAbbrev(S.day.startMs, S.tz)} at 00:00 UTC; the day starts at ${fmtLocal(S.day.startMs, S.tz, { seconds: false })} local time`]);
   $('day-summary').innerHTML = rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
-
-  const offer = !S.sample && S.daySamples.find((s) => s.station === code && s.date === S.date);
-  $('offline-offer').hidden = !offer;
-  if (offer) {
-    $('offline-offer').innerHTML = `This day also comes with the site as an offline sample:
-      <a href="?sample=${encodeURIComponent(offer.slug)}">open the offline copy</a> (no data center needed).`;
-  }
 }
 
 function countNaN(a) {
@@ -634,30 +796,31 @@ function showDayCredits() {
   showCredits($('credits'), items);
 }
 
+/**
+ * Write what is shown into the address (view-address.js). A change the reader asked for
+ * (asked) gets a new history entry; anything else rewrites the current one.
+ */
 function updateAddress() {
-  if (!S.station) return;
-  // A launch's zoom is written as its T0 (kept inside the day for a launch the evening
-  // before), so the link reopens that launch's window; any other zoom as its middle and
-  // its length (len, minutes).
-  let t;
-  if (S.zoom) {
-    t = S.zoomFlagT0 != null ? Math.max(S.zoomFlagT0, S.day.startMs)
-      : Math.round((S.zoom.startMs + S.zoom.endMs) / 2 / 1000) * 1000;
-  }
-  const extra = {
-    t,
-    band: S.bandId !== 'auto' ? S.bandId : undefined,
-    rowMin: S.rowMin !== DV.DEFAULT_ROW_MINUTES ? S.rowMin : undefined,
-  };
-  let q = S.sample ? DV.dayAddress({ sample: S.sample.slug, ...extra }) : DV.dayAddress({ station: S.station, date: S.date, ...extra });
-  if (S.zoom && S.zoomFlagT0 == null) q += `&len=${Math.round((S.zoom.endMs - S.zoom.startMs) / MIN_MS)}`;
-  try { history.replaceState(null, '', q); } catch { /* file: pages */ }
+  if (!S.station || !S.day) return;
+  const q = viewAddress({
+    sample: S.sample?.slug ?? null, station: S.station, date: S.date, dayStartMs: S.day.startMs,
+    zoom: S.zoom, zoomFlagT0: S.zoomFlagT0, bandId: S.bandId, rowMin: S.rowMin, dayScale: S.dayScale, logFreq: S.logFreq,
+  });
+  const push = S.pushNext && !S.restoring;
+  S.pushNext = false; // one entry per change, however many times it writes the address
+  if (S.offer) $('offline-link')?.setAttribute('href', offlineHref());
+  if (q === location.search) return;
+  try {
+    if (push) history.pushState(null, '', q);
+    else history.replaceState(null, '', q);
+  } catch { /* file: pages */ }
 }
 
 function setStatus(text, kind = '') {
   const el = $('status');
   el.textContent = text;
   el.className = `status ${kind}`.trim();
+  if (kind === 'error') setAppState('error', text);
 }
 
 function showPickError(text) {
@@ -696,6 +859,19 @@ function zoomToFlag(flag) {
   showZoom({ startMs, endMs });
 }
 
+/** Close the zoom panel (Back to an address without a zoom). */
+function closeZoom() {
+  if (!S.zoom) return;
+  audio.stop();
+  Object.assign(S, { zoom: null, zoomFlagT0: null, customZoomMin: null });
+  fillZoomMenu();
+  heli.setSelected(null);
+  heli.setZoom(null);
+  $('zoom-card').hidden = true;
+  renderLegend();
+  updateAddress();
+}
+
 function slideZoom(frac) {
   if (!S.zoom) return;
   const len = S.zoom.endMs - S.zoom.startMs;
@@ -714,9 +890,10 @@ function showZoom(win) {
   $('zoom-title').textContent = `Zoom: ${fmtUtc(win.startMs)} – ${fmtUtc(win.endMs)} UTC${local} · ${fmtDuration((win.endMs - win.startMs) / 1000)}`;
   zoomView.setMarks(dayMarks());
   zoomView.setData({
-    startMs: win.startMs, endMs: win.endMs, tz, filtered: S.filtered, raw: S.raw, unit: unitNow(),
+    startMs: win.startMs, endMs: win.endMs, tz, filtered: S.filtered, raw: S.raw, unit: unitNow(), tag: tagNow(),
     kind: S.channel.kind, band: bandNow(), label: `${S.station.net}.${S.station.sta} ${S.station.cha}`,
   });
+  renderSpecScale();
   heli.setZoom(win);
   renderLegend();
   fillSpeedups(S.record.sampleRate);
@@ -726,13 +903,49 @@ function showZoom(win) {
   updateAddress();
 }
 
+/**
+ * The zoom's readout: what is under the pointer or the keyboard cursor. The keyboard's is
+ * read aloud (politely); the pointer's is not, or every move of the mouse would be.
+ */
 function zoomReadout(p) {
-  if (!p) {
-    $('zoom-readout').textContent = 'Point at the trace to read the time and the value; click it to put that time in "Your marks".';
-    return;
+  const el = $('zoom-readout');
+  el.setAttribute('aria-live', p?.keyboard ? 'polite' : 'off');
+  el.textContent = p ? readoutText(p, { tz: S.tz, unit: unitNow(), tag: tagNow() }) : zoomHint;
+}
+
+/** The caption under the spectrogram: its colors' unit and range, this view's or the whole day's. */
+function renderSpecScale() {
+  const sc = S.zoom ? zoomView.colorScale() : null;
+  $('zoom-spec-scale').textContent = sc ? specScaleText({ unit: unitNow(), tag: tagNow(), ...sc }) : '';
+}
+
+const dayRanges = new WeakMap(); // a day's record (not band-passed) -> Map(window length -> {lo, hi})
+
+/** Set the whole day's color range for the zoom shown, saying so first (a live day takes a second or so). */
+async function prepareDayRange() {
+  const nfft = zoomView.nfft;
+  if (!S.zoom || !S.raw || !nfft || dayRanges.get(S.raw.data)?.has(nfft)) return;
+  setStatus('Setting one color scale from the whole day…');
+  await new Promise((r) => setTimeout(r, 30)); // let the words show
+  dayRangeFor(nfft);
+  setStatus('');
+}
+
+/**
+ * The whole day's color range for spectrograms with nfft-sample windows (lib/spectral.js
+ * dayDbRange, the same frequencies as the zoom's pictures), computed once per day and window
+ * length: about a fifth of a second for a sample day, a second for a live day at 100
+ * samples/s.
+ */
+function dayRangeFor(nfft) {
+  const raw = S.raw;
+  if (!raw) return null;
+  let byLength = dayRanges.get(raw.data);
+  if (!byLength) dayRanges.set(raw.data, (byLength = new Map()));
+  if (!byLength.has(nfft)) {
+    byLength.set(nfft, dayDbRange(raw.data, raw.sampleRate, { nfft, fMin: 0, fMax: raw.sampleRate / 2 }));
   }
-  const v = Number.isFinite(p.value) ? fmtValue(p.value, unitNow(), 3) : 'no data';
-  $('zoom-readout').textContent = `${fmtWhen(p.ms, S.tz)} · ${v}`;
+  return byLength.get(nfft);
 }
 
 function fillSpeedups(sr) {
@@ -781,6 +994,7 @@ function downloadNoise() {
   if (!S.hours.length) return;
   const lines = DV.hourlyNoiseCsv({
     station: DV.stationCode(S.station), date: S.date, bandLabel: bandLabel(), unit: unitNow(), hours: S.hours, tz: S.tz,
+    calibration: trustText(),
   });
   downloadCsv(`rocketrumble-noise-${S.station.net}.${S.station.sta}.${S.station.cha}-${S.date}.csv`, lines);
 }
@@ -858,7 +1072,7 @@ function onMarksListClick(e) {
   const id = b.closest('li')?.dataset.id;
   const m = S.marks.find((x) => x.id === id);
   if (!m) return;
-  if (b.dataset.act === 'zoom') zoomAt(m.timeMs);
+  if (b.dataset.act === 'zoom') asked(() => zoomAt(m.timeMs));
   if (b.dataset.act === 'delete') {
     // by time and note: ids differ between tabs
     changeMarks((list) => list.filter((x) => !(x.timeMs === m.timeMs && x.note === m.note)));
