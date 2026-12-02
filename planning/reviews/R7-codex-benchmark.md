@@ -83,3 +83,15 @@
 ## Reply
 
 R7-codex-benchmark: Severity counts: 3 must-fix, 4 should-fix, 1 minor. Top findings: (1) the offline rerun and independent three-launch recomputation were not completed, so the reported numbers are not independently verified; (2) thresholds and event selection were applied to the same sample, with no leave-out or threshold sensitivity analysis; (3) the 10 Hz spectral feature cannot be assigned to site amplification without ruling out undocumented sensor installation and inlet effects.
+
+## Check of D8's fix round (recorded by M1, 2026-12-02)
+
+R7's check of D8's fix round (a5a3e32) was written into `planning/cpslo-benchmark.md`, section
+"R7 rerun evidence" (abef2be), not here. In short: the offline rerun finished (249 s, no
+requests) with outputs matching `cpslo-benchmark.sha256`; separate ObsPy code with full
+response removal reproduced four launches (three passing only the waveform rule): peak
+pressure within 0.03 %, C within 0.02 %. M1 reran it again (207 s, 0 requests; outputs
+byte-identical). With D8's own second recomputation (six launches) and its threshold sweep
+(median C 29.2–30.6 nm per Pa; bootstrap 95 % 29.2–31.1), R7-01 and R7-02 are resolved. R7-03
+stands as D8 now words it: the 10 Hz peak is a measurement, its cause open. The numbers go
+forward as preliminary, one station (D8's rewritten "For M1").
