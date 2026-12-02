@@ -176,7 +176,7 @@ tools/
   Proposal to the acoustics group drafted (private Claude Doc, `.docx` in `Outgoing/`).
 - 2026-12-01: **Research: ascent booms** (D4-research-booms,
   `planning/research-booms-fall2026.md`). The corridor seismometers recorded an ascent boom
-  at 14 of the 15 Falcon 9 launches from 09-20 on (7 to 24 stations, 79 to 164 km), and none
+  at 14 of the 15 Falcon 9 launches from 09-20 on (7 to 24 stations, 79 to 163 km), and none
   before; the upper winds turned westerly then. NROL-136's late arrival is most likely the
   flyback boom returned from the stratosphere. Low coastal sites shake 2 to 10 times more
   than hill sites at the same boom (H1; corrected after the science review). A windless trajectory model puts no boom on land.
@@ -209,6 +209,13 @@ tools/
   (D10, 8c25295). **SB.CPSLO benchmark** (D8, f62f6a3): about 30 nm of displacement per
   pascal across 22 booms; R7 asks that it stay preliminary until it is reproduced
   independently and its thresholds tested; D8 is doing that fix round.
+- 2026-12-02 (night): the benchmark is in the research plan and the proposal, preliminary
+  (P1, 7a2da16). Day Viewer marks fixed (found by Gus; 7d21d3b): each is its symbol alone on
+  its own line, and a click selects it (the liftoff flag had read as half an hour late).
+  `npm test` 355. The ascent-boom report has numbered captions and a figure appendix
+  (3e16bd1), and its text now matches its figures (25–32 km winds, 6637323). Word exports run
+  in the `rocketrumble` env (python-docx, pandoc) and are written to `Outgoing/` only, never
+  left attached to a Claude Doc (Gus).
 
 ## Next steps
 
