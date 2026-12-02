@@ -6,14 +6,12 @@ recordings of launches from **Vandenberg Space Force Base** (California) and **C
 Canaveral / Kennedy Space Center** (Florida), and guides to the science and the data behind
 them.
 
-!!! note "Being built"
-    Three apps are here: the [Launch List](apps/launch-list.md), the
-    [Launch Explorer](apps/launch-explorer.md) and the
-    [Station Day Viewer](apps/station-day-viewer.md), with seven offline sample launches and
-    two sample days, and [The Science](science/index.md) explains what they show. The
-    onboarding path comes next. The plan is in the repository's `planning/roadmap.md`.
+!!! tip "New to the group?"
+    [Start here](start/index.md): a two-week path from your first launch in the apps to the
+    same data in Python. The first step takes under an hour and needs only a browser.
 
-- [Start here](start/index.md): where a new student begins.
+- [Start here](start/index.md): where a new student begins: a first launch, comparing
+  launches, the data in Python, and how the group works.
 - [Apps](apps/index.md): the launch list and the viewers.
 - [The Science](science/index.md): from rocket to record: sound and infrasound, the rocket
   as a source, the atmosphere, sonic booms and ascent booms, how air waves shake the ground,

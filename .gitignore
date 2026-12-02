@@ -20,3 +20,6 @@ tools/stage0/.cache/
 
 # Downloads for the research-track checks (re-fetched by the scripts)
 tools/research/.cache/
+
+# Outputs of the week-2 notebook when run from the repository (docs/start/notebooks/)
+docs/start/notebooks/week-2-output/

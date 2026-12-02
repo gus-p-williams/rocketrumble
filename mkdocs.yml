@@ -46,7 +46,12 @@ validation:
     anchors: warn        # with --strict in CI, a broken #anchor link fails the build
 nav:
   - Home: index.md
-  - Start here: start/index.md
+  - Start here:
+      - start/index.md
+      - How the group works: start/how-we-work.md
+      - "1. Your first launch": start/first-launch.md
+      - "2. Compare launches": start/compare.md
+      - "3. The data in Python": start/week-2.md
   - Apps:
       - apps/index.md
       - Launch List: apps/launch-list.md
