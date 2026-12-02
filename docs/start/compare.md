@@ -18,7 +18,7 @@ UTC day of SDA T1TL-A. The link "this station's day (offline sample)" in CI.LOC'
 the Launch Explorer's station table opens the same day.
 
 <figure markdown="span">
-  [![The Station Day Viewer's helicorder for CI.LOC on 2026-10-10: 48 lines of half an hour each, UTC at the left from 00:00 to 23:30, Pacific time at the right. Most lines are thin and quiet; the daytime lines from about 13:30 UTC on are busier. On the 07:30 line a green flag marks liftoff, a teal triangle the sound from the pad, then a thick black burst, the launch, fades over a few minutes, and after a red diamond a short, thick spike, the booster's boom.](img/ci-loc-day.png)](img/ci-loc-day.png)
+  [![The Station Day Viewer's helicorder for CI.LOC on 2026-10-10: 48 lines of half an hour each, UTC at the left from 00:00 to 23:30, Pacific time at the right. Most lines are thin and quiet; the daytime lines from about 13:30 UTC on are busier. On the 07:30 line a green flag marks liftoff, a teal triangle the sound from the pad, then a thick black burst, the launch, fades over a few minutes, and after a red diamond a short, thick spike, the booster's boom. A yellow box around those minutes marks the window shown in the zoom panel.](img/ci-loc-day.png)](img/ci-loc-day.png)
   <figcaption markdown="span">The whole day at CI.LOC, 30 minutes per line, 1–10 Hz.</figcaption>
 </figure>
 <!-- Screenshot made by tools/start/screenshots.mjs; re-run it after app interface changes. -->
