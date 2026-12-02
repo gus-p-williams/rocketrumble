@@ -44,7 +44,11 @@ test('an unknown sample, a live day, view settings and len', () => {
   assert.deepEqual(live.errors, []);
   assert.equal(live.entry, null);
   assert.deepEqual([live.lenMin, live.dayScale, live.logFreq, live.band], [5, true, true, 'raw']);
-  assert.equal(readAddress('?station=CI.LOC..HHZ&date=2026-10-10&len=7', SAMPLES).lenMin, null, 'not an offered length');
+  assert.equal(readAddress('?station=CI.LOC..HHZ&date=2026-10-10&len=12', SAMPLES).lenMin, 12,
+    'a length made with Zoom in or out is kept (a bookmark reopens it)');
+  for (const bad of ['0', '-5', '2.5', '1441', 'ten']) {
+    assert.equal(readAddress(`?station=CI.LOC..HHZ&date=2026-10-10&len=${bad}`, SAMPLES).lenMin, null, bad);
+  }
   assert.deepEqual(ZOOM_MINUTES, [2, 5, 10, 20, 30, 60]);
 });
 

@@ -158,7 +158,7 @@ test('CSV export: a credit cell on every row (GCAT precision named) and the T0 n
   const [head, rowLl2, rowStp2] = csv.trim().split('\n');
   assert.match(head, /,source,t0_note,credit$/);
   assert.match(rowLl2, /,Launch Library 2 \(The Space Devs\)$/);
-  assert.match(rowStp2, /GCAT \(J\. McDowell, planet4589\.org\/space\/gcat\), CC BY 4\.0, given to the minute \(see t0_note\)/);
+  assert.match(rowStp2, /GCAT release 1\.8\.9 \(J\. McDowell, planet4589\.org\/space\/gcat\), CC BY 4\.0, given to the minute \(see t0_note\)/);
   assert.match(rowStp2, /T0 is taken from the 1R pad seismometers/);
   const back = parseUpload(csv, {}).launches;
   assert.equal(back.length, 2);

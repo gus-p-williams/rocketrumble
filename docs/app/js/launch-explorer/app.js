@@ -646,7 +646,12 @@ async function chooseStation(staKey) {
   render();
   settle();
   saveView();
-  if (pick) $('detail-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (pick) {
+    $('detail-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // Keyboard and screen-reader users go where the page went (the marker's map pane
+    // otherwise leaves focus on <body>).
+    $('detail-title').focus({ preventScroll: true });
+  }
   else setStatus(`${staKey}: no record could be loaded. The reason is in the station table.`);
 }
 

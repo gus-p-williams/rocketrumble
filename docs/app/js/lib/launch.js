@@ -802,7 +802,7 @@ export const CSV_COLUMNS = ['time_utc', 'site', 'pad', 'pad_lat', 'pad_lon', 've
  * asks for, the release we read and its license (planning/launch-sources.md, 2026-11-30).
  */
 export const GCAT_CREDIT = Object.freeze({
-  short: 'GCAT (J. McDowell, planet4589.org/space/gcat), CC BY 4.0',
+  short: 'GCAT release 1.8.9 (J. McDowell, planet4589.org/space/gcat), CC BY 4.0',
   citation: 'McDowell, Jonathan C., 2020. General Catalog of Artificial Space Objects, Release 1.8.9, '
     + 'https://planet4589.org/space/gcat',
   license: 'CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)',

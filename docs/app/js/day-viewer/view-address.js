@@ -14,8 +14,8 @@ export const ZOOM_MINUTES = Object.freeze([2, 5, 10, 20, 30, 60]);
 const MIN_MS = 60000;
 
 /**
- * Read the page's address: parseDayAddress, plus `lenMin` (the zoom's length, one of
- * ZOOM_MINUTES, else null) and `entry` (the offline sample day named by sample=, from the
+ * Read the page's address: parseDayAddress, plus `lenMin` (the zoom's length in whole
+ * minutes, 1 to 1440: a menu length, or one made with Zoom in or out; else null) and `entry` (the offline sample day named by sample=, from the
  * index, or null). For a sample day, a clock time t with no date is read on the sample's
  * day; a date that is not the sample's day is reported in `errors` and its t dropped (the
  * sample is still the day to show).
@@ -37,7 +37,7 @@ export function readAddress(search, samples = []) {
     a.t = null;
   }
   const len = Number(p.get('len'));
-  return { ...a, lenMin: ZOOM_MINUTES.includes(len) ? len : null, entry };
+  return { ...a, lenMin: Number.isInteger(len) && len >= 1 && len <= 1440 ? len : null, entry };
 }
 
 /**
