@@ -3,9 +3,9 @@
 !!! abstract "In short"
     A seismometer is a damped mass on a spring that records ground velocity above its corner:
     120 s for the broadbands here, 1 or 2 Hz for short-period sensors and geophones. The apps
-    turn counts into m/s or Pa with one number (within 12 % on the samples, whose energy
-    lies in each sensor's flat band), band-pass at
-    1–10 Hz by default, and scale each spectrogram's colors to its own window.
+    turn counts into m/s or Pa with one number (on the samples, each band-passed record's RMS
+    agrees with full response removal within 12 %; not each frequency), band-pass at
+    1–10 Hz by default, and give each spectrogram a color bar in dB.
 
 A sensor, a digitizer and some processing stand between the ground and the traces in the
 apps. Each leaves its mark on the record.
@@ -99,10 +99,13 @@ counts ÷ $S$. SB.CPSLO HDF has 12 122 counts per Pa, so one count is 82 µPa; C
 3.15 × 10⁸ counts per m/s, so one count is 3.2 nm/s [3].
 
 The apps use only $S$ [8]. That is right in the flat band: against ObsPy's full response
-removal, the RMS of each band-passed sample record (0.5–10 Hz) agrees within 12 % on every
-sample channel [9]. The 2 Hz geophones pass only because their records' energy lies above
-2 Hz. Outside the flat band the full response, its poles and zeros, is needed: a 2 Hz
-geophone reads 16 times too small at 0.5 Hz. Stage 0's scripts removed the full response [6]; the apps may later [10].
+removal, the RMS of each band-passed sample record (0.5–10 and 1–10 Hz) agrees within
+12 % on every sample channel [9]. That compares whole records, not each frequency. The
+2 Hz geophones at Falcon Heavy STP-2 pass only because their records' energy lies above
+2 Hz: at 1 Hz they give 24 % of $S$, and their peaks can be off by about 20 % [9]. Outside
+the flat band the full response, its poles and zeros, is needed: a 2 Hz geophone reads 16
+times too small at 0.5 Hz. Stage 0's scripts removed the full response [6]; the apps may
+later [10].
 
 ## Sampling
 
@@ -121,7 +124,8 @@ CI.LOC at 25 samples/s instead of 100, and IU.DWPF at 20 instead of 40, after lo
 ## Band-pass filters
 
 The apps remove each record's mean and trend, taper its ends over 30 s and band-pass it with
-a 4-pole Butterworth filter (4 poles at each edge of the band, ObsPy's `corners=4`): by default 1–10 Hz, or 0.5–5 Hz for pressure at the Cape [8].
+a Butterworth band-pass with 4 corners, as ObsPy's `corners=4` (4 poles at each edge of
+the band, 8 in all): by default 1–10 Hz, or 0.5–5 Hz for pressure at the Cape [8].
 The record section and the Station Day Viewer run it forward in time only (causal), so no
 energy appears before an arrival; the coupling panel runs it forward and backward
 (zero-phase), which shifts nothing.
@@ -145,10 +149,14 @@ apart. The Launch Explorer uses 512 samples at 100 samples/s: $T$ = 5.12 s, $\De
 0.20 Hz. Longer windows sharpen frequency and blur time; for 0.05–1 Hz the Station Day
 Viewer uses about 40 s.
 
-Colors are power in dB, scaled to each picture: the loudest point sets the top, the 20th
-percentile the bottom, at most 60 dB lower. **So brightness cannot be compared between
-windows**: in a launch hour the launch sets the top, and the background looks darker than in
-the hours around it. A color bar and a fixed scale are planned [10]; the figure below uses a fixed scale.
+Colors are power spectral density in dB (re 1 (m/s)²/Hz or 1 Pa²/Hz), and a color bar
+beside each spectrogram gives the scale. By default each view sets its own: the loudest
+point is the top, the 20th percentile the bottom, at most 60 dB lower. **So a color means
+different levels in different views**: in a launch hour the launch sets the top, and the
+background looks darker than in the hours around it. Compare the numbers on the color bars,
+not the colors. The Station Day Viewer's **Same color scale all day** sets one range from
+the whole day, so that hours can be compared by color [11]; the figure below also uses one
+fixed scale.
 
 <figure markdown="span">
   ![Spectrogram: minutes after liftoff from minus 1 to 20 across, frequency from 1 to 50 Hz up on a log axis, brightness for power in dB. A broad bright smear starts at the line for sound from the pad, under a minute after liftoff, strongest at 1 to 10 Hz, and fades over about six minutes; just after the red boom marker at 7.5 minutes, a bright narrow vertical stripe near 7.9 minutes spans all frequencies.](img/spectrogram.png){ width="700" }
@@ -220,8 +228,8 @@ models then), trace the quietest and noisiest spectra from a worldwide network [
    the single gain against ObsPy's full response removal.
 10. RocketRumble (2026). Roadmap, Stage 2 follow-ups.
     [planning/roadmap.md](https://github.com/gus-p-williams/rocketrumble/blob/main/planning/roadmap.md)
-11. [Station Day Viewer guide](../apps/station-day-viewer.md): Reading a day; Offline sample
-    days.
+11. [Station Day Viewer guide](../apps/station-day-viewer.md): The zoom panel; Reading a
+    day; Offline sample days.
 12. Longuet-Higgins, M. S. (1950). A theory of the origin of microseisms. *Phil. Trans. R.
     Soc. Lond. A* 243(857), 1–35. [doi:10.1098/rsta.1950.0012](https://doi.org/10.1098/rsta.1950.0012)
 13. Ardhuin, F. and Herbers, T. H. C. (2013). Noise generation in the solid Earth, oceans and

@@ -78,7 +78,7 @@ test('channelKind: D as the second letter, or pressure units, means pressure', (
 
 test('formatVelocity picks a readable unit', () => {
   assert.equal(formatVelocity(3.2e-6), '3.2 µm/s');
-  assert.equal(formatVelocity(-4.56e-9), '-4.6 nm/s');
+  assert.equal(formatVelocity(-4.56e-9), '−4.6 nm/s', 'the minus sign, not a hyphen');
   assert.equal(formatVelocity(0.012), '12 mm/s');
   assert.equal(formatVelocity(2e-12), '0.002 nm/s');
   assert.equal(formatVelocity(NaN), '–');
@@ -87,7 +87,7 @@ test('formatVelocity picks a readable unit', () => {
 test('formatPressure: Pa down to 0.1 Pa, then mPa', () => {
   assert.equal(formatPressure(0.31), '0.31 Pa');
   assert.equal(formatPressure(0.012), '12 mPa');
-  assert.equal(formatPressure(-0.1), '-0.1 Pa');
+  assert.equal(formatPressure(-0.1), '−0.1 Pa');
   assert.equal(formatPressure(2.345), '2.3 Pa');
   assert.equal(formatPressure(1500), '1.5 kPa');
   assert.equal(formatPressure(3e-5), '30 µPa');
@@ -99,4 +99,5 @@ test('formatAmplitude by unit', () => {
   assert.equal(formatAmplitude(3.2e-6, 'm/s'), '3.2 µm/s');
   assert.equal(formatAmplitude(12345, 'counts'), '12000 counts');
   assert.equal(formatAmplitude(NaN, 'counts'), '–');
+  assert.equal(formatAmplitude(-12345, 'counts'), '−12000 counts');
 });

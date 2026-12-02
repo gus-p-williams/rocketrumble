@@ -77,7 +77,7 @@ answered "no data" for is not a failure: it is a gap like any other.
 
 **Units and band.** Counts become Pa or m/s with the channel's sensitivity (`toPhysical`), or
 stay counts when the metadata have none (the summary says so). The whole day is band-passed at
-once: gaps bridged (`bridgeGaps`), filtered with the Explorer's causal 4-pole Butterworth
+once: gaps bridged (`bridgeGaps`), filtered with the Explorer's causal Butterworth band-pass (4 corners)
 (`bandpass`), gaps put back (`restoreGaps`), so no stretch fades at its ends. The spectrogram
 uses the unfiltered record.
 

@@ -2,7 +2,8 @@
 // docs/app/js/launch-explorer/record-cursor.js.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cursorKey, readoutText, STEP_SEC, BIG_STEP_SEC } from '../docs/app/js/launch-explorer/record-cursor.js';
+import { cursorKey, readoutText, inLaunchWindow, utcClock, STEP_SEC, BIG_STEP_SEC } from '../docs/app/js/launch-explorer/record-cursor.js';
+import { phaseWindows } from '../docs/app/js/lib/arrivals.js';
 
 const W = { preSec: 300, postSec: 1500, rows: 4 };
 
@@ -29,12 +30,43 @@ test('cursorKey: Up and Down move between traces; Enter selects; other keys are 
   assert.equal(cursorKey({ sec: NaN, idx: 9 }, 'ArrowDown', W).idx, 3, 'a bad start is put back in range');
 });
 
-test('readoutText: the time, the trace and the apparent speed, as the mouse readout gives', () => {
-  const row = { label: 'CI.LOC HHZ', dPad: 16.04 };
-  assert.equal(readoutText(47, row, 'mouse'),
-    '+0.78 min (+47 s) after liftoff · CI.LOC HHZ, 16.0 km; from the pad at T0 that is 0.34 km/s. Click for its spectrogram.');
-  assert.match(readoutText(47, row, 'key'), /Enter opens its spectrogram below\.$/);
-  assert.equal(readoutText(-90, null), '−1.50 min (−90 s) after liftoff');
-  assert.doesNotMatch(readoutText(-90, row), /km\/s/, 'no speed before liftoff');
-  assert.notEqual(readoutText(0, row, 'key'), readoutText(STEP_SEC, row, 'key'), 'a step changes the text');
+// SDA T1TL-A: liftoff 07:39:44 UTC; CI.LOC 16 km from the pad, LZ-4 landing at T0 + 450 s.
+const T0 = Date.parse('2026-10-10T07:39:44Z');
+const WIN = phaseWindows(16.04, [{ zone: 'LZ-4', tSec: 450, assumed: false }], { 'LZ-4': 9.5 });
+const ROW = { label: 'CI.LOC HHZ', dPad: 16.04, win: WIN };
+
+test('readoutText: the time after liftoff and in UTC, the trace, and inside the launch window the apparent speed', () => {
+  assert.equal(readoutText(79, ROW, { how: 'mouse', t0Ms: T0 }),
+    '+1.32 min (+79 s) after liftoff, 07:41:03 UTC · CI.LOC HHZ, 16.0 km; apparent speed from the pad 0.20 km/s. Click for its spectrogram.');
+  assert.match(readoutText(79, ROW, { how: 'key', t0Ms: T0 }), /Enter opens its spectrogram below\.$/);
+  assert.equal(readoutText(-90, null, { t0Ms: T0 }), '−1.50 min (−90 s) after liftoff, 07:38:14 UTC');
+  assert.equal(readoutText(-90, null), '−1.50 min (−90 s) after liftoff', 'no liftoff time, no UTC');
+  assert.notEqual(readoutText(0, ROW, { how: 'key', t0Ms: T0 }), readoutText(STEP_SEC, ROW, { how: 'key', t0Ms: T0 }), 'a step changes the text');
+});
+
+test('readoutText: no apparent speed before the launch window, at T0 + 5 s, after it, or in a boom window', () => {
+  for (const sec of [-90, 0, 5, WIN.launch[0] - 1, WIN.launch[1] + 1, 300, 470, WIN.booms[0].to + 10]) {
+    assert.doesNotMatch(readoutText(sec, ROW, { t0Ms: T0 }), /km\/s/, `no speed at T0 + ${sec} s`);
+  }
+  assert.match(readoutText(WIN.launch[0] + 1, ROW, { t0Ms: T0 }), /apparent speed from the pad/);
+  assert.match(readoutText(WIN.launch[1] - 1, ROW, { t0Ms: T0 }), /apparent speed from the pad/);
+  assert.doesNotMatch(readoutText(79, { label: 'CI.LOC HHZ', dPad: 16.04 }, { t0Ms: T0 }), /km\/s/, 'no windows, no speed');
+  assert.doesNotMatch(readoutText(79, ROW, { t0Ms: T0 }), /from the pad at T0/, 'the old wording is gone');
+});
+
+test('inLaunchWindow: inside the launch window, after liftoff, and in no boom window', () => {
+  const win = { launch: [-5, 100], booms: [{ from: 90, to: 200 }] };
+  assert.equal(inLaunchWindow(50, win), true);
+  assert.equal(inLaunchWindow(-2, win), false, 'before liftoff');
+  assert.equal(inLaunchWindow(0, win), false, 'at liftoff');
+  assert.equal(inLaunchWindow(95, win), false, 'in a boom window');
+  assert.equal(inLaunchWindow(150, win), false);
+  assert.equal(inLaunchWindow(50, null), false);
+  assert.equal(inLaunchWindow(NaN, win), false);
+});
+
+test('utcClock: UTC to the nearest whole second', () => {
+  assert.equal(utcClock(T0 + 79000), '07:41:03');
+  assert.equal(utcClock(T0 + 79600), '07:41:04', 'rounded, not cut');
+  assert.equal(utcClock(Date.parse('2026-10-10T23:59:59.7Z')), '00:00:00');
 });

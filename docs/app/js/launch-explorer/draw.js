@@ -37,6 +37,15 @@ export function setupCanvas(cv) {
   return ctx;
 }
 
+/**
+ * A number or text for display with the true minus sign (U+2212): -5 -> '−5'. Displayed text
+ * only; CSV and JSON exports and addresses keep the ASCII '-'.
+ * @param {number|string} v
+ */
+export function uminus(v) {
+  return String(v).replace(/-/g, '−');
+}
+
 /** Whole minutes to label between -preSec and postSec: every 1, 2 or 5 min. */
 export function timeTicks(preSec, postSec) {
   const span = (preSec + postSec) / 60;
@@ -54,7 +63,7 @@ export function timeTicks(preSec, postSec) {
 export function fmtAmp(v, unit, digits = 2) {
   if (!Number.isFinite(v)) return '–';
   const a = Math.abs(v);
-  const round = (x) => Number(x.toPrecision(digits));
+  const round = (x) => uminus(String(Number(x.toPrecision(digits))));
   if (unit === 'Pa') return a >= 1 || a === 0 ? `${round(v)} Pa` : `${round(v * 1000)} mPa`;
   if (a >= 1e-3) return `${round(v * 1000)} mm/s`;
   if (a >= 1e-6 || a === 0) return `${round(v * 1e6)} µm/s`;

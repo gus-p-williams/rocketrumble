@@ -18,7 +18,9 @@
 import { minMaxColumns } from '../lib/signal.js';
 import { stft, dbRange, colorBarTicks, psdUnitLabel } from '../lib/spectral.js';
 import { colors, setupCanvas, fmtAmp, heat, drawColorBar, COLOR_BAR_SPACE } from '../launch-explorer/draw.js';
-import { fmtUtc, fmtWhen, tzAbbrev, tzOffsetMin } from '../lib/day-time.js';
+import { fmtUtc, fmtLocal, tzAbbrev, tzOffsetMin } from '../lib/day-time.js';
+import { markTimeText } from '../lib/day-view.js';
+import { withMinus } from './day-text.js';
 
 const M = { left: 62, right: COLOR_BAR_SPACE + 8, top: 18, bottom: 32 };
 const TICK_STEPS_S = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600];
@@ -59,13 +61,13 @@ const tagged = (text, tag) => (tag && text !== '–' ? `${text}, ${tag}` : text)
 /**
  * An amplitude with its unit (counts when the record could not be converted), and the
  * amplitude tag after it ("370 nm/s, approx."; counts are never tagged: nothing was
- * converted).
+ * converted). A negative value has a real minus sign ("−1.2 µm/s").
  * @param {number} v
  * @param {string} unit 'Pa', 'm/s' or 'counts'
  * @param {number} [digits=2]
  * @param {string} [tag] '' or 'approx.' (amplitudeTrust(...).tag)
  */
-export const fmtValue = (v, unit, digits = 2, tag = '') => (unit === 'counts'
+export const fmtValue = (v, unit, digits = 2, tag = '') => withMinus(unit === 'counts'
   ? (Number.isFinite(v) ? `${Number(v.toPrecision(digits))} counts` : '–') : tagged(fmtAmp(v, unit, digits), tag));
 
 /** '1–10 Hz', '0.5–5 Hz'. */
@@ -167,14 +169,19 @@ export function specScaleText({ unit, tag = '', lo, hi, scope }) {
 }
 
 /**
- * The zoom readout's words for a point (pointer or keyboard cursor): the time in UTC and
- * local time, the trace's value, and over the spectrogram the frequency and its level.
+ * The zoom readout's words for a point (pointer or keyboard cursor): the time in UTC (to a
+ * tenth of a second, as a click puts it in "Your marks") and local time, the trace's value,
+ * and over the spectrogram the frequency and its level.
  * @param {{ms:number, value:number, freq?:number|null, db?:number}} p
  * @param {{tz:string|null, unit:string, tag?:string}} o
  */
 export function readoutText(p, { tz, unit, tag = '' }) {
   const v = Number.isFinite(p.value) ? fmtValue(p.value, unit, 3, tag) : 'no data';
-  let text = `${fmtWhen(p.ms, tz)} · trace ${v}`;
+  // local time from the same instant, rounded to the tenth shown: 07:47:36.97 reads
+  // 07:47:37.0 UTC (12:47:37 AM PDT), not 12:47:36
+  const t = Math.round(p.ms / 100) * 100;
+  const utc = `${markTimeText(t)} UTC`;
+  let text = `${tz ? `${utc} (${fmtLocal(t, tz)})` : utc} · trace ${v}`;
   if (p.freq != null && Number.isFinite(p.freq)) {
     const level = Number.isFinite(p.db)
       ? `${fmtDb(p.db)} ${psdUnitLabel(unit)}${tag && unit !== 'counts' ? `, ${tag}` : ''}` : 'no data';
@@ -206,7 +213,8 @@ export class ZoomView {
    * @param {(info:{ms:number, value:number, freq:number|null, db:number, keyboard:boolean}|null)=>void} [opt.onPoint]
    *   the pointer moved over a plot, or the keyboard cursor moved (keyboard: true); freq and
    *   db only over the spectrogram; null when the pointer leaves
-   * @param {(ms:number)=>void} [opt.onPick] a click on a plot, or Enter on one
+   * @param {(ms:number, how:{keyboard:boolean})=>void} [opt.onPick] a click on a plot
+   *   (keyboard false), or Enter on one (keyboard true)
    * @param {(nfft:number)=>({lo:number, hi:number}|null)} [opt.dayRange] the whole day's color
    *   range for this window length (lib/spectral.js dayDbRange), used while setDayScale(true)
    */
@@ -238,7 +246,7 @@ export class ZoomView {
       cv.addEventListener('mouseleave', () => onPoint(null));
       cv.addEventListener('click', (e) => {
         const ms = this._timeAt(cv, e);
-        if (ms != null) onPick(ms);
+        if (ms != null) onPick(ms, { keyboard: false });
       });
       cv.addEventListener('keydown', (e) => this._key(cv, e, onPick));
       cv.addEventListener('blur', (e) => {
@@ -357,7 +365,7 @@ export class ZoomView {
     if (e.key === 'Enter') {
       e.preventDefault();
       this.keyMs ??= (startMs + endMs) / 2;
-      onPick(this.keyMs);
+      onPick(this.keyMs, { keyboard: true });
       return;
     }
     if (e.key === 'Escape') {

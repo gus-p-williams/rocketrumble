@@ -14,11 +14,17 @@
 // Groups, at 1366 x 800 and 1093 x 614 px (D14):
 //   explorer   Launch Explorer ?sample=sda-t1tl-a reaches body[data-app-state="ready"] (60 s;
 //              "error" fails at once); the record sections #rs-seismic and #rs-pressure are
-//              not blank; ArrowRight on #rs-seismic changes #rs-readout; #detail-spec-scale
-//              says "dB re 1"; #map-tiles-note exists.
+//              not blank; ArrowRight on #rs-seismic changes #rs-readout, which gives UTC;
+//              #detail-spec-scale says "dB re 1"; #map-tiles-note exists; Space on CI.LOC's
+//              Show checkbox changes it and keeps the focus on it (R6-01).
 //   day-viewer Station Day Viewer ?sample=sda-t1tl-a&date=2026-10-10&t=07:39:44: ready; the
 //              helicorder #heli is not blank; #zoom-wave is shown; ArrowRight on it changes
-//              #zoom-readout; #zoom-spec-scale says "dB re 1"; #spec-dayscale exists.
+//              #zoom-readout; #zoom-spec-scale says "dB re 1"; #spec-dayscale exists; pointing
+//              at the helicorder fills #heli-readout ("Pointer: …"); "Zoom in" in the launch
+//              table brings #zoom-title into the window with #zoom-readout still in it; a click
+//              in #zoom-wave puts a time with tenths in #mark-time without moving the page.
+//   day-sample Station Day Viewer ?sample=sda-t1tl-a (no t=): opens zoomed on its launch
+//              (#zoom-card shown, the address gains t=07:39:44).
 //   path       Launch List -> its row link to launch-explorer/?sample=sda-t1tl-a -> the
 //              Explorer's a.le-day link with sample=sda-t1tl-a -> the Day Viewer, whose
 //              #source-badge reads "Offline sample".
@@ -51,6 +57,8 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 export const WIDTHS = [[1366, 800], [1093, 614]];
 export const SAMPLE = 'sda-t1tl-a';
 export const DAY_QUERY = `?sample=${SAMPLE}&date=2026-10-10&t=07:39:44`;
+/** CI.LOC's Show checkbox in the Explorer's station table. */
+const STATION_BOX = '#station-table input[type="checkbox"][data-key="CI.LOC..HHZ"]';
 export const SCIENCE_PAGE = '/science/sound/';
 export const FDSN_HOSTS = ['service.scedc.caltech.edu', 'service.ncedc.org', 'service.earthscope.org', 'service.iris.edu'];
 /** A canvas counts as drawn when at least this share of its pixels (and 100 pixels) differ
@@ -195,6 +203,98 @@ async function keyChangesText(page, sel, key, readout) {
   return `"${after.trim().slice(0, 60)}"`;
 }
 
+/**
+ * Focus the checkbox `sel`, press Space, wait for the page to be ready again, and check that
+ * the box changed and still has the focus (the table is rebuilt after a change: R6-01).
+ */
+async function checkboxKeepsFocus(page, sel) {
+  const state = () => page.evaluate((q) => {
+    const el = document.querySelector(q);
+    const a = document.activeElement;
+    return el ? { checked: el.checked, focused: a === el, on: a ? `${a.tagName.toLowerCase()}${a.id ? `#${a.id}` : ''}` : 'nothing' } : null;
+  }, sel);
+  const ok = await page.evaluate((q) => { const el = document.querySelector(q); el?.focus(); return Boolean(el) && document.activeElement === el; }, sel);
+  if (!ok) fail(`${sel} is missing or cannot take focus`);
+  const before = await state();
+  await page.keyboard.press('Space');
+  const t0 = Date.now();
+  let after = await state();
+  while (after?.checked === before.checked && Date.now() - t0 < 2000) {
+    await new Promise((r) => setTimeout(r, 100));
+    after = await state();
+  }
+  await waitReady(page, 'the Launch Explorer');
+  after = await state();
+  if (!after) fail(`${sel} is gone after Space`);
+  if (after.checked === before.checked) fail(`Space did not change ${sel}`);
+  if (!after.focused) fail(`focus moved to ${after.on}`);
+  await page.keyboard.press('Space'); // put the station back
+  await waitReady(page, 'the Launch Explorer');
+  return `${after.checked ? 'checked' : 'unchecked'}, focus kept`;
+}
+
+/** Poll `fn` (a page function's result) every 100 ms for up to ms until ok(result). */
+async function until(fn, ok, ms = 3000) {
+  const t0 = Date.now();
+  let r = await fn();
+  while (!ok(r) && Date.now() - t0 < ms) {
+    await new Promise((res) => setTimeout(res, 100));
+    r = await fn();
+  }
+  return r;
+}
+
+/** Day Viewer: the mouse over the helicorder writes its time into #heli-readout. */
+async function heliPointer(page) {
+  await page.evaluate(() => document.getElementById('heli')?.scrollIntoView({ block: 'center' }));
+  const heli = await page.$('#heli');
+  if (!heli) fail('#heli is missing');
+  const box = await heli.boundingBox();
+  await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.3);
+  const t = await until(() => page.evaluate(() => document.getElementById('heli-readout')?.textContent.trim() ?? null),
+    (x) => x === null || x.startsWith('Pointer:'));
+  if (t === null) fail('#heli-readout is missing');
+  if (!t.startsWith('Pointer:')) fail(`#heli-readout says "${t.slice(0, 80)}"`);
+  return `"${t.slice(0, 50)}"`;
+}
+
+/** Day Viewer: after a click on `sel` (from the top of the page), #zoom-title and #zoom-readout are in the window. */
+async function zoomInView(page, sel) {
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const btn = await page.$(sel);
+  if (!btn) fail(`${sel} is missing`);
+  await btn.click();
+  const where = () => page.evaluate(() => {
+    const t = document.getElementById('zoom-title')?.getBoundingClientRect();
+    const r = document.getElementById('zoom-readout')?.getBoundingClientRect();
+    return t && r ? { top: Math.round(t.top), bottom: Math.round(r.bottom), h: window.innerHeight } : null;
+  });
+  const r = await until(where, (x) => !x || (x.top >= 0 && x.bottom <= x.h));
+  if (!r) fail('#zoom-title or #zoom-readout is missing');
+  if (r.top < 0 || r.bottom > r.h) fail(`#zoom-title at ${r.top} px, #zoom-readout ends at ${r.bottom} px, window ${r.h} px high`);
+  return `title at ${r.top} px, readout ends at ${r.bottom} of ${r.h} px`;
+}
+
+/** Day Viewer: a click in the zoomed trace fills #mark-time to a tenth of a second and leaves the page where it was. */
+async function zoomClickMarks(page) {
+  await page.evaluate(() => document.getElementById('zoom-title')?.scrollIntoView({ block: 'start' }));
+  await new Promise((res) => setTimeout(res, 300));
+  const wave = await page.$('#zoom-wave');
+  if (!wave) fail('#zoom-wave is missing');
+  const y0 = await page.evaluate(() => window.scrollY);
+  const box = await wave.boundingBox();
+  await page.mouse.click(box.x + box.width * 0.6, box.y + box.height * 0.5);
+  const r = await until(() => page.evaluate(() => ({
+    y: window.scrollY, t: document.getElementById('mark-time')?.value ?? null,
+    picked: document.getElementById('zoom-picked')?.textContent.trim() ?? '',
+  })), (x) => /\d\.\d$/.test(x.t || ''));
+  if (r.t === null) fail('#mark-time is missing');
+  if (!/\d\.\d$/.test(r.t)) fail(`#mark-time is "${r.t}", not a time with tenths`);
+  if (Math.abs(r.y - y0) > 2) fail(`the page moved ${Math.round(r.y - y0)} px`);
+  if (!r.picked) fail('#zoom-picked says nothing');
+  return `#mark-time ${r.t}`;
+}
+
 /** Wait (10 s) for the text of `sel` to contain `want`. */
 async function textContains(page, sel, want) {
   try {
@@ -256,8 +356,10 @@ function flows(w) {
       ['opens the sample and is ready', (s) => openApp(s, explorer, 'the Launch Explorer'), { required: true }],
       ['record sections drawn', async (s) => `${await canvasInk(s.page, '#rs-seismic')}, ${await canvasInk(s.page, '#rs-pressure')}`],
       ['ArrowRight on #rs-seismic changes #rs-readout', (s) => keyChangesText(s.page, '#rs-seismic', 'ArrowRight', '#rs-readout')],
+      ['#rs-readout gives the time in UTC', (s) => textContains(s.page, '#rs-readout', ' UTC')],
       ['#detail-spec-scale says "dB re 1"', (s) => textContains(s.page, '#detail-spec-scale', 'dB re 1')],
       ['#map-tiles-note exists', (s) => exists(s.page, '#map-tiles-note')],
+      ['Space on a station\'s Show checkbox keeps focus on it (R6-01)', (s) => checkboxKeepsFocus(s.page, STATION_BOX)],
     ]],
     ['day viewer', [
       ['opens the sample day and is ready', (s) => openApp(s, `/app/day-viewer/${DAY_QUERY}`, 'the Station Day Viewer'), { required: true }],
@@ -266,6 +368,18 @@ function flows(w) {
       ['ArrowRight on #zoom-wave changes #zoom-readout', (s) => keyChangesText(s.page, '#zoom-wave', 'ArrowRight', '#zoom-readout')],
       ['#zoom-spec-scale says "dB re 1"', (s) => textContains(s.page, '#zoom-spec-scale', 'dB re 1')],
       ['#spec-dayscale exists', (s) => exists(s.page, '#spec-dayscale')],
+      ['pointing at the helicorder reads its time in #heli-readout', (s) => heliPointer(s.page)],
+      ['"Zoom in" brings the zoom and its readout into the window', (s) => zoomInView(s.page, '#launch-table button[data-flag]')],
+      ['a click in the zoom fills the mark time (tenths) without moving the page', (s) => zoomClickMarks(s.page)],
+    ]],
+    ['day sample', [
+      ['opens the sample day without t= and is ready', (s) => openApp(s, `/app/day-viewer/?sample=${SAMPLE}`, 'the Station Day Viewer'), { required: true }],
+      ['it opens zoomed on its launch', async (s) => {
+        await visible(s.page, '#zoom-card');
+        const q = await s.page.evaluate(() => location.search);
+        if (!q.includes('t=07:39:44') && !q.includes('t=07%3A39%3A44')) fail(`the address is ${q}, without t=07:39:44`);
+        return q;
+      }],
     ]],
     ['path', [
       ['Launch List is ready', (s) => openApp(s, '/app/launch-list/', 'the Launch List'), { required: true }],

@@ -17,11 +17,12 @@ same records and their full instrument response from the data centers.
 ## Set up (about an hour, once)
 
 **Step 1. Install conda**, if you don't have it: [Miniforge](https://github.com/conda-forge/miniforge)
-(free, recommended) or Anaconda. On Windows, use the "Miniforge Prompt" (or "Anaconda
-Prompt") it installs for the commands below.
+(free, recommended). On Windows, open the **Miniforge Prompt** it adds to the Start menu and
+type the commands below there; on macOS or Linux, use a terminal. If you already have
+Anaconda or Miniconda, use it instead: its own prompt works the same.
 
 **Step 2. Get the repository**, which holds the notebook, the samples and the environment
-file:
+file (git downloads about 50 MB, the whole history included):
 
 ```bash
 git clone https://github.com/gus-p-williams/rocketrumble.git
@@ -29,21 +30,26 @@ cd rocketrumble
 ```
 
 No git? On [GitHub](https://github.com/gus-p-williams/rocketrumble), use **Code ▸ Download
-ZIP**, unpack it (about 20 MB) and `cd` into the folder.
+ZIP** (about 33 MB, 40 MB unpacked), unpack it and `cd` into the folder it makes,
+`rocketrumble-main`.
 
-**Step 3. Create the environment** (10–20 minutes and about 2.5 GB, once):
+**Step 3. Create the environment**, once: a 173 MB download and about 1.2 GB on disk,
+including conda's package cache; 5 to 10 minutes on a fast connection (6.5 minutes on
+Windows, December 2026):
 
 ```bash
-conda env create -f environment.yml
+conda env create -f environment-start.yml
 ```
 
-If `rocketrumble` already exists, update it instead:
-`conda env update -n rocketrumble -f environment.yml`.
+It holds only what the notebook needs: ObsPy, NumPy, Matplotlib and JupyterLab, all from
+conda-forge. If `rocketrumble-start` already exists, update it instead:
+`conda env update -n rocketrumble-start -f environment-start.yml`. (The project's own
+scripts use the larger `environment.yml`, about 2.5 GB, which runs this notebook too.)
 
 **Step 4. Start the notebook**, from the repository's top folder:
 
 ```bash
-conda activate rocketrumble
+conda activate rocketrumble-start
 jupyter lab docs/start/notebooks/week-2-obspy.ipynb
 ```
 
@@ -78,10 +84,13 @@ Do the notebook first, then compare.
     - **Noise** before liftoff (RMS, 1–10 Hz, T0 − 5 min to T0): CI.LOC 0.15 µm/s,
       SB.CPSLO HHZ 0.11 µm/s, SB.CPSLO HDF 0.023 Pa. The largest swing in that quiet window
       is several times the RMS (10.7 times at SB.CPSLO HHZ).
-    - **Signal-to-noise** (peak ÷ noise RMS), launch and boom: CI.LOC 429 and 2536;
-      SB.CPSLO HDF 8.4 and 37. The pressure sensor's launch "peak" is no bigger than its
-      noise's own largest swing, because the notebook's launch window ends at T0 + 6.5 min
-      and at 75 km the launch's loudest sound comes later, near 8 min (step 1, question 3).
+    - **Signal-to-noise** (the largest |x| in the notebook's launch or boom window ÷ the
+      noise RMS above), launch and boom: CI.LOC 429 and 2536; SB.CPSLO HDF 8.4 and 37
+      (36.6 in the table). Over the channels that recorded the boom, its SNR runs from 37
+      (this pressure sensor) to 2536 (CI.LOC). The pressure sensor's launch "peak" is no
+      bigger than its noise's own largest swing, because the notebook's launch window ends
+      at T0 + 6.5 min and at 75 km the launch's loudest sound comes later, near 8 min (step
+      1, question 3).
       A fixed window is a choice: check it against the record.
     - **SB.CPSLO HHZ:** its largest value in the boom window comes about 20 s *before* the
       boom on the pressure sensor beside it, so it is local shaking. Within ± 2 s of the
@@ -109,7 +118,7 @@ Do the notebook first, then compare.
   sometimes busy for a minute. Part A's results stand; run part B's cells again in a few
   minutes.
 - **The kernel dies without a message (Windows)**: start JupyterLab from the prompt after
-  `conda activate rocketrumble`, not from a shortcut.
+  `conda activate rocketrumble-start`, not from a shortcut.
 - **"Sample not found" and no network**: copy the folder `docs/app/data/samples/sda-t1tl-a/`
   from the repository next to the notebook.
 - **Where are my files?** In `week-2-output/` next to the notebook (git ignores it). The

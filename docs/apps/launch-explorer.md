@@ -44,6 +44,12 @@ reason, never dropped silently. A few have notes, for example "gaps: 12% missing
 quiet before liftoff: the sensor may not be working" when a pressure sensor is far quieter
 than it should be, or "units approx." (see Units under [Things to know](#things-to-know)).
 
+With live data, a data center can fail in two ways, and the page says which. "SCEDC
+answered with an error (HTTP 500)": the center was reached but could not serve the request
+(the app has already tried once more); try again later. "… could not be reached (network
+blocked or offline?)": the request never got an answer, so check your connection, or open
+an offline sample.
+
 Each station has a link to **its whole UTC day** in the
 [Station Day Viewer](station-day-viewer.md), opening at liftoff with the launch marked. Two
 station days are stored with the site as offline samples: CI.LOC at SDA T1TL-A and IU.DWPF's
@@ -64,24 +70,39 @@ the plots shows each mark drawn for the launch.
 - **Red ticks** mark the predicted **booster sonic boom**: landing time − 40 s + (distance
   to the landing zone) ÷ 0.34 km/s. The 40 s is there because the booster is supersonic
   until shortly before touchdown, so the boom leaves before the landing (Stage 0 found this
-  at every station). When the landing time is unknown, the app assumes T0 + 7.5 min and the
-  ticks are dashed and labeled "assumed".
+  at every station). The tick is a prediction, not a limit: the boom usually comes within
+  about 30 s of it, before or after. When the landing time is unknown, the app assumes
+  T0 + 7.5 min and the ticks are dashed and labeled "assumed".
 - **Band.** Each record is band-passed: "Suggested" uses 1–10 Hz, except 0.5–5 Hz for
   pressure at the Cape (the sensors there are far away, and distance removes the higher
   notes). 0.05–1 Hz shows slower waves; on a seismometer it mostly shows the ocean's
   constant background shaking (microseisms).
 - **Scale.** Each trace is stretched to fill its row, so a far, quiet station looks as big
-  as a near, loud one. By default each trace is scaled to its largest swing in its *launch*
-  window, and louder parts (usually the boom) are clipped, so the launch stays visible
-  beside the boom. Choose "own largest peak" to see the whole trace unclipped. The numbers
-  at the right of each trace give the real sizes ("approx." for live data: see Units under
-  [Things to know](#things-to-know)).
+  as a near, loud one. By default each trace is scaled to its largest swing in its *launch
+  window* ([Launch and boom windows](#launch-and-boom-windows)), and louder parts (usually
+  the boom) are clipped, so the launch stays visible beside the boom. Choose "own largest
+  peak" to see the whole trace unclipped. The numbers at the right of each trace give the
+  real sizes ("approx." for live data: see Units under [Things to know](#things-to-know)).
 
-Point at a trace to read the time and the apparent speed from the pad; click it to open it
-below. By keyboard, Tab to a plot: **← and →** move a cursor in time (5 s a step, a minute
-with Shift; Home and End go to the ends), **↑ and ↓** move between traces, and **Enter**
-opens the trace at the cursor below. The line under the plots gives the time and the trace,
-as it does for the mouse.
+**Point at a trace** to read it on the line under the plots: the time after liftoff and in
+UTC, then the trace, for example "+1.31 min (+79 s) after liftoff, 07:41:03 UTC · CI.LOC
+HHZ, 16.4 km. Click for its spectrogram." Pointing at a row's label (the station name at
+the left) reads that row. Rows lie close together near the top, so check that the line
+names the station you mean.
+
+Inside a trace's launch window the line also gives the **apparent speed from the pad**
+("; apparent speed from the pad 0.21 km/s"): the station's distance from the pad ÷ the
+time since liftoff. It is not the speed at which the sound traveled: sound made by the
+climbing rocket, high up and downrange, leaves later, so it arrives late and gives a low
+apparent speed. The line gives none on the boom, which starts near the landing zone
+minutes after liftoff.
+
+**Click a trace** to open it in the sensor panel below
+([One sensor](#one-sensor-spectrogram-and-sound)); the page scrolls the panel into view,
+and the trace open there is drawn orange in the record section. By keyboard, Tab to a plot:
+**← and →** move a cursor in time (5 s a step, a minute with Shift; Home and End go to the
+ends), **↑ and ↓** move between traces, and **Enter** opens the trace at the cursor below.
+The line under the plots reads the cursor, as it does for the mouse.
 
 ## Reading the record section { #reading-the-record-section }
 
@@ -95,9 +116,11 @@ launch can differ, and finding out how much is part of the work.
 - **The launch rumble** starts on the gray sound lines from the pad: about 40 s after
   liftoff at 13 km. It is sound in the air shaking the ground near each station, not a wave
   through the ground.
-- It is **loudest about 1.5 to 2 min after liftoff** at the nearest stations, whatever their
-  distance. So the loudest sound comes from the rocket a few kilometers up, not from the
-  pad.
+- It is **loudest about 1.5 to 2 min after liftoff** at the nearest stations, CI.GATR and
+  CI.LOC (13 and 16 km): in the samples their largest swing comes 96 to 115 s after
+  liftoff, and Stage 0's smoothed level (RMS over 5 s) peaks at 95 to 110 s. So the loudest sound comes
+  from the rocket a few kilometers up, not from the pad. Farther out the peak comes later
+  or spreads over a few minutes.
 - It then **fades steadily**, about 3.5 to 7 dB per minute (a straight line on a log scale).
   The flat-looking top of each trace is the plot's scaling: each trace is scaled to its
   launch peak.
@@ -105,23 +128,30 @@ launch can differ, and finding out how much is part of the work.
   last engine sound from far up and downrange, sent at main-engine cutoff
   ([The shape of the rumble](../science/rocket-source.md#the-shape-of-the-rumble-at-vandenberg)).
   Confirming it launch by launch needs each launch's trajectory.
-- **With a land landing at LZ-4:** the sharp spike 7 to 11 min after liftoff is the
-  returning booster's **sonic boom**. It reaches the stations in order of distance from the
-  landing zone, it is the strongest signal of all, and the ground rings for 30 to 60 s
-  after it. Launches whose booster lands on a droneship far out at sea (Starlink 17-45)
-  have the rumble but no boom near the pad.
+- **With a land landing at LZ-4:** the sharp spike near the red ticks is the returning
+  booster's **sonic boom**, 7.4 to 10.9 min after liftoff in the samples. It reaches the
+  stations in order of distance from the landing zone, it is the strongest signal of all,
+  and the ground rings for 30 to 60 s after it. Its largest swing came 9 to 33 s after the
+  ticks at SDA T1TL-A and 2 to 22 s before them at NROL-179, so look on both sides of a
+  tick. Launches whose booster lands on a droneship far out at sea (Starlink 17-45) have
+  the rumble but no boom near the pad.
 - **SB.CPSLO** (75 km) has a pressure sensor and a seismometer together. Its pressure trace
-  shows the boom clearly. Its seismometer shows the boom only at some launches and in some
-  bands; the coupling panel says when.
+  shows the boom clearly, and before it, near 8 min, the launch's own loudest sound: don't
+  take that for the boom ([Launch and boom windows](#launch-and-boom-windows)). Its
+  seismometer shows the boom only at some launches and in some bands; the
+  [air-and-ground panel](#air-and-ground-at-the-same-site) says when.
 
 ### The Cape: stations about 100 to 210 km away
 
-- **When a launch is seen, pressure sensors show it best.** The arrivals come late, at apparent speeds of 0.16 to
-  0.29 km/s from the pad, probably because the sound comes from high up and downrange and
-  bends through the atmosphere
+- **When a launch is seen, pressure sensors show it best.** The largest arrivals come
+  late: apparent speeds from the pad (distance ÷ time since liftoff) of 0.16 to 0.29 km/s,
+  slower than sound. That sound was probably made high up and downrange by the climbing
+  rocket. It may have come straight down from there, or gone up and been turned back by the
+  stratosphere; the arrival times alone cannot tell which
   ([Why far Cape stations hear launches late](../science/atmosphere.md#why-far-cape-stations-hear-launches-late)).
-- **Not every launch is seen:** wind, season and the path of the sound matter. Artemis II,
-  the biggest rocket in the samples, is the example: the far stations did not hear it.
+- **Not every launch is seen.** Artemis II, the biggest rocket in the samples, is the
+  example: no far station clearly recorded it. Wind noise at the sensors and the spring
+  winds high up, which can steer sound away, are likely reasons, not yet tested.
 - **Booster booms** from LZ-40, LZ-1 and LZ-2 arrive as sharp spikes on the pressure
   sensors.
 - **The far seismometers** show only the loudest arrivals. IU.DWPF's sits in a borehole
@@ -133,11 +163,41 @@ launch can differ, and finding out how much is part of the work.
   side boosters' booms** about 9 min after liftoff. The landing time is not known, so the
   red ticks use an assumed one (T0 + 7.5 min) and come about a minute early.
 
+## Launch and boom windows { #launch-and-boom-windows }
+
+At each station the app looks for the launch, and for each boom, in a window of time worked
+out from the station's distance. The launch window sets the record section's default scale,
+the "launch" size beside each trace and the `launch_window_peak` column of the downloaded
+table; the [air-and-ground panel](#air-and-ground-at-the-same-site) shades both windows and
+measures in each. Times are seconds after liftoff.
+
+- **Launch window:** from (distance from the pad) ÷ 0.35 km/s − 10 s to (distance from the
+  pad) ÷ 0.18 km/s + 60 s. It opens just before sound from the pad can arrive and stays
+  open long after, because sound made by the climbing rocket, high up and downrange,
+  arrives late: apparent speeds from the pad down to about 0.18 km/s. If a boom window
+  opens before it would close, it ends there.
+- **Boom window**, one for each booster that lands on land: from landing + (distance from
+  the landing zone) ÷ 0.35 km/s − 45 s to landing + (distance from the landing zone) ÷
+  0.28 km/s + 30 s, where "landing" is the touchdown time after liftoff. It brackets the
+  red tick. When the landing time is assumed, it runs 120 s longer.
+
+Anything between or after the windows belongs to neither; the "max" size beside each trace
+still counts it.
+
+**A trap at SB.CPSLO** (75 km). Its launch window ends at T0 + 475 s, and its boom window
+opens more than two minutes later (T0 + 631 s at NROL-179). In between, near 8 min, comes
+the launch's own loudest sound on the pressure sensor: 0.93 Pa at T0 + 479 s at NROL-179,
+and at T0 + 491 s at SDA T1TL-A. It is just outside the launch window and well before the
+boom window, so it is easy to mistake for the boom. The boom comes near the red tick,
+about 160 s later (T0 + 641 s at NROL-179, T0 + 651 s at SDA T1TL-A).
+
 ## One sensor: spectrogram and sound
 
 The chosen sensor's record (band-passed) above its **spectrogram**: time across, frequency
 up (on a log scale), and brightness for how loud each frequency is. A launch is a long,
-broad smear of low frequencies; a boom is a short, bright, vertical stripe.
+broad smear of low frequencies; a boom is a short, bright, vertical stripe. Choose the
+sensor by clicking its trace in the record section or its station on the map; the page
+scrolls here, and the record section draws that trace in orange.
 
 The **color bar** at the right gives the colors in decibels of power per hertz: dB re
 1 Pa²/Hz for pressure, dB re 1 (m/s)²/Hz for ground motion. Each view sets its own colors:
@@ -151,27 +211,35 @@ factor: at 200×, a 1–10 Hz rumble becomes a 200–2000 Hz sound, and 25 minut
 A cursor follows the sound across the plots. Turn your speakers down first: the loudest
 moment is set to full volume.
 
-## Air and ground at one site
+## Air and ground at the same site { #air-and-ground-at-the-same-site }
 
 Where a pressure sensor and a seismometer sit together (SB.CPSLO at Vandenberg; IU.DWPF,
 N4.060A and N4.656A at the Cape), the panel draws both records on one time axis, in one
-band, with the launch and boom windows shaded. For each window the table gives:
+band, with the [launch and boom windows](#launch-and-boom-windows) shaded. For each window
+the table gives:
 
 - the **pressure peak** and when it came (a blue line on the plot);
 - the **ground peak** within 5 s of it, so it belongs to the same arrival, and how many times
-  bigger it is than the **ground noise** in the minute before;
+  bigger it is than the **ground noise before**: the 99.5th percentile of the ground's
+  speed, |v|, from 65 to 15 s before the pressure peak, about the largest swing in that
+  minute;
 - the **coupling**, ground peak ÷ pressure peak in µm/s per Pa, but only when the ground peak
-  is at least 3 times the noise. Otherwise the seismometer did not clearly feel the air wave:
-  the table says "below the seismic noise" and gives the ratio only as an upper bound;
+  is at least 3 times that noise. Otherwise the seismometer did not clearly feel the air
+  wave: the table says "below the seismic noise" and gives the ratio only as an upper bound;
 - the **correlation**: how alike the two records look in those 10 s, from 0 (not at all) to
   1 (the same shape).
+
+The noise is a large swing, not the RMS, on purpose: in the samples, noise alone reaches 3
+to 12 times its own RMS, so "3 times the RMS" would pass bursts of noise as signals.
 
 With live data the peaks and the coupling are marked "approx." (see Units below).
 
 At SB.CPSLO, where the seismometer clearly feels the boom (NROL-179, and CSG-3 at 1–10 and
-2–8 Hz), Stage 0 found about 0.4 to 1.6 µm/s per Pa, depending on the launch and the band;
-for SDA T1TL-A the boom is below the seismic noise. IU.DWPF's seismometer, in a borehole 162 m deep, barely moves. Compare launches and
-sites: is the coupling the same each time?
+2–8 Hz), Stage 0 found about 0.4 to 1.6 µm/s per Pa, depending on the launch and the band.
+At NROL-179 the panel passes the boom (7.3 times the noise) but not the launch (2.1 times);
+at SDA T1TL-A the boom too stays below the seismic noise. IU.DWPF's seismometer, in a
+borehole 162 m deep, barely moves. Compare launches and sites: is the coupling the same
+each time?
 
 This is the group's research question on **air-to-ground coupling**: how much does a push
 of air shake the ground, and how does that change from site to site and with the state of
@@ -182,15 +250,19 @@ the ground (recent rain, for example)?
 - **At the Cape, not every launch is seen.** There is no open seismometer near the pads
   today, so the Cape is mostly pressure sensors 98 to 211 km away. Whether a launch's sound
   reaches them depends on the wind and temperature high in the atmosphere, which change
-  with the season, and on the path the sound takes. In Stage 0 they heard three of five
-  launches. Artemis II, a very big rocket, is the sample of a launch they missed.
+  with the season, on the path the sound takes and on the wind at the sensor. In Stage 0
+  they heard three of five launches. Artemis II, a very big rocket, is the sample of a
+  launch they missed.
 - **Late, slow arrivals at far stations.** The biggest arrivals at far stations often come
-  late, at apparent speeds of 0.16 to 0.29 km/s from the pad. That sound was probably made
-  high up and downrange by the climbing rocket; the atmosphere's winds and temperatures
-  bend sound on its way ([Sound in the atmosphere](../science/atmosphere.md#shadow-zones-and-celerity)
-  and [Why far Cape stations hear launches late](../science/atmosphere.md#why-far-cape-stations-hear-launches-late)).
-  Testing it launch by launch needs the trajectory and the day's atmosphere; the app shows
-  these arrivals as they are.
+  late. Their apparent speed from the pad, the distance ÷ the time since liftoff, is 0.16
+  to 0.29 km/s; that is not the speed the sound traveled at. The sound was probably made
+  later, high up and downrange, by the climbing rocket, and then took one of two paths:
+  straight down to the station, or up and back down, turned by the stratosphere. The
+  arrival times alone cannot tell which
+  ([Why far Cape stations hear launches late](../science/atmosphere.md#why-far-cape-stations-hear-launches-late);
+  [Shadow zones and celerity](../science/atmosphere.md#shadow-zones-and-celerity)).
+  Telling them apart needs the trajectory, the day's winds high up or the arrival
+  direction; the app shows these arrivals as they are.
 - **Local noise can look like a signal.** A car, a door or wind near a seismometer can
   make a burst at any time. Check the pressure channel and the predicted lines: a launch
   arrives at a sensible time at every station in turn.

@@ -1,9 +1,13 @@
 // docs/app/js/day-viewer/view-address.js: the Station Day Viewer's address as the page reads
 // and writes it (zoom length, launch zooms, sample days with a date and a time, R3 A-08; the
-// spectrogram's settings, R4 P-04).
+// spectrogram's settings, R4 P-04; the exact zoom length, R5-08; the day an address names,
+// R6-02; a sample day's own launch, start-notes 5).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readAddress, viewAddress, ZOOM_MINUTES } from '../docs/app/js/day-viewer/view-address.js';
+import {
+  readAddress, viewAddress, readLen, lenText, sameDay, sampleFlag, ZOOM_MINUTES,
+} from '../docs/app/js/day-viewer/view-address.js';
+import { zoomWindow } from '../docs/app/js/lib/day-view.js';
 
 const SAMPLES = [
   { slug: 'sda-t1tl-a', title: 'CI.LOC on Oct 10, 2026 (SDA T1TL-A)', date: '2026-10-10', net: 'CI', sta: 'LOC', loc: '', cha: 'HHZ' },
@@ -79,4 +83,70 @@ test('viewAddress for a sample day: its date only with a time; read back the sam
   const a = readAddress(q, SAMPLES);
   assert.deepEqual(a.errors, []);
   assert.deepEqual([a.sample, a.t, a.lenMin, a.dayScale, a.logFreq], ['sda-t1tl-a', t, 5, true, false]);
+});
+
+// R5-08: a zoom of 12 min 28 s was written len=12, so a reload showed a window 14 s off.
+test('len: minutes and seconds written exactly, read back; old whole-minute addresses still read', () => {
+  assert.deepEqual([readLen('12'), readLen('12m28s'), readLen('748s'), readLen('12m28.4s'), readLen('45s'), readLen('2m')],
+    [720, 748, 748, 748.4, 45, 120]);
+  for (const bad of ['', '0', '0s', '-5', '2.5', '12m28', 'm', 's', '1441', '1440m1s', 'ten']) assert.equal(readLen(bad), null, bad);
+  assert.equal(readLen('1440'), 86400);
+  assert.deepEqual([lenText(720), lenText(748), lenText(748.37), lenText(45), lenText(3600)], ['12', '12m28s', '12m28.4s', '45s', '60']);
+  for (const sec of [60, 120, 600, 748, 748.4, 1007.6, 45, 3600]) assert.equal(readLen(lenText(sec)), sec, String(sec));
+  const a = readAddress('?station=CI.LOC..HHZ&date=2026-10-10&t=07:44:58&len=12m28s', SAMPLES);
+  assert.deepEqual([a.lenSec, a.lenMin], [748, 748 / 60]);
+  assert.deepEqual([readAddress('?station=CI.LOC..HHZ&date=2026-10-10&len=5', SAMPLES).lenSec,
+    readAddress('?station=CI.LOC..HHZ&date=2026-10-10', SAMPLES).lenSec], [300, null]);
+});
+
+test('a zoom that is not a whole number of minutes reopens exactly (the launch zoom moved Later)', () => {
+  const dayStartMs = day('2026-10-10');
+  const station = { net: 'CI', sta: 'LOC', loc: '', cha: 'HHZ' };
+  const base = { station, date: '2026-10-10', dayStartMs, bandId: 'auto', rowMin: 30 };
+  const t0 = Date.parse('2026-10-10T07:39:44Z');
+  // the launch's window, 12 min 28 s, moved half its length later; and one with a boom's fraction of a second
+  for (const zoom of [{ startMs: t0 + 254000, endMs: t0 + 254000 + 748000 },
+    { startMs: t0 + 254000.4, endMs: t0 + 254000.4 + 1007613.7 }]) {
+    const q = viewAddress({ ...base, zoom });
+    const a = readAddress(q, SAMPLES);
+    const back = zoomWindow(a.t, a.lenSec, dayStartMs, dayStartMs + 86400000);
+    assert.ok(Math.abs(back.startMs - zoom.startMs) <= 100 && Math.abs(back.endMs - zoom.endMs) <= 100,
+      `${q}: ${JSON.stringify(back)} vs ${JSON.stringify(zoom)}`);
+  }
+  assert.equal(viewAddress({ ...base, zoom: { startMs: t0 + 254000, endMs: t0 + 254000 + 748000 } }),
+    '?station=CI.LOC..HHZ&date=2026-10-10&t=07:50:12&len=12m28s');
+});
+
+// R6-02: Back and Forward kept the day shown when only the location code differed.
+test('sameDay: the same live day needs the same location code; a sample day its slug', () => {
+  const shown = { sample: null, station: { net: 'IU', sta: 'DWPF', loc: '32', cha: 'BDF' }, date: '2026-08-30' };
+  const at = (q) => readAddress(q, SAMPLES);
+  assert.equal(sameDay(at('?station=IU.DWPF.32.BDF&date=2026-08-30&t=11:30'), shown), true);
+  assert.equal(sameDay(at('?station=IU.DWPF.31.BDF&date=2026-08-30&t=11:30'), shown), false, 'another location code');
+  assert.equal(sameDay(at('?station=IU.DWPF..BDF&date=2026-08-30'), shown), false, 'an empty location code');
+  assert.equal(sameDay(at('?station=IU.DWPF.BDF&date=2026-08-30'), shown), false, 'any location (*) is loaded afresh');
+  assert.equal(sameDay(at('?station=IU.DWPF.32.BDF&date=2026-08-31'), shown), false, 'another day');
+  assert.equal(sameDay(at('?station=IU.DWPF.32.BDH&date=2026-08-30'), shown), false, 'another channel');
+  assert.equal(sameDay(at('?sample=fh-roman'), shown), false, 'the sample of the same day is another source');
+  const empty = { sample: null, station: { net: 'CI', sta: 'LOC', loc: '', cha: 'HHZ' }, date: '2026-10-10' };
+  assert.equal(sameDay(at('?station=CI.LOC..HHZ&date=2026-10-10'), empty), true);
+  assert.equal(sameDay(at('?station=CI.LOC.--.HHZ&date=2026-10-10'), empty), true, "'--' is the empty code");
+  assert.equal(sameDay(at('?station=CI.LOC.00.HHZ&date=2026-10-10'), empty), false);
+  const sample = { sample: 'sda-t1tl-a', station: empty.station, date: '2026-10-10' };
+  assert.equal(sameDay(at('?sample=sda-t1tl-a&date=2026-10-10&t=16:22:02&len=10'), sample), true);
+  assert.equal(sameDay(at('?sample=fh-roman'), sample), false);
+  assert.equal(sameDay(at('?station=CI.LOC..HHZ&date=2026-10-10'), sample), false, 'the live day is another source');
+  assert.equal(sameDay(at('?sample=sda-t1tl-a'), null), false);
+});
+
+// start-notes 5: a sample day opens zoomed on its launch.
+test('sampleFlag: the sample\'s own launch among the day\'s flags', () => {
+  const entry = { slug: 'fh-roman', launch: 'fh-roman', date: '2026-08-30' };
+  const flags = [{ id: 'a', t0Ms: Date.parse('2026-08-30T03:00:00Z') }, { id: 'b', t0Ms: Date.parse('2026-08-30T11:26:04Z') }];
+  const launches = [{ name: 'Starlink', t0: '2026-08-30T03:00:00Z' }, { name: 'FH Roman', t0: '2026-08-30T11:26:04Z', sample: 'fh-roman' }];
+  assert.equal(sampleFlag(entry, flags, launches)?.id, 'b');
+  assert.equal(sampleFlag(entry, [flags[1]], [])?.id, 'b', 'the only flag of the day');
+  assert.equal(sampleFlag(entry, flags, []), null, 'several, none known to be the sample\'s');
+  assert.equal(sampleFlag(entry, [], launches), null);
+  assert.equal(sampleFlag(null, flags, launches), null);
 });

@@ -39,7 +39,8 @@ import { RecordSectionView } from './record-section-view.js';
 import { DetailView } from './detail-view.js';
 import { CouplingView } from './coupling-view.js';
 import { TraceAudio } from './audio.js';
-import { fmtAmp, fmtSci } from './draw.js';
+import { fmtAmp, fmtSci, uminus } from './draw.js';
+import { noRecordsMessage, missingWhy } from './failures.js';
 import { viewSpec, showParam, selectionFrom, autoDetailKey, detailParam, dayLinkFor } from './view-state.js';
 import { withTag, jointTag, calibrationText, spectrogramCaption } from './labels.js';
 
@@ -51,6 +52,8 @@ const SITE_NAME = { vandenberg: 'Vandenberg SFB, California', cape: 'Cape Canave
 // working. Working sensors in the samples read 3 to 150 mPa; N4.060A at Crew-12, dead in
 // Stage 0, reads 0.5 mPa.
 const QUIET_PA = 0.002;
+/** The legend's words for the highlighted trace (orange; amber in the dark theme). */
+const SELECTED_NOTE = 'highlighted trace: the sensor open in the panel below (spectrogram and sound)';
 /** The view settings kept in the address (view-state.js). */
 const VIEW = viewSpec(BANDS.map((b) => b.id));
 
@@ -182,7 +185,7 @@ async function start() {
   map = new MapView($('map'), { onStationClick: (staKey) => chooseStation(staKey), onTileError: tilesFailed });
   readoutHelp = $('rs-readout').textContent.replace(/\s+/g, ' ').trim();
   rs = new RecordSectionView({ pressure: $('rs-pressure'), seismic: $('rs-seismic') }, {
-    onSelect: (key) => { setDetail(key); saveView(); },
+    onSelect: (key) => { setDetail(key); saveView(); revealDetail(); },
     onHover: (t) => { $('rs-readout').textContent = t || readoutHelp; },
   });
   detail = new DetailView($('detail-wave'), $('detail-spec'));
@@ -223,7 +226,14 @@ function candidateFor(c) {
   return (STATIONS[S.site] || []).find((x) => x.net === c.net && x.sta === c.sta && x.cha === c.cha) || null;
 }
 
-function addChannel(meta, status, reason = '') {
+/**
+ * @param {object} meta the channel (net, sta, loc, cha; lat, lon and more when known)
+ * @param {'available'|'missing'} status
+ * @param {string} [reason] why it is missing
+ * @param {{failure?:string, status?:number}|null} [miss] its Missing entry: failure says that
+ *   its data center failed as a whole (failures.js)
+ */
+function addChannel(meta, status, reason = '', miss = null) {
   const key = keyOf(meta);
   const cand = candidateFor(meta);
   const lat = Number.isFinite(meta.lat) ? meta.lat : cand?.lat;
@@ -231,6 +241,7 @@ function addChannel(meta, status, reason = '') {
   const kind = meta.kind || cand?.kind || (meta.cha?.[1] === 'D' ? 'pressure' : 'seismic');
   const ch = { key, meta: { ...meta, lat, lon }, kind, cand, status, reason, raw: null, phys: null,
     cache: new Map(), gap: 0, quiet: false, note: meta.note || cand?.note || '' };
+  setFailure(ch, miss);
   ch.geom = Number.isFinite(lat) ? geometry(S.launch, { lat, lon }, S.landings) : null;
   S.chans.set(key, ch);
   return ch;
@@ -242,7 +253,7 @@ async function sampleChannels() {
     const ch = addChannel(c, 'available');
     if (!ch.cand || ch.cand.def) S.selected.add(ch.key); // e.g. IU.DWPF's borehole BHZ starts hidden
   }
-  for (const m of missing || []) addChannel(m, 'missing', m.reason || 'no data');
+  for (const m of missing || []) addChannel(m, 'missing', m.reason || 'no data', m);
 }
 
 async function liveChannels() {
@@ -262,7 +273,8 @@ async function liveChannels() {
     if (got.has(`${m.net}.${m.sta}.${m.cha}`)) continue;
     const cand = cands.find((x) => x.net === m.net && x.sta === m.sta && x.cha === m.cha);
     got.add(`${m.net}.${m.sta}.${m.cha}`);
-    addChannel({ ...cand, ...m }, 'missing', m.reason || 'no station metadata for this time');
+    const { reason, failure, status, ...where } = m;
+    addChannel({ ...cand, ...where }, 'missing', reason || 'no station metadata for this time', { failure, status });
   }
   for (const c of cands) {
     if (got.has(`${c.net}.${c.sta}.${c.cha}`)) continue;
@@ -321,7 +333,7 @@ async function loadWaveforms(keys) {
   try {
     result = await S.source.getWaveforms(need.map((ch) => ({ net: ch.meta.net, sta: ch.meta.sta, loc: ch.meta.loc ?? '', cha: ch.meta.cha })), fromMs, toMs);
   } catch (err) {
-    for (const ch of need) { ch.status = 'missing'; ch.reason = err.message; }
+    for (const ch of need) { ch.status = 'missing'; ch.reason = err.message; setFailure(ch, { failure: 'error' }); }
     setStatus(`The records could not be loaded: ${err.message}`, true);
     fillStationTable();
     return;
@@ -336,7 +348,7 @@ async function loadWaveforms(keys) {
   }
   for (const m of missing) {
     const ch = need.find((c) => c.meta.net === m.net && c.meta.sta === m.sta && c.meta.cha === m.cha);
-    if (ch && !ch.raw) { ch.status = 'missing'; ch.reason = m.reason || 'no data'; }
+    if (ch && !ch.raw) { ch.status = 'missing'; ch.reason = m.reason || 'no data'; setFailure(ch, m); }
   }
   for (const ch of need) {
     if (ch.status === 'loading') { ch.status = 'missing'; ch.reason = 'no data returned for this time'; }
@@ -374,8 +386,9 @@ function finishStatus() {
     setStatus('No station is shown (the address says none): tick one in the list beside the map.');
     return true;
   }
-  if (unreachable(all)) {
-    fail('No records could be loaded: a data center could not be reached (network blocked or offline?). Try again later, or open an offline sample from the Launch List.');
+  const failed = noRecordsMessage(all.filter((ch) => ch.status === 'missing').map(missEntry));
+  if (failed) {
+    fail(failed);
   } else if (all.some((ch) => ch.status === 'available')) {
     fail('None of the default stations has data for this launch. Tick other stations in the list beside the map.');
   } else {
@@ -384,8 +397,19 @@ function finishStatus() {
   return false;
 }
 
-function unreachable(chans) {
-  return chans.some((ch) => /could not be reached|no answer|took too long/.test(ch.reason || ''));
+/**
+ * A channel's data-center failure, from its Missing entry (data/fdsn-source.js): failure
+ * 'network', 'http' (with status, the HTTP code), 'timeout' or 'unreadable'; none for a
+ * plain "no data" answer.
+ */
+function setFailure(ch, m) {
+  ch.failure = m?.failure || '';
+  ch.failStatus = Number.isFinite(m?.status) ? m.status : undefined;
+}
+
+/** A missing channel as failures.js reads it. */
+function missEntry(ch) {
+  return { failure: ch.failure, status: ch.failStatus, reason: ch.reason };
 }
 
 function windowIndexes(tr) {
@@ -545,19 +569,29 @@ function sortedChans() {
 
 function fillStationTable() {
   const tbody = $('station-table').querySelector('tbody');
+  // The rows are rebuilt, which would drop the keyboard focus (R6-01: Space on a Show box
+  // sent it to the page). Note what had it, by channel key, and put it back.
+  const active = document.activeElement;
+  const had = active && tbody.contains(active) && active.closest('tr')?.dataset.key
+    ? { key: active.closest('tr').dataset.key, what: active.matches('a.le-day') ? 'a.le-day' : 'input[type="checkbox"]' }
+    : null;
   tbody.innerHTML = sortedChans().map((ch) => {
     const m = ch.meta;
     const dis = ch.status === 'missing' ? ' disabled' : '';
     const on = S.selected.has(ch.key) && ch.status !== 'missing' ? ' checked' : '';
     const sym = ch.kind === 'pressure' ? '<span class="le-key le-key-p" aria-hidden="true">●</span>' : '<span class="le-key le-key-s" aria-hidden="true">▲</span>';
     const sensor = [ch.kind, m.sensor].filter(Boolean).join(': ');
-    return `<tr class="${ch.status === 'missing' ? 'le-missing' : ''}">
+    return `<tr data-key="${esc(ch.key)}" class="${ch.status === 'missing' ? 'le-missing' : ''}">
       <td><input type="checkbox" data-key="${esc(ch.key)}" aria-label="Show ${esc(labelOf(m))}"${on}${dis}></td>
       <td>${sym} <strong>${esc(labelOf(m))}</strong>${m.loc ? ` <span class="hint">loc ${esc(m.loc)}</span>` : ''}${ch.note ? `<br><span class="hint">${esc(ch.note)}</span>` : ''}${dayLink(ch)}</td>
       <td class="le-sensor">${esc(sensor)}</td>
       <td class="num">${ch.geom ? ch.geom.dPad.toFixed(0) : '–'}</td>
       <td>${statusText(ch)}</td></tr>`;
   }).join('');
+  if (had) {
+    const el = [...tbody.rows].find((tr) => tr.dataset.key === had.key)?.querySelector(had.what);
+    if (el && !el.disabled) el.focus({ preventScroll: true });
+  }
   const units = $('units-note');
   const single = sortedChans().some((ch) => ch.status === 'shown' && trustOf(ch, bandOf(ch.kind)).notes.includes(SINGLE_GAIN_NOTE));
   units.hidden = !single;
@@ -565,8 +599,7 @@ function fillStationTable() {
   const miss = sortedChans().filter((ch) => ch.status === 'missing');
   const note = $('missing-note');
   note.hidden = !miss.length;
-  let why = 'Stations go quiet for many reasons (power, a full disk, maintenance); the data centers simply have no record for these times.';
-  if (unreachable(miss)) why = 'Some data centers could not be reached: the reasons are in the table. Try again later.';
+  const why = missingWhy(miss.map(missEntry));
   note.textContent = miss.length
     ? `Not available for this launch: ${miss.map((ch) => labelOf(ch.meta)).join(', ')}. ${why}`
     : '';
@@ -604,7 +637,7 @@ function drawMap() {
   const list = [...bySta.values()].map((s) => {
     const state = s.states.includes('shown') ? 'shown' : s.states.every((x) => x === 'missing') ? 'missing' : 'hidden';
     const why = s.reasons.join('; ') || 'none for this launch';
-    const note = state === 'missing' ? (/^no data/i.test(why) ? why : `no data: ${why}`)
+    const note = state === 'missing' ? (/^no data\b/i.test(why) ? why : `not available: ${why}`)
       : state === 'hidden' ? 'hidden: click to show it' : '';
     return { key: s.key, label: s.label, lat: s.lat, lon: s.lon, kind: s.kinds.size > 1 ? 'both' : [...s.kinds][0], state, note };
   });
@@ -681,13 +714,30 @@ function setupControls() {
   $('download-table').addEventListener('click', downloadTable);
 }
 
+/**
+ * After a trace is chosen in the record section (a click, or Enter): bring the sensor panel
+ * into view if it is not all on the screen, scrolling as little as possible (start-notes 3).
+ * The focus stays where it was (on the record section).
+ */
+function revealDetail() {
+  const card = $('detail-card');
+  if (card.hidden) return;
+  const r = card.getBoundingClientRect();
+  if (r.top >= 0 && r.bottom <= window.innerHeight) return;
+  const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  card.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'nearest' });
+}
+
 // ------------------------------------------------------------------ rendering
 
 function render() {
   if (!S.launch || !rs) return;
   renderReading();
-  renderSection();
+  // The sensor in detail is chosen first: the record section highlights it (in the
+  // selection color, explained in the legend) from the first drawing, not only after a
+  // later redraw (a window resize once turned a trace orange "by itself").
   renderDetailOptions();
+  renderSection();
   renderDetail();
   renderCoupling();
   renderCredits();
@@ -731,7 +781,7 @@ function renderSection() {
   let boom = '';
   if (S.landings.length) {
     const assumed = S.landings.some((l) => l.assumed);
-    boom = `Booms are predicted at landing − 40 s + distance to ${S.landings.map((l) => l.zone).join(' and ')} ÷ 0.34 km/s${assumed ? ', with the landing time <strong>assumed</strong> at T0 + 7.5 min (it is not known)' : ''}.`;
+    boom = `Red ticks: the boom predicted at landing − 40 s + distance from ${S.landings.map((l) => l.zone).join(' and ')} ÷ 0.34 km/s${assumed ? ', with the landing time <strong>assumed</strong> at T0 + 7.5 min (it is not known)' : ''}; the boom usually comes within about 30 s of its tick, before or after it.`;
   }
   $('rs-legend').innerHTML = `${boom} Band: ${esc(bands.join('; ') || 'none')}. ${S.scaleMode === 'launch' ? `Each trace is scaled to its largest swing in its launch window; louder parts (often the boom) are clipped at ${EXPLORER.clip}×.` : 'Each trace is scaled to its largest swing in the whole window.'}`;
 }
@@ -754,7 +804,7 @@ function renderKey() {
       ? `<svg width="34" height="14" aria-hidden="true"><line x1="1" y1="7" x2="33" y2="7" style="${style}"${dash}/></svg>`
       : `<svg width="14" height="16" aria-hidden="true"><line x1="7" y1="1" x2="7" y2="15" style="${style}"${dash}${it.mark === 'liftoff' ? ' opacity="0.6"' : ''}/></svg>`;
     return `<li>${sample}<span>${esc(it.label)}</span></li>`;
-  }).join('');
+  }).join('') + (S.detailKey ? `<li id="rs-key-selected"><svg width="34" height="14" aria-hidden="true"><polyline points="1,7 5,3 9,11 13,4 17,10 21,5 25,9 29,6 33,7" fill="none" style="stroke: var(--le-select); stroke-width: 1.4"/></svg><span>${esc(SELECTED_NOTE)}</span></li>` : '');
 }
 
 /** Channels that can be shown in detail (they have a record), nearest first. */
@@ -898,8 +948,8 @@ function renderCoupling() {
   const s = processed(o.se, band, { zeroPhase: true });
   const { dPad, dLz } = o.pr.geom;
   const win = phaseWindows(dPad, S.landings, dLz);
-  const windows = [{ name: 'Launch', from: win.launch[0], to: win.launch[1] },
-    ...win.booms.map((b) => ({ name: `Boom (${b.zone})`, from: b.from, to: b.to }))];
+  const windows = [{ name: 'Launch window', from: win.launch[0], to: win.launch[1] },
+    ...win.booms.map((b) => ({ name: `Boom window (${b.zone})`, from: b.from, to: b.to }))];
   const results = windows.map((w) => ({ w, c: couplingIn(p, s, S.t0Ms, w.from, w.to) }));
   const tp = trustOf(o.pr, band);
   const ts = trustOf(o.se, band);
@@ -909,7 +959,7 @@ function renderCoupling() {
     pressure: { label: `${labelOf(o.pr.meta)}: pressure, ${band.lo}–${band.hi} Hz`, unit: 'Pa', trace: p, tag: tp.tag },
     seismic: { label: `${labelOf(o.se.meta)}: ground velocity, ${band.lo}–${band.hi} Hz`, unit: o.se.phys.unit, trace: s, tag: ts.tag } });
   tbody.innerHTML = results.map(({ w, c }) => {
-    const range = `${(w.from / 60).toFixed(1)} to ${(w.to / 60).toFixed(1)} min`;
+    const range = `${uminus((w.from / 60).toFixed(1))} to ${uminus((w.to / 60).toFixed(1))} min`;
     const um = (x) => Number((x * 1e6).toPrecision(2));
     let ratio = '–';
     const approx = tr ? `, ${tr}` : '';
@@ -920,13 +970,15 @@ function renderCoupling() {
     }
     const snr = Number.isFinite(c.snr) ? ` <span class="hint">(${c.snr.toFixed(1)} × noise)</span>` : '';
     return `<tr><td>${esc(w.name)} <span class="hint">${esc(range)}</span></td>
-      <td class="num">${esc(withTag(fmtAmp(c.pPeak, 'Pa'), tp.tag))}${Number.isFinite(c.tSec) ? ` <span class="hint">at ${(c.tSec / 60).toFixed(2)} min</span>` : ''}</td>
+      <td class="num">${esc(withTag(fmtAmp(c.pPeak, 'Pa'), tp.tag))}${Number.isFinite(c.tSec) ? ` <span class="hint">at ${uminus((c.tSec / 60).toFixed(2))} min</span>` : ''}</td>
       <td class="num">${esc(withTag(fmtAmp(c.vPeak, 'm/s'), ts.tag))}${snr}</td>
       <td class="num">${esc(withTag(fmtAmp(c.vNoise, 'm/s'), ts.tag))}</td>
       <td>${ratio}</td>
       <td class="num">${Number.isFinite(c.cc) ? c.cc.toFixed(2) : '–'}</td></tr>`;
   }).join('');
-  $('coupling-method').textContent = `The ground peak is the largest within ${COUPLING.halfSec} s of the pressure peak (blue lines). A ratio is given only where it is at least ${COUPLING.minSnr} times the seismic noise before it (the ${COUPLING.noisePercentile}th percentile of the ground velocity from ${-COUPLING.noiseSec[0]} to ${-COUPLING.noiseSec[1]} s before); otherwise the seismometer did not clearly feel the air wave, and the ratio is only an upper bound. Correlation: how alike the two records are in those ${2 * COUPLING.halfSec} s (1: the same shape; up to ${COUPLING.maxLagSec} s of lag allowed). Both records are band-passed at ${band.lo}–${band.hi} Hz, forward and backward, so neither is shifted in time.${tr ? ' Values marked approx. come from one sensitivity per sensor (live data: the full response is not removed), so the ratio is approximate too.' : ''}`;
+  // Our own words and numbers only (nothing from the data), so innerHTML is safe; the link
+  // follows the guide links' pattern (index.html).
+  $('coupling-method').innerHTML = `Each row is one window at this site: the launch window, when sound from the launch can arrive, or a boom window, when the booster's boom can (<a href="../../apps/launch-explorer/#launch-and-boom-windows" target="_blank" rel="noopener">how the windows are set ↗<span class="visually-hidden"> (opens in a new tab)</span></a>). The pressure peak is the largest swing in the window; the ground peak is the largest within ${COUPLING.halfSec} s of it (blue lines). A ratio is given only where the ground peak is at least ${COUPLING.minSnr} times the seismic noise before it: the ${COUPLING.noisePercentile}th percentile of |v| from ${-COUPLING.noiseSec[0]} to ${-COUPLING.noiseSec[1]} s before the pressure peak (about the largest swing in that minute). Otherwise the seismometer did not clearly feel the air wave, and the ratio is only an upper bound. Correlation: how alike the two records are in those ${2 * COUPLING.halfSec} s (1: the same shape; up to ${COUPLING.maxLagSec} s of lag allowed). Both records are band-passed at ${band.lo}–${band.hi} Hz, forward and backward, so neither is shifted in time.${tr ? ' Values marked approx. come from one sensitivity per sensor (live data: the full response is not removed), so the ratio is approximate too.' : ''}`;
 }
 
 function renderCredits() {

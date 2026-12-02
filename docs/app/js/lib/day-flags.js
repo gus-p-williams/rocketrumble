@@ -9,8 +9,9 @@
 //   temperature bend sound, so it often comes later than this, or not at all.
 // - Booster boom: a booster that flies back to a landing zone on land makes a sonic boom
 //   while it is still supersonic, about 40 s before touchdown, so the marker is
-//   landing - 40 s + d / 0.34 km/s, with d the distance to the landing zone. It marks the
-//   earliest arrival: the loudest part comes about 10 to 30 s later (planning/stage1-notes.md).
+//   landing - 40 s + d / 0.34 km/s, with d the distance to the landing zone. It is a
+//   prediction, not a bound: in the samples the boom came within about 30 s of it, before or
+//   after (9 to 33 s after at SDA T1TL-A, 2 to 22 s before at NROL-179; R5-01).
 //   An unknown landing time is assumed to be T0 + 7.5 min, and the mark says so. Boosters
 //   that land on a droneship far out at sea, or are not recovered, make no boom near the pad.
 //
@@ -67,8 +68,8 @@ function precisionLine(launch) {
   if (!p || p === 'SEC') return null;
   if (launch.t0Note) return String(launch.t0Note);
   return p === 'MIN'
-    ? 'Liftoff time known only to the minute: these marks may be up to a minute off'
-    : `Liftoff time known only roughly (precision ${p}): these marks may be far off`;
+    ? 'Liftoff time known only to the minute: these flags may be up to a minute off'
+    : `Liftoff time known only roughly (precision ${p}): these flags may be far off`;
 }
 
 /**
@@ -101,7 +102,7 @@ export function launchMarks(launch, station, { tz = null } = {}) {
   if (launch.padAssumed) t0Tip.push(`The list did not name the pad: ${padName}, the site's main pad, is assumed`);
   if (dPad !== null) {
     t0Tip.push(near ? `${km(dPad)} from this station`
-      : `${km(dPad)} from this station: too far for sound marks`);
+      : `${km(dPad)} from this station: too far for sound flags`);
   }
   const rough = precisionLine(launch);
   if (rough) t0Tip.push(rough);
@@ -128,9 +129,9 @@ export function launchMarks(launch, station, { tz = null } = {}) {
     const timeMs = t0Ms + b.tSec * 1000;
     const landMs = t0Ms + landings[i].tSec * 1000;
     const tip = [
-      `Booster boom from ${b.zone}: marker ${fmtWhen(roundS(timeMs), tz)}`,
+      `Booster boom from ${b.zone}: flag at ${fmtWhen(roundS(timeMs), tz)}`,
       `Landing ${fmtWhen(roundS(landMs), null)}${b.assumed ? ' (assumed)' : ''} − ${LEAD} s + ${km(d)} at ${speedText}`,
-      'The loudest part usually comes 10 to 30 s after the marker',
+      'The boom usually comes within about 30 s of the flag, before or after it',
     ];
     if (b.assumed) tip.push(`Landing time unknown: assumed ${ASSUMED / 60} min after liftoff`);
     marks.push({
@@ -183,9 +184,9 @@ const LEGEND = [
   { kind: 'sound', assumed: false, label: 'Sound from the pad',
     text: `Sound from the pad: liftoff + distance at ${speedText}, the speed of sound near the ground (sound often comes later, or not at all)` },
   { kind: 'boom', assumed: false, label: 'Booster boom',
-    text: `Booster boom marker: landing − ${LEAD} s + distance at ${speedText} (the earliest the boom can arrive)` },
+    text: `Booster boom flag: landing − ${LEAD} s + distance at ${speedText}, a prediction: the boom usually comes within about 30 s of it, before or after` },
   { kind: 'boom', assumed: true, label: 'Booster boom (landing time assumed)',
-    text: `Booster boom marker with the landing time unknown: landing assumed ${ASSUMED / 60} min after liftoff, so the boom may come well before or after it` },
+    text: `Booster boom flag with the landing time unknown: landing assumed ${ASSUMED / 60} min after liftoff, so the boom may come well before or after it` },
 ];
 
 /**

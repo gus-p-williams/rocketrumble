@@ -6,7 +6,7 @@
 // Both plots keep the bar's room on the right, so their time axes line up.
 import { minMaxColumns } from '../lib/signal.js';
 import { stft, dbRange, colorBarTicks } from '../lib/spectral.js';
-import { colors, setupCanvas, timeTicks, fmtAmp, heat, drawColorBar, COLOR_BAR_SPACE } from './draw.js';
+import { colors, setupCanvas, timeTicks, fmtAmp, heat, drawColorBar, COLOR_BAR_SPACE, uminus } from './draw.js';
 import { indexRange } from '../lib/arrivals.js';
 import { SPEC_SCALE } from './labels.js';
 
@@ -183,7 +183,7 @@ export class DetailView {
     ctx.fillStyle = c.muted;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
-    for (const m of timeTicks(this.d.preSec, this.d.postSec)) ctx.fillText(String(m), xOf(m * 60), y1 + 3);
+    for (const m of timeTicks(this.d.preSec, this.d.postSec)) ctx.fillText(uminus(m), xOf(m * 60), y1 + 3);
     ctx.fillText('minutes since liftoff', (x0 + x1) / 2, y1 + 13);
     ctx.strokeStyle = c.grid;
     ctx.strokeRect(x0 + 0.5, y0 + 0.5, x1 - x0 - 1, y1 - y0 - 1);

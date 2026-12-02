@@ -79,13 +79,13 @@ DAYS = [
      "rate": 20.0,
      "title": "IU.DWPF pressure on Aug 30, 2026 (Falcon Heavy Roman)",
      "local": "EDT, UTC - 4 h",
-     "blurb": ("A day on a pressure sensor 98 km from the pad. In the quiet morning the Falcon "
-               "Heavy launch and its boosters' booms stand out. The launch's loudest sound "
-               "arrives 9 to 10 minutes after liftoff, too late for sound sent from the pad "
-               "along the ground. It was probably made high up and downrange, and reached the "
-               "station either straight down from there or turned back by the stratosphere: "
-               "the arrival time alone cannot tell which. In the afternoon, wind and most "
-               "likely a thunderstorm are louder still.")},
+     "blurb": ("A day on a pressure sensor 98 km from the launch pad, LC-39A. In the quiet "
+               "morning the Falcon Heavy launch and its boosters' booms stand out. The "
+               "launch's loudest sound arrives 9 to 10 minutes after liftoff, too late for "
+               "sound sent from the pad along the ground. It was probably made high up and "
+               "downrange, and reached the station either straight down from there or turned "
+               "back by the stratosphere: the arrival time alone cannot tell which. In the "
+               "afternoon, wind and most likely a thunderstorm are louder still.")},
 ]
 
 
@@ -174,7 +174,7 @@ def km(lat1, lon1, lat2, lon2):
 
 def band_passed(st, day, info, band):
     """Counts / sensitivity, then per gap-free stretch: demean, detrend, 30 s taper and a
-    4-pole causal Butterworth band-pass, as the apps do (launch-explorer/process.js).
+    causal Butterworth band-pass with 4 corners (ObsPy corners=4), as the apps do (launch-explorer/process.js).
     Returns one array over the day with NaN in the gaps, and its rate."""
     rate = st[0].stats.sampling_rate
     n = int(round(DAY * rate))
@@ -226,8 +226,8 @@ def day_check(spec, st, info, launch):
         j = int(np.nanargmax(seg))
         return float(seg[j]), since(at(t) + j)
 
-    lines = [f"Band-passed {lo:g}-{hi:g} Hz as the apps do (counts / sensitivity, a 4-pole "
-             "causal Butterworth filter). The median 1-minute RMS of the day is "
+    lines = [f"Band-passed {lo:g}-{hi:g} Hz as the apps do (counts / sensitivity, a causal "
+             "Butterworth band-pass with 4 corners, as ObsPy's corners=4). The median 1-minute RMS of the day is "
              f"{med:.3g} {unit}."]
     t_launch = t0 + d_pad / 0.34
     peak, t_peak = peak_after(t_launch)

@@ -31,6 +31,9 @@ conda activate rocketrumble
 python tools/stage0/inventory.py
 ```
 
+Students on the Start here path need only the week-2 notebook's packages: the lighter
+`environment-start.yml` (env `rocketrumble-start`, about 170 MB to download; decision D19).
+
 ## Where to look
 
 - Site: https://gus-p-williams.github.io/rocketrumble/

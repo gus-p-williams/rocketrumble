@@ -779,36 +779,99 @@ export function newMarkId() {
   return `m${Date.now().toString(36)}${markCount.toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
 }
 
+/** Longest unit or band text on a mark (characters). */
+const MAX_FIELD = 24;
+const cleanField = (s) => cleanNote(s).slice(0, MAX_FIELD).trim();
+/** A channel with its location code, as the group writes it: 'HHZ', '00.HDF' ('' when unknown). */
+const cleanChan = (s) => String(s ?? '').toUpperCase().replace(/^(--)?\./, '').replace(/[^A-Z0-9.]/g, '').slice(0, 8);
+
 /**
- * A mark from its fields, checked: {id, timeMs (whole ms), note (cleaned)}. A new id when
- * none (or an unusable one) is given. Null when timeMs is not a number.
- * @param {{id?:string, timeMs:number, note?:string}} m
- * @returns {{id:string, timeMs:number, note:string}|null}
+ * A pick's uncertainty in seconds: a number >= 0, to 0.1 s, or null (unknown). Reads numbers
+ * and text such as '1', '1.5 s', '± 2'.
  */
-export function makeMark({ id, timeMs, note = '' } = {}) {
-  if (typeof timeMs !== 'number' || !Number.isFinite(timeMs)) return null;
-  const cleanId = typeof id === 'string' ? id.replace(/[^\w-]/g, '').slice(0, 40) : '';
-  return { id: cleanId || newMarkId(), timeMs: Math.round(timeMs), note: cleanNote(note) };
+export function cleanUncertainty(u) {
+  if (u == null || u === '') return null;
+  const n = typeof u === 'number' ? u : Number(String(u).trim().replace(/^±\s*/, '').replace(/\s*s$/i, ''));
+  if (!Number.isFinite(n) || n < 0) return null;
+  return Math.round(n * 10) / 10;
 }
 
-const markKey = (m) => `${m.timeMs}|${m.note}`;
-const byTime = (a, b) => a.timeMs - b.timeMs || (a.note < b.note ? -1 : a.note > b.note ? 1 : 0);
+/**
+ * A mark from its fields, checked: {id, timeMs (to 0.1 s), note (cleaned), uncSec (s, to
+ * 0.1, or null), unit ('m/s', 'Pa' …), band ('1–10 Hz', 'raw' …), chan ('HHZ', '00.HDF')}.
+ * Unit, band and channel are those of the view the mark was made on ('' when unknown, as in
+ * marks saved before they were kept). A new id when none (or an unusable one) is given. Null
+ * when timeMs is not a number.
+ * @param {{id?:string, timeMs:number, note?:string, uncSec?:number|string|null, unit?:string,
+ *   band?:string, chan?:string}} m
+ * @returns {{id:string, timeMs:number, note:string, uncSec:number|null, unit:string,
+ *   band:string, chan:string}|null}
+ */
+export function makeMark({ id, timeMs, note = '', uncSec = null, unit = '', band = '', chan = '' } = {}) {
+  if (typeof timeMs !== 'number' || !Number.isFinite(timeMs)) return null;
+  const cleanId = typeof id === 'string' ? id.replace(/[^\w-]/g, '').slice(0, 40) : '';
+  return {
+    id: cleanId || newMarkId(), timeMs: Math.round(timeMs / 100) * 100, note: cleanNote(note),
+    uncSec: cleanUncertainty(uncSec), unit: cleanField(unit), band: cleanField(band), chan: cleanChan(chan),
+  };
+}
+
+/** A mark's time in ISO 8601 UTC, to a tenth of a second: '2026-10-10T07:47:20.3Z'. */
+export function markIso(ms) {
+  return `${new Date(Math.round(ms / 100) * 100).toISOString().slice(0, 21)}Z`;
+}
+
+/** A mark's time of day in UTC, to a tenth of a second: '07:47:20.3'. */
+export function markTimeText(ms) {
+  return markIso(ms).slice(11, 21);
+}
+
+/** {netSta, chan} of a station given as an object or a code 'CI.LOC..HHZ'. */
+function stationParts(station) {
+  if (!station) return { netSta: '', chan: '' };
+  if (typeof station === 'string') {
+    const p = station.split('.');
+    if (p.length < 4) return { netSta: p.slice(0, 2).join('.'), chan: cleanChan(p[2] || '') };
+    const loc = p[2] === '--' ? '' : p[2];
+    return { netSta: `${p[0]}.${p[1]}`, chan: cleanChan(loc ? `${loc}.${p[3]}` : p[3]) };
+  }
+  const loc = station.loc === '--' || station.loc === '*' ? '' : (station.loc ?? '');
+  return { netSta: `${station.net}.${station.sta}`, chan: cleanChan(loc ? `${loc}.${station.cha}` : station.cha) };
+}
 
 /**
- * Marks merged with more marks, sorted by time. An incoming mark with the same time and note
- * as one already there is the same mark (files keep no ids, so opening a file twice adds
- * nothing); a new mark whose id is taken gets a new id.
- * @param {Array<{id:string, timeMs:number, note:string}>} existing
- * @param {Array<{id:string, timeMs:number, note:string}>} incoming
+ * A mark as one pick line in the group's format (docs/start/how-we-work.md):
+ * '2026-10-10T07:47:20.3Z ± 1 s, CI.LOC, HHZ, m/s, 1–10 Hz, boom peak'. The mark's own
+ * channel wins over the station's; '± ? s' when the uncertainty is unknown; an empty unit,
+ * band or note is left out.
+ * @param {{timeMs:number, note?:string, uncSec?:number|null, unit?:string, band?:string, chan?:string}} mark
+ * @param {{net:string, sta:string, loc?:string, cha:string}|string} station or a code 'CI.LOC..HHZ'
+ */
+export function markPickLine(mark, station) {
+  const st = stationParts(station);
+  const unc = mark.uncSec == null ? '?' : String(mark.uncSec);
+  return [`${markIso(mark.timeMs)} ± ${unc} s`, st.netSta, mark.chan || st.chan, mark.unit, mark.band, mark.note]
+    .filter((x) => x).join(', ');
+}
+
+const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+/** The same mark: same time and note, and the same channel unless one of them has none (an old mark). */
+const sameMark = (a, b) => a.timeMs === b.timeMs && a.note === b.note && (!a.chan || !b.chan || a.chan === b.chan);
+const byTime = (a, b) => a.timeMs - b.timeMs || cmp(a.chan || '', b.chan || '') || cmp(a.note, b.note);
+
+/**
+ * Marks merged with more marks, sorted by time. An incoming mark with the same time, note and
+ * channel as one already there is the same mark (files keep no ids, so opening a file twice
+ * adds nothing; a mark saved before channels were kept matches any channel); a new mark whose
+ * id is taken gets a new id.
+ * @param {Array<{id:string, timeMs:number, note:string, chan?:string}>} existing
+ * @param {Array<{id:string, timeMs:number, note:string, chan?:string}>} incoming
  */
 export function mergeMarks(existing = [], incoming = []) {
   const out = [...existing];
-  const keys = new Set(out.map(markKey));
   const ids = new Set(out.map((m) => m.id));
   for (const m of incoming) {
-    const k = markKey(m);
-    if (keys.has(k)) continue;
-    keys.add(k);
+    if (out.some((x) => sameMark(x, m))) continue;
     const mark = ids.has(m.id) ? { ...m, id: newMarkId() } : m;
     ids.add(mark.id);
     out.push(mark);
@@ -823,24 +886,44 @@ export function marksStorageKey({ net, sta }) {
 
 const codeOf = (station) => (typeof station === 'string' ? station : station ? stationCode(station) : '');
 
+/** The version of the marks JSON this page writes (it reads 1 and 2). */
+export const MARKS_VERSION = 2;
+
 /**
- * The marks as a JSON file (no ids; times in UTC):
- * {format: 'rocketrumble-day-marks', version: 1, station: 'CI.LOC..HHZ', marks: [{time, note}]}.
+ * The marks as a JSON file (no ids; times in UTC, to 0.1 s): {format: 'rocketrumble-day-marks',
+ * version: 2, station: 'CI.LOC..HHZ', marks: [{time, uncertainty_s, channel, unit, band, note}]}.
+ * Version 1 (before D9) had only time and note.
  */
 export function marksToJson({ station, marks = [] }) {
+  const st = stationParts(station);
   return {
     format: MARKS_FORMAT,
-    version: 1,
+    version: MARKS_VERSION,
     station: codeOf(station),
-    marks: [...marks].sort(byTime).map((m) => ({ time: isoUtc(m.timeMs), note: m.note })),
+    marks: [...marks].sort(byTime).map((m) => ({
+      time: markIso(m.timeMs), uncertainty_s: m.uncSec ?? null, channel: m.chan || st.chan,
+      unit: m.unit || '', band: m.band || '', note: m.note,
+    })),
   };
 }
 
-/** The marks as CSV lines: 'time_utc,time_local,station,note' (local empty when tz is null). */
-export function marksToCsv({ station, marks = [], tz = null }) {
-  const code = codeOf(station);
-  return ['time_utc,time_local,station,note',
-    ...[...marks].sort(byTime).map((m) => csvRow([isoUtc(m.timeMs), tz ? localStamp(m.timeMs, tz, { seconds: true }) : '', code, m.note]))];
+/** The first row of a marks CSV. */
+export const MARKS_CSV_HEADER = 'time_utc,uncertainty_s,station,channel,unit,band,note,time_local,credit';
+
+/**
+ * The marks as CSV lines, one pick per row in the group's order (docs/start/how-we-work.md):
+ * 'time_utc,uncertainty_s,station,channel,unit,band,note,time_local,credit' (UTC to 0.1 s;
+ * local empty when tz is null; credit: the data's citation, config.js dataCredit, repeated on
+ * every row so a row copied elsewhere keeps it, as in the Launch Explorer's CSV). Before D9
+ * the columns were 'time_utc,time_local,station,note'; parseMarksFile reads both.
+ */
+export function marksToCsv({ station, marks = [], tz = null, credit = '' }) {
+  const st = stationParts(station);
+  return [MARKS_CSV_HEADER,
+    ...[...marks].sort(byTime).map((m) => csvRow([
+      markIso(m.timeMs), m.uncSec ?? '', st.netSta, m.chan || st.chan, m.unit || '', m.band || '', m.note,
+      tz ? localStamp(m.timeMs, tz, { seconds: true }) : '', credit,
+    ]))];
 }
 
 /** CSV text as records, each with the line it starts on (quoted fields may hold commas, quotes and line breaks). */
@@ -886,8 +969,8 @@ function marksFromJson(text) {
   if (!Array.isArray(obj) && obj.format != null && obj.format !== MARKS_FORMAT) {
     return { marks: [], errors: [`This JSON file is not a marks file (its format is "${show(obj.format)}").`] };
   }
-  if (!Array.isArray(obj) && obj.version != null && obj.version !== 1) {
-    return { marks: [], errors: [`This marks file is version ${show(obj.version)}; this page reads version 1.`] };
+  if (!Array.isArray(obj) && obj.version != null && obj.version !== 1 && obj.version !== 2) {
+    return { marks: [], errors: [`This marks file is version ${show(obj.version)}; this page reads versions 1 and 2.`] };
   }
   const marks = [];
   const errors = [];
@@ -896,7 +979,11 @@ function marksFromJson(text) {
     if (time == null) { errors.push(`Mark ${i + 1}: no time.`); return; }
     const r = readIsoTime(time);
     if (r.error) { errors.push(`Mark ${i + 1}: ${r.error}.`); return; }
-    marks.push(makeMark({ timeMs: r.ms, note: typeof item.note === 'string' ? item.note : '' }));
+    const text = (k) => (typeof item[k] === 'string' ? item[k] : '');
+    marks.push(makeMark({
+      timeMs: r.ms, note: text('note'), uncSec: item.uncertainty_s ?? item.uncertainty ?? null,
+      unit: text('unit'), band: text('band'), chan: text('channel'),
+    }));
   });
   return { marks: marks.sort(byTime), errors };
 }
@@ -907,6 +994,11 @@ function marksFromCsv(text) {
   const head = rows[0].fields.map((f) => f.trim().toLowerCase());
   const timeCol = head.includes('time_utc') ? head.indexOf('time_utc') : head.indexOf('time');
   const noteCol = head.indexOf('note');
+  const col = (...names) => head.findIndex((h) => names.includes(h));
+  const uncCol = col('uncertainty_s', 'uncertainty');
+  const chanCol = col('channel');
+  const unitCol = col('unit');
+  const bandCol = col('band');
   if (timeCol < 0) return { marks: [], errors: ['The first row needs a column named time_utc (or time), and one named note.'] };
   const marks = [];
   const errors = [];
@@ -915,14 +1007,19 @@ function marksFromCsv(text) {
     if (!cell) { errors.push(`Row ${line}: no time.`); continue; }
     const r = readIsoTime(cell);
     if (r.error) { errors.push(`Row ${line}: ${r.error}.`); continue; }
-    marks.push(makeMark({ timeMs: r.ms, note: noteCol >= 0 ? fields[noteCol] ?? '' : '' }));
+    const at = (c) => (c >= 0 ? fields[c] ?? '' : '');
+    marks.push(makeMark({
+      timeMs: r.ms, note: at(noteCol), uncSec: at(uncCol).trim() || null, unit: at(unitCol), band: at(bandCol),
+      chan: at(chanCol),
+    }));
   }
   return { marks: marks.sort(byTime), errors };
 }
 
 /**
- * Read a marks file: our JSON (marksToJson), or CSV whose first row names a time column
- * (time_utc or time) and a note column (note). Times are ISO 8601 with Z or an offset. Rows
+ * Read a marks file: our JSON (marksToJson, versions 1 and 2), or CSV whose first row names a
+ * time column (time_utc or time) and a note column (note), and optionally uncertainty_s,
+ * channel, unit and band (both CSV layouts this page has written). Times are ISO 8601 with Z or an offset. Rows
  * that can't be read are listed in `errors` with their row (CSV line, counting the header as
  * 1) or mark number; the rest are read. Ids in a file are ignored: every mark read gets a
  * new id.

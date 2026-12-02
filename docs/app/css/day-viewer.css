@@ -94,6 +94,15 @@ h3 { font-size: .95rem; margin: .9rem 0 .35rem; }
 .dv-wave { height: 150px; margin-top: .4rem; cursor: crosshair; }
 .dv-spec { height: 260px; margin-top: .3rem; cursor: crosshair; }
 .dv-readout { min-height: 1.4em; }
+/* between the zoom's trace and its spectrogram: the readout and, after a click, the note that
+   the time is in "Your marks"; each keeps its line, so the spectrogram never moves */
+.dv-zoom-info { margin: .25rem 0 .15rem; }
+.dv-zoom-info p { margin: 0; min-height: 1.4em; line-height: 1.4; }
+.dv-zoom-info .dv-readout { color: var(--text); font-variant-numeric: tabular-nums; }
+.dv-picked button.link { font: inherit; }
+/* "Zoom in" and a click on the helicorder put the zoom's heading at the top of the window */
+#zoom-title { scroll-margin-top: 12px; }
+#marks-card { scroll-margin-top: 12px; }
 .dv-axis-toggle { display: inline-flex; gap: .7rem; align-items: center; font-size: .88rem; color: var(--muted); margin-top: .35rem; }
 .dv-axis-toggle label { display: inline-flex; gap: .25rem; align-items: center; color: var(--text); }
 /* under the spectrogram: the frequency axis and the color scale's setting on one line */
@@ -116,10 +125,15 @@ h3 { font-size: .95rem; margin: .9rem 0 .35rem; }
 .dv-mark-form label { display: flex; flex-direction: column; gap: .15rem; font-size: .85rem; color: var(--muted); }
 .dv-mark-form .dv-grow { flex: 1; min-width: 16rem; }
 .dv-mark-form .dv-grow input { width: 100%; }
+.dv-mark-form .dv-unc { width: 5.5rem; }
+/* the view's channel, unit and band, shown (not typed) beside the form */
+.dv-ctx { display: flex; flex-direction: column; gap: .15rem; font-size: .85rem; color: var(--muted); }
+.dv-ctx output { color: var(--text); font-size: .95rem; padding: .3rem 0; white-space: nowrap; }
 .dv-marks { list-style: none; padding: 0; margin: .4rem 0; }
 .dv-marks li { display: flex; flex-wrap: wrap; gap: .3rem .7rem; align-items: center; padding: .3rem 0; border-bottom: 1px solid var(--border); }
 .dv-mark-time { font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
-.dv-mark-note { flex: 1; min-width: 10rem; overflow-wrap: anywhere; }
+/* a mark as a pick line, ready to copy into notes */
+.dv-mark-line { flex: 1; min-width: 16rem; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .dv-marks button { padding: .15rem .55rem; font-size: .85rem; }
 .dv-file { display: inline-flex; align-items: center; gap: .35rem; font-size: .9rem; }
 .dv-file input { max-width: 15rem; }

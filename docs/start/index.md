@@ -39,12 +39,13 @@ each page, folded away: try first, then open them.
 ## What you need
 
 - **Days 1–5:** a desktop or laptop computer with a recent web browser (Chrome, Edge,
-  Firefox or Safari) and a window at least 1100 pixels wide. Nothing to install. The steps
+  Firefox or Safari). The apps and pages are made for windows 1093 pixels wide and wider,
+  such as a laptop's full screen; they have no phone layout. Nothing to install. The steps
   use the offline samples stored with the site, so they work even when the data centers are
   slow. Headphones help for the apps' **Listen** button (optional).
-- **Week 2:** a computer where you can install software: the conda environment
-  `rocketrumble` (about 2.5 GB), git if you have it, and a network connection for the setup
-  and for part B of the notebook. [Step 3](week-2.md) says how.
+- **Week 2:** a computer where you can install software: a small conda environment for the
+  notebook, git if you have it, and a network connection for the setup and for part B of
+  the notebook. [Step 3](week-2.md) says how.
 
 ## Where things are
 

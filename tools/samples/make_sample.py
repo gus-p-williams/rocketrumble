@@ -23,7 +23,7 @@ and docs/app/data/samples/index.json (the list the app shows), then:
 - tests/fixtures/response-check.json: for every channel and the bands 0.5-10 and 1-10 Hz,
   the RMS and peak over T0 - 4 min .. T0 + 19/24 min after (a) full response removal as
   proof.py does it and (b) dividing by the overall sensitivity (a single gain), both then
-  band-passed with a 4-pole causal Butterworth filter as the browser does. The app's tests
+  band-passed with a causal Butterworth filter, 4 corners (ObsPy corners=4), as the browser does. The app's tests
   compare their numbers with these.
 - checks the samples against tests/fixtures/samples-expected.json (the channels the
   Stage 0 report lists for each launch) and prints any difference.
@@ -103,18 +103,22 @@ SAMPLES = [
     {"slug": "sda-t1tl-a", "net": "2026-10-10T07:39:44Z", "group": "Vandenberg",
      "title": "SDA T1TL-A",
      "blurb": ("The clearest booster sonic boom: the launch rumble shows on six seismometers "
-               "13 to 58 km away, and about seven minutes later the returning booster's boom "
+               "13 to 59 km away, and about seven minutes later the returning booster's boom "
                "is the strongest signal of all, even on the pressure sensor 75 km away.")},
     {"slug": "nrol-179", "net": "2026-06-19T08:50:45Z", "group": "Vandenberg",
      "title": "NROL-179",
-     "blurb": ("The best case at Cal Poly (SB.CPSLO), 74 km away: the launch and the booster "
+     "blurb": ("The best case at Cal Poly (SB.CPSLO), 75 km away: the booster's boom shows on "
+               "the pressure sensor and, at the same moment, on the seismometer beside it. "
+               "That is sound in the air shaking the ground. The launch shows on the pressure "
+               "sensor but not clearly on the seismometer."), 74 km away: the launch and the booster "
                "boom show on the pressure sensor and, at the same moments, on the seismometer "
                "beside it. That is sound in the air shaking the ground.")},
     {"slug": "starlink-17-45", "net": "2026-06-25T03:30:38Z", "group": "Vandenberg",
      "title": "Starlink 17-45",
      "blurb": ("The booster landed on a droneship far out at sea, so there is no sonic boom "
                "near the base: compare it with SDA T1TL-A. The launch itself shows on the "
-               "seismometers around the base and on the pressure sensor at 74 km.")},
+               "five seismometers 13 to 59 km from the pad and on the pressure sensor at 75 "
+               "km.")},
     {"slug": "crew-12", "net": "2026-02-13T10:15:56Z", "group": "Cape",
      "title": "Crew-12",
      "blurb": ("The launch and the booster's sonic boom reach the pressure sensor at IU.DWPF, "
@@ -133,8 +137,9 @@ SAMPLES = [
      "title": "Falcon Heavy Roman",
      "blurb": ("The launch and the side boosters' booms reach pressure sensors 98 and 206 km "
                "away, but the biggest arrivals come much later than sound straight from the "
-               "pad: sound sent back down from high in the atmosphere, or made by the rocket "
-               "high up.")},
+               "pad. That sound was probably made by the rocket high up and downrange, and "
+               "came either straight down or turned back by the stratosphere: the arrival "
+               "times alone cannot tell which.")},
     {"slug": "artemis-ii", "net": "2026-04-01T22:35:12Z", "group": "Cape",
      "title": "Artemis II",
      "blurb": ("A big launch the far stations did not see: SLS is the most powerful rocket "

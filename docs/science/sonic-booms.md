@@ -4,7 +4,8 @@
     A body faster than sound trails a Mach cone ($\sin\mu = 1/M$) that reaches the ground as
     an N-wave: about 50 to 100 Pa from airplanes, lasting a fraction of a second. A Falcon 9 booster
     returning to Vandenberg gave 130 Pa at 8 km; seismometers record its boom out to about
-    160 km, and the apps mark it at landing − 40 s + d / 0.34 km/s.
+    160 km. The apps predict it at landing − 40 s + d / 0.34 km/s; within 75 km it usually
+    comes within about 30 s of that, before or after.
 
 This page explains what a sonic boom is, how strong it is and where it lands. The
 returning booster's boom is the sharpest signal in our Vandenberg records; booms from the
@@ -119,14 +120,14 @@ folded legs [8]. The BYU acoustics group's measurements and ours (the pad and LZ
 | beyond 2 km | the boom's peak above the launch's | [7] |
 | 25 km | the triple boom still clear | [7] |
 | 13–59 km | a short, often double impulse on every seismic station, at all three LZ-4 landings in Stage 0 | [9, §5] |
-| 74 km | SB.CPSLO's pressure sensor: short pulses of 1 to 2 Pa, not one clean N-wave (figure below) | [9, §5] |
+| 75 km | SB.CPSLO's pressure sensor: short pulses of 1 to 2 Pa, not one clean N-wave (figure below) | [9, §5] |
 | 157–164 km | the farthest stations, at the two night launches (39 and 36 corridor seismometers recorded the boom); at the daytime one, 27, fewer of them far out | [10, §4] |
 
 Whether the double impulse is the triple boom is not yet known.
 
 <figure markdown="span">
   ![Two panels of pressure against time at SB.CPSLO. Top, NROL-179: a burst of short pulses of one to two pascals with several sharp rises; one N-shaped cycle is marked, delta p 1.2 Pa and tau 0.41 s. Bottom, SDA T1TL-A: a rounded wave of about one pascal without sharp rises.](img/boom-waveform.png){ width="700" }
-  <figcaption markdown="span">Booster booms on SB.CPSLO's pressure sensor (HDF), 74 km from LZ-4: (a) NROL-179 (2026-06-19), (b) SDA T1TL-A (2026-10-10). Full instrument response removed, 0.1–40 Hz. At NROL-179 the boom is a burst of short N-like pulses with sharp rises (shocks, triangles); the clearest has $\Delta p$ = 1.2 Pa and $\tau$ = 0.41 s, and the largest peaks are +1.3 and −2.0 Pa. At SDA T1TL-A it is a rounded wave of about 1 Pa. From 130 Pa at 8 km, the $r^{-3/4}$ law would predict about 25 Pa here: launches differ, but a factor of 12 to 25 suggests SB.CPSLO lies beyond the edge of the boom carpet (our reading, not tested). Data: UC Santa Barbara Engineering Seismology Network (SB, [doi:10.7914/SN/SB](https://doi.org/10.7914/SN/SB)) via EarthScope. Liftoff and landing times: Launch Library 2 (The Space Devs).</figcaption>
+  <figcaption markdown="span">Booster booms on SB.CPSLO's pressure sensor (HDF), 75 km away: (a) NROL-179 (2026-06-19), (b) SDA T1TL-A (2026-10-10). Full instrument response removed, 0.1–40 Hz. At NROL-179 the boom is a burst of short N-like pulses with sharp rises (shocks, triangles); the clearest has $\Delta p$ = 1.2 Pa and $\tau$ = 0.41 s, and the largest peaks are +1.3 and −2.0 Pa. At SDA T1TL-A it is a rounded wave of about 1 Pa. From 130 Pa at 8 km, the $r^{-3/4}$ law would predict about 24 Pa here: launches differ, but a factor of 12 to 24 suggests SB.CPSLO lies beyond the edge of the boom carpet (our reading, not tested). Data: UC Santa Barbara Engineering Seismology Network (SB, [doi:10.7914/SN/SB](https://doi.org/10.7914/SN/SB)) via EarthScope. Liftoff and landing times: Launch Library 2 (The Space Devs).</figcaption>
 </figure>
 
 ## The apps' boom marker
@@ -144,11 +145,13 @@ $t_\mathrm{boom}$ = 448 s. Stage 0 measured the onset at 447 s [9, §5].
 
 Why 40 s? The booster is supersonic until shortly before touchdown, so its boom leaves
 early: Stage 0's fits of onset against distance gave 0.30 to 0.35 km/s and a departure 38
-to 48 s before landing [9, §5]. Within about 60 km the marker comes close to the boom's
-onset; at SDA T1TL-A the loudest second came 9 to 33 s later [11]. Farther out the boom can
-come early: beyond 100 km it peaked a median 28 s before to 44 s after the marker,
-depending on the launch [10, §4], and at NROL-136 it reached stations 157 to 164 km away up
-to a minute before it [13, §4].
+to 48 s before landing [9, §5]. The marker is a prediction, not the earliest the boom can
+come: within 75 km the boom usually comes within about 30 s of it, before or after. Its
+largest swing came 9 to 33 s after the marker at SDA T1TL-A [11] and 2 to 22 s before it at
+NROL-179 [14], and its onset comes earlier still. Farther out the spread grows: beyond
+100 km the boom peaked a median 28 s before to 44 s after the marker, depending on the
+launch [10, §4], and at NROL-136 it reached stations 157 to 164 km away up to a minute
+before it [13, §4].
 
 ## The Cape: side-booster booms
 
@@ -161,7 +164,7 @@ similar distance, for reasons not yet known [9, §5].
 ## See it yourself
 
 - [SDA T1TL-A in the Launch Explorer](../app/launch-explorer/index.html?sample=sda-t1tl-a):
-  the boom 7.5 to 11 min after liftoff, station by station, on the red ticks.
+  the boom 7.6 to 10.9 min after liftoff, station by station, near the red ticks.
 - [NROL-179](../app/launch-explorer/index.html?sample=nrol-179): SB.CPSLO's two sensors
   feel the boom at the same moment.
 - [Starlink 17-45](../app/launch-explorer/index.html?sample=starlink-17-45): droneship
@@ -169,7 +172,7 @@ similar distance, for reasons not yet known [9, §5].
 - [Falcon Heavy STP-2](../app/launch-explorer/index.html?sample=fh-stp-2): two
   side-booster booms at the pads; the strongest far boom of the samples.
 - [SDA T1TL-A in the Station Day Viewer](../app/day-viewer/index.html?sample=sda-t1tl-a):
-  the spike just after the red diamond.
+  the spike near the red diamond, about 25 s after it on that day.
 
 ## Sources
 
@@ -215,3 +218,6 @@ similar distance, for reasons not yet known [9, §5].
 13. RocketRumble (2026). Ascent booms and other arrivals in the corridor, fall 2026
     (exploratory), §4 (NROL-136).
     [planning/research-booms-fall2026.md](https://github.com/gus-p-williams/rocketrumble/blob/main/planning/research-booms-fall2026.md)
+14. RocketRumble (2026). Start here notes: booms against the marker in the offline samples,
+    computed as the Launch Explorer does by `tools/start/reference_picks.py`.
+    [planning/start-notes.md](https://github.com/gus-p-williams/rocketrumble/blob/main/planning/start-notes.md)

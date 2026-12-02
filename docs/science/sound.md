@@ -16,7 +16,7 @@ frequencies still reach stations 100 km and more from a launch.
 The air around us presses with about 101 kPa at sea level [1]. Sound is a small, fast
 change on top of that: the acoustic pressure $p$. The returning booster's boom at
 SB.CPSLO (station CPSLO of network SB; see [Stations and data](../stations/index.md)),
-74 km from the landing zone, peaked at −2.0 Pa at NROL-179
+75 km away, peaked at −2.0 Pa at NROL-179
 ([Sonic booms](sonic-booms.md#the-boosters-flyback-boom)): 20 parts per million of the
 ambient pressure.
 
@@ -106,7 +106,7 @@ Levels from the equation above; a peak pressure gives a peak level.
 | --- | --- | --- | --- | --- |
 | Microbaroms, from ocean waves, 0.1–0.5 Hz | Hawaii | 0.01–0.1 (RMS) | 54–74 | [8] |
 | Wind noise at Artemis II | IU.DWPF, 98 km | 0.6 (RMS) | 90 | [2] |
-| Booster boom, NROL-179 | SB.CPSLO, 74 km | 2.0 (peak) | 100 | [Sonic booms](sonic-booms.md#the-boosters-flyback-boom) |
+| Booster boom, NROL-179 | SB.CPSLO, 75 km | 2.0 (peak) | 100 | [Sonic booms](sonic-booms.md#the-boosters-flyback-boom) |
 | Ascent booms, six launches, summer 2024 | Ventura County, about 100 km | most below 24; up to 91 (peak) | below 122; up to 133 | [9] |
 | Side boosters' booms, Falcon Heavy STP-2 | IU.DWPF, 98 km | 45–57 (peak) | 127–129 | [2] |
 | Launch noise and landing boom, SAOCOM 1A | about 8 km | 45 and 130 (peak) | 127 and 136 | [10] |

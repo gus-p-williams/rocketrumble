@@ -84,7 +84,8 @@
           <div id="heli-tip" class="dv-tip" hidden></div>
         </div>
         <p id="heli-readout" class="hint dv-readout" aria-live="polite">Read it like a page: left to
-          right, then the next line down. Click a moment to zoom in; point at a mark to read it.</p>
+          right, then the next line down. Point at a line to read the time there; click a moment
+          to zoom in; point at a launch flag or one of your marks to read it.</p>
         <p id="gap-note" class="hint" hidden></p>
       </section>
 
@@ -100,6 +101,12 @@
         <canvas id="zoom-wave" class="dv-canvas dv-wave" tabindex="0" role="application"
           aria-roledescription="trace" aria-describedby="zoom-readout"
           aria-label="The record in the chosen band, up close. Left and right arrows move a time cursor (Shift: bigger steps; Home and End: the ends); Enter puts that time in Your marks."></canvas>
+        <!-- the readout sits between the two plots, so it shows while either is pointed at (R5-05) -->
+        <div class="dv-zoom-info">
+          <p id="zoom-readout" class="hint dv-readout" aria-live="polite">Point at the trace or the
+            spectrogram to read the time and the value; click to put that time in "Your marks".</p>
+          <p id="zoom-picked" class="hint dv-picked" aria-live="polite"></p>
+        </div>
         <canvas id="zoom-spec" class="dv-canvas dv-spec" tabindex="0" role="application"
           aria-roledescription="spectrogram" aria-describedby="zoom-readout zoom-spec-scale"
           aria-label="Spectrogram of the same minutes. Left and right arrows move a time cursor, up and down a frequency cursor (Shift: bigger steps); Enter puts that time in Your marks."></canvas>
@@ -110,13 +117,11 @@
           <label class="dv-check"><input id="spec-dayscale" type="checkbox"> Same color scale all day</label>
         </div>
         <p id="zoom-spec-scale" class="hint"></p>
-        <p id="zoom-readout" class="hint dv-readout" aria-live="polite">Point at the trace or the
-          spectrogram to read the time and the value; click to put that time in "Your marks". By
-          keyboard: Tab to a plot, then ← and → move a cursor (Shift: bigger steps; Home, End),
-          ↑ and ↓ choose a frequency on the spectrogram, and Enter puts the time in "Your marks".</p>
         <p class="hint">The spectrogram shows how loud each frequency is over time (bright: loud).
-          It is not band-passed: the dashed lines mark the band of the trace above. Tick "Same
-          color scale all day" to compare the colors of different hours.</p>
+          It is not band-passed: the dashed lines show the band of the trace above. Tick "Same
+          color scale all day" to compare the colors of different hours. By keyboard: Tab to a
+          plot, then ← and → move a cursor (Shift: bigger steps; Home, End), ↑ and ↓ choose a
+          frequency on the spectrogram, and Enter puts the time in "Your marks".</p>
       </section>
 
       <section id="noise-card" class="card" aria-labelledby="noise-title">
@@ -141,13 +146,18 @@
 
       <section id="marks-card" class="card" aria-labelledby="marks-title">
         <h2 id="marks-title">Your marks</h2>
-        <p class="hint">Note what you find: a time and a few words ("boom, 2nd arrival?",
-          "truck"). Marks are kept in this browser for this station, and you can save them as a
-          file or load a file. Nothing is sent anywhere.</p>
+        <p class="hint">Note what you find as a pick: a time (UTC, to a tenth of a second), how far
+          off it could be (±, in seconds) and a few words ("boom peak", "2nd arrival?", "truck").
+          The channel, unit and band are those of the view. Marks are kept in this browser for
+          this station, and you can save them as a file or load a file. Nothing is sent anywhere.</p>
         <form id="mark-form" class="dv-mark-form" autocomplete="off">
-          <label>Time (UTC) <input id="mark-time" type="text" size="10" placeholder="07:47:20"
+          <label>Time (UTC) <input id="mark-time" type="text" size="11" placeholder="07:47:20.3"
             pattern="\d{1,2}:\d{2}(:\d{2}(\.\d+)?)?" required></label>
+          <label>± (s) <input id="mark-unc" type="number" min="0" step="0.1" placeholder="1"
+            class="dv-unc" required></label>
           <label class="dv-grow">Note <input id="mark-note" type="text" maxlength="200" required></label>
+          <div class="dv-ctx"><span id="mark-context-label">From the view</span>
+            <output id="mark-context" aria-labelledby="mark-context-label"></output></div>
           <button type="submit">Add the mark</button>
         </form>
         <p id="mark-error" class="status error" hidden></p>
@@ -165,10 +175,13 @@
           <li><strong>Days are UTC.</strong> Seismic data are kept in Coordinated Universal Time,
             so a day here runs from midnight to midnight UTC: 5 PM to 5 PM in California in
             summer (4 PM in winter). The right-hand times on the helicorder are local.</li>
-          <li><strong>The marks are predictions.</strong> The teal triangle is when sound from the
-            pad would arrive at 0.34 km/s, the speed of sound near the ground; wind and
-            temperature can make it late or keep it away. The red boom marker is the earliest the
-            booster's boom can arrive; the loudest part usually comes 10 to 30 s later.</li>
+          <li><strong>The flags are predictions.</strong> The green liftoff flag is the launch
+            time. The teal sound flag (a triangle) is when sound from the pad would arrive at
+            0.34 km/s, the speed of sound near the ground; wind and temperature can make it late
+            or keep it away. The red boom flag (a diamond) predicts the booster's sonic boom: the
+            landing time − 40 s + the distance from the landing zone ÷ 0.34 km/s. The boom
+            usually comes within about 30 s of it, before or after. Your marks (purple) are your
+            own readings.</li>
           <li><strong>Most of the day is not rockets.</strong> Traffic and people make daytime
             louder than night; surf and storms make slow waves; earthquakes, near and far, show
             as bursts. The hourly noise shows the rhythm.</li>

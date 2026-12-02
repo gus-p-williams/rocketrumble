@@ -4,7 +4,7 @@
 //    used here are flat from below 0.5 Hz to above 10 Hz, so one number is enough there:
 //    tests/response-check.test.js compares the result with full response removal in ObsPy.
 // 2. For each gap-free stretch: remove the mean and the trend, taper the ends over 30 s,
-//    and band-pass with a 4-pole Butterworth filter run forward in time only (causal), so
+//    and band-pass with a Butterworth filter with 4 corners (ObsPy corners=4) run forward in time only (causal), so
 //    no energy is smeared to before an arrival. The samples and the live window start a
 //    minute before the plot, so the taper and the filter's start-up stay off the plot.
 import { filter } from '../../vendor/seisplotjs.js';

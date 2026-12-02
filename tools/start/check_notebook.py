@@ -1,14 +1,18 @@
 """Check the week-2 ObsPy notebook (docs/start/notebooks/week-2-obspy.ipynb) by running it.
 
 What it does: copies the notebook into a temporary folder and runs every cell, top to bottom,
-with nbclient (kernel python3, at most 300 s per cell). The kernel gets
-ROCKETRUMBLE_SAMPLES = the repository's docs/app/data/samples and ROCKETRUMBLE_OUTDIR = the
-temporary folder, so nothing is written into the repository. It prints the time each part
-took (cells are tagged setup, part-a, part-b, end) and fails (exit 1) on any cell error or a
-missing output: Part A's figure and table, the pick line, the citations, and either
-"Part B done" (with its figure and files) or "Part B skipped" in every Part B cell.
+with nbclient (at most 300 s per cell). The kernel is the Python that runs this script, never
+another "python3" kernel installed for the user or another environment: the script gives
+Jupyter its own kernel spec for sys.executable and checks, in an extra first cell, that the
+kernel really runs there. The kernel gets ROCKETRUMBLE_SAMPLES = the repository's
+docs/app/data/samples and ROCKETRUMBLE_OUTDIR = the temporary folder, so nothing is written
+into the repository. It prints the time each part took (cells are tagged setup, part-a,
+part-b, end) and fails (exit 1) on any cell error or a missing output: Part A's figure and
+table, the pick line, the citations, and either "Part B done" (with its figure and files) or
+"Part B skipped" in every Part B cell.
 
-Run it with the rocketrumble conda env's Python (environment.yml), on Windows or Linux:
+Run it with the Python of either conda env: rocketrumble-start (environment-start.yml, what
+students install, D19) or rocketrumble (environment.yml, the project's), on Windows or Linux:
 
     python tools/start/check_notebook.py                # Part B runs if the data centers answer
     python tools/start/check_notebook.py --offline      # Part B must skip cleanly
@@ -18,14 +22,16 @@ Run it with the rocketrumble conda env's Python (environment.yml), on Windows or
                                                         # else Part A's) to
                                                         # docs/start/img/week-2-reference.png
 
-Without "conda activate", on Windows: C:\\Users\\<you>\\anaconda3\\envs\\rocketrumble\\python.exe
-(the script puts the env's DLL folders on the kernel's PATH itself).
+Without "conda activate", on Windows:
+C:\\Users\\<you>\\anaconda3\\envs\\rocketrumble-start\\python.exe (or ...\\envs\\rocketrumble\\...);
+the script puts the env's DLL folders on the kernel's PATH itself.
 """
 from __future__ import annotations
 
 import argparse
 import asyncio
 import datetime as dt
+import json
 import os
 import re
 import shutil
@@ -43,6 +49,25 @@ PARTS = ["setup", "part-a", "part-b", "end"]
 PICK = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\dZ ± \d+\.\d s, \w+\.\w+, \w+, \S+, [\d.]+[–-][\d.]+ Hz, \w[\w ]*")
 
 
+def this_python_kernel(folder: Path) -> str:
+    """A kernel spec named "python3" in folder/kernels that starts sys.executable, first on
+    Jupyter's search path (JUPYTER_PATH comes before the user's and the environments' kernel
+    folders). Returns the kernel name."""
+    spec = folder / "kernels" / "python3"
+    spec.mkdir(parents=True)
+    (spec / "kernel.json").write_text(json.dumps({
+        "argv": [sys.executable, "-m", "ipykernel_launcher", "-f", "{connection_file}"],
+        "display_name": f"Python 3 ({sys.prefix})", "language": "python"}), encoding="utf-8")
+    os.environ["JUPYTER_PATH"] = os.pathsep.join(
+        [str(folder)] + [p for p in os.environ.get("JUPYTER_PATH", "").split(os.pathsep) if p])
+    return "python3"
+
+
+def same_file(a: str, b: str) -> bool:
+    norm = lambda p: os.path.normcase(os.path.realpath(p))  # noqa: E731
+    return norm(a) == norm(b)
+
+
 def kernel_env(outdir: Path, offline: bool) -> None:
     """Environment the kernel inherits (nbclient starts it from this process)."""
     os.environ["ROCKETRUMBLE_SAMPLES"] = str(SAMPLES)
@@ -52,7 +77,8 @@ def kernel_env(outdir: Path, offline: bool) -> None:
         os.environ["ROCKETRUMBLE_OFFLINE"] = "1"
     os.environ.setdefault("PYTHONUTF8", "1")
     if os.name == "nt":
-        # As "conda activate" would: SciPy's MKL needs the env's Library\bin on PATH.
+        # As "conda activate" would: SciPy's BLAS (MKL or OpenBLAS) needs the env's
+        # Library\bin on PATH.
         dirs = [Path(sys.prefix, *p) for p in (("Library", "bin"), ("Library", "mingw-w64", "bin"),
                                                 ("Library", "usr", "bin"), ("Scripts",))]
         extra = [str(d) for d in dirs if d.is_dir()]
@@ -103,21 +129,27 @@ def main() -> int:
         from nbclient import NotebookClient
         from nbclient.exceptions import CellExecutionError
     except ImportError as err:
-        print(f"FAIL: {err}. Install the notebook packages: "
-              "conda env update -n rocketrumble -f environment.yml")
+        print(f"FAIL: {err}. Install the notebook packages: conda env update -n "
+              "rocketrumble-start -f environment-start.yml (or rocketrumble, environment.yml)")
         return 1
 
     problems: list[str] = []
-    with tempfile.TemporaryDirectory(prefix="rr-week2-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="rr-week2-") as tmp, \
+            tempfile.TemporaryDirectory(prefix="rr-kernel-") as kernel_dir:
         work = Path(tmp)
         nb_path = work / NOTEBOOK.name
         shutil.copy2(NOTEBOOK, nb_path)
         kernel_env(work, args.offline)
+        kernel = this_python_kernel(Path(kernel_dir))
         nb = nbformat.read(nb_path, as_version=4)
+        # an extra first cell, in this copy only: which Python the kernel runs
+        probe = nbformat.v4.new_code_cell('import sys\nprint("Kernel Python:", sys.executable)')
+        probe.metadata["tags"] = ["setup"]
+        nb.cells.insert(0, probe)
         print(f"Running {NOTEBOOK.relative_to(ROOT).as_posix()} in {work}"
               f" ({'offline' if args.offline else 'network allowed'})")
 
-        client = NotebookClient(nb, timeout=args.timeout, kernel_name="python3",
+        client = NotebookClient(nb, timeout=args.timeout, kernel_name=kernel,
                                 resources={"metadata": {"path": str(work)}}, record_timing=True)
         t_start = time.perf_counter()
         try:
@@ -137,6 +169,13 @@ def main() -> int:
                 per_part[tag] += seconds(cell)
         print("Time per part: " + ", ".join(f"{p} {s:.1f} s" for p, s in per_part.items())
               + f"; {wall:.1f} s in all, kernel start included")
+
+        ran = re.search(r"Kernel Python: (.+)", cell_text(nb.cells.pop(0)))
+        if ran and same_file(ran.group(1).strip(), sys.executable):
+            print("Kernel Python:", ran.group(1).strip())
+        else:
+            problems.append(f"the kernel ran {ran.group(1).strip() if ran else 'no Python we could see'},"
+                            f" not {sys.executable}")
 
         code = [c for c in nb.cells if c.cell_type == "code"]
         text = "\n".join(cell_text(c) for c in code)

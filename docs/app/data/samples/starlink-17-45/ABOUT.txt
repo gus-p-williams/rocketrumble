@@ -1,8 +1,8 @@
 RocketRumble offline sample: starlink-17-45
 
 Starlink 17-45. The booster landed on a droneship far out at sea, so there is no sonic
-boom near the base: compare it with SDA T1TL-A. The launch itself shows on the
-seismometers around the base and on the pressure sensor at 74 km.
+boom near the base: compare it with SDA T1TL-A. The launch itself shows on the five
+seismometers 13 to 59 km from the pad and on the pressure sensor at 75 km.
 
 What this is
   Raw records from seismometers and pressure (infrasound) sensors around one launch,

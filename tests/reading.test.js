@@ -42,6 +42,12 @@ test('Cape (Crew-12, Artemis II): far pressure sensors, not every launch seen, b
   const artemis = await notesFor('artemis-ii');
   assert.deepEqual(artemis.ids, ['c-pressure', 'c-missed', 'c-noboom', 'c-seismic']);
   assert.match(artemis.text, /no booster came back to land/);
+  // R6-03: two paths, not one; apparent speed is not the path's speed. R5-09: the box does
+  // not answer the Start here questions about Artemis II for the student.
+  assert.match(crew.text, /directly or back from the stratosphere/);
+  assert.match(crew.text, /not the speed along its path/);
+  assert.doesNotMatch(crew.text, /bends on its way/);
+  assert.doesNotMatch(artemis.text, /Artemis/);
 });
 
 test('STP-2 (2019): the pad seismometers come first, with both side boosters\' booms', async () => {
