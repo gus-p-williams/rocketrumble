@@ -125,10 +125,15 @@ partial-fetch fix from Stage 1).
       ascent booms at 14 of 15 launches from 09-20 on, none before; NROL-136's late arrival
       most likely a stratospheric return; approximate windless trajectories (no boom on
       land without winds); shared map base `tools/maps/basemap.py` (D15).
-- [ ] **SB.CPSLO as an open benchmark (D16; session D8-cpslo-benchmark):** one reproducible table and plot of
-      pressure against ground motion across known launches (full response removed, band,
-      noise, upper bounds, uncertainty), so the coupling method is ready when the
-      acoustics group's data arrive (R4 priority 4).
+- [x] **SB.CPSLO as an open benchmark (D16; session D8-cpslo-benchmark, f62f6a3):** one
+      reproducible table and plot of pressure against ground motion across 36 LZ-4 launches
+      (`planning/cpslo-benchmark.md`): about 30 nm of displacement per pascal (±11 %), so
+      v/p depends on the band (0.94 µm/s per Pa at 1–10 Hz). Under review (R7) before its
+      numbers reach the science pages and the proposal.
+- [ ] After R7: the science pages' coupling numbers (`air-to-ground.md`, `index.md`), the
+      research plan (`research-coupling.md` §2, §5, H3, H4), a decision on reporting
+      displacement per pascal, and the proposal's numbers (P1).
+- [ ] Coupling against rain and soil moisture at SB.CPSLO (H2; the benchmark's §11).
 - [ ] An independent check of the corridor picks (a blinded second reader), reporting the
       automatic and by-eye counts side by side; the winds as a candidate mechanism (the
       first ascent booms, 09-20, came before the 25–31 km reversal) (R4 P-19).
