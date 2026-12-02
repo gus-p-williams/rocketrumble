@@ -801,6 +801,33 @@ sha256sum -c tools/research/data/cpslo-benchmark.sha256
     - the calibration term is labeled illustrative;
     - the literature comparison is marked not directly comparable.
 
+## R7 rerun evidence (2026-12-02)
+
+- `cpslo_benchmark.py --offline` completed in **249 s** (Python 3.12.16, ObsPy 1.5.2,
+  NumPy 2.5.5, SciPy 1.18.1, Matplotlib 3.11.2), with **zero requests**. The apparent stall
+  in R7 was unflushed progress output: the first launch took 6 s and the whole data pass took
+  69 s; the sensitivity recomputation and figure generation accounted for the remaining time.
+- The run regenerated all 44 launch rows, sensitivity CSV, and four benchmark figures. The
+  SHA-256 values matched `tools/research/data/cpslo-benchmark.sha256`; the reported medians,
+  bootstrap intervals and scatter match the tables above (C 30.45 nm/Pa; selected-cohort
+  observed scatter 10.7%, rounded to 11%; v/p 0.9428 µm/s/Pa).
+- Separate direct ObsPy code, using cached miniSEED and StationXML, full response removal,
+  the final first-70%-pulse pick, and a brute-force ±0.25 s displacement fit, reproduced four
+  launches. Results below compare independent values to the rounded benchmark CSV:
+
+| Launch | Rule | Pick, s (independent / CSV) | Peak P, Pa (independent / CSV) | C, nm/Pa (independent / CSV) | Lag, s | Correlation |
+| --- | --- | --- | --- | --- | --- | --- |
+| NROL-85 | Peak | 683.44 / 683.40 | 1.30267 / 1.303 | 26.0678 / 26.07 | -0.040 / -0.040 | -0.94821 / -0.94820 |
+| SARah-1 | Waveform only | 670.89 / 670.90 | 2.83704 / 2.837 | 31.2851 / 31.29 | -0.050 / -0.050 | -0.92734 / -0.92730 |
+| Transporter-7 | Waveform only | 685.10 / 685.10 | 0.506858 / 0.5069 | 34.2152 / 34.22 | -0.040 / -0.040 | -0.84324 / -0.84320 |
+| SDA Tranche 1 Transport Layer A | Waveform only | 650.71 / 650.70 | 0.899856 / 0.8999 | 23.8217 / 23.82 | -0.050 / -0.050 | -0.94024 / -0.94020 |
+
+All four had identical selected picks/statuses; peak pressure differs by at most 0.03% before
+CSV rounding, and fitted C by at most 0.02%. The separate subagent's direct-sensitivity
+cross-check (which omits full complex response phase) agreed on picks and C within 0.45%,
+but its lag differed by 30–50 ms as expected. The full-response recomputation above is the
+comparison for timing and lag.
+
 ## For M1
 
 Rewritten after R7 (`reviews/R7-codex-benchmark.md`), to match its verdict table. Changes to
