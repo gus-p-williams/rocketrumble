@@ -135,10 +135,9 @@ partial-fetch fix from Stage 1).
 - [x] R7's fix round (a5a3e32): reruns byte-identical, recomputed independently (6 and 4
       launches), thresholds swept; the science pages carry the benchmark as preliminary
       (827e549), with Stage 0's first look kept.
-- [ ] Still to do with the benchmark (P1): the research plan and the proposal's numbers, marked
-      preliminary. Was: the science pages' coupling numbers, marked preliminary (`air-to-ground.md`, `index.md`), the
-      research plan (`research-coupling.md` §2, §5, H3, H4), a decision on reporting
-      displacement per pascal, and the proposal's numbers (P1).
+- [x] The research plan (7a2da16: §2, §5 item 9, §6, H4) and the proposal carry the benchmark
+      as preliminary (P1, 2026-12-02); displacement per pascal is reported alongside v/p by
+      band.
 - [ ] Coupling against rain and soil moisture at SB.CPSLO (H2; the benchmark's §11).
 - [ ] An independent check of the corridor picks (a blinded second reader), reporting the
       automatic and by-eye counts side by side; the winds as a candidate mechanism (the

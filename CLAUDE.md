@@ -138,7 +138,7 @@ tools/
 | ID | Job | Where | Status |
 | --- | --- | --- | --- |
 | M1-master | Plan, set up the repo, run Stage 0, write prompts, review, integrate | main | active |
-| P1-coupling-proposal | A short research proposal asking the BYU acoustics group to share PASCAL data (`Outgoing/coupling-proposal.md` and `.docx`, built with Shake's `tools/planning-docx/md_to_docx.py`); behind it, the literature log and the research plan (D11) | main folder: `planning/literature.md`, `planning/research-coupling.md` | proposal drafted (private Claude Doc, master; `.docx` in `Outgoing/`); literature log and research plan committed (ccab34a, f87dd95, a9f2b85, 1a0dae6); proposal has both figures (record section; corridor map, 6083d3e) and a Methods subsection for the corridor; research plan updated with D4's ascent-boom results (94a74b0); corrections from the science review (a406a17); Gus finishing the proposal |
+| P1-coupling-proposal | A short research proposal asking the BYU acoustics group to share PASCAL data (`Outgoing/coupling-proposal.md` and `.docx`, built with Shake's `tools/planning-docx/md_to_docx.py`); behind it, the literature log and the research plan (D11) | main folder: `planning/literature.md`, `planning/research-coupling.md` | proposal drafted (private Claude Doc, master; `.docx` in `Outgoing/`); literature log and research plan committed (ccab34a, f87dd95, a9f2b85, 1a0dae6); proposal has both figures (record section; corridor map, 6083d3e) and a Methods subsection for the corridor; research plan updated with D4's ascent-boom results (94a74b0); corrections from the science review (a406a17); reactivated 2026-12-02 for the SB.CPSLO benchmark: research plan updated, provisional (7a2da16), two preliminary sentences in the proposal, both `.docx` re-exported; Gus finishing the proposal |
 | P2-coupling-update | The SB.CPSLO benchmark (preliminary) into the research plan and the proposal | main folder: `planning/research-coupling.md`; the proposal in its private Claude Doc and `Outgoing/` | not used: P1 was reactivated instead (2026-12-02) |
 | D5-science-pages | Stage 3: the science pages (eight pages, equations, cartoons, figures from scripts in `tools/figures/`) | worktree `-science`, branch `science` | done; merged 2026-12-02 (103a97a: b37fb18 to 2e8f12c, one fix round); worktree removed |
 | R1-science-review | Read-only review of D5's pages: physics, numbers, clarity, figures | worktree `-science` (read only) | done 2026-12-02: review (`planning/reviews/R1-science-review.md`) and a check of the fixes |
@@ -214,11 +214,10 @@ tools/
 
 1. **The acceptance test (D16):** a new student follows the Start here path without help,
    on a fresh computer, and reports what was unclear and how long each step took (Gus).
-2. **Research:** D8's fix round on R7 (independent reproduction, threshold sensitivity, the
-   10 Hz peak as a measurement, not "site amplification"); then the coupling numbers on the
-   science pages and in the research plan, marked preliminary, a decision on reporting
-   displacement per pascal, and the proposal's numbers (P1). Then an independent check of
-   the corridor picks. Postponed: new app features, more sites, a full season of ray
+2. **Research:** the SB.CPSLO benchmark is done and carried as preliminary everywhere: the
+   science pages (827e549), the research plan (7a2da16) and the proposal (P1). Next: an
+   independent check of the corridor picks; coupling against rain at SB.CPSLO (H2).
+   Postponed: new app features, more sites, a full season of ray
    tracing. The Start pages keep "the group's usual channel" for questions and hand-ins
    (Gus, 2026-12-02). Gus judges that the oregondsp notice and source link meet the LGPL
    (`docs/app/vendor/THIRD_PARTY_LICENSES.txt`; 2026-12-02). Release **v0.1** (first
