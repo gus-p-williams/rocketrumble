@@ -20,6 +20,10 @@ dependencies:
   - shapely
   - pyproj
   - cartopy
+  # notebooks (Start here, week 2)
+  - jupyterlab
+  - nbclient
+  - ipykernel
   - pip
   - pip:
       - extract-msg   # reads Outlook .msg files dropped in Incoming/ (D12)
