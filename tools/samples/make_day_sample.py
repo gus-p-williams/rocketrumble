@@ -80,10 +80,12 @@ DAYS = [
      "title": "IU.DWPF pressure on Aug 30, 2026 (Falcon Heavy Roman)",
      "local": "EDT, UTC - 4 h",
      "blurb": ("A day on a pressure sensor 98 km from the pad. In the quiet morning the Falcon "
-               "Heavy launch and its boosters' booms stand out; the launch's loudest sound "
-               "arrives 9 to 10 minutes after liftoff, too late for a straight path from the "
-               "pad (it came down from high in the atmosphere). In the afternoon, wind and "
-               "most likely a thunderstorm are louder still.")},
+               "Heavy launch and its boosters' booms stand out. The launch's loudest sound "
+               "arrives 9 to 10 minutes after liftoff, too late for sound sent from the pad "
+               "along the ground. It was probably made high up and downrange, and reached the "
+               "station either straight down from there or turned back by the stratosphere: "
+               "the arrival time alone cannot tell which. In the afternoon, wind and most "
+               "likely a thunderstorm are louder still.")},
 ]
 
 
