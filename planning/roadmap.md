@@ -141,7 +141,7 @@ partial-fetch fix from Stage 1).
 - [ ] Coupling against rain and soil moisture at SB.CPSLO (H2; the benchmark's §11).
 - [ ] An independent check of the corridor picks (a blinded second reader), reporting the
       automatic and by-eye counts side by side; the winds as a candidate mechanism (the
-      first ascent booms, 09-20, came before the 25–31 km reversal) (R4 P-19).
+      first ascent booms, 09-20, came before the 25–32 km reversal) (R4 P-19).
 - [ ] Winds: upper winds to 1 hPa (ERA5) and ray tracing, so the model can put the ascent
       booms on land; the earlier years. A full season postponed (D16); one launch-specific
       test may come with the pick check.

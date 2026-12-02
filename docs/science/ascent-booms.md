@@ -116,7 +116,7 @@ three or more stations, and every record section was then checked by eye, which 
 
 - **Droneship and LZ-4 launches alike**, though LZ-4 ascents have no windless carpet.
 - **The upper winds: a candidate, not yet the cause.** The launch direction changed
-  little; the 25–31 km winds turned westerly about 09-24 to 09-29 [1, §3.3]. But the booms
+  little; the 25–32 km winds turned westerly about 09-24 to 09-29 [1, §3.3]. But the booms
   began on 09-20 (14 stations) under easterly winds up to 31 km, and no balloon measured
   higher.
 - **The times fit the supersonic ascent.** At 0.33 km/s, a near-direct path, the arrivals

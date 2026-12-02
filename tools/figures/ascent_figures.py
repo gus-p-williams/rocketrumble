@@ -153,7 +153,7 @@ LATE_SPEEDS = [(0.34, "-", "0.34 km/s: direct"),
                (0.24, (0, (7, 2.5, 1.5, 2.5)), "0.24 km/s: thermospheric")]
 
 WIND_LAYER = (25, 32)                       # km; most balloons burst near 31 km
-REVERSAL = ("2026-09-24", "2026-09-29")    # 25-31 km winds turn westerly (D4 section 3.3)
+REVERSAL = ("2026-09-24", "2026-09-29")    # 25-32 km winds turn westerly (D4 section 3.3)
 
 
 # ---------------------------------------------------------------------------------------------

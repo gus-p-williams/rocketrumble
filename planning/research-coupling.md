@@ -147,7 +147,7 @@ of the 15 launches gave an ascent boom on 7 to 24 corridor stations, 79–164 km
 5.8–10.5 min after liftoff, sweeping in from the west-southwest at 0.33–0.37 km/s. This
 held for droneship and LZ-4 launches alike. The four launches before 09-20 gave nothing
 coherent on the mainland. The switch matches the upper winds over Vandenberg, which turned
-from easterly to westerly at 25–31 km in late September: a guide, not a proof. Offshore,
+from easterly to westerly at 25–32 km in late September: a guide, not a proof. Offshore,
 CI.SMI on San Miguel Island (70 km) recorded a boom at every droneship launch, whatever the
 season. A windless trajectory model puts no ascent boom on land, so winds bend the booms
 onto land.

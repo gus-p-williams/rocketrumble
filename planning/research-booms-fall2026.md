@@ -23,7 +23,7 @@ Figures: `planning/img/research/`.
   largely this boom.
 - **Not before 09-20.** The four launches from 09-02 to 09-17 gave nothing coherent on the
   mainland, and 09-26 gave only four possible stations. The direction of flight changed
-  little (158–192°). The upper winds did: at 25–31 km over Vandenberg they turned from
+  little (158–192°). The upper winds did: at 25–32 km over Vandenberg they turned from
   easterly to westerly in late September. A guide, not a proof (§3.3).
 - **San Miguel Island (CI.SMI, 70 km) hears every droneship launch** at 273–287 s, 4–42 µm/s,
   whatever the season. It sits almost under the track. It heard none of the three lofted
@@ -34,7 +34,8 @@ Figures: `planning/img/research/`.
   or boom? Sensor type explains little. Only calibrated microphones beside them can tell (H1
   in `research-coupling.md`).
 - **NROL-136's late arrival is most likely the flyback boom returned from the
-  stratosphere.** It came 105–128 s after the flyback boom at five stations 157–164 km out.
+  stratosphere.** It came 105–128 s after the flyback boom at four stations 157–164 km out
+  (and at MOP, with no flyback pick, on the same 0.30 km/s line).
   Timed from the direct boom the same stations recorded, it averaged 0.27–0.28 km/s, at the
   low edge of stratospheric returns and the high edge of thermospheric ones, so the speed
   does not decide. Its 6–12 Hz energy does: a thermospheric path would have absorbed it. An
@@ -161,7 +162,7 @@ Metrozet MBB-2 (a 120 s "mini broadband"; CHR's since 2025-10-08); short-period 
    ground faster than sound. Onsets are good to 1–3 s.
 2. **Where and when.** 79–164 km from the pad, mostly Ventura County and the hills behind
    Santa Barbara, 345–628 s after T0. At 11-07, the stations near Santa Barbara (HHL, EOC,
-   SBC; 79–85 km) got it first, at 345–360 s; eastern Ventura County (CHK, MOP; 162–164 km)
+   SBC; 79–85 km) got it first, at 345–360 s; eastern Ventura County (CHK, MOP; 162–163 km)
    at 525–545 s, and CVW (156 km, to the north) last, at 587 s. Stations closer to the pad
    show only the launch rumble.
 3. **Direction.** The plane-wave fits give arrivals from 254–271° (west-southwest), at an
@@ -190,8 +191,8 @@ Ventura County arrival looks like (§3.1) and that its timing fits sound from th
 ascent (§5).
 
 The same plot for Starlink 15-16, 10-27, is [Figure 6](#appendix-figures), and for Starlink
-15-24, 09-06, [Figure 7](#appendix-figures): only rumble on the mainland, and still the
-impulse at SMI.
+15-24, 09-06, [Figure 7](#appendix-figures): no seen pick on the mainland (three possible by
+eye: CHI, LVY, CHK), and still the impulse at SMI.
 
 ![Ascent booms by launch group](img/research/ascent-booms-map.png)\
 **Figure 2.** Where the ascent boom was seen, in four groups of fall launches: (a) the four
@@ -248,11 +249,12 @@ fits their silence at SMI.
   at 14 of 15 launches. Landing type, time of day and noise do not explain it: day and
   night launches both show it, and at 1–10 µm/s it would stand far above the quiet
   stations' noise (10–20 nm/s).
-- **Upper winds.** At Vandenberg the radiosonde winds at 25–31 km were easterly through
+- **Upper winds.** At Vandenberg the radiosonde winds at 25–32 km were easterly through
   mid-September (−7 to −16 m/s), weakened in late September, and turned westerly about
   09-24 to 09-29, staying near zero into early October; at 20–25 km they turned about
-  10-12; at 15–20 km they were westerly all fall. The reversal worked downward, so above
-  31 km, where the booms start (17–55 km), it was probably earlier still. Each launch without the arrival had easterly 25–31 km winds
+  10-12; at 15–20 km they were westerly nearly all fall (briefly about −2 m/s at 09-09 and
+  10-16). The reversal worked downward, so above 31 km, where the booms start (17–55 km),
+  it was probably earlier still. Each launch without the arrival had easterly 25–32 km winds
   (−2.8 to −12.3 m/s); each with it and a sounding to 31 km, westerly (+2.4 to +28.9 m/s).
   **The exception is 09-20:** 14 stations under easterly winds up to 31 km (−6.7 m/s at
   12 UTC). Westerly winds carry the boom toward land, as the acoustics group found
@@ -269,8 +271,9 @@ and 25–32 km, in m/s, positive toward the east; the gray lines are the launch 
 09-20 no launch has a seen station on the mainland; from 09-20 on, 14 of 15 do, on 7 to 24
 stations, while SMI hears every droneship launch and none of the LZ-4 launches. Over the same
 weeks the 25–32 km wind turns from easterly to westerly (late September), and the 20–25 km
-wind about 10-12. This is the season result of §3.3, a guide and not a proof: 09-20 already
-had the boom under easterly winds.
+wind about 10-12. NROL-136's own sounding (11-22, 12 UTC) burst at 18 km, so the 20–25 and
+25–32 km values plotted near 11-22 come from neighboring soundings. This is the season
+result of §3.3, a guide and not a proof: 09-20 already had the boom under easterly winds.
 
 ### 3.4 Same boom, different ground
 
