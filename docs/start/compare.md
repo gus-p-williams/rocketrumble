@@ -19,15 +19,17 @@ Explorer, which asks the data center for the live day and takes a minute or more
 
 <figure markdown="span">
   [![The Station Day Viewer's helicorder for CI.LOC on 2026-10-10: 48 lines of half an hour each, UTC at the left from 00:00 to 23:30, Pacific time at the right. Most lines are thin and quiet; the daytime lines from about 13:30 UTC on are busier. On the 07:30 line a green flag marks liftoff, a teal triangle the sound from the pad, then a thick black burst, the launch, fades over a few minutes, and after a red diamond a short, thick spike, the booster's boom.](img/ci-loc-day.png)](img/ci-loc-day.png)
-  <figcaption markdown="span">The whole day at CI.LOC, 30 minutes per line, 1–10 Hz. Made by `tools/start/screenshots.mjs`.</figcaption>
+  <figcaption markdown="span">The whole day at CI.LOC, 30 minutes per line, 1–10 Hz.</figcaption>
 </figure>
+<!-- Screenshot made by tools/start/screenshots.mjs; re-run it after app interface changes. -->
 
 1. **Read it like a page**: left to right, then the next line down. Each line is 30 minutes;
    UTC is at the left, local time (PDT) at the right. Find the green flag (liftoff) on the
    07:30 line.
-2. In **Launches this day**, press **Zoom in**. The zoom panel opens on 07:37:44 to 07:50:12
-   UTC. Point at its trace: the readout gives the **UTC time to the second** and the ground
-   velocity, which is better for picking than the Launch Explorer's plot.
+2. In **Launches this day**, press **Zoom in**, then scroll down to the zoom panel, which
+   shows 07:37:44 to 07:50:12 UTC. Point at its trace: the readout gives the **UTC time to
+   the second** and the ground velocity, which is better for picking than the Launch
+   Explorer's plot. Find the launch onset again and compare it with your step 1 pick.
 3. **Mark the boom.** Click the boom's peak in the zoom panel: the time goes into **Your
    marks** (the page jumps down to it). Type a note, "boom peak", and press **Add the mark**.
    Then **Save as CSV**. Don't put names in notes.
@@ -39,8 +41,10 @@ day's usual level is about 0.3 µm/s (the median one-minute RMS, 1–10 Hz).
 **A2. When is this station quietest, in local time, and when is it noisiest (leaving out the
 launch)?**
 
-**A3. Zoom in on 16:22 UTC (Zoom length on the helicorder's toolbar, then click the record
-there).** What is it? What would you need to say for sure?
+**A3 (if you have time). What happened at 16:22 UTC?** On the helicorder, find the 16:00
+line and go 22 minutes along it (the axis under the helicorder counts minutes along each
+line); click the record there and scroll down to the zoom panel. What is it? What would you
+need to say for sure?
 
 ??? success "Answers to A1–A3"
     **A1.** The launch peaks at about 64 µm/s, some 200 times the usual level; the boom at
@@ -93,12 +97,14 @@ between 3 and 5 minutes. How sure are you, and why?
     whether CI.NJQ felt the launch: **missing data is not a nondetection**. Write it down as
     missing, with the reason the data center gave.
 
-    **B3. A noisy arrival, but yes.** The pressure trace's largest swing comes about
+    **B3. A noisy arrival, probably yes.** The pressure trace's largest swing comes about
     3.9 min after liftoff (T0 + 233 s), between the 0.34 and 0.31 km/s lines, where sound
-    from the pad should arrive. It is only about twice the noise's own largest swings, so on
-    its own it would be weak evidence. Two things make it convincing: it comes at the
-    predicted time, and the seismometer beside it, SB.CPSLO HHZ, peaks at the same moment.
-    Write such a pick with a wider uncertainty and say why you accepted it.
+    from the pad should arrive. It is only about twice the noise's own largest swings, so
+    the size alone is weak evidence. What makes it likely is the timing: it comes on the
+    predicted lines, after the same rumble reached every nearer station in order of
+    distance. The seismometer beside it does not help here: the app's panel **Air and
+    ground at the same site** rates its ground motion "below the seismic noise". Write such
+    a pick with a wider uncertainty and say why you accepted it.
 
     **B4. No.** It arrives at no predicted time, long after the launch's sound has faded
     and with no boom to explain it, and the stations on either side show nothing then. It
@@ -145,15 +151,15 @@ launch?**
     stations." The second sentence is a guess: testing it needs the day's winds aloft and
     more launches ([The April misses: a guess](../science/atmosphere.md#the-april-misses-a-guess)).
 
-## D. Your plot and interpretation (30–45 min)
+## D. Your plot and interpretation (30 min)
 
 Choose **one** of the three: the CI.LOC day, Starlink 17-45 or Artemis II.
 
 1. **The plot.** Take a screenshot of the view that shows your point best (Windows:
-   Win + Shift + S; Mac: Cmd + Shift + 4). Annotate it in any tool (slides, an image
-   editor): label the arrivals you picked, or the windows where nothing arrived; the
-   sensors, with their channel, unit and band; and at least one pick in the group's format.
-   Add the data citation from the app's footer
+   Win + Shift + S; Mac: Cmd + Shift + 4) and paste it on a slide. Add three to five text
+   boxes and arrows, no more: the arrivals you picked (or the window where nothing
+   arrived), the sensor with its channel, unit and band, and one pick in the group's
+   format. Under it, the data citation from the app's footer
    ([How the group works](how-we-work.md#cite-the-data-every-time)).
 2. **The interpretation**, 5 to 8 sentences, in three labeled parts: **Measured** (times,
    sizes, how far above the noise, which stations; gaps named), **Proposed cause** (marked
@@ -162,9 +168,11 @@ Choose **one** of the three: the CI.LOC day, Starlink 17-45 or Artemis II.
 ??? example "An example interpretation (Starlink 17-45)"
     **Measured.** The launch rumble reached all six seismometers that had data, starting on
     the line for sound from the pad (CI.LOC at T0 + 48 s). SB.CPSLO's pressure sensor
-    peaked at T0 + 233 s ± 3 s, about twice its noise's largest swings, at the same moment
-    as the seismometer beside it. Between 7.5 and 11 minutes after liftoff no channel rose
-    above its noise. CI.NJQ had no data (SCEDC returned none). **Proposed cause.** The
+    peaked at T0 + 233 s ± 3 s, on the predicted lines but only about twice its noise's
+    largest swings. Between 7.5 and 11 minutes after liftoff nothing reached the stations
+    in order of distance; the two bursts there (SB.CPSLO HHZ at 8.4 min, CI.LCP at
+    10.4 min) were each on one station only. CI.NJQ had no data (SCEDC returned none).
+    **Proposed cause.** The
     booster landed on a droneship far offshore, so its boom, if any reached land, was too
     far away to record; SB.CPSLO's arrival is the launch's sound. **What would test it.**
     The droneship's position and the booster's descent path; other droneship launches with

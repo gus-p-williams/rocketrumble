@@ -1,6 +1,6 @@
 # 3. The data in Python
 
-*Week 2 · 2–4 hours, plus up to an hour to set up · Python and a network connection*
+*Week 2 · 2–4 hours, plus about an hour to set up · Python and a network connection*
 
 In the apps you read times off a screen. Now you work from the numbers: the same SDA T1TL-A
 records, read and corrected in Python with [ObsPy](https://docs.obspy.org/), in one
@@ -14,36 +14,41 @@ notebook. You will make:
 Part A reads the offline sample stored with the site and needs no network. Part B fetches the
 same records and their full instrument response from the data centers.
 
-## Set up (30–60 min, once)
+## Set up (about an hour, once)
 
-1. **Install conda**, if you don't have it: [Miniforge](https://github.com/conda-forge/miniforge)
-   (free, recommended) or Anaconda. On Windows, use the "Miniforge Prompt" (or "Anaconda
-   Prompt") it installs for the commands below.
-2. **Get the repository**, which holds the notebook, the samples and the environment file:
+**Step 1. Install conda**, if you don't have it: [Miniforge](https://github.com/conda-forge/miniforge)
+(free, recommended) or Anaconda. On Windows, use the "Miniforge Prompt" (or "Anaconda
+Prompt") it installs for the commands below.
 
-    ```bash
-    git clone https://github.com/gus-p-williams/rocketrumble.git
-    cd rocketrumble
-    ```
+**Step 2. Get the repository**, which holds the notebook, the samples and the environment
+file:
 
-    No git? On [GitHub](https://github.com/gus-p-williams/rocketrumble), use **Code ▸
-    Download ZIP** and unpack it (about 20 MB).
-3. **Create the environment** (10–20 minutes and about 2.5 GB, once):
+```bash
+git clone https://github.com/gus-p-williams/rocketrumble.git
+cd rocketrumble
+```
 
-    ```bash
-    conda env create -f environment.yml
-    ```
+No git? On [GitHub](https://github.com/gus-p-williams/rocketrumble), use **Code ▸ Download
+ZIP**, unpack it (about 20 MB) and `cd` into the folder.
 
-    If `rocketrumble` already exists, update it instead:
-    `conda env update -n rocketrumble -f environment.yml`.
-4. **Start the notebook**, from the repository's top folder:
+**Step 3. Create the environment** (10–20 minutes and about 2.5 GB, once):
 
-    ```bash
-    conda activate rocketrumble
-    jupyter lab docs/start/notebooks/week-2-obspy.ipynb
-    ```
+```bash
+conda env create -f environment.yml
+```
 
-    JupyterLab opens in your browser. Run the cells in order with Shift + Enter.
+If `rocketrumble` already exists, update it instead:
+`conda env update -n rocketrumble -f environment.yml`.
+
+**Step 4. Start the notebook**, from the repository's top folder:
+
+```bash
+conda activate rocketrumble
+jupyter lab docs/start/notebooks/week-2-obspy.ipynb
+```
+
+JupyterLab opens in your browser. Run the cells in order with Shift + Enter, and read the
+text between them: it explains each step.
 
 You can also [download the notebook alone](notebooks/week-2-obspy.ipynb){ download="week-2-obspy.ipynb" }
 and run it in any environment with ObsPy, Matplotlib and JupyterLab; it then downloads the
@@ -75,16 +80,23 @@ Do the notebook first, then compare.
       is several times the RMS (10.7 times at SB.CPSLO HHZ).
     - **Signal-to-noise** (peak ÷ noise RMS), launch and boom: CI.LOC 429 and 2536;
       SB.CPSLO HDF 8.4 and 37. The pressure sensor's launch "peak" is no bigger than its
-      noise's own largest swing: not a detection within the launch window.
+      noise's own largest swing, because the notebook's launch window ends at T0 + 6.5 min
+      and at 75 km the launch's loudest sound comes later, near 8 min (step 1, question 3).
+      A fixed window is a choice: check it against the record.
     - **SB.CPSLO HHZ:** its largest value in the boom window comes about 20 s *before* the
       boom on the pressure sensor beside it, so it is local shaking. Within ± 2 s of the
       pressure peak the ground reaches only 4.2 times its noise RMS, less than the noise's
-      own largest swing: an upper bound of about 0.55 µm/s per Pa, not a measurement.
+      own largest swing: an upper bound of about 0.55 µm/s per Pa, not a measurement. The
+      Launch Explorer's air-and-ground panel says "0.4 × noise" and at most 0.47 µm/s per Pa
+      for the same boom: it takes the noise as the largest swings in the minute before (not
+      the RMS), looks within ± 5 s and filters zero-phase. Different definitions, the same
+      conclusion. Always say how you measured.
     - **Your pick:** `2026-10-10T07:47:08.8Z ± 3.4 s, CI.LOC, HHZ, m/s, 1–10 Hz, boom onset`.
       The threshold you choose moves the onset by up to 7 s (k = 3, 5 and 10 give T0 +
       440.8, 444.8 and 447.5 s); the filter, causal or zero-phase, by only about 0.1 s. The
-      boom's peak comes 28 s after this onset, at T0 + 473.2 s: a weak lead-in, then the
-      sharp boom.
+      boom's peak comes 28 s after this onset, at T0 + 473.2 s: a weak lead-in, which the
+      notebook's zoomed plot shows, then the sharp boom. An eye pick on the full figure
+      lands on the sharp boom instead; that is the onset-versus-peak question again.
     - **Part B:** the fetched counts are the same as the sample's. Full response ÷ one
       number, for the peaks: 0.96 to 1.01. In 1–10 Hz these sensors are flat, so the apps'
       one-number units are good to a few percent here; outside a sensor's flat band they are
@@ -92,9 +104,10 @@ Do the notebook first, then compare.
 
 ## If something goes wrong
 
-- **"Part B skipped (no network)"**: the data centers did not answer, or answered
-  "Internal server error" twice (they are sometimes busy). Part A's results stand; run part
-  B again in a few minutes.
+- **"Part B skipped"**: a data center did not answer, or answered "no data" or "Internal
+  server error" five times in a row. Your network is usually fine: the data centers are
+  sometimes busy for a minute. Part A's results stand; run part B's cells again in a few
+  minutes.
 - **The kernel dies without a message (Windows)**: start JupyterLab from the prompt after
   `conda activate rocketrumble`, not from a shortcut.
 - **"Sample not found" and no network**: copy the folder `docs/app/data/samples/sda-t1tl-a/`

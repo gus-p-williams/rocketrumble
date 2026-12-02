@@ -24,8 +24,9 @@ app is counted from that moment. Scroll down past the map and the station table 
 
 <figure markdown="span">
   [![The Launch Explorer's record section for SDA T1TL-A. Left, a panel titled Pressure (air) with one blue trace, SB.CPSLO HDF at 75 km. Right, a panel titled Seismic (ground, vertical velocity) with seven black traces from CI.GATR at 13 km at the top to SB.CPSLO HHZ at 75 km at the bottom. Time runs across from minus 5 to 20 minutes since liftoff. Gray slanted lines run from liftoff down to the right; short red ticks sit on each trace between 7.3 and 10.3 minutes; a red dotted vertical line marks the landing at 7.3 minutes. On the near seismic traces a long burst starts at the gray line and a sharp spike follows just after each red tick.](img/sda-t1tl-a-record-section.png)](img/sda-t1tl-a-record-section.png)
-  <figcaption markdown="span">The record section for SDA T1TL-A, offline sample, in the suggested band (1–10 Hz). Made by `tools/start/screenshots.mjs`; your screen may differ in details as the apps change.</figcaption>
+  <figcaption markdown="span">The record section for SDA T1TL-A, offline sample, in the suggested band (1–10 Hz). Your screen may differ in details as the apps change.</figcaption>
 </figure>
+<!-- Screenshot made by tools/start/screenshots.mjs; re-run it after app interface changes. -->
 
 How to read it:
 
@@ -40,9 +41,11 @@ How to read it:
 - Each trace is stretched to fill its row, so a far, quiet sensor looks as big as a near one.
   The numbers at the right give the real sizes: "launch 64 µm/s · max 380 µm/s" is the
   largest swing in the launch window and in the whole record.
-- **Point at a trace** and the readout under the plot gives the time after liftoff, the
-  sensor, its distance and the apparent speed from the pad, for example "+1.31 min (+79 s)
-  after liftoff".
+- **Point at a trace** (the wiggles, not its label) and the readout under the plot gives
+  the time after liftoff, the sensor, its distance and the apparent speed from the pad, for
+  example "+1.31 min (+79 s) after liftoff". Check that the readout names the trace you
+  meant: CI.GATR and CI.LOC sit close together.
+- A trace you click turns **orange** and opens in the sensor panel further down the page.
 
 The [Launch Explorer guide](../apps/launch-explorer.md#the-record-section) has the rest.
 
@@ -55,7 +58,8 @@ headings and the channel codes (the three letters after the station).
 
 ??? success "Answer"
     **SB.CPSLO HDF**, at Cal Poly San Luis Obispo, 75 km away: the only trace in the left
-    panel, "Pressure (air)", drawn in blue, with sizes in mPa. In the channel code the middle
+    panel, "Pressure (air)", drawn in blue (orange if you clicked it), with sizes in mPa
+    (millipascals). In the channel code the middle
     letter **D** means a pressure sensor (HDF: H for 100 samples per second, D for pressure,
     F for infrasound). The seismometer beside it is **SB.CPSLO HHZ**, at the bottom of the
     right panel: the middle H means a seismometer, Z the vertical direction. Every other
@@ -103,8 +107,10 @@ The readout gives the time **after liftoff**; add it to T0 to get UTC. For examp
 2.5 s, so no pick from this plot is better than about ± 3 s; widen that if you are unsure
 where an arrival starts.
 
-1. **The launch onset at CI.LOC HHZ.** Point where the trace first rises clearly above the
-   flat line before liftoff.
+1. **The launch onset at CI.LOC HHZ.** Point where the trace first rises above the flat
+   line before liftoff. The first rise is small at this scale, and the gray lines are drawn
+   over it: look right after the solid gray line for where the trace starts to thicken, not
+   where the rumble becomes obvious.
 2. **The boom's peak on SB.CPSLO HDF.** Point at the largest swing after its red tick.
 
 Write each on one line. The band is the suggested one, 1–10 Hz (the note above the plot
@@ -121,14 +127,18 @@ says so); the unit is the one at the right of the trace, written in base units (
     | Pick | Expected | Why |
     | --- | --- | --- |
     | Launch onset, CI.LOC HHZ | 07:40:28 to 07:40:40 UTC (T0 + 44 to 56 s) | The record jumps from about 5 to 22 times its noise RMS between T0 + 47 and 48 s, right on the gray line. The range allows a few seconds for reading the plot by eye. |
-    | Boom peak, SB.CPSLO 00.HDF | 07:50:30 to 07:50:40 UTC (T0 + 646 to 656 s) | The largest swing, 0.9 Pa, is at T0 + 651 s (10.85 min). The app's air-and-ground panel (under **Air and ground at one site**) gives the same: "900 mPa at 10.85 min". |
+    | Boom peak, SB.CPSLO 00.HDF | 07:50:30 to 07:50:40 UTC (T0 + 646 to 656 s) | The largest swing, 0.9 Pa, is at T0 + 651 s (10.85 min). The app's panel **Air and ground at the same site**, further down, gives the same: "900 mPa at 10.85 min". |
 
-    The numbers come from `tools/start/reference_picks.py`, which processes the sample as the
-    app does.
+    Onset a few seconds late (T0 + 56 to 62 s)? You picked where the rumble became obvious
+    rather than where it started. Eye picks of an arrival that grows out of the noise tend
+    to be late; that is why a pick carries an uncertainty and a note of how it was made. In
+    step 2 the Station Day Viewer's zoom shows this onset plainly, at 07:40:31.
 
-    Outside the range? The usual slips: picking the peak instead of the onset; reading the
-    row above or below; adding minutes to T0 instead of seconds; picking the red tick
-    instead of the record.
+    Other usual slips: picking the peak instead of the onset; reading the row above or
+    below; adding minutes to T0 instead of seconds; picking the red tick instead of the
+    record.
+
+<!-- Numbers from tools/start/reference_picks.py (the sample processed as the app does). -->
 
 ## What to take away
 
@@ -146,9 +156,9 @@ says so); the unit is the one at the right of the trace, written in base units (
 - **Listen.** Click the CI.LOC trace, scroll down to the sensor panel, turn your speakers
   down and press **▶ Listen**: 25 minutes play in 7.5 s, 200 times faster, so the 1–10 Hz
   rumble becomes audible.
-- **Air and ground.** Further down, the panel for SB.CPSLO compares the pressure and the
-  ground at the same site. For this launch it says the ground motion is "below the seismic
-  noise": the measurement gives only an upper bound.
+- **Air and ground.** Further down, the panel **Air and ground at the same site** compares
+  SB.CPSLO's pressure and ground motion. For this launch it says the ground motion is
+  "below the seismic noise": the measurement gives only an upper bound.
 
 ## Read (about 1 hour)
 

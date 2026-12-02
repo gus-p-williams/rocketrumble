@@ -22,10 +22,10 @@ explain the rest.
 
 | Step | When | Time | What you make |
 | --- | --- | --- | --- |
-| [How the group works](how-we-work.md) | Day 1 | 15 min, then keep it open | nothing yet: the rules for picks, units and citations |
+| [How the group works](how-we-work.md) | Day 1 | 20 min, then keep it open | nothing yet: the rules for picks, units and citations |
 | [1. Your first launch](first-launch.md) | Days 1–2 | 30–60 min | two picks, checked against expected times |
 | [2. Compare launches](compare.md) | Days 3–5 | 1–2 hours | one annotated plot and a short interpretation |
-| [3. The data in Python](week-2.md) | Week 2 | 2–4 hours, plus up to an hour to set up | a figure, a noise estimate, a pick with its uncertainty, the citations |
+| [3. The data in Python](week-2.md) | Week 2 | 2–4 hours, plus about an hour to set up | a figure, a noise estimate, a pick with its uncertainty, the citations |
 
 Each step also lists two or three pages of [The Science](../science/index.md) to read, about
 an hour per step. Read them in the step where they are listed: they make more sense once you
@@ -43,7 +43,7 @@ each page, folded away: try first, then open them.
   use the offline samples stored with the site, so they work even when the data centers are
   slow. Headphones help for the apps' **Listen** button (optional).
 - **Week 2:** a computer where you can install software: the conda environment
-  `rocketrumble` (about 3 GB), git if you have it, and a network connection for the setup
+  `rocketrumble` (about 2.5 GB), git if you have it, and a network connection for the setup
   and for part B of the notebook. [Step 3](week-2.md) says how.
 
 ## Where things are

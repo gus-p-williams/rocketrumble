@@ -1,6 +1,8 @@
 # How the group works
 
-*Read this on day 1 (15 minutes) and keep it open: every step of the path uses it.*
+*Read this on day 1 (20 minutes) and keep it open: every step of the path uses it. If a
+section uses words you don't know yet, skim it and come back after step 1; the
+[words you will meet](#words-you-will-meet) are at the end.*
 
 ## Times are UTC
 
@@ -16,16 +18,19 @@ is: the launch, its UTC time and where that time came from (usually Launch Libra
 ## Every pick names its station, channel, unit and band
 
 A **pick** is a time you read off a record: when an arrival starts or when it peaks. Write
-each pick on one line, in this order:
+each pick on one line, in this order, for example:
 
 ```text
-2026-10-10T07:40:32.0Z ± 2 s, CI.LOC, HHZ, m/s, 1–10 Hz, launch onset
+2026-06-19T08:58:27.3Z ± 1 s, CI.LOC, HHZ, m/s, 1–10 Hz, boom peak
 ```
+
+(the booster's boom at CI.LOC during the launch NROL-179). The parts:
 
 - **the UTC time and its uncertainty**: how far off it could be, and how you judged that;
 - **the station**, as NETWORK.STATION (CI.LOC);
 - **the channel**, with its location code if it has one (HHZ, or 00.HDF at SB.CPSLO): one
-  station often has several sensors;
+  station often has several sensors, and the two-character location code tells apart
+  sensors of the same kind;
 - **the unit** of the record you picked on (Pa for pressure, m/s for ground velocity);
 - **the band** it was filtered to: filtering moves peaks and can hide an arrival, so a pick
   without its band can't be checked;
@@ -43,9 +48,9 @@ at a sensible time, and later at farther stations.
 
 "Above the noise" means above the noise's **largest swings**, not its average. Noise is
 spiky: in the samples, the largest swing in five quiet minutes is 3 to 12 times the noise's
-RMS. So compare a peak with the biggest wiggles before it. The apps' air-and-ground panel
-asks for a ground peak 3 times the noise's largest swings (strictly, the 99.5th percentile
-of the absolute values in the minute before). A marker with nothing above the noise around
+RMS. So compare a peak with the biggest wiggles before it. The Launch Explorer's panel "Air and
+ground at the same site" asks for a ground peak at least 3 times the largest swings in the
+minute before. A marker with nothing above the noise around
 it is a **nondetection**, and that is a result too.
 
 The **onset** (where the arrival first rises out of the noise) and the **peak** (its largest
@@ -53,11 +58,13 @@ value) are different picks, seconds to a minute apart. Say which one you mean.
 
 ## What "approximate units" means
 
-Sensors record **counts**, whole numbers from a digitizer. To get pascals or meters per
-second you divide by the sensor's **sensitivity**, one number from the station's metadata.
-That is what the apps do. It is right only where the sensor's response is flat; outside that
-band you need the **full response** (its poles and zeros), which ObsPy removes in
-[week 2](week-2.md).
+Sensors record **counts**: whole numbers from the digitizer, the electronics that turn the
+sensor's voltage into numbers. To get pascals or meters per second you divide by the
+sensor's **sensitivity**, counts per Pa or per m/s, one number from the station's metadata.
+That is what the apps do. It is right only in the sensor's **flat band**, the frequencies
+where its sensitivity is the same; outside it you need the **full response**, a formula for
+how the sensitivity changes with frequency (given as "poles and zeros"), which ObsPy
+removes in [week 2](week-2.md).
 
 For the offline samples the group checked the one-number conversion against the full
 correction: the two agree within 12 % in 0.5–10 Hz. Live data in the apps are not checked
@@ -96,8 +103,9 @@ day's winds to test.
 
 ## Data and privacy
 
-- The group uses **open data** from the FDSN data centers (SCEDC, NCEDC and EarthScope), so
-  anyone can repeat our work. See [Stations and data](../stations/index.md).
+- The group uses **open data** from the FDSN data centers (SCEDC, NCEDC and EarthScope:
+  FDSN is the international standard their web services follow), so anyone can repeat our
+  work. See [Stations and data](../stations/index.md).
 - A launch list you upload in the apps stays in your browser; nothing is sent anywhere.
 - The site and its repository are **public**: no names, contact details or anything personal
   in notes, marks, file names or commits.
@@ -111,3 +119,18 @@ day's winds to test.
   pages): open an issue on
   [GitHub](https://github.com/gus-p-williams/rocketrumble/issues) with the page's address,
   your browser and what you saw.
+
+## Words you will meet
+
+| Word | Meaning |
+| --- | --- |
+| T0 | Liftoff time, in UTC. "T0 + 96 s" is 96 seconds after liftoff. |
+| Onset, peak | Where an arrival first rises out of the noise; its largest value. |
+| Band, band-pass | The range of frequencies kept by a filter, such as 1–10 Hz. |
+| RMS | Root mean square: the typical size of the wiggles in a stretch of record. |
+| Signal-to-noise ratio (SNR) | A peak divided by the noise before it (say which noise measure). |
+| Counts, sensitivity, response | Raw numbers from the digitizer; counts per unit at one frequency; how that changes with frequency. |
+| Channel code | Three letters such as HHZ or HDF: sample rate, kind of sensor, direction ([Channel codes](../science/sensors.md#channel-codes)). |
+| Apparent speed | Distance from the pad ÷ time after liftoff: how fast the sound *seems* to have traveled from the pad. |
+| Microseism | The ground's constant hum from ocean waves, mostly below 1 Hz. |
+| Stage 0 | The project's first check (November 2026) that launches show on open stations; the apps and science pages quote its results. |
