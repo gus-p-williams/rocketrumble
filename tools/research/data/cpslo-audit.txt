@@ -1,0 +1,50 @@
+# SB.CPSLO audit (tools/research/cpslo_audit.py; planning/cpslo-benchmark.md). Data: network SB (doi:10.7914/SN/SB) via EarthScope.
+SB.CPSLO metadata at 2026-06-19T08:50:45Z (NROL-179); one epoch per channel at every launch (cpslo-benchmark.csv: the same sensitivities throughout)
+  HDF: 100 sps; sensitivity 12121.7; dip -90.0, azimuth None; stage gain signs +++++++; depth 0.0 m, elevation 84.4 m; sensor 'Hyperion IFS3111/KMI Rock Causal w 40Vpp Input', logger ''
+     sum of Delay 106.80 ms, of Correction 106.80 ms; group delay at 1/5/10 Hz: from the stages themselves 102.2/97.3/98.4 ms; as ObsPy removes it -4.6/-9.5/-8.4 ms
+  HHZ: 100 sps; sensitivity 3.15074e+08; dip -90.0, azimuth 0.0; stage gain signs +++++++; depth 2.5 m, elevation 88.1 m; sensor 'Velocity Transducer', logger ''
+     sum of Delay 68.50 ms, of Correction 0.00 ms; group delay at 1/5/10 Hz: from the stages themselves 99.8/98.3/99.6 ms; as ObsPy removes it 33.0/31.5/32.8 ms
+  HHN: 100 sps; sensitivity 3.15074e+08; dip 0.0, azimuth 0.0; stage gain signs +++++++; depth 2.5 m, elevation 88.1 m; sensor 'Velocity Transducer', logger ''
+     sum of Delay 68.50 ms, of Correction 0.00 ms; group delay at 1/5/10 Hz: from the stages themselves 99.8/98.3/99.6 ms; as ObsPy removes it 33.0/31.5/32.8 ms
+  HHE: 100 sps; sensitivity 3.15074e+08; dip 0.0, azimuth 90.0; stage gain signs +++++++; depth 2.5 m, elevation 88.1 m; sensor 'Velocity Transducer', logger ''
+     sum of Delay 68.50 ms, of Correction 0.00 ms; group delay at 1/5/10 Hz: from the stages themselves 99.8/98.3/99.6 ms; as ObsPy removes it 33.0/31.5/32.8 ms
+  HNZ: 200 sps; sensitivity 426099.9; dip -90.0, azimuth 0.0; stage gain signs ++++++; depth 0.0 m, elevation 88.1 m; sensor 'Accelerometer', logger ''
+     sum of Delay 243.00 ms, of Correction 0.00 ms; group delay at 1/5/10 Hz: from the stages themselves 241.3/241.3/241.3 ms; as ObsPy removes it 1.5/1.5/1.5 ms
+
+Timing after response removal (positive: the trace is late), at 1/5/10 Hz, ms:
+  as the metadata state (HDF corrected, HH? not): HDF +0.0/+0.0/+0.0, HHZ +66.8/+66.8/+66.8; ground ahead of pressure by -66.8/-66.8/-66.8
+  both corrected alike (by HDF's total): HDF +0.0/+0.0/+0.0, HHZ -40.0/-40.0/-40.0; ground ahead of pressure by +40.0/+40.0/+40.0
+  neither corrected: HDF +106.8/+106.8/+106.8, HHZ +66.8/+66.8/+66.8; ground ahead of pressure by +40.0/+40.0/+40.0
+
+Measured over the 22 booms with a ratio (positive: ground ahead):
+  waveform-fit lag, median by band: 1-10 Hz +40 ms, 0.5-5 Hz +40 ms, 2-20 Hz +30 ms
+  cross-spectral phase, 1-16 Hz (16 bins): constant delay +40.5 ms (residual 16 deg); first-order low-pass on the pressure, best corner 2.30 Hz (residual 15 deg); no shift (residual 57 deg)
+  each boom's own delay: median +42.8 ms, 16-84 % +34.0 to +50.1 ms (n 22)
+     0.92 Hz: phase  +13.4 deg, consistency 1.00, n 3; delay model  +13.4, low-pass model  +21.7
+     1.83 Hz: phase  +26.6 deg, consistency 0.99, n 19; delay model  +26.7, low-pass model  +38.6
+     3.67 Hz: phase  +72.7 deg, consistency 0.99, n 19; delay model  +53.5, low-pass model  +57.9
+     7.34 Hz: phase +106.1 deg, consistency 0.91, n 14; delay model +107.0, low-pass model  +72.6
+    10.37 Hz: phase +113.3 deg, consistency 0.83, n 9; delay model +151.3, low-pass model  +77.5
+    14.67 Hz: phase +173.2 deg, consistency 0.07, n 9; delay model +213.9, low-pass model  +81.1
+
+Counts to units at NROL-179, 1-10 Hz, peak within 2 s of the boom:
+  HDF: counts / 12121.7 gives 1.737 Pa; full response removed 1.743 Pa; ratio 0.9966
+  HHZ: counts / 3.15074e+08 gives 1.495 um/s; full response removed 1.499 um/s; ratio 0.9972
+
+Polarity: within 1 s of each boom on HDF (0.1-40 Hz), the positive peak comes before the negative one at 11 of 26 booms, and the largest excursion is positive at 12 of 26; C > 0 (the ground goes down as the pressure rises, with HHZ positive up: dip -90) at 22 of 22 ratios
+
+Positions: HDF 35.3021, -120.6672 (4 decimals: +-5.6 m north, +-4.5 m east), elevation 84.4 m; HH? 35.302109, -120.66716, elevation 88.1 m, 2.5 m down; HNZ as HH? at the surface. Separation 3.8 m toward azimuth 75; the boom travels toward 356, so HH? is +0.8 m downrange: +2.3 ms later at 340 m/s (at most 23 ms either way within the coordinates' rounding)
+
+The 10 Hz peak. Surface accelerometer 00.HNZ against the seismometer 01.HHZ (2.5 m down), 12 booms of at least 1 Pa; medians by quarter-octave bin:
+   0.92 Hz: HNZ/HHZ 1.206 (n 1); |U|/|P| from HHZ 31.5, from HNZ 38.1 nm per Pa; noise H/V 0.99 (0.92-1.09)
+   1.83 Hz: HNZ/HHZ 2.156 (n 4); |U|/|P| from HHZ 26.6, from HNZ 62.2 nm per Pa; noise H/V 1.50 (1.30-3.35)
+   3.67 Hz: HNZ/HHZ 1.607 (n 9); |U|/|P| from HHZ 28.0, from HNZ 46.0 nm per Pa; noise H/V 5.60 (4.69-6.32)
+   6.17 Hz: HNZ/HHZ 1.463 (n 8); |U|/|P| from HHZ 55.5, from HNZ 84.6 nm per Pa; noise H/V 6.54 (5.33-7.44)
+   7.34 Hz: HNZ/HHZ 1.296 (n 10); |U|/|P| from HHZ 77.0, from HNZ 95.8 nm per Pa; noise H/V 3.79 (2.87-4.70)
+   8.72 Hz: HNZ/HHZ 1.162 (n 8); |U|/|P| from HHZ 94.0, from HNZ 113.4 nm per Pa; noise H/V 1.46 (0.84-1.92)
+  10.37 Hz: HNZ/HHZ 1.102 (n 6); |U|/|P| from HHZ 112.4, from HNZ 128.6 nm per Pa; noise H/V 0.73 (0.50-1.04)
+  12.34 Hz: HNZ/HHZ 0.982 (n 5); |U|/|P| from HHZ 81.9, from HNZ 86.3 nm per Pa; noise H/V 0.58 (0.46-0.71)
+  14.67 Hz: HNZ/HHZ 0.834 (n 5); |U|/|P| from HHZ 34.5, from HNZ 26.1 nm per Pa; noise H/V 0.58 (0.45-0.68)
+  17.45 Hz: HNZ/HHZ 1.121 (n 4); |U|/|P| from HHZ 11.6, from HNZ 16.7 nm per Pa; noise H/V 0.57 (0.47-0.83)
+  20.75 Hz: HNZ/HHZ 1.333 (n 6); |U|/|P| from HHZ 21.0, from HNZ 17.4 nm per Pa; noise H/V 0.70 (0.57-0.84)
+  ambient-noise H/V (34 launches, T0 - 340 to - 20 s): largest 7.40 at 5.2 Hz over 2-25 Hz

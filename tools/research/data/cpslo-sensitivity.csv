@@ -1,0 +1,40 @@
+# SB.CPSLO benchmark: each threshold changed on its own (tools/research/cpslo_benchmark.py; planning/cpslo-benchmark.md). 1-10 Hz, the LZ-4 launches with data. C: waveform fit, nm per Pa; vp: peak v/p, um/s per Pa; boot: bootstrap over launches of the median (2000 draws); p16-p84: the middle 68 % of launches; scatter: SD of log between launches. 'no boom' launches are censored (no measurement), not zero. added/dropped: launches entering or leaving the ratios against the defaults. Data: network SB (doi:10.7914/SN/SB) via EarthScope.
+parameter,label,value,default,n_ratio_peak,n_ratio_waveform,n_upper_bound,n_no_boom_censored,c_median,c_boot68_lo,c_boot68_hi,c_boot95_lo,c_boot95_hi,c_p16,c_p84,c_scatter_pct,vp_median,vp_boot68_lo,vp_boot68_hi,vp_p16,vp_p84,vp_scatter_x,added,dropped
+SNR_P_MIN,pressure SNR threshold,2,false,9,15,7,3,30.6,29.64,30.71,29.2,31.09,26.86,32.36,11.76,0.9668,0.9277,1.061,0.7859,1.605,1.651,2024-05-28 EarthCARE; 2026-10-01 Transporter 18,
+SNR_P_MIN,pressure SNR threshold,2.5,false,9,15,5,5,30.6,29.64,30.71,29.2,31.09,26.86,32.36,11.76,0.9668,0.9277,1.061,0.7859,1.605,1.651,2024-05-28 EarthCARE; 2026-10-01 Transporter 18,
+SNR_P_MIN,pressure SNR threshold,3,true,8,14,4,8,30.45,29.42,30.71,29.2,31.09,26.61,32.15,11.26,0.9428,0.9027,1.017,0.7689,1.416,1.411,,
+SNR_P_MIN,pressure SNR threshold,3.5,false,8,14,1,11,30.45,29.42,30.71,29.2,31.09,26.61,32.15,11.26,0.9428,0.9027,1.017,0.7689,1.416,1.411,,
+SNR_P_MIN,pressure SNR threshold,4,false,8,13,1,12,30.6,29.64,30.71,29.2,31.09,27.87,32.18,9.797,0.9553,0.9277,1.056,0.7604,1.438,1.422,,2023-06-12 Transporter-8
+SNR_P_MIN,pressure SNR threshold,5,false,8,12,0,14,30.45,29.5,30.79,29.2,31.19,27.64,32.21,10.05,0.9544,0.9013,1.059,0.7519,1.459,1.434,,2023-06-12 Transporter-8; 2023-11-11 Transporter-9
+FIRST_FRAC,pick: pulse fraction of the largest,0.5,false,8,14,3,9,30.46,29.42,30.71,29.11,30.94,26.7,32.15,11.39,0.9792,0.9277,1.061,0.7689,1.451,1.404,,
+FIRST_FRAC,pick: pulse fraction of the largest,0.6,false,8,14,3,9,30.46,29.42,30.71,29.11,31.09,26.7,32.15,11.32,0.9792,0.9277,1.061,0.7689,1.451,1.436,,
+FIRST_FRAC,pick: pulse fraction of the largest,0.7,true,8,14,4,8,30.45,29.42,30.71,29.2,31.09,26.61,32.15,11.26,0.9428,0.9027,1.017,0.7689,1.416,1.411,,
+FIRST_FRAC,pick: pulse fraction of the largest,0.8,false,8,14,4,8,30.62,29.82,30.8,29.28,31.09,26.61,32.15,11.29,0.9428,0.9027,1.017,0.7689,1.416,1.375,,
+FIRST_FRAC,pick: pulse fraction of the largest,0.9,false,8,13,7,6,30.6,29.64,30.88,29.2,31.09,26.37,32.18,11.56,0.9304,0.8877,1,0.7604,1.438,1.386,,2023-11-11 Transporter-9
+FIRST_FRAC,pick: pulse fraction of the largest,1,false,8,13,7,6,30.6,29.64,30.88,29.2,31.09,26.37,32.18,11.56,0.9304,0.8877,1,0.7604,1.438,1.386,,2023-11-11 Transporter-9
+SNR_MIN,peak rule: ground SNR threshold,2,false,13,10,3,8,30.6,29.64,30.71,29.2,31.09,26.86,32.36,11.98,0.9553,0.9277,1.056,0.7774,1.531,1.755,2025-09-22 NROL-48,
+SNR_MIN,peak rule: ground SNR threshold,2.5,false,10,12,4,8,30.45,29.42,30.71,29.2,31.09,26.61,32.15,11.26,0.9428,0.9027,1.017,0.7689,1.416,1.411,,
+SNR_MIN,peak rule: ground SNR threshold,3,true,8,14,4,8,30.45,29.42,30.71,29.2,31.09,26.61,32.15,11.26,0.9428,0.9027,1.017,0.7689,1.416,1.411,,
+SNR_MIN,peak rule: ground SNR threshold,4,false,7,15,4,8,30.45,29.42,30.71,29.2,31.09,26.61,32.15,11.26,0.9428,0.9027,1.017,0.7689,1.416,1.411,,
+SNR_MIN,peak rule: ground SNR threshold,5,false,7,15,4,8,30.45,29.42,30.71,29.2,31.09,26.61,32.15,11.26,0.9428,0.9027,1.017,0.7689,1.416,1.411,,
+FIT_SNR_MIN,waveform rule: fit SNR threshold,3,false,8,14,4,8,30.45,29.42,30.71,29.2,31.09,26.61,32.15,11.26,0.9428,0.9027,1.017,0.7689,1.416,1.411,,
+FIT_SNR_MIN,waveform rule: fit SNR threshold,4,false,8,14,4,8,30.45,29.42,30.71,29.2,31.09,26.61,32.15,11.26,0.9428,0.9027,1.017,0.7689,1.416,1.411,,
+FIT_SNR_MIN,waveform rule: fit SNR threshold,5,true,8,14,4,8,30.45,29.42,30.71,29.2,31.09,26.61,32.15,11.26,0.9428,0.9027,1.017,0.7689,1.416,1.411,,
+FIT_SNR_MIN,waveform rule: fit SNR threshold,7,false,8,13,5,8,30.29,29.35,30.65,29.2,30.94,26.37,31.89,10.53,0.9304,0.8877,0.9784,0.7604,1.438,1.423,,2023-04-02 SDA-0A
+FIT_SNR_MIN,waveform rule: fit SNR threshold,10,false,8,13,5,8,30.29,29.35,30.65,29.2,30.94,26.37,31.89,10.53,0.9304,0.8877,0.9784,0.7604,1.438,1.423,,2023-04-02 SDA-0A
+FIT_SNR_MIN,waveform rule: fit SNR threshold,off,false,8,0,18,8,29.2,29.02,30.15,27.58,31.09,27.75,31.03,6.975,1.183,1.008,1.41,0.8742,1.609,1.423,,2022-06-18 SARah-1; 2023-04-02 SDA-0A; 2023-04-15 Transporter-7; 2023-06-12 Transporter-8; 2023-09-02 SDA-0B; 2023-11-11 Transporter-9; 2023-12-01 Project 425; 2024-05-02 WV Legion 1/2; 2024-08-16 Transporter-11; 2024-10-20 OneWeb L20; 2025-03-21 NROL-57; 2025-07-23 TRACERS; 2026-05-03 CAS500-2; 2026-10-10 SDA T1TL-A
+CC_MIN,waveform rule: -correlation threshold,0.5,false,8,16,2,8,30.45,29.35,30.71,29.18,31.01,26.25,32.31,11.26,0.9668,0.9277,1.061,0.7859,1.508,1.427,2025-01-14 Transporter-12; 2025-03-15 Transporter-13,
+CC_MIN,waveform rule: -correlation threshold,0.6,false,8,14,4,8,30.45,29.42,30.71,29.2,31.09,26.61,32.15,11.26,0.9428,0.9027,1.017,0.7689,1.416,1.411,,
+CC_MIN,waveform rule: -correlation threshold,0.7,true,8,14,4,8,30.45,29.42,30.71,29.2,31.09,26.61,32.15,11.26,0.9428,0.9027,1.017,0.7689,1.416,1.411,,
+CC_MIN,waveform rule: -correlation threshold,0.8,false,8,14,4,8,30.45,29.42,30.71,29.2,31.09,26.61,32.15,11.26,0.9428,0.9027,1.017,0.7689,1.416,1.411,,
+CC_MIN,waveform rule: -correlation threshold,0.85,false,8,11,7,8,30.6,29.35,30.71,29.2,31.09,27.4,32.06,9.762,0.9784,0.9304,1.061,0.744,1.481,1.446,,2023-04-15 Transporter-7; 2023-06-12 Transporter-8; 2026-05-03 CAS500-2
+CC_MIN,waveform rule: -correlation threshold,0.9,false,8,6,12,8,29.98,29.2,30.94,29.02,31.29,27.7,31.98,9.161,0.9544,0.8599,1.071,0.754,1.572,1.49,,2023-04-02 SDA-0A; 2023-04-15 Transporter-7; 2023-06-12 Transporter-8; 2023-11-11 Transporter-9; 2023-12-01 Project 425; 2025-03-21 NROL-57; 2025-07-23 TRACERS; 2026-05-03 CAS500-2
+FIT_LAG,"waveform fit: lag limit, s",0,false,8,2,16,8,18.34,17.53,19.62,15.43,20.06,15.14,20.22,21.6,1.067,0.8907,1.211,0.8281,1.607,1.446,,2022-06-18 SARah-1; 2023-04-02 SDA-0A; 2023-04-15 Transporter-7; 2023-09-02 SDA-0B; 2023-11-11 Transporter-9; 2023-12-01 Project 425; 2024-08-16 Transporter-11; 2024-10-20 OneWeb L20; 2025-03-21 NROL-57; 2025-07-23 TRACERS; 2026-05-03 CAS500-2; 2026-10-10 SDA T1TL-A
+FIT_LAG,"waveform fit: lag limit, s",0.05,false,8,14,4,8,30.45,29.42,30.71,29.2,31.09,26.61,32.15,11.26,0.9428,0.9027,1.017,0.7689,1.416,1.411,,
+FIT_LAG,"waveform fit: lag limit, s",0.1,false,8,14,4,8,30.45,29.42,30.71,29.2,31.09,26.61,32.15,11.26,0.9428,0.9027,1.017,0.7689,1.416,1.411,,
+FIT_LAG,"waveform fit: lag limit, s",0.25,true,8,14,4,8,30.45,29.42,30.71,29.2,31.09,26.61,32.15,11.26,0.9428,0.9027,1.017,0.7689,1.416,1.411,,
+FIT_LAG,"waveform fit: lag limit, s",0.5,false,8,14,4,8,30.45,29.42,30.71,29.2,31.09,26.61,32.15,11.26,0.9428,0.9027,1.017,0.7689,1.416,1.411,,
+NOISE_STEP,"C's noise error: stretch step, s",0.1,false,8,14,4,8,30.45,29.42,30.71,29.2,31.09,26.61,32.15,11.26,0.9428,0.9027,1.017,0.7689,1.416,1.411,,
+NOISE_STEP,"C's noise error: stretch step, s",0.5,false,8,14,4,8,30.45,29.42,30.71,29.2,31.09,26.61,32.15,11.26,0.9428,0.9027,1.017,0.7689,1.416,1.411,,
+NOISE_STEP,"C's noise error: stretch step, s",1,false,8,14,4,8,30.45,29.42,30.71,29.2,31.09,26.61,32.15,11.26,0.9428,0.9027,1.017,0.7689,1.416,1.411,,
+NOISE_STEP,"C's noise error: stretch step, s",2,true,8,14,4,8,30.45,29.42,30.71,29.2,31.09,26.61,32.15,11.26,0.9428,0.9027,1.017,0.7689,1.416,1.411,,

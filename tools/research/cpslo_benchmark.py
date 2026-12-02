@@ -12,11 +12,19 @@ comes from a seismometer near LZ-4 (SB.VAFB2). Method and results:
 planning/cpslo-benchmark.md (its section 3 is the method as written).
 
 Outputs
-  tools/research/data/cpslo-benchmark.csv          one row per launch and band
+  tools/research/data/cpslo-benchmark.csv          one row per launch and band, with the pick
+                                                   and the reason for each status
+  tools/research/data/cpslo-sensitivity.csv        the thresholds swept (R7-02)
+  tools/research/data/cpslo-benchmark.sha256       hashes of the outputs: a rerun that changes
+                                                   any of them shows in `git diff`
   planning/img/research/cpslo-benchmark.png        ratios across launches, bands, spectra
   planning/img/research/cpslo-booms.png            every boom: pressure and displacement
   planning/img/research/cpslo-example.png          one boom (NROL-179) in detail
+  planning/img/research/cpslo-sensitivity.png      medians as each threshold changes
   tools/research/.cache/cpslo-summary.txt          the statistics and the Markdown table
+
+The metadata, timing and response audit is a separate script, cpslo_audit.py. An offline run
+takes about a minute (it prints each launch as it goes).
 
 Data: network SB (doi:10.7914/SN/SB) via EarthScope (near-station timing also CI.LOC,
 doi:10.7914/SN/CI, via SCEDC, at three launches); waveforms and StationXML cached in the
@@ -34,7 +42,6 @@ import json
 import os
 import re
 import sys
-from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -44,12 +51,38 @@ import corridor_check as cc  # noqa: E402  (fetch + cache; sets the scipy DLL pa
 
 import numpy as np  # noqa: E402
 from obspy import UTCDateTime, read, read_inventory  # noqa: E402
+from obspy.core.inventory.response import Response  # noqa: E402
 from obspy.geodetics import gps2dist_azimuth  # noqa: E402
 
 cc.SESSION.headers["User-Agent"] = "RocketRumble-research-cpslo/1.0 (python requests)"
 
+# Response removal re-evaluates the instrument response for every trace, three quarters of the
+# run time. Every launch here falls in one metadata epoch per channel, so the evaluation is
+# kept per (channel, epoch, sample interval, FFT length, output) and reused. load() sets the
+# key on the response; responses without one are evaluated as usual.
+_EVAL = {}
+_EVAL_ORIG = Response.get_evalresp_response
+
+
+def _evalresp_memo(self, t_samp, nfft, output="VEL", start_stage=None, end_stage=None, **kw):
+    key = getattr(self, "_memo_key", None)
+    if key is None:
+        return _EVAL_ORIG(self, t_samp, nfft, output=output, start_stage=start_stage,
+                          end_stage=end_stage, **kw)
+    k = (key, t_samp, nfft, output, start_stage, end_stage)
+    if k not in _EVAL:
+        _EVAL[k] = _EVAL_ORIG(self, t_samp, nfft, output=output, start_stage=start_stage,
+                              end_stage=end_stage, **kw)
+    h, f = _EVAL[k]
+    return h.copy(), f.copy()
+
+
+Response.get_evalresp_response = _evalresp_memo
+
 LAUNCHES = os.path.join(ROOT, "tools", "stage0", "data", "launches.json")
 CSV_OUT = os.path.join(HERE, "data", "cpslo-benchmark.csv")
+SENS_OUT = os.path.join(HERE, "data", "cpslo-sensitivity.csv")
+HASHES = os.path.join(HERE, "data", "cpslo-benchmark.sha256")
 IMG = os.path.join(ROOT, "planning", "img", "research")
 QUICK = os.path.join(cc.CACHE, "figures", "cpslo")
 EARTHSCOPE = cc.CENTERS["EarthScope"]
@@ -147,9 +180,11 @@ def load(L):
     t1, t2 = t0 - PRE - PAD, t0 + POST + PAD
     traces, gaps, invs = {}, {}, {}
     for loc, chas in (PRESSURE, (SEISMIC[0], ",".join(SEISMIC[1]))):
-        status, raw = cc.fetch(fdsn("dataselect", t1, t2, loc, chas))
+        url = fdsn("dataselect", t1, t2, loc, chas)
+        status, raw = cc.fetch(url)
         if status != 200 or not raw:
             continue
+        FETCH_DATES.add((cc.fetched_at(url) or "?")[:10])
         st = read(io.BytesIO(raw))
         status, xml = cc.fetch(fdsn("station", t1, t2, loc, chas, level="response"))
         if status != 200:
@@ -176,13 +211,26 @@ def load(L):
             tr.detrend("demean")
             tr.detrend("linear")
             tr.taper(max_percentage=None, max_length=PAD / 2)
-            tr.remove_response(inventory=inv, output="DEF" if cha == "HDF" else "VEL",
+            resp = inv.get_response(tr.id, t0)
+            epoch = inv.select(channel=cha, location=loc, time=t0)[0][0][0].start_date
+            resp._memo_key = (tr.id, str(epoch))
+            tr.stats.response = resp
+            tr.remove_response(output="DEF" if cha == "HDF" else "VEL",
                                pre_filt=PRE_FILT, water_level=None)
             traces[cha] = tr
             invs[cha] = inv
     if "HDF" not in traces or "HHZ" not in traces:
         return {"missing": "no " + " or ".join(c for c in ("HDF", "HHZ") if c not in traces)}
     return {"tr": traces, "inv": invs, "gaps": gaps}
+
+
+FETCH_DATES = set()
+
+
+def fetch_dates():
+    """The dates the SB.CPSLO waveforms used were fetched (from the cache's records)."""
+    d = sorted(FETCH_DATES)
+    return (d[0] if len(d) == 1 else f"{d[0]} to {d[-1]}") if d else "?"
 
 
 def fetch_retry(url, tries=5):
@@ -267,11 +315,14 @@ BOOM_WIN = (-20.0, 60.0)    # s around the predicted time where the boom is look
 FIRST_FRAC = 0.7            # the boom: the first pulse there at least this fraction of the largest
                             # (was "the largest" until the independent check, 2026-12-02)
 NOISE_WIN = (-80.0, -20.0)  # s around the predicted time: the minute before the boom window
-SNR_MIN = 3.0               # peak over the 99.5th percentile of |x| in the noise minute
-CAL = 0.07                  # assumed calibration uncertainty of a ratio (5 % per sensor), shared
+SNR_P_MIN = 3.0             # pressure: peak over the 99.5th percentile of |p| in the noise minute
+SNR_MIN = 3.0               # ground, the peak rule: the same for v (and for the rumble's pressure)
+CAL = 0.07                  # illustrative calibration uncertainty of a ratio (5 % per sensor, not
+                            # from a calibration record), shared by every launch
 FIT_SNR_MIN = 5.0           # waveform rule: fitted C over the spread of fits to noise ...
 CC_MIN = 0.7                # ... and the displacement-pressure correlation at least this (negative)
 FIT_LAG = 0.25              # s: lags tried in the waveform fit u = -C p
+NOISE_STEP = 2.0            # s: step between the 4 s noise stretches that give C's noise error
 LATE_WIN = (120.0, 300.0)   # s after the boom: a second, late pressure arrival
 LATE_SNR = 5.0
 RUMBLE_SEARCH = (200.0, 600.0)  # s after T0: the launch rumble at 74 km
@@ -298,12 +349,14 @@ def rms(x):
     return float(np.sqrt(np.mean(np.square(x))))
 
 
-def fit_compliance(p, u, dt, maxlag=FIT_LAG):
-    """Least squares u(t) = -C p(t - lag), lag in +-maxlag (u later than p for lag > 0).
-    Returns C (units of u per unit of p), the correlation and the lag (s)."""
+def fit_compliance(p, u, dt, maxlag=None, lag=None):
+    """Least squares u(t) = -C p(t - lag), lag in +-maxlag (u later than p for lag > 0; maxlag
+    defaults to FIT_LAG), or at the one lag given. Returns C (units of u per unit of p), the
+    correlation and the lag (s)."""
     n, best = len(p), (0.0, 0.0, 0.0)
-    kmax = int(round(maxlag / dt))
-    for k in range(-kmax, kmax + 1):
+    kmax = int(round((FIT_LAG if maxlag is None else maxlag) / dt))
+    ks = range(-kmax, kmax + 1) if lag is None else [int(round(lag / dt))]
+    for k in ks:
         a, b = (p[:n - k], u[k:]) if k >= 0 else (p[-k:], u[:n + k])
         c = float(np.corrcoef(a, b)[0, 1])
         if abs(c) > abs(best[1]):
@@ -322,12 +375,15 @@ def measure_band(L, d, tpred, b, tb_main=None, half=HALF):
     if "HHN" in d["tr"] and "HHE" in d["tr"]:
         h = np.hypot(on_grid(band(d["tr"]["HHN"], b), p, t0),
                      on_grid(band(d["tr"]["HHE"], b), p, t0))
+    pick = {}
     if tb_main is None:
         # the first pulse in the window at least FIRST_FRAC of its largest (the boom is a
         # train of pulses; on windy days the largest |p| can be a gust late in the window)
         m = (t >= tpred + BOOM_WIN[0]) & (t <= tpred + BOOM_WIN[1])
         idx = np.flatnonzero(m)
-        j = idx[np.flatnonzero(np.abs(x[m]) >= FIRST_FRAC * np.abs(x[m]).max())[0]]
+        big = idx[np.argmax(np.abs(x[m]))]
+        j = idx[np.flatnonzero(np.abs(x[m]) >= FIRST_FRAC * np.abs(x[big]))[0]]
+        pick = {"pick_t_max_s": float(t[big]), "pick_p_max_pa": float(abs(x[big]))}
         m = np.abs(t - t[j]) <= 1.0
     else:
         m = np.abs(t - tb_main) <= 1.0      # the same pulse in the other bands
@@ -335,7 +391,7 @@ def measure_band(L, d, tpred, b, tb_main=None, half=HALF):
     tp = float(t[i])
     w = np.abs(t - tp) <= half
     nz = (t >= tpred + NOISE_WIN[0]) & (t < tpred + NOISE_WIN[1])
-    r = {"t_boom_s": tp, "offset_s": tp - tpred, "p_peak_pa": float(abs(x[i])),
+    r = {**pick, "t_boom_s": tp, "offset_s": tp - tpred, "p_peak_pa": float(abs(x[i])),
          "p_pos_pa": float(x[w].max()), "p_neg_pa": float(x[w].min()),
          "p_noise995_pa": p995(x[nz]), "p_noise_rms_pa": rms(x[nz])}
     r["p_pp_pa"] = r["p_pos_pa"] - r["p_neg_pa"]
@@ -353,23 +409,34 @@ def measure_band(L, d, tpred, b, tb_main=None, half=HALF):
     # waveform fit of displacement to pressure over the +-half window. Its noise error: the
     # same pressure pulse fitted to 4 s stretches (every 2 s) of the seismometer's noise minute
     C, cfit, lag = fit_compliance(x[w], u[w], dt)
-    r.update(fit_c_nm_per_pa=C * 1e9, fit_cc=cfit, fit_lag_s=lag)
+    C0, cfit0, _ = fit_compliance(x[w], u[w], dt, lag=0.0)
+    r.update(fit_c_nm_per_pa=C * 1e9, fit_cc=cfit, fit_lag_s=lag,
+             fit_c0_nm_per_pa=C0 * 1e9, fit_cc0=cfit0)
     nw, cn = int(w.sum()), []
-    for j in np.flatnonzero(nz)[:: int(round(2.0 / dt))]:
+    for j in np.flatnonzero(nz)[:: int(round(NOISE_STEP / dt))]:
         seg = u[j:j + nw]
         if len(seg) == nw and nz[j + nw - 1]:
             cn.append(-(x[w] @ seg) / (x[w] @ x[w]))
     r["fit_c_err"] = float(np.std(cn) * 1e9) if len(cn) > 3 else None
     r["fit_snr"] = abs(C * 1e9) / r["fit_c_err"] if r["fit_c_err"] else None
     # status: the peak rule (Stage 0, the app) first; then the waveform rule
-    if r["snr_p"] < SNR_MIN:
+    fs, cc_ = r["fit_snr"] or 0, -cfit
+    if r["snr_p"] < SNR_P_MIN:
         r["status"] = "no boom on HDF"
+        why = f"SNR_p {r['snr_p']:.2f} < {SNR_P_MIN:g}"
     elif r["snr_v"] >= SNR_MIN:
         r["status"] = "ratio"
-    elif (r["fit_snr"] or 0) >= FIT_SNR_MIN and -cfit >= CC_MIN:
+        why = f"SNR_p {r['snr_p']:.1f} >= {SNR_P_MIN:g}; SNR_v {r['snr_v']:.2f} >= {SNR_MIN:g}"
+    elif fs >= FIT_SNR_MIN and cc_ >= CC_MIN:
         r["status"] = "ratio (waveform)"
+        why = (f"SNR_p {r['snr_p']:.1f} >= {SNR_P_MIN:g}; SNR_v {r['snr_v']:.2f} < {SNR_MIN:g}; "
+               f"fit SNR {fs:.1f} >= {FIT_SNR_MIN:g} and cc {cfit:+.2f} <= -{CC_MIN:g}")
     else:
         r["status"] = "upper bound"
+        why = (f"SNR_p {r['snr_p']:.1f} >= {SNR_P_MIN:g}; SNR_v {r['snr_v']:.2f} < {SNR_MIN:g}; "
+               f"fit SNR {fs:.1f} {'<' if fs < FIT_SNR_MIN else '>='} {FIT_SNR_MIN:g}, "
+               f"cc {cfit:+.2f} {'>' if cc_ < CC_MIN else '<='} -{CC_MIN:g}")
+    r["status_reason"] = why
     for k in ("v", "u"):
         ratio = r[f"{k}_peak"] / r["p_peak_pa"]
         # random error from the noise RMS of both records; calibration is a separate,
@@ -380,7 +447,7 @@ def measure_band(L, d, tpred, b, tb_main=None, half=HALF):
         r[f"ratio_{k}_err"] = ratio * rel if seen else None
         # peak not above the noise: the boom's part of it is at most peak + noise
         r[f"ratio_{k}_upper"] = ((r[f"{k}_peak"] + r[f"{k}_noise995"]) / r["p_peak_pa"]
-                                 if r["snr_p"] >= SNR_MIN and r[f"snr_{k}"] < SNR_MIN else None)
+                                 if r["snr_p"] >= SNR_P_MIN and r[f"snr_{k}"] < SNR_MIN else None)
     # 5 s RMS ratio, noise power removed
     w5 = np.abs(t - tp) <= 2.5
     num = max(rms(v[w5]) ** 2 - rms(v[nz]) ** 2, 0.0)
@@ -509,12 +576,14 @@ def response_check(d, t):
 
 COLUMNS = [
     "date", "t0_utc", "launch", "kind", "t0_source", "local_hour_pst", "near_station",
-    "near_onset_s", "near_snr", "t_pred_s", "band_hz", "status", "t_boom_s", "offset_s",
+    "near_onset_s", "near_snr", "t_pred_s", "band_hz", "status", "status_reason",
+    "pick_t_max_s", "pick_p_max_pa", "t_boom_s", "offset_s",
     "p_peak_pa", "p_pos_pa", "p_neg_pa", "p_pp_pa", "tau_pn_s", "f_dom_hz", "p_noise995_pa",
     "p_noise_rms_pa", "snr_p", "v_peak_um_s", "v_noise995_um_s", "v_noise_rms_um_s", "snr_v",
     "u_peak_nm", "u_noise995_nm", "snr_u", "h_peak_um_s", "h_over_v",
     "ratio_v_um_s_per_pa", "ratio_v_err", "ratio_v_upper", "ratio_u_nm_per_pa", "ratio_u_err",
-    "ratio_u_upper", "fit_c_nm_per_pa", "fit_c_err", "fit_snr", "fit_cc", "fit_lag_s", "rms_ratio_v",
+    "ratio_u_upper", "fit_c_nm_per_pa", "fit_c_err", "fit_snr", "fit_cc", "fit_lag_s",
+    "fit_c0_nm_per_pa", "fit_cc0", "rms_ratio_v",
     "late_t_s", "late_p_pa", "late_snr_p", "late_status", "late_ratio_v", "late_ratio_v_upper",
     "late_ratio_u", "late_cc", "rumble_t_s", "rumble_p_rms_pa", "rumble_snr_p",
     "rumble_v_rms_um_s", "rumble_snr_v", "rumble_status", "rumble_ratio_v",
@@ -544,16 +613,23 @@ def tau_pn(L, d, tb):
 
 def run(launches):
     """Measure every launch. Returns the table rows and, per launch, what the figures need."""
+    import time
     d_cp = gps2dist_azimuth(35.3021, -120.6672, *LZ4)[0] / 1000   # HDF's coordinates
     preds = {}
+    tick = time.time()
+    print(f"boom times from the near stations ({sum(x['kind'] == 'LZ-4' for x in launches)} launches) ...",
+          flush=True)
     for L in launches:
         if L["kind"] == "LZ-4":
             nb = near_boom(L)
             if nb:
                 preds[L["t0"]] = (nb, nb["t_onset"] + (d_cp - nb["d_km"]) / BOOM_SPEED)
     typical = float(np.median([tp for _, tp in preds.values()]))
+    print(f"  done in {time.time() - tick:.0f} s; now SB.CPSLO, launch by launch:", flush=True)
     rows, det = [], {}
-    for L in launches:
+    for n, L in enumerate(launches, 1):
+        print(f"  [{n:2d}/{len(launches)}] {L['t0'][:10]} {L['name'][:30]} "
+              f"({time.time() - tick:.0f} s)", flush=True)
         hour = (UTCDateTime(L["t0"]).hour + UTCDateTime(L["t0"]).minute / 60 - 8) % 24
         base = {"date": L["t0"][:10], "t0_utc": L["t0"], "launch": L["name"], "kind": L["kind"],
                 "t0_source": f"{L['source']} ({L['precision'] or '?'})", "local_hour_pst": hour,
@@ -603,11 +679,20 @@ def fmt(v):
 def write_csv(rows):
     os.makedirs(os.path.dirname(CSV_OUT), exist_ok=True)
     with open(CSV_OUT, "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         f.write("# SB.CPSLO coupling benchmark (tools/research/cpslo_benchmark.py; planning/cpslo-benchmark.md). "
                 "Data: network SB (doi:10.7914/SN/SB) via EarthScope; launch times: Launch Library 2 "
                 "(The Space Devs) and GCAT (J. McDowell, planet4589.org/space/gcat, CC-BY 4.0). "
-                f"Written {datetime.now(timezone.utc).strftime('%Y-%m-%d')}.\n")
+                f"Waveforms fetched {fetch_dates()}.\n")
+        f.write(f"# Pick (1-10 Hz): the first pulse at least {FIRST_FRAC:.0%} of the largest |p| in "
+                f"t_pred {BOOM_WIN[0]:+g} to {BOOM_WIN[1]:+g} s (pick_t_max_s, pick_p_max_pa: that "
+                "largest pulse), then the largest |p| within 1 s; the other bands take the largest |p| "
+                "within 1 s of the 1-10 Hz pick. Status: 'no boom on HDF' if SNR_p < "
+                f"{SNR_P_MIN:g}; 'ratio' (peak rule) if SNR_v >= {SNR_MIN:g}; 'ratio (waveform)' if "
+                f"fit SNR >= {FIT_SNR_MIN:g} and fit_cc <= -{CC_MIN:g} (lags up to {FIT_LAG:g} s); "
+                "else 'upper bound' (status_reason gives the numbers). Excluded by eye: "
+                + ("; ".join(f"{k} {v}" for k, v in EYE.items()) or "none") + ". "
+                "Controls (droneship launches) and missing data are marked in status.\n")
         w.writerow(COLUMNS)
         for r in rows:
             w.writerow([fmt(r.get(c)) for c in COLUMNS])
@@ -629,7 +714,183 @@ def stats(vals, boot=2000):
     return {"n": len(v), "median": float(np.median(v)), "p16": float(np.percentile(v, 16)),
             "p84": float(np.percentile(v, 84)), "min": float(v.min()), "max": float(v.max()),
             "gsd": float(10 ** lg.std(ddof=1)) if len(v) > 2 else None,
-            "ci16": float(np.percentile(meds, 16)), "ci84": float(np.percentile(meds, 84))}
+            "ci16": float(np.percentile(meds, 16)), "ci84": float(np.percentile(meds, 84)),
+            "ci2": float(np.percentile(meds, 2.5)), "ci97": float(np.percentile(meds, 97.5))}
+
+
+# ---------------------------------------------------------------------------- sensitivity (R7-02)
+
+# Each threshold is changed on its own, the others at their defaults; the 1-10 Hz measurement
+# is redone for every LZ-4 launch with data. inf for the fit SNR switches the waveform rule off.
+SWEEP = [
+    ("SNR_P_MIN", "pressure SNR threshold", [2.0, 2.5, 3.0, 3.5, 4.0, 5.0]),
+    ("FIRST_FRAC", "pick: pulse fraction of the largest", [0.5, 0.6, 0.7, 0.8, 0.9, 1.0]),
+    ("SNR_MIN", "peak rule: ground SNR threshold", [2.0, 2.5, 3.0, 4.0, 5.0]),
+    ("FIT_SNR_MIN", "waveform rule: fit SNR threshold", [3.0, 4.0, 5.0, 7.0, 10.0, float("inf")]),
+    ("CC_MIN", "waveform rule: -correlation threshold", [0.5, 0.6, 0.7, 0.8, 0.85, 0.9]),
+    ("FIT_LAG", "waveform fit: lag limit, s", [0.0, 0.05, 0.1, 0.25, 0.5]),
+    ("NOISE_STEP", "C's noise error: stretch step, s", [0.1, 0.5, 1.0, 2.0]),
+]
+LAG_META = -0.040   # s: the HDF-HH? offset the StationXML predicts (cpslo_audit.py; ground ahead)
+
+
+def _setting(name, value):
+    """Set one module threshold; returns the old value."""
+    old = globals()[name]
+    globals()[name] = value
+    return old
+
+
+def _measure_all(det):
+    """The 1-10 Hz measurement at every usable LZ-4 launch, with the current thresholds."""
+    out = {}
+    for k, x in det.items():
+        if x["L"]["kind"] != "LZ-4" or (EYE.get(k[:10], "")).startswith("exclude"):
+            continue
+        r, arrays = measure_band(x["L"], x["d"], x["tpred"], BAND_MAIN)
+        out[k] = (r, arrays)
+    return out
+
+
+def _cohort(meas):
+    ok = {k: r for k, (r, _) in meas.items() if r["status"].startswith("ratio")}
+    C = [r["fit_c_nm_per_pa"] for r in ok.values()]
+    V = [r["v_peak"] / r["p_peak_pa"] for r in ok.values()]
+    n = {s: sum(r["status"] == s for r, _ in meas.values())
+         for s in ("ratio", "ratio (waveform)", "upper bound", "no boom on HDF")}
+    return ok, stats(C), stats(V), n
+
+
+def censored_envelope(vals, k):
+    """The median if k launches without a measurement took values below every measured one,
+    or above every one: the widest the median can move under any value they might have."""
+    v = np.sort(np.asarray(vals, dtype=float))
+    lo = np.median(np.r_[np.full(k, v[0] / 1e3), v])
+    hi = np.median(np.r_[v, np.full(k, v[-1] * 1e3)])
+    return float(lo), float(hi)
+
+
+def sensitivity(det):
+    """R7-02: the thresholds swept one at a time; leave-one-launch-out; the censored launches;
+    the lag (R7-05). Returns (rows for cpslo-sensitivity.csv, a dict for the summary)."""
+    base_meas = _measure_all(det)
+    base_ok, base_c, base_v, base_n = _cohort(base_meas)
+    names = {k: short_name(det[k]["L"]["name"], 14) for k in det}
+    rows = []
+    for name, label, values in SWEEP:
+        for val in values:
+            old = _setting(name, val)
+            try:
+                meas = base_meas if val == old else _measure_all(det)
+            finally:
+                _setting(name, old)
+            ok, sc, sv, n = _cohort(meas)
+            added = sorted(set(ok) - set(base_ok))
+            dropped = sorted(set(base_ok) - set(ok))
+            rows.append({
+                "parameter": name, "label": label, "value": "off" if val == float("inf") else f"{val:g}",
+                "default": val == old, "n_ratio_peak": n["ratio"], "n_ratio_waveform": n["ratio (waveform)"],
+                "n_upper_bound": n["upper bound"], "n_no_boom_censored": n["no boom on HDF"],
+                "c_median": sc.get("median"), "c_boot68_lo": sc.get("ci16"), "c_boot68_hi": sc.get("ci84"),
+                "c_boot95_lo": sc.get("ci2"), "c_boot95_hi": sc.get("ci97"),
+                "c_p16": sc.get("p16"), "c_p84": sc.get("p84"),
+                "c_scatter_pct": (sc["gsd"] - 1) * 100 if sc.get("gsd") else None,
+                "vp_median": sv.get("median"), "vp_boot68_lo": sv.get("ci16"), "vp_boot68_hi": sv.get("ci84"),
+                "vp_p16": sv.get("p16"), "vp_p84": sv.get("p84"), "vp_scatter_x": sv.get("gsd"),
+                "added": "; ".join(f"{k[:10]} {names[k]}" for k in added),
+                "dropped": "; ".join(f"{k[:10]} {names[k]}" for k in dropped)})
+    # leave one launch out, at the defaults
+    keys = sorted(base_ok)
+    C = np.array([base_ok[k]["fit_c_nm_per_pa"] for k in keys])
+    V = np.array([base_ok[k]["v_peak"] / base_ok[k]["p_peak_pa"] for k in keys])
+    loo = {}
+    for lab, arr in (("C", C), ("v/p", V)):
+        meds = np.array([np.median(np.delete(arr, i)) for i in range(len(arr))])
+        far = int(np.argmax(np.abs(meds - np.median(arr))))
+        loo[lab] = {"min": float(meds.min()), "max": float(meds.max()),
+                    "most": f"{keys[far][:10]} {names[keys[far]]}", "most_med": float(meds[far])}
+    # the launches with no measurement, as censored: the 8 with no boom on HDF (wind), and the
+    # 8 plus the upper bounds (for C those have a fit, but one that fails the rule)
+    n_wind, n_ub = base_n["no boom on HDF"], base_n["upper bound"]
+    cens = {"C": {"wind": censored_envelope(C, n_wind), "all": censored_envelope(C, n_wind + n_ub)},
+            "v/p": {"wind": censored_envelope(V, n_wind), "all": censored_envelope(V, n_wind + n_ub)}}
+    # the lag (R7-05): fitted within +-FIT_LAG (the default), none, and the metadata's offset
+    lag = {}
+    for lab, kw in (("fitted", {}), ("zero", {"lag": 0.0}), ("metadata", {"lag": LAG_META})):
+        cs, ccs, lags = [], [], []
+        for k in keys:
+            r, (t, x, v, u) = base_meas[k]
+            w = np.abs(t - r["t_boom_s"]) <= HALF
+            c, cfit, lg = fit_compliance(x[w], u[w], t[1] - t[0], **kw)
+            cs.append(c * 1e9)
+            ccs.append(-cfit)
+            lags.append(lg)
+        lag[lab] = {"c": stats(cs), "cc_median": float(np.median(ccs)), "cc_min": float(np.min(ccs)),
+                    "lag_median": float(np.median(lags)), "lag_p16": float(np.percentile(lags, 16)),
+                    "lag_p84": float(np.percentile(lags, 84))}
+    # the uncertainty, split (R7-06)
+    rc = np.array([base_ok[k]["fit_c_err"] / base_ok[k]["fit_c_nm_per_pa"] for k in keys])
+    rv = np.array([base_ok[k]["ratio_v_err"] / base_ok[k]["ratio_v"] for k in keys])
+    unc = {}
+    for lab, arr, rel, s in (("C", C, rc, base_c), ("v/p", V, rv, base_v)):
+        obs = float(np.log(10) * np.log10(arr).std(ddof=1))            # natural-log scatter
+        rnd = float(np.sqrt(np.mean(np.square(rel))))                   # RMS random error
+        unc[lab] = {"median": s["median"], "boot68": (s["ci16"], s["ci84"]), "boot95": (s["ci2"], s["ci97"]),
+                    "random_median": float(np.median(rel)), "random_rms": rnd, "observed": obs,
+                    "excess": float(np.sqrt(max(obs ** 2 - rnd ** 2, 0.0))), "cal": CAL}
+    summary = {"base_n": base_n, "base_c": base_c, "base_v": base_v, "loo": loo, "cens": cens,
+               "lag": lag, "unc": unc, "n_keys": len(keys)}
+    return rows, summary
+
+
+SENS_COLUMNS = ["parameter", "label", "value", "default", "n_ratio_peak", "n_ratio_waveform",
+                "n_upper_bound", "n_no_boom_censored", "c_median", "c_boot68_lo", "c_boot68_hi",
+                "c_boot95_lo", "c_boot95_hi", "c_p16", "c_p84", "c_scatter_pct", "vp_median",
+                "vp_boot68_lo", "vp_boot68_hi", "vp_p16", "vp_p84", "vp_scatter_x", "added", "dropped"]
+
+
+def write_sensitivity(rows):
+    with open(SENS_OUT, "w", newline="", encoding="utf-8") as f:
+        f.write("# SB.CPSLO benchmark: each threshold changed on its own (tools/research/cpslo_benchmark.py; "
+                "planning/cpslo-benchmark.md). 1-10 Hz, the LZ-4 launches with data. C: waveform fit, nm per Pa; "
+                "vp: peak v/p, um/s per Pa; boot: bootstrap over launches of the median (2000 draws); "
+                "p16-p84: the middle 68 % of launches; scatter: SD of log between launches. 'no boom' launches "
+                "are censored (no measurement), not zero. added/dropped: launches entering or leaving the "
+                "ratios against the defaults. Data: network SB (doi:10.7914/SN/SB) via EarthScope.\n")
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(SENS_COLUMNS)
+        for r in rows:
+            w.writerow([fmt(r.get(c)) if not isinstance(r.get(c), bool) else str(r[c]).lower()
+                        for c in SENS_COLUMNS])
+
+
+def print_sensitivity(rows, S):
+    lines = ["\n== sensitivity, 1-10 Hz (one threshold at a time)"]
+    for r in rows:
+        lines.append(f"  {r['parameter']:11s} {r['value']:>5s}{'*' if r['default'] else ' '} "
+                     f"n {r['n_ratio_peak']:2d}+{r['n_ratio_waveform']:2d} ub {r['n_upper_bound']:2d} "
+                     f"cens {r['n_no_boom_censored']:2d} | C {fmt(r['c_median'])} ({fmt(r['c_boot68_lo'])}-"
+                     f"{fmt(r['c_boot68_hi'])}) sc {fmt(r['c_scatter_pct'])}% | v/p {fmt(r['vp_median'])} "
+                     f"({fmt(r['vp_boot68_lo'])}-{fmt(r['vp_boot68_hi'])}) x{fmt(r['vp_scatter_x'])}"
+                     + (f" | +{r['added']}" if r["added"] else "") + (f" | -{r['dropped']}" if r["dropped"] else ""))
+    for lab in ("C", "v/p"):
+        lo = S["loo"][lab]
+        ce = S["cens"][lab]
+        u = S["unc"][lab]
+        lines.append(f"  {lab}: leave-one-out medians {lo['min']:.4g}-{lo['max']:.4g} (most: {lo['most']}, "
+                     f"{lo['most_med']:.4g}); censored envelope: 8 wind {ce['wind'][0]:.4g}-{ce['wind'][1]:.4g}, "
+                     f"wind + upper bounds {ce['all'][0]:.4g}-{ce['all'][1]:.4g}")
+        lines.append(f"  {lab}: median {u['median']:.4g}, bootstrap 68% {u['boot68'][0]:.4g}-{u['boot68'][1]:.4g}, "
+                     f"95% {u['boot95'][0]:.4g}-{u['boot95'][1]:.4g}; random per launch median {u['random_median']:.1%}"
+                     f" (RMS {u['random_rms']:.1%}); observed scatter {u['observed']:.1%}; beyond random "
+                     f"{u['excess']:.1%}; calibration {u['cal']:.0%} (illustrative, shared)")
+    for lab, x in S["lag"].items():
+        lines.append(f"  lag {lab:8s}: C median {x['c']['median']:.4g} ({x['c']['ci16']:.4g}-{x['c']['ci84']:.4g}), "
+                     f"-cc median {x['cc_median']:.3f} (lowest {x['cc_min']:.3f}); lag median {x['lag_median']:+.3f} s "
+                     f"(16-84% {x['lag_p16']:+.3f} to {x['lag_p84']:+.3f})")
+    text = "\n".join(lines)
+    print(text)
+    return text
 
 
 def rel_err(rows, key, err):
@@ -1052,6 +1313,56 @@ def figures(rows, det, S):
 # ---------------------------------------------------------------------------- quick look
 
 
+def figure_sensitivity(rows):
+    """cpslo-sensitivity.png: the median C and v/p (bootstrap 68 % over launches) as each
+    threshold changes, with the number of ratios."""
+    fs, plt = _style()
+    C = fs.COLORS
+    params = [p for p, _, _ in SWEEP]
+    fig, axes = plt.subplots(2, len(params), figsize=(14.5, 5.4), sharey="row")
+    base = next(r for r in rows if r["default"])
+    for j, p in enumerate(params):
+        R = [r for r in rows if r["parameter"] == p]
+        x = np.arange(len(R))
+        for i, (key, unit) in enumerate((("c", "C, nm per Pa"), ("vp", "v/p, µm/s per Pa"))):
+            ax = axes[i, j]
+            ax.axhline(base[f"{key}_median"], color=C["muted"], lw=1, ls="--", zorder=1)
+            for xi, r in zip(x, R):
+                m = r[f"{key}_median"]
+                ax.errorbar([xi], [m], yerr=[[m - r[f"{key}_boot68_lo"]], [r[f"{key}_boot68_hi"] - m]],
+                            fmt="o", ms=5.5, mew=1.2, color=C["seismic"],
+                            mfc=C["seismic"] if r["default"] else "white", ecolor=C["seismic"], zorder=3)
+                if i == 0:
+                    ax.text(xi, 1.0, f"{r['n_ratio_peak'] + r['n_ratio_waveform']}",
+                            transform=ax.get_xaxis_transform(), ha="center", va="bottom",
+                            fontsize=7.5, color=C["muted"])
+            ax.set_xticks(x)
+            ax.set_xticklabels([r["value"] for r in R], fontsize=8)
+            ax.set_xlim(-0.6, len(R) - 0.4)
+            if j == 0:
+                ax.set_ylabel(unit)
+            if i == 1:
+                ax.set_xlabel(R[0]["label"].replace(": ", ":\n"), fontsize=8.5)
+    axes[0, 0].set_ylim(16, 36)
+    axes[1, 0].set_ylim(0.6, 1.4)
+    fig.suptitle("SB.CPSLO, 1–10 Hz: medians as each threshold changes (filled: default; "
+                 "bars: bootstrap 68 % over launches; number of ratios above)", fontsize=9.5, y=0.995)
+    fig.tight_layout(rect=(0, 0, 1, 0.96))
+    _save(fig, "cpslo-sensitivity.png", plt)
+
+
+def write_hashes(paths):
+    """SHA-256 of each output, in `sha256sum -c` format, paths from the repo root."""
+    import hashlib
+    lines = []
+    for p in paths:
+        with open(p, "rb") as f:
+            lines.append(f"{hashlib.sha256(f.read()).hexdigest()}  {os.path.relpath(p, ROOT).replace(os.sep, '/')}")
+    with open(HASHES, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(lines) + "\n")
+    return lines
+
+
 def quicklook(L, d):
     import matplotlib
     matplotlib.use("Agg")
@@ -1076,6 +1387,11 @@ def main():
     ap.add_argument("--offline", action="store_true", help="use the cache only")
     ap.add_argument("--quicklook", action="store_true", help="a PNG per launch in the cache")
     a = ap.parse_args()
+    import time
+    import obspy
+    import scipy
+    import matplotlib
+    start = time.time()
     cc.OFFLINE = a.offline
     launches = select_launches()
     print(f"{len(launches)} launches: {sum(x['kind'] == 'LZ-4' for x in launches)} LZ-4, "
@@ -1103,11 +1419,24 @@ def main():
     if a.quicklook:
         for x in det.values():
             quicklook(x["L"], x["d"])
+    print(f"sensitivity sweep ({time.time() - start:.0f} s) ...", flush=True)
+    srows, SS = sensitivity(det)
+    write_sensitivity(srows)
+    text += print_sensitivity(srows, SS)
     os.makedirs(cc.CACHE, exist_ok=True)
-    with open(os.path.join(cc.CACHE, "cpslo-summary.txt"), "w", encoding="utf-8") as f:
+    summary = os.path.join(cc.CACHE, "cpslo-summary.txt")
+    with open(summary, "w", encoding="utf-8") as f:
         f.write(text + "\n\n" + markdown_table(rows, det) + "\n")
     figures(rows, det, S)
-    print(f"wrote {os.path.relpath(CSV_OUT, ROOT)}; requests this run: {cc.NREQ}")
+    figure_sensitivity(srows)
+    outs = [CSV_OUT, SENS_OUT] + [os.path.join(IMG, n) for n in (
+        "cpslo-benchmark.png", "cpslo-booms.png", "cpslo-example.png", "cpslo-sensitivity.png")]
+    for line in write_hashes(outs):
+        print("  " + line)
+    print(f"wrote {os.path.relpath(CSV_OUT, ROOT)}, {os.path.relpath(SENS_OUT, ROOT)} and "
+          f"{os.path.relpath(HASHES, ROOT)}; requests this run: {cc.NREQ}; "
+          f"{time.time() - start:.0f} s (Python {sys.version.split()[0]}, ObsPy {obspy.__version__}, "
+          f"NumPy {np.__version__}, SciPy {scipy.__version__}, Matplotlib {matplotlib.__version__})")
 
 
 if __name__ == "__main__":
