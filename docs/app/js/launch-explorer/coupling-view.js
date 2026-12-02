@@ -4,7 +4,7 @@
 // approximate (live data: one sensitivity, R4 P-03) carry "approx." under their scale.
 import { minMaxColumns } from '../lib/signal.js';
 import { indexRange } from '../lib/arrivals.js';
-import { colors, setupCanvas, timeTicks, fmtAmp } from './draw.js';
+import { colors, setupCanvas, timeTicks, fmtAmp, uminus } from './draw.js';
 
 const M = { left: 64, right: 12, top: 8, bottom: 28, gap: 14 };
 
@@ -109,7 +109,7 @@ export class CouplingView {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
     const yAxis = H - M.bottom + 3;
-    for (const m of timeTicks(preSec, postSec)) ctx.fillText(String(m), xOf(m * 60), yAxis);
+    for (const m of timeTicks(preSec, postSec)) ctx.fillText(uminus(m), xOf(m * 60), yAxis);
     ctx.fillText('minutes since liftoff (shaded: launch and boom windows)', (x0 + x1) / 2, yAxis + 11);
   }
 }

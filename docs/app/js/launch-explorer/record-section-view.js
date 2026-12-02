@@ -10,7 +10,7 @@
 // write the same readout through onHover.
 import { minMaxColumns } from '../lib/signal.js';
 import { soundTime } from '../lib/arrivals.js';
-import { colors, setupCanvas, timeTicks, fmtAmp } from './draw.js';
+import { colors, setupCanvas, timeTicks, fmtAmp, uminus } from './draw.js';
 import { cursorKey, readoutText } from './record-cursor.js';
 
 const MARGIN = { left: 44, right: 10, top: 10, bottom: 30 };
@@ -30,6 +30,8 @@ export class RecordSectionView {
     this.cursorSec = null;
     /** The keyboard cursor in each panel: {sec, key (the trace), on (drawn)}. */
     this.kb = {};
+    /** Each panel's row labels as drawn, {key, x0, y0, x1, y1} in CSS px, in drawing order. */
+    this.labelBoxes = {};
     for (const [kind, cv] of Object.entries(canvases)) {
       if (!cv.hasAttribute('tabindex')) cv.tabIndex = 0;
       cv.addEventListener('click', (e) => {
@@ -41,7 +43,11 @@ export class RecordSectionView {
       });
       cv.addEventListener('mousemove', (e) => this._hover(kind, e));
       cv.addEventListener('mouseleave', () => {
-        if (this.kb[kind]?.on && document.activeElement === cv) this._announce(kind);
+        // Back to the keyboard cursor's readout if a panel has one, else to the instructions.
+        // (The page scrolling under a resting mouse, as after Enter, also fires this, on
+        // either panel.)
+        const keyed = Object.keys(this.canvases).find((k) => this.kb[k]?.on && document.activeElement === this.canvases[k]);
+        if (keyed) this._announce(keyed);
         else this.onHover('');
       });
       cv.addEventListener('focus', () => {
@@ -88,7 +94,7 @@ export class RecordSectionView {
     const st = this.kb[kind];
     if (!st || !this.data) return;
     const row = this._rows(kind).find((r) => r.key === st.key) || null;
-    this.onHover(readoutText(st.sec, row, 'key'));
+    this.onHover(readoutText(st.sec, row, { how: 'key', t0Ms: this.data.t0Ms }));
   }
 
   /**
@@ -102,7 +108,9 @@ export class RecordSectionView {
    * @param {number} d.clip
    * @param {Array<{key:string, label:string, kind:'pressure'|'seismic', dPad:number,
    *   trace:{startMs:number, sampleRate:number, data:Float32Array}, unit:string,
-   *   scale:number, scaleNote:string, booms:Array<{tSec:number, assumed:boolean}>}>} d.rows
+   *   scale:number, scaleNote:string, booms:Array<{tSec:number, assumed:boolean}>,
+   *   win:{launch:[number, number], booms:Array<{from:number, to:number}>}}>} d.rows win: the
+   *   launch and boom windows (lib/arrivals.js phaseWindows), for the readout's apparent speed
    */
   setData(d) {
     this.data = d;
@@ -162,7 +170,7 @@ export class RecordSectionView {
     for (const m of timeTicks(preSec, postSec)) {
       const x = Math.round(g.xOf(m * 60)) + 0.5;
       ctx.beginPath(); ctx.moveTo(x, g.y0); ctx.lineTo(x, g.y1); ctx.stroke();
-      ctx.fillText(String(m), x, g.y1 + 4);
+      ctx.fillText(uminus(m), x, g.y1 + 4);
     }
     ctx.fillText('minutes since liftoff', (g.x0 + g.x1) / 2, g.y1 + 16);
     ctx.textAlign = 'right';
@@ -249,16 +257,19 @@ export class RecordSectionView {
       ctx.setLineDash([]);
     }
 
-    // Labels on top, with a soft background.
+    // Labels on top, with a soft background. Their boxes are kept: pointing at a label reads
+    // its own row, even where a nearer trace runs under it (rows 13 and 16 km apart overlap).
     ctx.textBaseline = 'bottom';
+    const boxes = [];
     for (const r of rows) {
       const y = g.yOf(r.dPad) - 2;
       const sel = r.key === this.selected;
       ctx.font = `${sel ? '600 ' : ''}11px system-ui, sans-serif`;
-      label(ctx, `${r.label} · ${r.dPad.toFixed(0)} km`, g.x0 + 4, y, 'left', c, sel ? c.accent : c.text);
+      boxes.push({ key: r.key, ...label(ctx, `${r.label} · ${r.dPad.toFixed(0)} km`, g.x0 + 4, y, 'left', c, sel ? c.accent : c.text) });
       ctx.font = '10px system-ui, sans-serif';
-      label(ctx, r.scaleNote, g.x1 - 4, y, 'right', c, c.muted);
+      boxes.push({ key: r.key, ...label(ctx, r.scaleNote, g.x1 - 4, y, 'right', c, c.muted) });
     }
+    this.labelBoxes[kind] = boxes;
     if (!rows.length) {
       ctx.font = '13px system-ui, sans-serif';
       ctx.fillStyle = c.muted;
@@ -303,12 +314,25 @@ export class RecordSectionView {
     this.draw();
   }
 
+  /**
+   * The trace under the mouse: the row whose label is there (the label drawn last, on top,
+   * wins), else the trace nearest in distance, if close enough.
+   */
   _rowAt(kind, e) {
     if (!this.data) return null;
     const cv = this.canvases[kind];
     const g = this._geom(cv);
     const rect = cv.getBoundingClientRect();
+    const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
+    const boxes = this.labelBoxes[kind] || [];
+    for (let i = boxes.length - 1; i >= 0; i--) {
+      const b = boxes[i];
+      if (x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1) {
+        const hit = this._rows(kind).find((r) => r.key === b.key);
+        if (hit) return hit;
+      }
+    }
     let best = null;
     let bestD = Infinity;
     for (const r of this._rows(kind)) {
@@ -331,7 +355,7 @@ export class RecordSectionView {
     if (!this.data) return;
     const sec = this._secAt(kind, e);
     if (sec == null) { this.onHover(''); return; }
-    this.onHover(readoutText(sec, this._rowAt(kind, e), 'mouse'));
+    this.onHover(readoutText(sec, this._rowAt(kind, e), { how: 'mouse', t0Ms: this.data.t0Ms }));
   }
 }
 
@@ -342,6 +366,7 @@ function line(ctx, xa, ya, xb, yb) {
   ctx.stroke();
 }
 
+/** A label on a soft background; returns its box {x0, y0, x1, y1} (CSS px). */
 function label(ctx, text, x, y, align, c, color) {
   ctx.textAlign = align;
   const w = ctx.measureText(text).width;
@@ -352,6 +377,7 @@ function label(ctx, text, x, y, align, c, color) {
   ctx.globalAlpha = 1;
   ctx.fillStyle = color;
   ctx.fillText(text, x, y);
+  return { x0: xa, y0: y - 12, x1: xa + w + 4, y1: y + 1 };
 }
 
 export { fmtAmp };
