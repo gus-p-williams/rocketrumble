@@ -8,12 +8,21 @@
 // A-05). Each canvas takes the focus (tabindex=0); the arrow keys then move a cursor in time
 // and from trace to trace, and Enter chooses the trace at the cursor (record-cursor.js). Both
 // write the same readout through onHover.
+//
+// Each row is labeled twice: its name at the left (over the minutes before liftoff) and its
+// sizes ("launch 64 µm/s", "max 380 µm/s") in a column right of the plot, so that no label
+// covers a trace after liftoff (row-labels.js). Pointing at either label reads that row.
 import { minMaxColumns } from '../lib/signal.js';
 import { soundTime } from '../lib/arrivals.js';
 import { colors, setupCanvas, timeTicks, fmtAmp, uminus } from './draw.js';
-import { cursorKey, readoutText } from './record-cursor.js';
+import { cursorKey, readoutText, rowReadoutText } from './record-cursor.js';
+import { sizeLines, spreadLabels } from './row-labels.js';
 
 const MARGIN = { left: 44, right: 10, top: 10, bottom: 30 };
+/** The size column: its font, line height, and the room for the line from row to label. */
+const SIZE_FONT = '10px system-ui, sans-serif';
+const SIZE_LINE = 11;
+const SIZE_LEAD = 9;
 
 export class RecordSectionView {
   /**
@@ -32,6 +41,8 @@ export class RecordSectionView {
     this.kb = {};
     /** Each panel's row labels as drawn, {key, x0, y0, x1, y1} in CSS px, in drawing order. */
     this.labelBoxes = {};
+    /** Width of the size column right of the plot (CSS px), the same in both panels. */
+    this.sizeCol = 0;
     for (const [kind, cv] of Object.entries(canvases)) {
       if (!cv.hasAttribute('tabindex')) cv.tabIndex = 0;
       cv.addEventListener('click', (e) => {
@@ -124,7 +135,21 @@ export class RecordSectionView {
 
   draw() {
     if (!this.data) return;
+    this.sizeCol = this._sizeColumn();
     for (const [kind, cv] of Object.entries(this.canvases)) this._drawPanel(kind, cv);
+  }
+
+  /** The size column's width: the widest size line of any row, and the room for its line. */
+  _sizeColumn() {
+    const rows = this.data.rows || [];
+    if (!rows.length) return 0;
+    const ctx = Object.values(this.canvases)[0].getContext('2d');
+    ctx.save();
+    ctx.font = SIZE_FONT;
+    let w = 0;
+    for (const r of rows) for (const t of sizeLines(r.scaleNote)) w = Math.max(w, ctx.measureText(t).width);
+    ctx.restore();
+    return Math.ceil(SIZE_LEAD + w + 3);
   }
 
   _rows(kind) {
@@ -136,7 +161,7 @@ export class RecordSectionView {
     const H = cv.clientHeight;
     const { preSec, postSec, axis } = this.data;
     const x0 = MARGIN.left;
-    const x1 = W - MARGIN.right;
+    const x1 = W - Math.max(MARGIN.right, this.sizeCol);
     const y0 = MARGIN.top;
     const y1 = H - MARGIN.bottom;
     const xOf = (sec) => x0 + ((sec + preSec) / (preSec + postSec)) * (x1 - x0);
@@ -266,8 +291,6 @@ export class RecordSectionView {
       const sel = r.key === this.selected;
       ctx.font = `${sel ? '600 ' : ''}11px system-ui, sans-serif`;
       boxes.push({ key: r.key, ...label(ctx, `${r.label} · ${r.dPad.toFixed(0)} km`, g.x0 + 4, y, 'left', c, sel ? c.accent : c.text) });
-      ctx.font = '10px system-ui, sans-serif';
-      boxes.push({ key: r.key, ...label(ctx, r.scaleNote, g.x1 - 4, y, 'right', c, c.muted) });
     }
     this.labelBoxes[kind] = boxes;
     if (!rows.length) {
@@ -307,6 +330,37 @@ export class RecordSectionView {
     ctx.restore();
     ctx.strokeStyle = c.grid;
     ctx.strokeRect(g.x0 + 0.5, g.y0 + 0.5, g.x1 - g.x0 - 1, g.y1 - g.y0 - 1);
+    this._drawSizes(ctx, c, g, rows, boxes);
+  }
+
+  /**
+   * The sizes, right of the plot: each row's lines beside it, spread apart where rows are
+   * close, with a line from the row's end to its label. Their boxes join the label boxes.
+   */
+  _drawSizes(ctx, c, g, rows, boxes) {
+    if (!rows.length) return;
+    const items = rows.map((r) => ({ r, lines: sizeLines(r.scaleNote), y: g.yOf(r.dPad) }));
+    const ys = spreadLabels(items.map((it) => ({ y: it.y, h: it.lines.length * SIZE_LINE })),
+      { top: 2, bottom: g.H - 2, gap: 3 });
+    const xText = g.x1 + SIZE_LEAD;
+    ctx.font = SIZE_FONT;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    items.forEach((it, i) => {
+      const sel = it.r.key === this.selected;
+      const h = it.lines.length * SIZE_LINE;
+      const top = ys[i] - h / 2;
+      ctx.strokeStyle = sel ? c.accent : c.muted;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(g.x1, it.y);
+      ctx.lineTo(g.x1 + 3, it.y);
+      ctx.lineTo(xText - 2, ys[i]);
+      ctx.stroke();
+      ctx.fillStyle = sel ? c.accent : c.muted;
+      it.lines.forEach((t, k) => ctx.fillText(t, xText, top + SIZE_LINE * (k + 0.5)));
+      boxes.push({ key: it.r.key, x0: g.x1 + 1, y0: top, x1: g.W, y1: top + h });
+    });
   }
 
   setCursor(sec) {
@@ -322,7 +376,21 @@ export class RecordSectionView {
     if (!this.data) return null;
     const cv = this.canvases[kind];
     const g = this._geom(cv);
-    const rect = cv.getBoundingClientRect();
+    const y = e.clientY - cv.getBoundingClientRect().top;
+    const hit = this._labelRowAt(kind, e);
+    if (hit) return hit;
+    let best = null;
+    let bestD = Infinity;
+    for (const r of this._rows(kind)) {
+      const d = Math.abs(g.yOf(r.dPad) - y);
+      if (d < bestD) { best = r; bestD = d; }
+    }
+    return bestD <= Math.max(18, this._half(this._rows(kind), g)) ? best : null;
+  }
+
+  /** The row whose label (its name, or its sizes) is under the mouse; the one drawn last wins. */
+  _labelRowAt(kind, e) {
+    const rect = this.canvases[kind].getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
     const boxes = this.labelBoxes[kind] || [];
@@ -333,13 +401,7 @@ export class RecordSectionView {
         if (hit) return hit;
       }
     }
-    let best = null;
-    let bestD = Infinity;
-    for (const r of this._rows(kind)) {
-      const d = Math.abs(g.yOf(r.dPad) - y);
-      if (d < bestD) { best = r; bestD = d; }
-    }
-    return bestD <= Math.max(18, this._half(this._rows(kind), g)) ? best : null;
+    return null;
   }
 
   /** Seconds after liftoff under the mouse, or null outside the plot. */
@@ -354,7 +416,12 @@ export class RecordSectionView {
   _hover(kind, e) {
     if (!this.data) return;
     const sec = this._secAt(kind, e);
-    if (sec == null) { this.onHover(''); return; }
+    if (sec == null) {
+      // Outside the time axis: the size column's labels read their row.
+      const row = this._labelRowAt(kind, e);
+      this.onHover(row ? rowReadoutText(row, { how: 'mouse' }) : '');
+      return;
+    }
     this.onHover(readoutText(sec, this._rowAt(kind, e), { how: 'mouse', t0Ms: this.data.t0Ms }));
   }
 }

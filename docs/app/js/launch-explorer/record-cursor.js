@@ -79,3 +79,19 @@ export function readoutText(sec, row, { how = 'mouse', t0Ms = NaN } = {}) {
   const open = how === 'key' ? 'Enter opens its spectrogram below.' : 'Click for its spectrogram.';
   return `${t} · ${row.label}, ${row.dPad.toFixed(1)} km${speed}. ${open}`;
 }
+
+/**
+ * The readout for a row's size label (right of the plot): the row and its sizes on one line,
+ * and what they are.
+ * @param {{label:string, dPad:number, scaleNote:string}} row scaleNote: "launch 64 µm/s · max
+ *   380 µm/s" (launch scale) or "max 380 µm/s" (each trace to its own peak)
+ * @param {{how?:'mouse'|'key'}} [opt]
+ * @returns {string}
+ */
+export function rowReadoutText(row, { how = 'mouse' } = {}) {
+  const what = /^launch\b/.test(row.scaleNote || '')
+    ? 'the largest swings in its launch window and in the whole record'
+    : 'the largest swing in the whole record';
+  const open = how === 'key' ? 'Enter opens its spectrogram below.' : 'Click for its spectrogram.';
+  return `${row.label}, ${row.dPad.toFixed(1)} km: ${row.scaleNote} (${what}). ${open}`;
+}
