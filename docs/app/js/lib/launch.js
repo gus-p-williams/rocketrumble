@@ -589,6 +589,7 @@ function fromOurCsv(get) {
     name: get('name'),
     provider: get('provider'),
     status: get('status'),
+    ...(get('t0note') ? { t0Note: get('t0note') } : {}),
     landings,
   };
 }

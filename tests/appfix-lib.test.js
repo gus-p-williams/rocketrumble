@@ -164,6 +164,7 @@ test('CSV export: a credit cell on every row (GCAT precision named) and the T0 n
   assert.equal(back.length, 2);
   assert.equal(back[1].t0, stp2.t0);
   assert.equal(back[1].t0Precision, 'MIN');
+  assert.equal(back[1].t0Note, stp2.t0Note, 'the T0 note survives a round trip');
 });
 
 test('JSON export: credits from the launches, after any given, without repeats', () => {

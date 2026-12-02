@@ -3,14 +3,17 @@
 // the reader adds. An added list is read in this browser and never sent anywhere (D8); it is
 // kept in this tab's sessionStorage so it survives a visit to the Explorer and back.
 // Each row opens the Launch Explorer (addresses: lib/launch.js explorerHref), and the launch's
-// day at one station in the Station Day Viewer (lib/day-flags.js dayViewerAddress).
-import { esc, setupEmbed, followDocsTheme, showCredits, downloadText } from '../ui/page.js';
+// day at one station in the Station Day Viewer (list-state.js dayLink: the bundled sample day
+// when there is one). The filters live in the page address (lib/url-state.js), so a filtered
+// list can be bookmarked or shared, and Back and Forward step through the reader's changes.
+import { esc, setupEmbed, followDocsTheme, showCredits, downloadText, setAppState } from '../ui/page.js';
 import { CREDITS } from '../config.js';
 import {
   SITES, normalizeLaunch, mergeLaunches, filterLaunches, parseUpload, landingSummary,
-  landsOnLand, explorerHref, listSource, toCsv, toJson,
+  landsOnLand, explorerHref, listSource, toCsv, toJson, listFreshness,
 } from '../lib/launch.js';
-import { dayViewerAddress } from '../lib/day-flags.js';
+import { readState, saveState } from '../lib/url-state.js';
+import { FILTER_SPEC, filtersOf, vehicleOptions, dayLink, fetchedText } from './list-state.js';
 
 const EXPLORER = '../launch-explorer/';
 const DAY_VIEWER = '../day-viewer/';
@@ -30,6 +33,8 @@ const S = {
   known: [],         // recent + samples, one row per launch
   upload: null,      // {text, filename, year, result}
   shown: [],         // rows passing the filters
+  daySamples: [],    // data/day-samples/index.json's samples: station days stored with the site
+  recentLoaded: false,
 };
 
 const byNewest = (a, b) => Date.parse(b.t0) - Date.parse(a.t0);
@@ -46,6 +51,7 @@ async function getJson(url) {
 async function loadRecent() {
   const d = await getJson('../data/launches/recent.json');
   S.provenance = d.provenance ?? null;
+  S.recentLoaded = true;
   S.recent = [];
   for (const raw of d.launches ?? []) {
     try { S.recent.push(normalizeLaunch(raw, { source: 'll2' })); } catch { /* skip a bad record */ }
@@ -65,28 +71,57 @@ async function loadSamples() {
   S.samples = got.filter(Boolean);
 }
 
+/** The station days stored with the site; without them every station-day link is live. */
+async function loadDaySamples() {
+  try {
+    const d = await getJson('../data/day-samples/index.json');
+    S.daySamples = Array.isArray(d.samples) ? d.samples : [];
+  } catch {
+    S.daySamples = [];
+  }
+}
+
 // ----------------------------------------------------------------------- the table
 
-function filters() {
+/** The filters as the form shows them (the state kept in the page address). */
+function readForm() {
   return {
-    site: $('f-site').value || undefined,
-    vehicle: $('f-vehicle').value || undefined,
-    from: $('f-from').value || undefined,
-    to: $('f-to').value || undefined,
-    source: $('f-source').value || undefined,
-    landsOnLand: $('f-land').checked,
+    site: $('f-site').value,
+    vehicle: $('f-vehicle').value,
+    from: $('f-from').value,
+    to: $('f-to').value,
+    source: $('f-source').value,
+    land: $('f-land').checked,
   };
 }
 
-function fillVehicles(rows) {
+/** Show a filter state (read from the address) in the form. */
+function applyForm(st) {
+  $('f-site').value = st.site;
+  $('f-from').value = st.from;
+  $('f-to').value = st.to;
+  $('f-source').value = st.source;
+  $('f-land').checked = st.land;
+  fillVehicles(allRows(), st.vehicle);
+}
+
+/** The vehicle menu for these rows, keeping `keep` chosen (with 0 launches if none has it). */
+function fillVehicles(rows, keep = $('f-vehicle').value) {
   const sel = $('f-vehicle');
-  const keep = sel.value;
-  const counts = new Map();
-  for (const l of rows) if (l.vehicle) counts.set(l.vehicle, (counts.get(l.vehicle) ?? 0) + 1);
-  const names = [...counts.keys()].sort((a, b) => a.localeCompare(b));
-  sel.innerHTML = '<option value="">All vehicles</option>' +
-    names.map((v) => `<option value="${esc(v)}">${esc(v)} (${counts.get(v)})</option>`).join('');
-  sel.value = names.includes(keep) ? keep : '';
+  sel.innerHTML = '<option value="">All vehicles</option>' + vehicleOptions(rows, keep)
+    .map((o) => `<option value="${esc(o.value)}">${esc(o.value)} (${o.count})</option>`).join('');
+  sel.value = keep;
+}
+
+/**
+ * The reader changed a filter: write it in the address (a new history entry when `push`,
+ * else the current one is replaced) and redraw.
+ * @returns {boolean} whether the address changed
+ */
+function onFilter(push) {
+  const changed = saveState(FILTER_SPEC, readForm(), { push });
+  render();
+  return changed;
 }
 
 function timeCell(l) {
@@ -117,19 +152,24 @@ function sourceCell(l) {
   return kind === 'gcat' ? 'GCAT' : 'LL2';
 }
 
-/** The launch's day at its site's usual station (Station Day Viewer), or a dash. */
+/**
+ * The launch's day at its site's usual station (Station Day Viewer), or a dash. A day stored
+ * with the site opens from that copy, at liftoff, with no live request.
+ */
 function dayCell(l) {
-  let q = null;
-  try { q = dayViewerAddress(l); } catch { /* no station that day */ }
-  if (!q) return '<span class="muted">–</span>';
-  const code = new URLSearchParams(q).get('station') ?? '';
-  const [net, sta, , cha] = code.split('.');
-  return `<a href="${esc(DAY_VIEWER + q)}" title="The whole UTC day at ${esc(code)}, with this launch flagged">${esc(`${net}.${sta} ${cha}`)}</a>`;
+  let d = null;
+  try { d = dayLink(l, S.daySamples); } catch { /* no station that day */ }
+  if (!d) return '<span class="muted" title="None of this site\'s day stations was running then">–</span>';
+  const title = d.sample
+    ? `The whole UTC day at ${d.code}, stored with this site (opens without downloading), at liftoff`
+    : `The whole UTC day at ${d.code}, with this launch flagged`;
+  const stored = d.sample ? '<span class="visually-hidden"> (stored with this site)</span>' : '';
+  return `<a class="ll-day" href="${esc(DAY_VIEWER + d.query)}" title="${esc(title)}">${esc(d.label)}${stored}</a>`;
 }
 
 function render() {
   const rows = allRows();
-  S.shown = filterLaunches(rows, filters());
+  S.shown = filterLaunches(rows, filtersOf(readForm()));
   const tbody = $('launch-table').tBodies[0];
   if (!S.shown.length) {
     tbody.innerHTML = `<tr><td colspan="7" class="empty">${rows.length
@@ -142,11 +182,11 @@ function render() {
       return `<tr${cls}>
         <td>${timeCell(l)}</td>
         <td class="name"><a href="${esc(href)}">${esc(l.name)}</a></td>
-        <td>${esc(l.vehicle ?? '')}</td>
-        <td>${siteCell(l)}</td>
-        <td${landsOnLand(l) ? ' class="lands"' : ''}>${esc(land)}</td>
-        <td>${sourceCell(l)}</td>
-        <td>${dayCell(l)}</td>
+        <td class="vehicle">${esc(l.vehicle ?? '')}</td>
+        <td class="site">${siteCell(l)}</td>
+        <td class="landing${landsOnLand(l) ? ' lands' : ''}">${esc(land)}</td>
+        <td class="source">${sourceCell(l)}</td>
+        <td class="day">${dayCell(l)}</td>
       </tr>`;
     }).join('');
   }
@@ -156,17 +196,26 @@ function render() {
   if (kinds.gcat) counts.push(`${kinds.gcat} from GCAT`);
   if (kinds.sample) counts.push(`${kinds.sample} samples`);
   if (kinds.upload) counts.push(`${kinds.upload} uploaded`);
-  const fetched = S.provenance?.fetched ? `, list fetched ${S.provenance.fetched.slice(0, 10)}` : '';
-  // A build whose fetch stopped early names the spans it could not fill (fetch-recent.mjs).
-  const gaps = (Array.isArray(S.provenance?.gaps) ? S.provenance.gaps : [])
-    .map((g) => `${String(g.from).slice(0, 10)} to ${String(g.to).slice(0, 10)}`);
-  const gapNote = gaps.length
-    ? ` Launches from ${gaps.join(' and from ')} may be missing: Launch Library 2 did not answer in full when this site was built.`
-    : '';
-  setStatus(`Showing ${S.shown.length} of ${rows.length} launches (${counts.join(', ')}${fetched}).${gapNote}`,
-    gaps.length ? 'warn' : '');
+  // Spans a partial build could not fill are in the warning above the table (showFreshness).
+  const fetched = fetchedText(S.provenance?.fetched, Date.now());
+  setStatus(`Showing ${S.shown.length} of ${rows.length} launches (${counts.join(', ')}${fetched ? `; list ${fetched}` : ''}).`);
   $('export-csv').disabled = $('export-json').disabled = !S.shown.length;
   showFooter(rows);
+}
+
+/**
+ * The warning above the table when the list built with the site is old, partial or from the
+ * development server (lib/launch.js listFreshness; R4 P-11). Uses only the list's own
+ * provenance: no request of any kind.
+ */
+function showFreshness() {
+  const box = $('list-warning');
+  const problems = S.recentLoaded ? listFreshness(S.provenance, Date.now()).problems : [];
+  box.hidden = !problems.length;
+  box.innerHTML = problems.length
+    ? '<p><strong>Launches may be missing from this list.</strong></p>' +
+      `<ul>${problems.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>`
+    : '';
 }
 
 function setStatus(text, kind = '') {
@@ -193,19 +242,19 @@ function stamp() {
   return new Date().toISOString().slice(0, 10).replace(/-/g, '');
 }
 
+/** CSV of the rows shown; each row carries its t0_note and credit (lib/launch.js toCsv). */
 function exportCsv() {
   downloadText(`rocketrumble-launches-${stamp()}.csv`, toCsv(S.shown), 'text/csv');
 }
 
+/**
+ * JSON of the rows shown. toJson adds the credits they need (Launch Library 2; GCAT's
+ * citation, license and time precision; uploaded rows): lib/launch.js exportCredits.
+ */
 function exportJson() {
-  const credits = [`Launch list: The Space Devs, Launch Library 2 (${CREDITS?.ll2?.url ?? 'https://thespacedevs.com/llapi'})`];
-  if (S.shown.some((l) => l.source === 'gcat' || JSON.stringify(l.credits ?? '').includes('gcat'))) {
-    credits.push(CREDITS?.gcat?.text ?? 'Data from GCAT (J. McDowell, planet4589.org/space/gcat), CC-BY 4.0.');
-  }
   const extra = {
     exported: new Date().toISOString().replace(/\.\d+Z$/, 'Z'),
     from: 'RocketRumble Launch List',
-    credits,
   };
   if (S.provenance?.fetched) extra.listFetched = S.provenance.fetched;
   downloadText(`rocketrumble-launches-${stamp()}.json`, toJson(S.shown, extra), 'application/json');
@@ -330,17 +379,44 @@ function onYear() {
 
 // --------------------------------------------------------------------------- start
 
-async function init() {
-  setupEmbed();
-  followDocsTheme();
-  for (const id of ['f-site', 'f-vehicle', 'f-from', 'f-to', 'f-source', 'f-land']) {
-    $(id).addEventListener('change', render);
+// Date boxes being typed in. Chrome reports a new value at each digit of a year, so the first
+// change while a box has focus adds a history entry and later ones replace it: one entry per
+// date the reader sets.
+const editing = new Set();
+
+function wireFilters() {
+  // Menus and the checkbox: one history entry per choice.
+  for (const id of ['f-site', 'f-vehicle', 'f-source', 'f-land']) {
+    $(id).addEventListener('change', () => onFilter(true));
   }
+  for (const id of ['f-from', 'f-to']) {
+    const onEdit = () => {
+      if (editing.has(id)) onFilter(false);
+      else if (onFilter(true)) editing.add(id);
+    };
+    $(id).addEventListener('input', onEdit);
+    $(id).addEventListener('change', onEdit);
+    $(id).addEventListener('blur', () => editing.delete(id));
+  }
+  // Show all: back to the plain address (other parameters, such as embed, stay).
   $('f-reset').addEventListener('click', () => {
-    for (const id of ['f-site', 'f-vehicle', 'f-from', 'f-to', 'f-source']) $(id).value = '';
-    $('f-land').checked = false;
+    editing.clear();
+    applyForm(readState('', FILTER_SPEC));
+    onFilter(true);
+  });
+  // Back and Forward: show the filters of that entry.
+  window.addEventListener('popstate', () => {
+    editing.clear();
+    applyForm(readState(location.search, FILTER_SPEC));
     render();
   });
+}
+
+async function init() {
+  setAppState('loading');
+  setupEmbed();
+  followDocsTheme();
+  wireFilters();
   $('export-csv').addEventListener('click', exportCsv);
   $('export-json').addEventListener('click', exportJson);
   $('upload-file').addEventListener('change', onFile);
@@ -348,17 +424,27 @@ async function init() {
   $('upload-year').addEventListener('change', onYear);
   $('remove-upload').addEventListener('click', removeUpload);
 
-  const [recent, samples] = await Promise.allSettled([loadRecent(), loadSamples()]);
+  const [recent, samples] = await Promise.allSettled([loadRecent(), loadSamples(), loadDaySamples()]);
   S.known = mergeLaunches(S.recent, S.samples);
+  // The filters from the address (unreadable values dropped from it), then any list the
+  // reader added earlier in this tab.
+  const st = readState(location.search, FILTER_SPEC);
+  applyForm(st);
+  saveState(FILTER_SPEC, st);
   restore();
   fillVehicles(allRows());
   render();
+  showFreshness();
   const problems = [];
   if (recent.status === 'rejected') problems.push('the list of recent launches could not be loaded');
   if (samples.status === 'rejected') problems.push('the offline samples could not be loaded');
   if (problems.length) {
     setStatus(`${$('list-status').textContent} Note: ${problems.join(' and ')}.`, 'warn');
-  }
+    setAppState('error', problems.join('; '));
+  } else setAppState('ready');
 }
 
-init();
+init().catch((err) => {
+  setStatus(`The launch list could not be shown: ${err.message}`, 'error');
+  setAppState('error', err.message);
+});
