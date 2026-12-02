@@ -33,6 +33,15 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements-docs.txt
       - run: mkdocs build --strict
+      # The browser smoke check before deploying (R4 P-16; the same check as check.yml on pull
+      # requests): a broken viewer or blank equations stop the deploy.
+      - name: Install headless Chrome driver (puppeteer-core)
+        run: npm ci
+        working-directory: tools/check
+      - name: Browser smoke check
+        run: node tools/smoke-check.mjs site
+        env:
+          CHROME: /usr/bin/google-chrome
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site

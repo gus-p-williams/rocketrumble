@@ -1,0 +1,38 @@
+name: Check (tests, strict build, browser smoke check)
+# The same checks as the Pages build, without deploying and without any Launch Library 2
+# request (decision D8): the build uses the committed launch list. Runs on pull requests and
+# by hand. The Pages build (pages.yml) runs the smoke check again before it deploys (R4 P-16).
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: Unit tests (app logic)
+        run: npm test
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-docs.txt
+      - name: Build the site (strict, committed launch list)
+        run: mkdocs build --strict
+      - name: Install headless Chrome driver (puppeteer-core)
+        run: npm ci
+        working-directory: tools/check
+      # One sample in each viewer, the path Launch List -> Explorer -> Day Viewer, the
+      # keyboard paths, the map without tiles and one science page with its equations drawn,
+      # at 1366 and 1093 px (tools/smoke-check.mjs). No data center or LL2 request is allowed.
+      - name: Browser smoke check
+        run: node tools/smoke-check.mjs site
+        env:
+          CHROME: /usr/bin/google-chrome

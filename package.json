@@ -6,7 +6,9 @@
   "type": "module",
   "scripts": {
     "test": "node --test \"tests/**/*.test.js\"",
-    "serve": "node tools/serve.mjs"
+    "serve": "node tools/serve.mjs",
+    "site-check": "node tools/site-check.mjs",
+    "smoke": "node tools/smoke-check.mjs"
   },
   "engines": {
     "node": ">=22"

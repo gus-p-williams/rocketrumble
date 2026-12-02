@@ -25,11 +25,17 @@
 //
 // If nothing usable comes back (the first page fails, bad JSON, zero launches) the script
 // prints a warning, leaves the existing file as it is and exits 0, so the build keeps the
-// committed snapshot. No dependencies; Node 22 or later.
+// committed snapshot.
+//
+// Then it reports on the file now on disk (R4 P-11), with no further request: one line
+// (listFreshness in launch.js: count, span, fetch time and age, server, complete or partial,
+// stale) and whether this run's fetch succeeded, was partial or failed, and why. In GitHub
+// Actions it also adds a "Launch list" section to the job summary ($GITHUB_STEP_SUMMARY) and
+// one warning annotation per problem. No dependencies; Node 22 or later.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { fromLL2 } from '../../docs/app/js/lib/launch.js';
+import { fromLL2, listFreshness } from '../../docs/app/js/lib/launch.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -138,8 +144,9 @@ function mergeEarlier(earlier, { ids, coveredFrom, sinceMs }) {
 }
 
 /**
- * Fetch and write. Returns {ok: true, count, requests, out, complete} or
- * {ok: false, reason, requests} (the file is then untouched).
+ * Fetch and write. Returns {ok: true, count, requests, out, complete, stoppedBy} or
+ * {ok: false, reason, requests} (the file is then untouched). stoppedBy: why a fetch that
+ * stopped before LL2's last page stopped (null when complete).
  */
 export async function fetchRecent({
   server = 'prod',
@@ -252,6 +259,7 @@ export async function fetchRecent({
   const notes = serverName === 'dev' ? [DEV_NOTE] : [];
   let parts = null;
   let gaps = [];
+  let why = null;
   if (!complete) {
     // Stopped early: the fetched pages cover their oldest launch to now; the existing file
     // supplies what is older.
@@ -264,7 +272,7 @@ export async function fetchRecent({
     launches = launches.concat(m.kept).sort(newestFirst);
     gaps = m.gaps;
 
-    const why = stopped ? `page ${stopped.page} failed (${stopped.reason})` : `the ${MAX_REQUESTS} requests ran out`;
+    why = stopped ? `page ${stopped.page} failed (${stopped.reason})` : `the ${MAX_REQUESTS} requests ran out`;
     let text = `This fetch stopped early: ${why}. Launches from ${isoSec(coveredFrom)} on come from ` +
       `${serverName} (page${pageList.length > 1 ? 's' : ''} ${pageList.join(', ')}, fetched ${fetched}).`;
     if (m.kept.length) {
@@ -311,7 +319,68 @@ export async function fetchRecent({
   fs.renameSync(tmp, out);
   log(`fetch-recent: wrote ${launches.length} launches (${provenance.first} to ${provenance.last}) ` +
     `from ${serverName} in ${requests} request(s) to ${out}`);
-  return { ok: true, count: launches.length, requests, out, complete };
+  return { ok: true, count: launches.length, requests, out, complete, stoppedBy: why };
+}
+
+/** A GitHub Actions workflow command's message, escaped (%, CR, LF). */
+const ghEscape = (s) => String(s).replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
+
+/**
+ * What the build log says about the launch list after a run (R4 P-11). Pure.
+ * @param {object|null} provenance  provenance of the file now on disk (null: none readable)
+ * @param {{ok: boolean, complete?: boolean, count?: number, requests?: number,
+ *   stoppedBy?: string|null, reason?: string}|null} result  this run's fetchRecent result
+ * @param {number} nowMs
+ * @returns {{line: string, run: 'succeeded'|'partial'|'failed', problems: string[],
+ *   markdown: string, annotations: string[]}}  line: one line for the log; problems: this
+ *   run's own problem, then the list's (listFreshness); markdown: the job-summary section;
+ *   annotations: one ::warning line per problem
+ */
+export function buildSummary(provenance, result, nowMs) {
+  const f = provenance
+    ? listFreshness(provenance, nowMs)
+    : { summary: 'no readable list on disk', problems: ['There is no readable launch list on disk: the Launch List will show no recent launches.'] };
+  const plural = (k, one, many) => `${k} ${k === 1 ? one : many}`;
+  let run;
+  let runText;
+  let own = null;
+  if (result?.ok && result.complete) {
+    run = 'succeeded';
+    runText = `fetch succeeded (${plural(result.count, 'launch', 'launches')}, ${plural(result.requests, 'request', 'requests')})`;
+  } else if (result?.ok) {
+    run = 'partial';
+    const why = result.stoppedBy ?? 'it stopped before the last page';
+    runText = `fetch was partial (${why}); the pages that came back were merged into the earlier list`;
+    own = `This build's fetch from Launch Library 2 was partial: ${why}.`;
+  } else {
+    run = 'failed';
+    const why = result?.reason ?? 'unknown reason';
+    runText = `fetch failed (${why}); the existing file was kept`;
+    own = `This build's fetch from Launch Library 2 failed (${why}): the site keeps the list it had.`;
+  }
+  const problems = [...(own ? [own] : []), ...f.problems];
+  const line = `Launch list: ${f.summary}. This run: ${runText}.`;
+  const markdown = `### Launch list\n\n${line}\n\n` +
+    (problems.length ? problems.map((p) => `- ${p}`).join('\n') : 'No problems.') + '\n';
+  const annotations = problems.map((p) => `::warning title=Launch list::${ghEscape(p)}`);
+  return { line, run, problems, markdown, annotations };
+}
+
+/**
+ * Print buildSummary for the file at `out` (read again from disk: no request), and in GitHub
+ * Actions its annotations and job-summary section.
+ */
+export function report(out, result, { env = process.env, nowMs = Date.now(), log = console.log } = {}) {
+  let provenance = null;
+  try {
+    provenance = JSON.parse(fs.readFileSync(out, 'utf8')).provenance ?? null;
+  } catch { /* no readable file: buildSummary says so */ }
+  const s = buildSummary(provenance, result, nowMs);
+  log(s.line);
+  for (const p of s.problems) log(`  - ${p}`);
+  if (env.GITHUB_ACTIONS === 'true') for (const a of s.annotations) log(a);
+  if (env.GITHUB_STEP_SUMMARY) fs.appendFileSync(env.GITHUB_STEP_SUMMARY, `${s.markdown}\n`);
+  return s;
 }
 
 function parseArgs(argv) {
@@ -345,10 +414,17 @@ async function main() {
     return;
   }
   delete opts.help;
+  let result;
   try {
-    await fetchRecent(opts);
+    result = await fetchRecent(opts);
   } catch (e) {
     console.warn(`fetch-recent: unexpected error (${e.message}); the existing file is kept.`);
+    result = { ok: false, reason: `unexpected error: ${e.message}` };
+  }
+  try {
+    report(opts.out ?? DEFAULT_OUT, result);
+  } catch (e) {
+    console.warn(`fetch-recent: could not write the summary (${e.message}).`);
   }
   process.exitCode = 0;
 }
