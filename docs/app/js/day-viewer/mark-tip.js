@@ -33,8 +33,9 @@ export function tipBlocks(hits, tz) {
 
 /** A reader's mark in the box: its time, its note, and the ± and view it was picked with. */
 function markBlock(m, tz) {
-  const utc = `${markTimeText(m.timeMs)} UTC`;
-  const lines = [`Your mark, ${tz ? `${utc} (${fmtLocal(m.timeMs, tz)})` : utc}`, m.note || '(no note)'];
+  const t = Math.round(m.timeMs / 100) * 100; // local time from the tenth shown
+  const utc = `${markTimeText(t)} UTC`;
+  const lines = [`Your mark, ${tz ? `${utc} (${fmtLocal(t, tz)})` : utc}`, m.note || '(no note)'];
   const how = [m.uncSec != null ? `± ${m.uncSec} s` : '', m.chan, m.unit, m.band].filter(Boolean);
   if (how.length) lines.push(how.join(', '));
   return lines;

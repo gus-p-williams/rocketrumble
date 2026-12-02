@@ -101,6 +101,9 @@ test('the helicorder\'s box for a mark of the reader\'s: time to a tenth, note, 
   const m = makeMark({ timeMs: t, note: 'boom peak', uncSec: 0.5, chan: 'HHZ', unit: 'm/s', band: '1–10 Hz' });
   assert.deepEqual(tipBlocks([{ type: 'mark', mark: m }], 'America/Los_Angeles'),
     [['Your mark, 07:47:20.3 UTC (12:47:20 AM PDT)', 'boom peak', '± 0.5 s, HHZ, m/s, 1–10 Hz']]);
+  // local time from the tenth shown (a mark read from a file may hold milliseconds)
+  assert.equal(tipBlocks([{ type: 'mark', mark: { timeMs: Date.parse('2026-10-10T07:47:36.97Z'), note: 'n' } }], 'America/Los_Angeles')[0][0],
+    'Your mark, 07:47:37.0 UTC (12:47:37 AM PDT)');
   // a mark saved before the ± and the view were kept
   assert.deepEqual(tipBlocks([{ type: 'mark', mark: { timeMs: t - 300, note: 'old' } }], null),
     [['Your mark, 07:47:20.0 UTC', 'old']]);

@@ -177,8 +177,11 @@ export function specScaleText({ unit, tag = '', lo, hi, scope }) {
  */
 export function readoutText(p, { tz, unit, tag = '' }) {
   const v = Number.isFinite(p.value) ? fmtValue(p.value, unit, 3, tag) : 'no data';
-  const utc = `${markTimeText(p.ms)} UTC`;
-  let text = `${tz ? `${utc} (${fmtLocal(p.ms, tz)})` : utc} · trace ${v}`;
+  // local time from the same instant, rounded to the tenth shown: 07:47:36.97 reads
+  // 07:47:37.0 UTC (12:47:37 AM PDT), not 12:47:36
+  const t = Math.round(p.ms / 100) * 100;
+  const utc = `${markTimeText(t)} UTC`;
+  let text = `${tz ? `${utc} (${fmtLocal(t, tz)})` : utc} · trace ${v}`;
   if (p.freq != null && Number.isFinite(p.freq)) {
     const level = Number.isFinite(p.db)
       ? `${fmtDb(p.db)} ${psdUnitLabel(unit)}${tag && unit !== 'counts' ? `, ${tag}` : ''}` : 'no data';

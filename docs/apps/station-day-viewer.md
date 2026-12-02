@@ -2,8 +2,8 @@
 
 [Open the Station Day Viewer](../app/day-viewer/index.html){ .md-button .md-button--primary }
 
-The Station Day Viewer shows **one sensor for one whole day**, with every launch of that day
-marked on it. The [Launch Explorer](launch-explorer.md) shows a launch on many sensors for
+The Station Day Viewer shows **one sensor for one whole day**, with a flag for every launch of
+that day. The [Launch Explorer](launch-explorer.md) shows a launch on many sensors for
 half an hour. Here you see a launch the way the station saw it: as a few minutes in a day full
 of traffic, wind, surf and earthquakes. How big is a launch next to the rest of the day? When
 is the station quiet? Those questions come first in any measurement, and they are the ones
@@ -62,29 +62,35 @@ at the right is local.
   (0.5–5 Hz for pressure at the Cape). 0.05–1 Hz shows the slow waves; "Unfiltered" shows the
   record as it is, including its slow drifts.
 
-**The marks** (the legend above the plot lists the ones drawn):
+**The launch flags** are the page's predictions (the legend above the plot lists the ones
+drawn); "marks" are only your own (see [Your marks](#your-marks)):
 
-- a **green flag** at each launch's liftoff (T0);
-- a **teal triangle** where sound from the pad would arrive at 0.34 km/s, the speed of sound
-  near the ground (sound can come later, or not at all: wind and temperature bend it);
-- a **red diamond** for the booster's **sonic boom** when it lands back on land: landing time
-  − 40 s + (distance to the landing zone) ÷ 0.34 km/s. It is a prediction, not a limit: the
-  boom usually comes within about 30 s of it, before or after, so look on both sides. It is
-  hollow, on a dashed line, when the landing time is not known and assumed (T0 + 7.5 min);
-- your own marks (a purple line with a dot), "no data" labels where the record has a gap of
-  a minute or more, and the yellow **zoom box**: the minutes shown in the zoom panel.
+- the green **liftoff flag** at each launch's liftoff (T0);
+- the teal **sound flag**, a triangle, where sound from the pad would arrive at 0.34 km/s,
+  the speed of sound near the ground (sound can come later, or not at all: wind and
+  temperature bend it);
+- the red **boom flag**, a diamond, for the booster's **sonic boom** when it lands back on
+  land: landing time − 40 s + (distance to the landing zone) ÷ 0.34 km/s. It is a
+  prediction, not a limit: the boom usually comes within about 30 s of it, before or after,
+  so look on both sides. It is hollow, on a dashed line, when the landing time is not known
+  and assumed (T0 + 7.5 min).
+
+Also drawn: your own marks (a purple line with a dot), "no data" labels where the record has
+a gap of a minute or more, and the yellow **zoom box**: the minutes shown in the zoom panel.
 
 A station more than 600 km from the pad gets only the liftoff flag: sound would take hours
 to get there, if it arrived at all.
 
-**Point at the helicorder** to read the time (UTC) there; **point at a mark** to read what it
-is, with its time and distance. **Click a launch's flag** to zoom in on that launch; click
-anywhere else on the record to zoom in there. A click, **Zoom in** in the launch table, or
-**Enter** on the helicorder by keyboard scrolls the page to the zoom panel.
+**Point at the helicorder** to read the time (UTC and local) there; **point at a flag** to
+read what it predicts, with its time and distance, or at one of your marks to read it.
+**Click a launch's flag** to zoom in on that launch; click anywhere else on the record to
+zoom in there. A click, **Zoom in** in the launch table, or **Enter** on the helicorder by
+keyboard scrolls the page to the zoom panel; after Enter the keyboard focus is on the zoom's
+trace, so the arrow keys move its cursor.
 
 ## Launches this day
 
-The table under the summary lists every launch whose marks fall in the day, from the Launch
+The table under the summary lists every launch whose flags fall in the day, from the Launch
 List: Launch Library 2 for the last 12 months, the offline samples, and any list you uploaded
 there (it stays in your browser tab). For each: liftoff, the distance from the pad to this
 station, the predicted sound and boom times, and **Zoom in**. The launch's name opens it in
@@ -95,7 +101,7 @@ the Launch Explorer.
 A few minutes up close. Above, the record in the chosen band, with the **readout** line just
 under it; below, its **spectrogram**: time across, frequency up, brightness for how loud
 each frequency is. The spectrogram is
-never filtered: it always shows every frequency, and two **dashed lines** mark the band of
+never filtered: it always shows every frequency, and two **dashed lines** show the band of
 the trace above, so you can see what the filter keeps and what it throws away. Switch the
 frequency axis between **linear** and **log**: on log, the low frequencies, where launches
 and booms live, get more room. With the 0.05–1 Hz band the spectrogram uses longer pieces
@@ -119,7 +125,7 @@ was set:
 
 - **◀ Earlier** and **Later ▶** move by half the window; **Zoom length** on the helicorder's
   toolbar sets its length (zooming to a launch opens it from 2 minutes before liftoff to 3
-  minutes after its last mark).
+  minutes after its last flag).
 - **Listen** plays the minutes shown 25 to 1600 times faster, so the low rumble becomes
   audible; a cursor follows the sound. Turn your speakers down first.
 - Point at the trace to read the time and the value on the readout under it; over the
@@ -165,8 +171,10 @@ Save them as **CSV** or **JSON**, and load a file to bring marks back or to shar
 someone else. Nothing is sent anywhere. Don't put names or anything personal in a note.
 
 The CSV has the columns
-`time_utc,uncertainty_s,station,channel,unit,band,note,time_local`; the JSON (version 2)
-holds the same fields. Files saved by the older version (columns
+`time_utc,uncertainty_s,station,channel,unit,band,note,time_local,credit`; `credit` cites
+the data on every row (the network, its data center and its DOI, for example "CI: Southern
+California Seismic Network, via SCEDC (Caltech). doi:10.7914/SN/CI"), as a hand-in needs.
+The JSON (version 2) holds the same fields but the credit. Files saved by the older version (columns
 `time_utc,time_local,station,note`, JSON version 1) still load. A CSV of your own needs a
 `time_utc` (or `time`) column with ISO times and a `note` column.
 

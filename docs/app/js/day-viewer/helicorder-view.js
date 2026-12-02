@@ -43,9 +43,12 @@ export class HelicorderView {
    * @param {HTMLCanvasElement} canvas width from the page's CSS (e.g. width: 100%; display:
    *   block); the view sets its height from the number of lines
    * @param {object} [opt]
-   * @param {(ms:number)=>void} [opt.onPick] a click (or Enter) on the record, not on a mark
-   * @param {(flag:object, mark:object)=>void} [opt.onPickFlag] a click on a launch mark
-   * @param {(mark:object)=>void} [opt.onPickMark] a click on one of the reader's marks
+   * @param {(ms:number, how:{keyboard:boolean})=>void} [opt.onPick] a click (or Enter) on the
+   *   record, not on a flag or a mark; keyboard true for Enter
+   * @param {(flag:object, mark:object, how:{keyboard:boolean})=>void} [opt.onPickFlag] a click
+   *   (or Enter) on a launch's flag
+   * @param {(mark:object, how:{keyboard:boolean})=>void} [opt.onPickMark] a click (or Enter) on
+   *   one of the reader's marks
    * @param {HTMLElement} [opt.tipEl] the hover box: absolutely positioned, a sibling of the
    *   canvas inside a position: relative wrapper
    * @param {HTMLElement} [opt.liveEl] optional status line (aria-live) under the plot: the
@@ -57,7 +60,7 @@ export class HelicorderView {
     this.ctx = canvas.getContext('2d');
     this.tip = tipEl;
     this.live = liveEl;
-    this.hint = liveEl ? liveEl.textContent.replace(/s+/g, ' ').trim() : '';
+    this.hint = liveEl ? liveEl.textContent.replace(/\s+/g, ' ').trim() : '';
     this.onPick = onPick || (() => {});
     this.onPickFlag = onPickFlag || (() => {});
     this.onPickMark = onPickMark || (() => {});
@@ -82,7 +85,7 @@ export class HelicorderView {
     canvas.tabIndex = 0;
     canvas.setAttribute('role', 'application');
     canvas.setAttribute('aria-roledescription', 'helicorder');
-    canvas.setAttribute('aria-label', '24-hour helicorder. Arrow keys move a cursor (Shift: 5 minutes), Enter opens that moment or the mark under the cursor.');
+    canvas.setAttribute('aria-label', '24-hour helicorder. Arrow keys move a cursor (Shift: 5 minutes); Enter zooms in on that moment, or on the launch flag or your mark under the cursor.');
     this._readTheme();
     const onTheme = () => { this._readTheme(); this._image = null; this.draw(); };
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', onTheme);
@@ -452,7 +455,8 @@ export class HelicorderView {
     const { ctx } = this;
     const col = this._col;
     const tz = this.day.tz;
-    const text = `${fmtUtc(ms)} UTC${tz ? ` · ${fmtLocal(ms, tz)}` : ''}`;
+    const s = Math.round(ms / 1000) * 1000; // to the second, as the readout
+    const text = `${fmtUtc(s)} UTC${tz ? ` · ${fmtLocal(s, tz)}` : ''}`;
     ctx.save();
     ctx.font = FONT;
     const w = Math.ceil(ctx.measureText(text).width) + 10;
@@ -590,16 +594,20 @@ export class HelicorderView {
     this.live.setAttribute('aria-live', 'off');
     const p = ms == null ? null : pointAtTime(ms, this.rows, this._layout().rowMs);
     if (!p) { this.live.textContent = this.hint; return; }
-    const what = this.hits.length ? 'click to zoom in on the mark' : 'click to zoom in here';
-    this.live.textContent = `Pointer: ${fmtWhen(ms, this.day.tz)}, line ${p.row + 1} of ${this.rows.length} · ${what}`;
+    const hit = this.hits[0]?.type;
+    const what = hit === 'flag' ? 'click to zoom in on this launch' : hit === 'mark' ? 'click to zoom in on your mark' : 'click to zoom in here';
+    // to the second, as a click zooms there (UTC and local from the same instant)
+    const s = Math.round(ms / 1000) * 1000;
+    this.live.textContent = `Pointer: ${fmtWhen(s, this.day.tz)}, line ${p.row + 1} of ${this.rows.length} · ${what}`;
   }
 
   /** A click or Enter at ms: the mark there, or the moment. */
   _use(ms) {
     const hit = this._hitsAt(ms, this.keyboard ? KEY_TOL_MS : 0)[0];
-    if (hit?.type === 'flag') this.onPickFlag(hit.flag, hit.mark);
-    else if (hit?.type === 'mark') this.onPickMark(hit.mark);
-    else this.onPick(ms);
+    const how = { keyboard: this.keyboard };
+    if (hit?.type === 'flag') this.onPickFlag(hit.flag, hit.mark, how);
+    else if (hit?.type === 'mark') this.onPickMark(hit.mark, how);
+    else this.onPick(ms, how);
   }
 
   // --- interaction -----------------------------------------------------------------------

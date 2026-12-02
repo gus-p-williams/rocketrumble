@@ -12,7 +12,8 @@
 // comes with the site is offered offline at once, while it loads.
 //
 // Zooming in (a launch's or a mark's Zoom in, a click or Enter on the helicorder, a click on
-// the hourly noise) brings the zoom panel into view. A click on the zoom puts its time in
+// the hourly noise) brings the zoom panel into view; after Enter on the helicorder the focus
+// moves to the zoom's trace, so the arrow keys go on there. A click on the zoom puts its time in
 // "Your marks" without moving the page, and says so under the trace; Enter there also moves
 // the focus to the form.
 //
@@ -25,7 +26,7 @@ import { dataCenterFor } from '../lib/fdsn.js';
 import {
   esc, setupEmbed, followDocsTheme, showCredits, showSourceBadge, downloadCsv, downloadText, setAppState,
 } from '../ui/page.js';
-import { BANDS, bandFor, creditItems, CREDITS, dayStationGroups } from '../config.js';
+import { BANDS, bandFor, creditItems, CREDITS, dayStationGroups, dataCredit } from '../config.js';
 import { normalizeLaunch, explorerHref, landsOnLand, SITES } from '../lib/launch.js';
 import { toPhysical, amplitudeTrust } from '../lib/units.js';
 import { dayDbRange } from '../lib/spectral.js';
@@ -113,9 +114,10 @@ async function main() {
     tipEl: $('heli-tip'),
     liveEl: $('heli-readout'), // the pointer's or the keyboard cursor's time (and marks)
     // to the second (a pixel of the helicorder is a few seconds), so the address stays short
-    onPick: (ms) => zoomByReader(() => zoomAt(Math.round(ms / 1000) * 1000)),
-    onPickFlag: (flag) => zoomByReader(() => zoomToFlag(flag)),
-    onPickMark: (mark) => zoomByReader(() => zoomAt(mark.timeMs)),
+    // Enter (keyboard) also moves the focus to the zoom's trace; a click leaves it
+    onPick: (ms, how) => zoomByReader(() => zoomAt(Math.round(ms / 1000) * 1000), how),
+    onPickFlag: (flag, mark, how) => zoomByReader(() => zoomToFlag(flag), how),
+    onPickMark: (mark, how) => zoomByReader(() => zoomAt(mark.timeMs), how),
   });
   noise = new NoiseView($('noise'), {
     tipEl: $('noise-tip'),
@@ -178,10 +180,15 @@ async function asked(fn) {
   }
 }
 
-/** A zoom the reader asked for (asked), then the zoom panel brought into view (revealZoom). */
-async function zoomByReader(fn) {
+/**
+ * A zoom the reader asked for (asked), then the zoom panel brought into view (revealZoom).
+ * Asked by keyboard on the helicorder (how.keyboard), the focus then moves to the zoom's
+ * trace, which the scroll has brought into view, so the next arrow key moves its cursor.
+ */
+async function zoomByReader(fn, how = null) {
   await asked(fn);
   revealZoom();
+  if (how?.keyboard && S.zoom && !$('zoom-card').hidden) $('zoom-wave').focus({ preventScroll: true });
 }
 
 /** Back or Forward: show what the address says (the same day), or load it afresh (another day). */
@@ -781,17 +788,32 @@ function renderLaunches() {
     `and a list you uploaded there (kept in this browser tab). Times in UTC.${inList}`;
 }
 
+/**
+ * The launch flags' names in this page (lib/day-flags.js names them for what they predict):
+ * flags are the page's predictions, "marks" only the reader's own.
+ */
+const FLAG_NAMES = {
+  't0|false': 'Liftoff flag (T0)',
+  'sound|false': 'Sound flag (sound from the pad)',
+  'boom|false': "Boom flag (the booster's sonic boom)",
+  'boom|true': 'Boom flag (landing time assumed)',
+};
+
 function renderLegend() {
-  const items = flagLegend(S.flags).map((e) => ({ cls: `dv-sym-${e.kind}${e.assumed ? ' assumed' : ''}`, label: e.label, text: e.text }));
+  const items = flagLegend(S.flags).map((e) => ({
+    cls: `dv-sym-${e.kind}${e.assumed ? ' assumed' : ''}`,
+    label: FLAG_NAMES[`${e.kind}|${!!e.assumed}`] ?? e.label,
+    text: stripLabel(e.text, e.label),
+  }));
   if (dayMarks().length) items.push({ cls: 'dv-sym-mark', label: 'Your mark', text: 'a time you noted (see Your marks)' });
   if (S.gaps.length) items.push({ cls: 'dv-sym-gap', label: 'No data', text: 'nothing for these minutes: none was recorded, or the hour could not be loaded (see under the plot)' });
   if (S.zoom) items.push({ cls: 'dv-sym-zoom', label: 'Zoom box', text: 'the minutes shown in the zoom panel' });
   $('heli-legend').innerHTML = items.map((it) => `<li><span class="dv-sym ${esc(it.cls)}" aria-hidden="true"></span>
-    <span><strong>${esc(it.label)}</strong>${it.text && it.text !== it.label ? `: ${esc(stripLabel(it.text, it.label))}` : ''}</span></li>`).join('');
+    <span><strong>${esc(it.label)}</strong>${it.text && it.text !== it.label ? `: ${esc(it.text)}` : ''}</span></li>`).join('');
   $('heli-legend').hidden = !items.length;
 }
 
-/** A legend text that starts with its label ("Booster boom marker: ...") is shown without it. */
+/** A legend text that starts with its label ("Booster boom flag: ...") is shown without it. */
 function stripLabel(text, label) {
   const i = text.indexOf(': ');
   return i > 0 && text.startsWith(label.split(' (')[0]) ? text.slice(i + 2) : text;
@@ -900,7 +922,7 @@ function zoomToFlag(flag) {
 
 /**
  * Bring the zoom panel into view after a zoom the reader asked for: its heading at the top of
- * the window, unless the whole panel is already in view. The focus stays where it is.
+ * the window, unless the whole panel is already in view (zoomByReader moves the focus).
  */
 function revealZoom() {
   const card = $('zoom-card');
@@ -1201,7 +1223,12 @@ function showMarkError(text, kind = 'error') {
 function saveMarksFile(kind) {
   if (!S.station) return;
   const base = `rocketrumble-marks-${S.station.net}.${S.station.sta}`;
-  if (kind === 'csv') downloadCsv(`${base}.csv`, DV.marksToCsv({ station: DV.stationCode(S.station), marks: S.marks, tz: S.tz }));
+  // the CSV cites the data on every row (config.js dataCredit), as a hand-in needs
+  if (kind === 'csv') {
+    downloadCsv(`${base}.csv`, DV.marksToCsv({
+      station: DV.stationCode(S.station), marks: S.marks, tz: S.tz, credit: dataCredit([S.station.net]),
+    }));
+  }
   else downloadText(`${base}.json`, `${JSON.stringify(DV.marksToJson({ station: DV.stationCode(S.station), marks: S.marks }), null, 1)}\n`, 'application/json');
 }
 

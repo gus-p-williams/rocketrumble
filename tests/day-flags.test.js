@@ -85,16 +85,16 @@ test('SDA T1TL-A at CI.LOC: liftoff, sound from the pad, the LZ-4 boom marker', 
   near(boom.dKm, dLz, 1e-9, 'boom dKm');
   assert.equal(boom.label, 'Booster boom (LZ-4)');
   assert.deepEqual(boom.tip, [
-    'Booster boom from LZ-4: marker 07:47:12 UTC (12:47:12 AM PDT)',
+    'Booster boom from LZ-4: flag at 07:47:12 UTC (12:47:12 AM PDT)',
     'Landing 07:47:03 UTC − 40 s + 16.7 km at 0.34 km/s',
-    'The boom usually comes within about 30 s of the marker, before or after it',
+    'The boom usually comes within about 30 s of the flag, before or after it',
   ]);
 });
 
 test('tips show UTC only without a time zone', () => {
   const f = launchMarks(SDA, LOC);
   assert.equal(f.marks[0].tip[1], 'Liftoff 07:39:44 UTC from SLC-4E');
-  assert.equal(f.marks[2].tip[0], 'Booster boom from LZ-4: marker 07:47:12 UTC');
+  assert.equal(f.marks[2].tip[0], 'Booster boom from LZ-4: flag at 07:47:12 UTC');
 });
 
 test('a landing on land without a time is assumed at T0 + 7.5 min, and says so', () => {
@@ -134,14 +134,14 @@ test('Crew-12 (SLC-40, LZ-40) at IU.DWPF, 98 km away, in Eastern time', () => {
   near(boom.timeMs, ms('2026-02-13T10:23:38Z') - 40000 + (dLz / 0.34) * 1000, 1, 'boom marker');
   assert.equal(boom.label, 'Booster boom (LZ-40)');
   assert.equal(f.marks[0].tip[1], 'Liftoff 10:15:56 UTC (5:15:56 AM EST) from SLC-40');
-  assert.match(boom.tip[0], /^Booster boom from LZ-40: marker \d\d:\d\d:\d\d UTC \(\d+:\d\d:\d\d AM EST\)$/);
+  assert.match(boom.tip[0], /^Booster boom from LZ-40: flag at \d\d:\d\d:\d\d UTC \(\d+:\d\d:\d\d AM EST\)$/);
 });
 
 test('a station far from the pad gets the liftoff mark only', () => {
   const f = launchMarks(CREW, LOC); // the Cape seen from Vandenberg, about 3700 km
   assert.ok(f.dPadKm > MARK_RANGE_KM);
   assert.deepEqual(kinds(f), ['t0']);
-  assert.match(f.marks[0].tip.at(-1), /too far for sound marks/);
+  assert.match(f.marks[0].tip.at(-1), /too far for sound flags/);
   // No station coordinates: liftoff only, no distance.
   const g = launchMarks(SDA, {});
   assert.deepEqual(kinds(g), ['t0']);
@@ -213,7 +213,7 @@ test('flagLegend lists only the kinds present, in order', () => {
   assert.deepEqual(flagLegend([assumed, sda]).map((x) => [x.kind, x.assumed]),
     [['t0', false], ['sound', false], ['boom', false], ['boom', true]]);
   const boom = flagLegend([sda]).find((x) => x.kind === 'boom');
-  assert.equal(boom.text, 'Booster boom marker: landing − 40 s + distance at 0.34 km/s, a prediction: the boom usually comes within about 30 s of it, before or after');
+  assert.equal(boom.text, 'Booster boom flag: landing − 40 s + distance at 0.34 km/s, a prediction: the boom usually comes within about 30 s of it, before or after');
   assert.doesNotMatch(boom.text, /earliest/, 'R5-01: booms come before the marker too');
   for (const x of flagLegend([assumed, sda])) assert.ok(x.label && x.text);
   assert.deepEqual(flagLegend([launchMarks(CREW, LOC)]).map((x) => x.kind), ['t0']);

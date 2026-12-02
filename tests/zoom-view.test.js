@@ -124,6 +124,11 @@ test('readouts: time in UTC (tenths) and local time, the value, and over the spe
   assert.equal(fmtValue(NaN, 'Pa', 2, 'approx.'), '–');
   // a click puts the readout's time in the marks: tenths, rounded as the mark rounds them
   assert.match(readoutText({ ms: ms + 349, value: 1e-6 }, { tz: null, unit: 'm/s' }), /^07:47:20\.3 UTC · /);
+  // local time from the same rounded instant: 07:47:36.97 is 07:47:37.0 UTC, 12:47:37 AM PDT (not :36)
+  assert.match(readoutText({ ms: Date.parse('2026-10-10T07:47:36.97Z'), value: 1e-6 }, { tz, unit: 'm/s' }),
+    /^07:47:37\.0 UTC \(12:47:37 AM PDT\) · /);
+  assert.match(readoutText({ ms: Date.parse('2026-10-10T07:47:36.64Z'), value: 1e-6 }, { tz, unit: 'm/s' }),
+    /^07:47:36\.6 UTC \(12:47:36 AM PDT\) · /);
   // negative values and levels with a real minus sign (U+2212), not a hyphen
   assert.equal(fmtValue(-3.7e-7, 'm/s', 2, 'approx.'), '−370 nm/s, approx.');
   assert.equal(fmtValue(-0.5, 'Pa'), '−500 mPa');
