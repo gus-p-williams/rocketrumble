@@ -58,6 +58,8 @@ Space Force Base** (California) and **Cape Canaveral / Kennedy Space Center** (F
   `environment.yml` (ObsPy; geopandas, cartopy, shapely and pyproj for maps, D15).
   Create it with `conda env create -f environment.yml`; after the file changes,
   `conda env update -n rocketrumble -f environment.yml`. Add new packages there, not ad hoc.
+  Students use the lighter `environment-start.yml` (env `rocketrumble-start`: ObsPy,
+  matplotlib, Jupyter; D19); a package the week-2 notebook needs goes in both files.
 - Maps: static maps for planning, guides and proposals in Python (geopandas or cartopy, with
   public-domain Natural Earth coastlines); interactive maps in the apps with Leaflet (D15).
 
@@ -146,10 +148,10 @@ tools/
 | D7-app-fixes | Fixes to the three apps from R3 and R4 (keyboard, sample links, URL state, calibration labels, spectrogram color scale), a browser check in CI, license and citation gaps, D16 | worktree `-appfix`, branch `appfix` | done; merged 2026-12-02 (5557ab8: 95cb953 to 44ca90f); worktree removed; notes `planning/appfix-notes.md` |
 | R5-claude-recheck | Re-check of the fixed apps (R3, R4 items) and the Start here path as a new student uses it; R6's prompt, run in Claude by mistake and kept | main folder; writes `planning/reviews/R5-claude-recheck.md` only | done 2026-12-02 (7229fad): 1 must-fix (the boom marker called "the earliest"), 6 should-fix |
 | R6-codex-recheck | Codex, network on: the same re-check (the reviewer that did not write the code) | main folder; writes `planning/reviews/R6-codex-recheck.md` only | done 2026-12-02 (956afed; saved as R5-codex-recheck.md, renamed): 0 must-fix, 4 should-fix; all R3/R4 items fixed or partly |
-| D9-path-fixes | The fix round before the student test: R5, R6, the app items left in `planning/start-notes.md`, the hour-seam stripe, a lighter student environment (D16) | worktree `-pathfix`, branch `pathfix` | running (started 2026-12-02) |
+| D9-path-fixes | The fix round before the student test: R5, R6, the app items left in `planning/start-notes.md`, the hour-seam stripe, a lighter student environment (D16) | worktree `-pathfix`, branch `pathfix` | done; merged 2026-12-02 (d2ef5ed: 602dc58 to 9f6af46); worktree removed; notes `planning/pathfix-notes.md` |
 | D10-flight-figures | Two labeled figures of the climb (Gus, 2026-12-02): the flight in side view on the rocket-source page; the ascent to scale with Mach cones and boom rays on the ascent-booms page | worktree `-flight`, branch `flight` | done; merged 2026-12-02 (8c25295: 02a497c, e0a03f0); worktree removed; two table nits for the next science edit (`planning/flight-figures-notes.md`) |
-| R7-codex-benchmark | Codex, network on: adversarial review of D8's SB.CPSLO benchmark (method, numbers, the 10 Hz peak: site or instrument), before its numbers reach the science pages and the proposal | main folder; writes `planning/reviews/R7-codex-benchmark.md` only | prompt written 2026-12-02 |
-| D8-cpslo-benchmark | Research: SB.CPSLO as an open benchmark for the coupling method (pressure against ground motion across known launches, full response removed, noise, uncertainty), D16 | main folder: `tools/research/`, `planning/cpslo-benchmark.md`, `planning/img/research/` | done 2026-12-02 (f62f6a3): v/p 0.94 µm/s per Pa at 1–10 Hz (22 booms), displacement 30 nm per Pa ±11 %; under review (R7) before the science pages and the proposal change |
+| R7-codex-benchmark | Codex, network on: adversarial review of D8's SB.CPSLO benchmark (method, numbers, the 10 Hz peak: site or instrument), before its numbers reach the science pages and the proposal | main folder; writes `planning/reviews/R7-codex-benchmark.md` only | done 2026-12-02 (8ac67a8): 3 must-fix (no independent reproduction, thresholds tuned on the same sample, the 10 Hz peak not yet site amplification), 4 should-fix; its own rerun did not finish |
+| D8-cpslo-benchmark | Research: SB.CPSLO as an open benchmark for the coupling method (pressure against ground motion across known launches, full response removed, noise, uncertainty), D16 | main folder: `tools/research/`, `planning/cpslo-benchmark.md`, `planning/img/research/` | done 2026-12-02 (f62f6a3): v/p 0.94 µm/s per Pa at 1–10 Hz (22 booms), displacement 30 nm per Pa ±11 %; R7 asks it stay preliminary; fix round on R7 running |
 | D3-stage2-viewer | Stage 2: Station Day Viewer (port of Shake's School Shake Viewer), plus the LL2 partial-fetch fix | worktree `-stage2`, branch `stage2` | done; merged 2026-12-01 (9a5a1c8: c499e6e LL2 fix, then 70e4c40 to a91f22d); worktree removed |
 | D4-research-booms | Research track: what the corridor seismometers record at the fall 2026 launches beyond the LZ-4 booms (ascent booms in Ventura County, the late arrival at NROL-136), first approximate trajectories, a shared map base | main folder: `tools/research/`, `tools/maps/`, `planning/research-booms-fall2026.md`, `planning/img/research/` | done 2026-12-01 (a2e1184, aada637, dda7696, b3e15ab, 37beab9; pushed); reviewed by M1; its plan updates go to P1 |
 | D2-stage1-apps | Stage 1: Launch List and Launch Explorer, seven samples, guides, tests (D13) | worktree `-stage1`, branch `stage1` | done; merged 2026-11-30 (1f44097, follow-ups c122134); worktree removed; the LL2 partial-fetch fix moved to D3 |
@@ -198,24 +200,33 @@ tools/
   address, sample days linked, approximate units labeled, dB color bars and one scale all day,
   stale-list warning, export credits, license notices); `npm test` 316; a browser smoke check
   (51 checks, equations drawn) now gates each deploy (D18).
+- 2026-12-02 (evening): **The path is ready for a student** (D9-path-fixes, d2ef5ed): every
+  re-check finding (R5, R6) fixed; the boom marker is a prediction, not "the earliest";
+  UTC in the Explorer's readout; marks are picks (0.1 s, ±, channel, unit, band); the
+  hour-seam stripe fixed (requests start 1 s early); a lighter student environment (D19,
+  0.83 GB). `npm test` 351, smoke check 67. Two figures of the climb on the science pages
+  (D10, 8c25295). **SB.CPSLO benchmark** (D8, f62f6a3): about 30 nm of displacement per
+  pascal across 22 booms; R7 asks that it stay preliminary until it is reproduced
+  independently and its thresholds tested; D8 is doing that fix round.
 
 ## Next steps
 
-1. Before a student tries the path (D16): D9-path-fixes (worktree `-pathfix`), one fix round
-   with the findings of R5-claude-recheck and R6-codex-recheck combined, the app
-   items left in `planning/start-notes.md` (UTC in the Explorer's readout, panels opening
-   off-screen, marks in the group's pick format) and the zoom spectrogram's hour-seam stripe
-   (`planning/appfix-notes.md`). Then the acceptance test: a new student follows the path
-   without help (Gus). In parallel, research: D8-cpslo-benchmark (SB.CPSLO as an open
-   benchmark), then an independent check of the corridor picks. Postponed: new app
-   features, more sites, a full season of ray tracing. The Start pages keep "the group's
-   usual channel" for questions and hand-ins (Gus, 2026-12-02). For Gus: whether linking
-   oregondsp's source meets the LGPL (`docs/app/vendor/THIRD_PARTY_LICENSES.txt`).
-2. Open from Stage 0:
+1. **The acceptance test (D16):** a new student follows the Start here path without help,
+   on a fresh computer, and reports what was unclear and how long each step took (Gus).
+2. **Research:** D8's fix round on R7 (independent reproduction, threshold sensitivity, the
+   10 Hz peak as a measurement, not "site amplification"); then the coupling numbers on the
+   science pages and in the research plan, marked preliminary, a decision on reporting
+   displacement per pascal, and the proposal's numbers (P1). Then an independent check of
+   the corridor picks. Postponed: new app features, more sites, a full season of ray
+   tracing. The Start pages keep "the group's usual channel" for questions and hand-ins
+   (Gus, 2026-12-02). For Gus: whether linking oregondsp's source meets the LGPL
+   (`docs/app/vendor/THIRD_PARTY_LICENSES.txt`); a first GitHub release would end the
+   theme's console 404 (optional).
+3. Open from Stage 0:
    - For Gus: ask EarthScope (or 1R's principal investigator) whether 1R's pad microphones,
      including S39A1 to S39A3 at pad 39A in 2022, were archived. EarthScope returns no data.
    - Watch the new 1R Kennedy Space Center Seismo-Acoustic Network (2026 to 2027).
-3. Research track (D11): proposal drafted (P1-coupling-proposal; Gus revising, then sends
+4. Research track (D11): proposal drafted (P1-coupling-proposal; Gus revising, then sends
    it); plan in `planning/research-coupling.md`. Corridor check done
    (`planning/corridor-check.md`, map `planning/img/research/corridor-map.png`): 49
    seismometers between Santa Maria and Oxnard, 43 with data at all 19 fall launches; LZ-4

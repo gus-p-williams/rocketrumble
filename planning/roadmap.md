@@ -79,7 +79,8 @@ partial-fetch fix from Stage 1).
       P-21; a browser smoke check before each deploy (D18). Notes: `planning/appfix-notes.md`.
 - [x] Spectrogram color scale (found by Gus, 2026-12-01; fixed by D7): a color bar in dB on
       both spectrograms and "Same color scale all day" in the Day Viewer.
-- [ ] **A small fix round before the student test (session D9-path-fixes):** the re-checks'
+- [x] **A small fix round before the student test (session D9-path-fixes; merged
+      2026-12-02, d2ef5ed):** the re-checks'
       findings (R5 Claude, R6 Codex), a lighter student environment (D19), the
       app items left in `planning/start-notes.md` (UTC in the Explorer's readout, panels
       opening off-screen, marks in the group's pick format) and the zoom spectrogram's blank
@@ -128,9 +129,10 @@ partial-fetch fix from Stage 1).
 - [x] **SB.CPSLO as an open benchmark (D16; session D8-cpslo-benchmark, f62f6a3):** one
       reproducible table and plot of pressure against ground motion across 36 LZ-4 launches
       (`planning/cpslo-benchmark.md`): about 30 nm of displacement per pascal (±11 %), so
-      v/p depends on the band (0.94 µm/s per Pa at 1–10 Hz). Under review (R7) before its
-      numbers reach the science pages and the proposal.
-- [ ] After R7: the science pages' coupling numbers (`air-to-ground.md`, `index.md`), the
+      v/p depends on the band (0.94 µm/s per Pa at 1–10 Hz). Preliminary (R7): to be
+      reproduced independently, its thresholds tested, the 10 Hz peak reported as a
+      measurement (D8's fix round).
+- [ ] After D8's fix round: the science pages' coupling numbers, marked preliminary (`air-to-ground.md`, `index.md`), the
       research plan (`research-coupling.md` §2, §5, H3, H4), a decision on reporting
       displacement per pascal, and the proposal's numbers (P1).
 - [ ] Coupling against rain and soil moisture at SB.CPSLO (H2; the benchmark's §11).
