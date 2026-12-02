@@ -121,7 +121,7 @@ CI.LOC at 25 samples/s instead of 100, and IU.DWPF at 20 instead of 40, after lo
 ## Band-pass filters
 
 The apps remove each record's mean and trend, taper its ends over 30 s and band-pass it with
-a 4-pole Butterworth filter: by default 1–10 Hz, or 0.5–5 Hz for pressure at the Cape [8].
+a 4-pole Butterworth filter (4 poles at each edge of the band, ObsPy's `corners=4`): by default 1–10 Hz, or 0.5–5 Hz for pressure at the Cape [8].
 The record section and the Station Day Viewer run it forward in time only (causal), so no
 energy appears before an arrival; the coupling panel runs it forward and backward
 (zero-phase), which shifts nothing.

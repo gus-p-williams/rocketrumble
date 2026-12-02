@@ -105,7 +105,7 @@ launch can differ, and finding out how much is part of the work.
   last engine sound from far up and downrange, sent at main-engine cutoff
   ([The shape of the rumble](../science/rocket-source.md#the-shape-of-the-rumble-at-vandenberg)).
   Confirming it launch by launch needs each launch's trajectory.
-- **With a land landing at LZ-4:** the sharp spike 7.5 to 10 min after liftoff is the
+- **With a land landing at LZ-4:** the sharp spike 7 to 11 min after liftoff is the
   returning booster's **sonic boom**. It reaches the stations in order of distance from the
   landing zone, it is the strongest signal of all, and the ground rings for 30 to 60 s
   after it. Launches whose booster lands on a droneship far out at sea (Starlink 17-45)
@@ -116,7 +116,7 @@ launch can differ, and finding out how much is part of the work.
 
 ### The Cape: stations about 100 to 210 km away
 
-- **Pressure sensors show it best.** The arrivals come late, at apparent speeds of 0.16 to
+- **When a launch is seen, pressure sensors show it best.** The arrivals come late, at apparent speeds of 0.16 to
   0.29 km/s from the pad, probably because the sound comes from high up and downrange and
   bends through the atmosphere
   ([Why far Cape stations hear launches late](../science/atmosphere.md#why-far-cape-stations-hear-launches-late)).

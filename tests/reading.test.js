@@ -22,7 +22,7 @@ test('Vandenberg with a land landing (SDA T1TL-A): rumble, peak, fade, end, the 
   assert.deepEqual(ids, ['v-onset', 'v-peak', 'v-fade', 'v-end', 'v-boom', 'v-cpslo']);
   assert.match(text, /about 40 s after liftoff at 13 km/);
   assert.match(text, /3\.5 to 7 dB per minute/);
-  assert.match(text, /7\.5 to 10 min after liftoff is the returning booster's sonic boom/);
+  assert.match(text, /7 to 11 min after liftoff is the returning booster's sonic boom/);
   assert.match(text, /order of distance from LZ-4/);
   assert.match(text, /coupling panel/);
 });

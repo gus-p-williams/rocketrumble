@@ -143,7 +143,7 @@ Stage 0 measured the shape of the launch signal on the Vandenberg seismometers [
   that stops gives an abrupt end, so this is probably the last of the first stage's
   sound, if the boostback burn (T+151 to 204 s) and the second stage's engine, both
   above 60 km in thin air, are not heard.
-- **The boom: explained.** The sharp arrival 7.5 to 10 min after liftoff is the returning
+- **The boom: explained.** The sharp arrival 7 to 11 min after liftoff is the returning
   booster's sonic boom ([Sonic booms](sonic-booms.md)).
 
 Not explained: at SB.CPSLO (74 km) the launch peaks 7 to 8 min after liftoff [9, §5].
