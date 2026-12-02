@@ -79,7 +79,8 @@ partial-fetch fix from Stage 1).
       P-21; a browser smoke check before each deploy (D18). Notes: `planning/appfix-notes.md`.
 - [x] Spectrogram color scale (found by Gus, 2026-12-01; fixed by D7): a color bar in dB on
       both spectrograms and "Same color scale all day" in the Day Viewer.
-- [ ] **A small fix round before the student test:** the Codex re-check's findings (R5), the
+- [ ] **A small fix round before the student test:** the re-checks' findings (R5 Claude, R6
+      Codex), the
       app items left in `planning/start-notes.md` (UTC in the Explorer's readout, panels
       opening off-screen, marks in the group's pick format) and the zoom spectrogram's blank
       stripe at an hour seam (`planning/appfix-notes.md`).
