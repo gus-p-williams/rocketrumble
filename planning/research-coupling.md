@@ -2,7 +2,8 @@
 
 How much of a rocket's sound gets into the ground, and how that changes from place to place
 and with the ground's wetness. Written by session P1-coupling-proposal, 2026-11-30; updated
-2026-12-01 with the ascent-boom results in `research-booms-fall2026.md`.
+2026-12-01 with the ascent-boom results in `research-booms-fall2026.md`, and 2026-12-02 with
+the preliminary SB.CPSLO benchmark in `cpslo-benchmark.md`.
 Background: `collaboration.md`. Sources: `literature.md` (cited below as "lit. N", its entry
 numbers). Stage 0 results: `stage0-report.md` §5–7. This file is public: it names groups,
 not people (D12), and holds no data from the acoustics group.
@@ -45,7 +46,9 @@ Hypotheses, to test in the pilot (§8) and then on the whole season:
   from the pilot.
 - **H4, bands beat peaks.** A coupling ratio averaged over a frequency band varies less
   between launches than the ratio of peak values, because the site acts as a filter
-  (lit. 31).
+  (lit. 31). Exploratory: at SB.CPSLO the waveform fit scatters less than peak v/p (±11 %
+  against ×1.41), but the selection and the fit were tuned on the same data
+  (`cpslo-benchmark.md`).
 
 ## 2. What is known
 
@@ -62,6 +65,17 @@ Hypotheses, to test in the pilot (§8) and then on the whole season:
   and the frequency band; at some launches the boom is below the seismic noise
   (`stage0-report.md` §8). N4.060A gives about 1 (§5, finding 4). Both are within the
   published range, at its low end.
+- **A follow-up at SB.CPSLO (provisional).** A benchmark on public data
+  (`cpslo-benchmark.md`, 2026-12-02; reviewed in `reviews/R7-codex-benchmark.md`, fix round
+  checked) looked at 22 selected booster booms (2022–2026). The ground's vertical
+  displacement follows the pressure at about 30 nm per pascal (a waveform fit; observed
+  scatter of the selected booms ±11 %). Peak velocity per pascal depends on the band:
+  medians of about 0.4, 0.9 and 2.3 µm/s per Pa at 0.5–5, 1–10 and 2–20 Hz (15, 22 and 18
+  booms measured). The displacement-to-pressure ratio is flat from about 1 to 4 Hz and has a
+  peak near 10 Hz; whether that peak is the ground or the sensors is not yet known.
+  **Preliminary:** one station, a selected sample, thresholds chosen on the same data (a
+  sweep since then moved the median by 4 % at most). It does not replace Stage 0's values
+  above, and it is not yet a validated method (§5, item 9).
 - **Wetness.** Coupling follows surface moisture in the landmine band, tens to hundreds of
   Hz (lit. 29, 32); snow changes it too (lit. 28; Reed and Manga 2023). **No study found
   follows coupling at one station through wet and dry spells at 1–20 Hz**, the band of booms
@@ -229,7 +243,8 @@ ERA5 for ascent-boom paths and the late arrivals in Stage 0.
 2. **Peak coupling.** Peak vertical ground velocity divided by peak overpressure, after
    removing both instrument responses, in a common band (first 1–10 Hz, as in Stage 0). Also
    the ratio of 5 s RMS values, which is less sensitive to sampling and to the exact pulse
-   shape.
+   shape. Quote velocity per pascal only with its band: at SB.CPSLO it grows with frequency
+   (§2).
 3. **Frequency-dependent coupling.** The spectral ratio of ground velocity to pressure over
    the boom window, with the noise spectrum before the boom as a floor and the coherence
    between the two records as a quality check (co-located pairs only). The microphone's low
@@ -254,6 +269,18 @@ ERA5 for ascent-boom paths and the late arrivals in Stage 0.
    own coupling to first order, if both signals have similar frequencies there. Where it
    still varies between launches, the source or the path changed, not the ground; this
    separates source and propagation effects from coupling.
+9. **A waveform fit (candidate).** Fit the ground's displacement to the pressure over ±2 s
+   around the boom, u(t) = −C p(t − lag), both as a detection rule (it passes if C is at
+   least 5 times its noise error and the correlation is −0.7 or below) and as a measure (C,
+   nm per Pa). At SB.CPSLO it recovers booms that the peak rule misses when a local burst
+   raises the seismic noise (`cpslo-benchmark.md` §3). It stays a candidate, not the
+   standard, until three conditions hold (R7):
+   - **The lag is calibrated.** At SB.CPSLO the ground leads the pressure by 40 ms, most
+     likely a channel's delay correction listed wrongly; fitted without it, C falls from 30
+     to 19 nm per Pa (`cpslo-benchmark.md` §1).
+   - **The thresholds are swept.** Done at SB.CPSLO (`cpslo-benchmark.md` §6).
+   - **A held-out test passes:** the acoustics group's pairs, or later SB.CPSLO launches
+     scored with the rules frozen now.
 
 ## 6. What public data alone can do first
 
@@ -261,11 +288,12 @@ These need no data from the acoustics group:
 
 1. **The corridor inventory.** Done: `corridor-check.md` (§4.3). Still to add: each usable
    station's site class (measured Vs30 where it exists, §4.4).
-2. **Coupling over time at SB.CPSLO.** Its pressure sensor and seismometer are co-located,
-   and it has recorded since 2020-01: up to 36 LZ-4 flyback booms (fewer where it has gaps
-   or the boom is weak; Stage 0 saw it on all three tested). Measuring coupling for each
-   gives the first time series of coupling at one site, to test H2 against rainfall at San
-   Luis Obispo.
+2. **Coupling over time at SB.CPSLO.** Public-data pilot done; not a validated method
+   (`cpslo-benchmark.md`, preliminary; §2). Of the 36 LZ-4 landings since its pressure
+   sensor began (2020-01), 34 have data; at 1–10 Hz they give a ratio at 22 booms and an
+   upper bound at 4, and 8 lost the boom in wind noise. Still to do: H2, the coupling
+   against rainfall at San Luis Obispo; and the held-out test of the waveform fit (§5,
+   item 9).
 3. **Boom-to-launch ratios across the network.** For every LZ-4 launch, the ratio at every
    usable station (§4.3). Its scatter at one station over launches, and its relation to
    rain, bounds how much the ground can change; its pattern between stations shows the site
