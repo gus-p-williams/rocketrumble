@@ -36,7 +36,7 @@ There is one infrasound sensor in range, SB.CPSLO, and it is open. Everything el
 
 | Station | Channels (samples/s) | km, nearest pad | Dates | Center | Open |
 | --- | --- | --- | --- | --- | --- |
-| SB.CPSLO (Cal Poly San Luis Obispo) | HDF 100, LDF 1 (Hyperion IFS3111 infrasound); also HHZ 100 seismic | 61 SLC-2W (75 SLC-4E) | 2020-01 to now | EarthScope | yes (no data on 2026-10-21; data in 2023) |
+| SB.CPSLO (Cal Poly San Luis Obispo) | HDF 100, LDF 1 (Hyperion IFS3111 infrasound); also HHZ 100 seismic; surface accelerometer HN? 200 at the seismometer's position; HDF and HH? on one Kinemetrics Rock datalogger whose StationXML describes the same filters differently (`cpslo-benchmark.md` §1) | 61 SLC-2W (75 SLC-4E) | 2020-01 to now; one metadata epoch since 2020-01-24 (HDF) and 2017-09-01 (HH?) | EarthScope | yes (no data on 2026-10-21, nor for most of 2026-11-21 to 11-23; HHZ missing 2023-12-24; data in 2023; checked against the station service on 2026-12-02) |
 | PB.CHL1, B072, B073, B075, B076, B078, B079, B900, B901 (borehole strainmeter sites) | LDO 1 (barometer) | 111 to 133 SLC-2W | started 2006 to 2018, to now (CHL1 ended 2018-08; B073's barometer since 2026-09) | EarthScope | yes |
 | PB.B058, B065, B066, B067 | LDO 1 | 234 to 250 SLC-2W | 2007 to now | EarthScope | yes |
 | BK.SCZ | LDS 1 (Setra 270), LDM 1 | 217 SLC-2W | 2019-09 to now | NCEDC | yes |
