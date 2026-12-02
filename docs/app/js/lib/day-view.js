@@ -908,20 +908,21 @@ export function marksToJson({ station, marks = [] }) {
 }
 
 /** The first row of a marks CSV. */
-export const MARKS_CSV_HEADER = 'time_utc,uncertainty_s,station,channel,unit,band,note,time_local';
+export const MARKS_CSV_HEADER = 'time_utc,uncertainty_s,station,channel,unit,band,note,time_local,credit';
 
 /**
  * The marks as CSV lines, one pick per row in the group's order (docs/start/how-we-work.md):
- * 'time_utc,uncertainty_s,station,channel,unit,band,note,time_local' (UTC to 0.1 s; local
- * empty when tz is null). Before D9 the columns were 'time_utc,time_local,station,note';
- * parseMarksFile reads both.
+ * 'time_utc,uncertainty_s,station,channel,unit,band,note,time_local,credit' (UTC to 0.1 s;
+ * local empty when tz is null; credit: the data's citation, config.js dataCredit, repeated on
+ * every row so a row copied elsewhere keeps it, as in the Launch Explorer's CSV). Before D9
+ * the columns were 'time_utc,time_local,station,note'; parseMarksFile reads both.
  */
-export function marksToCsv({ station, marks = [], tz = null }) {
+export function marksToCsv({ station, marks = [], tz = null, credit = '' }) {
   const st = stationParts(station);
   return [MARKS_CSV_HEADER,
     ...[...marks].sort(byTime).map((m) => csvRow([
       markIso(m.timeMs), m.uncSec ?? '', st.netSta, m.chan || st.chan, m.unit || '', m.band || '', m.note,
-      tz ? localStamp(m.timeMs, tz, { seconds: true }) : '',
+      tz ? localStamp(m.timeMs, tz, { seconds: true }) : '', credit,
     ]))];
 }
 

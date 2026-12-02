@@ -76,6 +76,17 @@ export function creditItems(nets, launchCredits = ['ll2']) {
   return items;
 }
 
+/**
+ * The networks' credits as one line of text, for a file a reader saves (the Day Viewer's
+ * marks CSV): "CI: Southern California Seismic Network, via SCEDC (Caltech). doi:10.7914/SN/CI".
+ * @param {string[]} nets network codes
+ */
+export function dataCredit(nets) {
+  return creditItems(nets, []).filter((it) => it !== CREDITS.osm)
+    .map((it) => [it.text, it.doi ? `doi:${it.doi}` : '', !it.doi && it.url ? it.url : ''].filter(Boolean).join(' '))
+    .join(' ');
+}
+
 // Station candidates for the Launch Explorer. One entry per channel; `epochs` gives the
 // location code in use over a span of dates (end null: still running). `def`: shown by
 // default. `kind`: 'pressure' (infrasound microphone or microbarometer) or 'seismic'

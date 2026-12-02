@@ -458,16 +458,17 @@ test('marks as CSV: one pick per row in the group\'s order, local time last, quo
     DV.makeMark({ timeMs: T0 + 250, note: 'liftoff, felt "a rumble"', uncSec: 1, unit: 'm/s', band: '1–10 Hz', chan: 'HHZ' }),
     DV.makeMark({ timeMs: T0 + 400000, note: '' }),
   ];
-  const lines = DV.marksToCsv({ station: LOC, marks, tz: LA });
+  const credit = 'CI: Southern California Seismic Network, via SCEDC (Caltech). doi:10.7914/SN/CI';
+  const lines = DV.marksToCsv({ station: LOC, marks, tz: LA, credit });
   assert.deepEqual(lines, [
-    'time_utc,uncertainty_s,station,channel,unit,band,note,time_local',
-    '2026-10-10T07:39:44.3Z,1,CI.LOC,HHZ,m/s,1–10 Hz,"liftoff, felt ""a rumble""",2026-10-10 00:39:44 PDT',
-    '2026-10-10T07:46:24.0Z,,CI.LOC,HHZ,,,,2026-10-10 00:46:24 PDT',
+    'time_utc,uncertainty_s,station,channel,unit,band,note,time_local,credit',
+    `2026-10-10T07:39:44.3Z,1,CI.LOC,HHZ,m/s,1–10 Hz,"liftoff, felt ""a rumble""",2026-10-10 00:39:44 PDT,"${credit}"`,
+    `2026-10-10T07:46:24.0Z,,CI.LOC,HHZ,,,,2026-10-10 00:46:24 PDT,"${credit}"`, // quoted: it holds commas
   ]);
   assert.equal(DV.MARKS_CSV_HEADER, lines[0]);
-  assert.equal(DV.marksToCsv({ station: LOC, marks, tz: null })[1], '2026-10-10T07:39:44.3Z,1,CI.LOC,HHZ,m/s,1–10 Hz,"liftoff, felt ""a rumble""",');
+  assert.equal(DV.marksToCsv({ station: LOC, marks, tz: null })[1], '2026-10-10T07:39:44.3Z,1,CI.LOC,HHZ,m/s,1–10 Hz,"liftoff, felt ""a rumble""",,');
   assert.equal(DV.marksToCsv({ station: { net: 'SB', sta: 'CPSLO', loc: '00', cha: 'HDF' }, marks: [marks[1]] })[1],
-    '2026-10-10T07:46:24.0Z,,SB.CPSLO,00.HDF,,,,', 'the location code goes with the channel');
+    '2026-10-10T07:46:24.0Z,,SB.CPSLO,00.HDF,,,,,', 'the location code goes with the channel');
   const fields = ({ timeMs, note, uncSec, unit, band, chan }) => ({ timeMs, note, uncSec, unit, band, chan });
   for (const eol of ['\n', '\r\n']) {
     const back = DV.parseMarksFile(`\ufeff${lines.join(eol)}${eol}`);
