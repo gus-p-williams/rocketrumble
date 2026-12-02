@@ -4,6 +4,20 @@ Newest first. Each entry: date, decision, why, consequences. Numbers are never r
 
 ## 2026-12-02
 
+**D18. A browser smoke check gates every deploy.** From D7-app-fixes (R4 P-16), after a
+MathJax setting left every equation blank while the layout checks passed.
+`tools/smoke-check.mjs` loads the built site in headless Chrome at 1366 and 1093 px: one
+sample in each viewer, the path Launch List → Launch Explorer → Station Day Viewer offline,
+the keyboard paths, the map with its tiles blocked, and a science page with its equations
+actually drawn (MathJax's glyph styles present). It fails on any request to LL2 or a data
+center. It runs in `pages.yml` before the deploy, and in `check.yml` on pull requests.
+Sessions merge locally and M1 pushes `main`, so the deploy is the gate: run
+`npm run smoke -- site` after `mkdocs build` before pushing. It needs cdn.jsdelivr.net
+(MathJax), so a CDN outage stops a deploy; kept, since blank equations are worth stopping
+for. The settings D7 chose (a list is stale after 3 days; the whole-day color scale; when
+amplitudes count as approximate; citing networks without a DOI) are in
+`planning/appfix-notes.md`.
+
 **D17. Science pages: equations by MathJax, figures by scripts.** Stage 3 (D5-science-pages,
 merged 2026-12-02). Equations are LaTeX, rendered in the browser by MathJax 3 through
 `pymdownx.arithmatex` (generic mode), as the Material for MkDocs docs recommend. MathJax

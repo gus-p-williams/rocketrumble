@@ -59,8 +59,9 @@ Session D2-stage1-apps, worktree `G:\GIT_Repo\2026_11_RocketRumble-stage1`, bran
 - [x] Follow-up (Stage 2, c499e6e): the build's LL2 fetch keeps the pages that succeed. Production sometimes
       times out on a later detailed page (HTTP 504; run 46541969286), and the build then falls
       back to the committed snapshot; the next build (46544949460) fetched all 152 launches.
-- [ ] Known gaps (`planning/stage1-notes.md`): no full response correction in the browser;
-      live channels get no low-frequency warning for 2 Hz geophones.
+- [ ] Known gaps (`planning/stage1-notes.md`): no full response correction in the browser
+      (live amplitudes are labeled approximate, and 2 Hz geophones get a low-frequency note,
+      since the app fixes).
 
 ## Stage 2: Station Day Viewer
 
@@ -72,17 +73,16 @@ partial-fetch fix from Stage 1).
       (9a5a1c8); decisions and gaps in `planning/stage2-notes.md`.
 - [ ] Follow-ups: screenshots in the guide; full response correction in the browser (shared
       with the Explorer). PSD percentiles dropped (D16).
-- [ ] **App fixes (D16; session D7-app-fixes after the Stage 3 merge):** the apps review
-      (`planning/reviews/R3-codex-apps.md`: keyboard access, the map's hidden stations, view
-      settings in the URL, sample days linked directly) and the project review's P-01 to
-      P-04 (approximate live units labeled), P-11 (stale-list warning), P-12 (GCAT credit in
-      exports), P-13 (license notices), P-16 (a browser check before deploy); with the
-      follow-ups above and the spectrogram color scale below.
-- [ ] Spectrogram color scale (found by Gus, 2026-12-01): each window scales its own colors
-      (top = loudest point, bottom = 20th percentile, at most 60 dB below), so in a launch
-      hour the background below 1 Hz looks quieter than in the hours around it. Add a color
-      bar in dB (Day Viewer and Explorer) and a "same color scale all day" setting in the Day
-      Viewer, set once from the whole day (`zoom-view.js`, `spectral.js` `dbRange`).
+- [x] **App fixes (D16; session D7-app-fixes; merged 2026-12-02, 5557ab8):** the apps review
+      R3 (keyboard access, the map's hidden stations, view settings in the address, sample
+      days linked directly) and the project review's P-01 to P-04, P-11 to P-13, P-16 and
+      P-21; a browser smoke check before each deploy (D18). Notes: `planning/appfix-notes.md`.
+- [x] Spectrogram color scale (found by Gus, 2026-12-01; fixed by D7): a color bar in dB on
+      both spectrograms and "Same color scale all day" in the Day Viewer.
+- [ ] **A small fix round before the student test:** the Codex re-check's findings (R5), the
+      app items left in `planning/start-notes.md` (UTC in the Explorer's readout, panels
+      opening off-screen, marks in the group's pick format) and the zoom spectrogram's blank
+      stripe at an hour seam (`planning/appfix-notes.md`).
 
 ## Stage 3: the science and onboarding path
 
@@ -92,11 +92,13 @@ partial-fetch fix from Stage 1).
       source; sound in the atmosphere (why far stations hear late); sonic booms; ascent
       booms and their footprints (D4's findings, exploratory); air waves that shake the
       ground; sensors and signals. Go-ahead from the acoustics group, 2026-12-01.
-- [ ] **Start here (D16; session D6-start-here after the Stage 3 merge):** a two-week path
-      (`planning/reviews/R4-codex-project.md` §2): a guided first launch on one sample with
-      picks checked against expected times; comparisons across the samples, including a
-      nondetection and a gap; a week-two ObsPy notebook that remakes one plot from miniSEED
-      and StationXML. Accepted when a new student finishes it without help.
+- [x] **Start here (D16; session D6-start-here; merged 2026-12-02, 2e7de1a):** a two-week
+      path: how the group works; a guided first launch on one sample with picks checked
+      against expected times; comparisons across the samples, with a missing channel, a
+      nondetection and a noisy arrival; a week-two ObsPy notebook that remakes one plot from
+      miniSEED and StationXML. Notes: `planning/start-notes.md`.
+- [ ] **Acceptance (D16):** a new student finishes the path without help, on a fresh
+      computer, and reports what was unclear and how long each step took.
 - [ ] Many launches at one station: amplitude by vehicle, season, wind (postponed, D16).
 - [ ] **Late arrivals at far stations (D13):** the sound comes from the rocket high up and
       downrange, not from the pad, and bends through the atmosphere. Explaining the slow
@@ -122,7 +124,7 @@ partial-fetch fix from Stage 1).
       ascent booms at 14 of 15 launches from 09-20 on, none before; NROL-136's late arrival
       most likely a stratospheric return; approximate windless trajectories (no boom on
       land without winds); shared map base `tools/maps/basemap.py` (D15).
-- [ ] **SB.CPSLO as an open benchmark (D16, next):** one reproducible table and plot of
+- [ ] **SB.CPSLO as an open benchmark (D16; session D8-cpslo-benchmark):** one reproducible table and plot of
       pressure against ground motion across known launches (full response removed, band,
       noise, upper bounds, uncertainty), so the coupling method is ready when the
       acoustics group's data arrive (R4 priority 4).

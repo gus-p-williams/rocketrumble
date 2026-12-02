@@ -65,10 +65,11 @@ Space Force Base** (California) and **Cape Canaveral / Kennedy Space Center** (F
 CLAUDE.md              this file
 README.md, LICENSE     MIT (D3)
 mkdocs.yml, requirements-docs.txt, package.json
-.github/workflows/     pages.yml (tests, build guides + apps, deploy)
+.github/workflows/     pages.yml (tests, build guides + apps, smoke check, deploy);
+                       check.yml (the same checks on pull requests, no LL2 call)
 docs/
   index.md             home
-  start/               Start here: the onboarding path
+  start/               Start here: the two-week onboarding path; notebooks/ (week 2, ObsPy)
   apps/                All apps (index.md) and one guide per app
   app/                 the static apps (index.html, css/, js/, vendor/, data/)
   science/             The Science
@@ -76,10 +77,14 @@ docs/
   developers/          architecture, data sources, adding an app
 planning/              roadmap, decisions, sensors, Stage 0 report, source logs (not on site)
   reviews/             outside reviews (Codex sessions R2-R4); M1 checks the findings before acting
-tests/                 node --test (250 tests at Stage 2)
+tests/                 node --test (316 tests after the app fixes)
 tools/
   serve.mjs            local server for docs/ (apps only, no MkDocs build)
   site-check.mjs       every page in headless Chrome at desktop widths (needs tools/check/ npm install)
+  smoke-check.mjs      `npm run smoke -- site` after `mkdocs build`: viewers, keyboard paths,
+                       equations drawn; fails on any LL2 or data-center request (runs before deploy)
+  start/               the Start here path: reference_picks.py (answer-key numbers),
+                       check_notebook.py (runs the week-2 notebook), screenshots.mjs
   launches/            fetch-recent.mjs: recent launches from LL2 at build time (D8)
   samples/             make_sample.py: the offline samples in docs/app/data/samples/ (D13);
                        make_day_sample.py: the sample days in docs/app/data/day-samples/
@@ -105,6 +110,7 @@ tools/
 ## Working conventions (from Shake)
 
 - Commit by path (`git commit -- <paths>`), never `git add -A`.
+- Before pushing `main`: `npm test`, `mkdocs build --strict`, `npm run smoke -- site` (D18).
 - US spelling. Decision numbers: the next free number when the entry lands.
 
 ### Sessions (Gus, 2026-11-30)
@@ -134,8 +140,10 @@ tools/
 | R2-codex-science | Codex: adversarial review of the science branch (math, numbers, consistency, organization, wordiness), alongside R1 | main folder (reads the `-science` worktree); writes `planning/reviews/R2-codex-science.md` only | done 2026-12-01: no must-fix, five should-fix or minor; MathJax not rendered (no network) |
 | R3-codex-apps | Codex: adversarial review of the three apps' interface and GUI (offline samples, 1366 and 1093 px) and their guides | main folder; writes `planning/reviews/R3-codex-apps.md` only | done 2026-12-01: no must-fix, eight findings (keyboard access, a map click that does nothing, URL state); no live data (no network) |
 | R4-codex-project | Codex: review of the whole project (what is good, missing, needs more or less work), after the science merge | main folder; writes `planning/reviews/R4-codex-project.md` only | done 2026-12-01: 22 findings, 10 ranked next steps (Start here path first) |
-| D6-start-here | Start here: the two-week onboarding path (a guided first launch, comparisons across the samples, a week-two ObsPy notebook), D16 | worktree `-start`, branch `start` | prompt written 2026-12-02 |
-| D7-app-fixes | Fixes to the three apps from R3 and R4 (keyboard, sample links, URL state, calibration labels, spectrogram color scale), a browser check in CI, license and citation gaps, D16 | worktree `-appfix`, branch `appfix` | prompt written 2026-12-02 |
+| D6-start-here | Start here: the two-week onboarding path (a guided first launch, comparisons across the samples, a week-two ObsPy notebook), D16 | worktree `-start`, branch `start` | done; merged 2026-12-02 (2e7de1a: 0aa6049 to f02c489; screenshots remade after D7, f8a520d); worktree removed; notes `planning/start-notes.md` |
+| D7-app-fixes | Fixes to the three apps from R3 and R4 (keyboard, sample links, URL state, calibration labels, spectrogram color scale), a browser check in CI, license and citation gaps, D16 | worktree `-appfix`, branch `appfix` | done; merged 2026-12-02 (5557ab8: 95cb953 to 44ca90f); worktree removed; notes `planning/appfix-notes.md` |
+| R5-codex-recheck | Codex, network on: re-check of the fixed apps (R3, R4 items) and the Start here path as a new student uses it | main folder; writes `planning/reviews/R5-codex-recheck.md` only | prompt written 2026-12-02 |
+| D8-cpslo-benchmark | Research: SB.CPSLO as an open benchmark for the coupling method (pressure against ground motion across known launches, full response removed, noise, uncertainty), D16 | main folder: `tools/research/`, `planning/cpslo-benchmark.md`, `planning/img/research/` | prompt written 2026-12-02 |
 | D3-stage2-viewer | Stage 2: Station Day Viewer (port of Shake's School Shake Viewer), plus the LL2 partial-fetch fix | worktree `-stage2`, branch `stage2` | done; merged 2026-12-01 (9a5a1c8: c499e6e LL2 fix, then 70e4c40 to a91f22d); worktree removed |
 | D4-research-booms | Research track: what the corridor seismometers record at the fall 2026 launches beyond the LZ-4 booms (ascent booms in Ventura County, the late arrival at NROL-136), first approximate trajectories, a shared map base | main folder: `tools/research/`, `tools/maps/`, `planning/research-booms-fall2026.md`, `planning/img/research/` | done 2026-12-01 (a2e1184, aada637, dda7696, b3e15ab, 37beab9; pushed); reviewed by M1; its plan updates go to P1 |
 | D2-stage1-apps | Stage 1: Launch List and Launch Explorer, seven samples, guides, tests (D13) | worktree `-stage1`, branch `stage1` | done; merged 2026-11-30 (1f44097, follow-ups c122134); worktree removed; the LL2 partial-fetch fix moved to D3 |
@@ -175,14 +183,28 @@ tools/
   log and a number check. Reviewed by R1 and two Codex sessions (R2 science, R4 the whole
   project; R3 reviewed the apps); one fix round. Planning reports corrected from the reviews
   (b31ca1b, a406a17). D16: the onboarding path and the app fixes next; new breadth waits.
+- 2026-12-02 (later): **Start here and the app fixes merged** (D16). D6-start-here (2e7de1a):
+  five pages (how the group works; a first launch with two picks checked against expected
+  times; comparisons with a missing channel, a nondetection and a noisy arrival; the data in
+  Python) and a week-two ObsPy notebook (part A offline, part B live with full response
+  removal), run by `tools/start/check_notebook.py`; a fresh-eyes subagent finished the path.
+  D7-app-fixes (5557ab8): every R3 and R4 item in scope (keyboard, view state in the
+  address, sample days linked, approximate units labeled, dB color bars and one scale all day,
+  stale-list warning, export credits, license notices); `npm test` 316; a browser smoke check
+  (51 checks, equations drawn) now gates each deploy (D18).
 
 ## Next steps
 
-1. In parallel (D16): D6-start-here (the two-week onboarding path, worktree `-start`) and
-   D7-app-fixes (worktree `-appfix`: R3, R4 P-01 to P-04, P-11 to P-13, P-16, Stage 2's
-   follow-ups, the spectrogram color scale, the Cape day-sample captions from P-21). Research next: SB.CPSLO as an open benchmark, then an
-   independent check of the corridor picks. Postponed: new app features, more sites, a full
-   season of ray tracing.
+1. Before a student tries the path (D16): R5-codex-recheck (Codex, network on) reviews the
+   fixed apps and the Start here path; then one small fix round with R5's findings, the app
+   items left in `planning/start-notes.md` (UTC in the Explorer's readout, panels opening
+   off-screen, marks in the group's pick format) and the zoom spectrogram's hour-seam stripe
+   (`planning/appfix-notes.md`). Then the acceptance test: a new student follows the path
+   without help (Gus). In parallel, research: D8-cpslo-benchmark (SB.CPSLO as an open
+   benchmark), then an independent check of the corridor picks. Postponed: new app
+   features, more sites, a full season of ray tracing. For Gus: where students ask and hand
+   in work (the pages say "the group's usual channel"); whether linking oregondsp's source
+   meets the LGPL (`docs/app/vendor/THIRD_PARTY_LICENSES.txt`).
 2. Open from Stage 0:
    - For Gus: ask EarthScope (or 1R's principal investigator) whether 1R's pad microphones,
      including S39A1 to S39A3 at pad 39A in 2022, were archived. EarthScope returns no data.
