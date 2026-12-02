@@ -4,6 +4,12 @@ Newest first. Each entry: date, decision, why, consequences. Numbers are never r
 
 ## 2026-12-02
 
+**D19. A separate, lighter Python environment for students.** Gus, 2026-12-02, on the
+re-checks (R5-09). The Start here notebook needs only ObsPy, matplotlib and Jupyter; the
+project env `rocketrumble` (`environment.yml`, about 2.5 GB) also carries the mapping stack
+(D15). Students install `environment-start.yml` for week 2; project work keeps
+`environment.yml`, and packages the notebook needs go in both.
+
 **D18. A browser smoke check gates every deploy.** From D7-app-fixes (R4 P-16), after a
 MathJax setting left every equation blank while the layout checks passed.
 `tools/smoke-check.mjs` loads the built site in headless Chrome at 1366 and 1093 px: one
