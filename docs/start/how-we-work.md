@@ -42,16 +42,27 @@ Channel codes are explained in [Sensors and signals](../science/sensors.md#chann
 
 The apps draw where sound *should* arrive: the gray lines and teal triangles for sound from
 the pad, the red ticks and diamonds for the booster's boom. They are predictions from a
-distance and a speed, and the real arrival can come tens of seconds before or after them.
+distance and a speed, and the real arrival can come tens of seconds before or after them:
+the boom, for example, usually comes within about 30 s of its marker, before or after it.
 Something counts as a **detection** only when the record rises clearly above its own noise,
 at a sensible time, and later at farther stations.
 
 "Above the noise" means above the noise's **largest swings**, not its average. Noise is
 spiky: in the samples, the largest swing in five quiet minutes is 3 to 12 times the noise's
-RMS. So compare a peak with the biggest wiggles before it. The Launch Explorer's panel "Air and
-ground at the same site" asks for a ground peak at least 3 times the largest swings in the
-minute before. A marker with nothing above the noise around
-it is a **nondetection**, and that is a result too.
+RMS. So compare a peak with the biggest wiggles before it, and say which noise measure you
+used. You will meet two:
+
+- The Launch Explorer's panel "Air and ground at the same site" takes as the seismic noise
+  the 99.5th percentile of the ground velocity's size, |v|, from 65 to 15 s before the
+  pressure peak: about the largest swing in that minute. A ground peak counts only if it is
+  at least 3 times that.
+- The [week-2](week-2.md) notebook takes the noise's **RMS** from 5 minutes before liftoff
+  to liftoff, and gives each peak as a multiple of it. Noise alone reaches 3 to 12 times its
+  RMS, so compare a peak's multiple with the noise's own largest swing, also as a multiple
+  of the RMS.
+
+A marker with nothing above the noise around it is a **nondetection**, and that is a result
+too.
 
 The **onset** (where the arrival first rises out of the noise) and the **peak** (its largest
 value) are different picks, seconds to a minute apart. Say which one you mean.
@@ -67,9 +78,15 @@ how the sensitivity changes with frequency (given as "poles and zeros"), which O
 removes in [week 2](week-2.md).
 
 For the offline samples the group checked the one-number conversion against the full
-correction: the two agree within 12 % in 0.5–10 Hz. Live data in the apps are not checked
-that way, and some stations give their sensitivity for displacement, which the apps convert
-to velocity at one frequency. Where an app says **approximate**, read its amplitudes as good
+correction: the RMS of each sample record, band-passed within 0.5–10 Hz, agrees within
+12 %. That compares whole records, not each frequency: where a sensor's sensitivity falls
+off, one number can be far off at those frequencies while the record's RMS still agrees,
+because most of its energy lies elsewhere. The Launch Explorer flags the case in the
+samples: the 2 Hz geophones at the pads in Falcon Heavy STP-2 give only 24 % of the true
+motion at 1 Hz ([Sensors and signals](../science/sensors.md#from-counts-to-ms-and-pa)).
+Live data in the apps are not checked that way, and some stations give their sensitivity
+for displacement, which the apps convert to velocity at one frequency. Where an app says
+**approximate**, read its amplitudes as good
 to tens of percent: fine for "when" and for "how many times above the noise", not for a
 number in a report. For any amplitude the group will use (a coupling ratio, a peak pressure),
 remove the full response in Python and say so.
@@ -97,9 +114,9 @@ For example:
 
 Write what you **measured** first: times, amplitudes, how far above the noise, at which
 stations. Then, marked as such, the **cause** you propose, and what would test it. "No
-station recorded an arrival above 3 times its noise in the expected windows" is a
-measurement. "The spring winds steered the sound away" is a proposed cause, which needs the
-day's winds to test.
+station recorded an arrival in the expected windows larger than the largest swing of its
+noise before liftoff" is a measurement. "The spring winds steered the sound away" is a
+proposed cause, which needs the day's winds to test.
 
 ## Data and privacy
 
@@ -130,7 +147,7 @@ day's winds to test.
 | RMS | Root mean square: the typical size of the wiggles in a stretch of record. |
 | Signal-to-noise ratio (SNR) | A peak divided by the noise before it (say which noise measure). |
 | Counts, sensitivity, response | Raw numbers from the digitizer; counts per unit at one frequency; how that changes with frequency. |
-| Channel code | Three letters such as HHZ or HDF: sample rate, kind of sensor, direction ([Channel codes](../science/sensors.md#channel-codes)). |
-| Apparent speed | Distance from the pad ÷ time after liftoff: how fast the sound *seems* to have traveled from the pad. |
+| Channel code | Three letters such as HHZ or HDF: the sample rate, the kind of sensor, then the direction for a seismometer (Z: vertical) or F for an infrasound (pressure) sensor, as in HDF and BDF ([Channel codes](../science/sensors.md#channel-codes)). |
+| Apparent speed | Distance from the pad ÷ time after liftoff: how fast the sound *seems* to have traveled from the pad. Not its speed along its path, which may have started later, higher and farther downrange. |
 | Microseism | The ground's constant hum from ocean waves, mostly below 1 Hz. |
 | Stage 0 | The project's first check (November 2026) that launches show on open stations; the apps and science pages quote its results. |
