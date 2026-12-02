@@ -305,3 +305,107 @@ export function dbRange(db, opt = {}) {
   const lo = Math.max(p, hi - maxRangeDb);
   return { lo: lo < hi ? lo : hi - 1, hi };
 }
+
+// --- Color scale: one range for a whole day, and the color bar's ticks ---
+
+/**
+ * The unit of a spectrogram's colors for a record in `unit`: power per hertz in decibels
+ * relative to one unit squared per hertz. 'Pa' -> 'dB re 1 Pa²/Hz', 'm/s' -> 'dB re 1
+ * (m/s)²/Hz', anything else (counts) -> 'dB re 1 count²/Hz'.
+ * @param {string|null} unit
+ */
+export function psdUnitLabel(unit) {
+  if (unit === 'Pa') return 'dB re 1 Pa²/Hz';
+  if (unit === 'm/s') return 'dB re 1 (m/s)²/Hz';
+  return 'dB re 1 count²/Hz';
+}
+
+/**
+ * Tick values for a color bar from lo to hi dB: about `target` round numbers (steps of 1, 2,
+ * 5 or 10 times a power of ten) inside the range. Empty when the range is not usable.
+ * @param {number} lo
+ * @param {number} hi
+ * @param {number} [target=5]
+ * @returns {number[]}
+ */
+export function colorBarTicks(lo, hi, target = 5) {
+  if (!Number.isFinite(lo) || !Number.isFinite(hi) || hi <= lo) return [];
+  const raw = (hi - lo) / Math.max(1, target);
+  const p = 10 ** Math.floor(Math.log10(raw));
+  const f = raw / p;
+  const step = (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p;
+  const out = [];
+  for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + 1e-9 * step; v += step) {
+    out.push(Number(v.toPrecision(12)) + 0); // + 0 turns -0 into 0
+  }
+  return out;
+}
+
+const HIST_LO = -500; // dB; values outside [HIST_LO, HIST_HI) are counted in the end bins
+const HIST_HI = 300;
+const HIST_STEP = 0.1;
+
+/**
+ * One color range for a whole record (a day): the "same color scale all day" setting, so a
+ * spectrogram of any part of the day, drawn with the same settings, keeps the meaning of its
+ * colors. Compare dbRange, which scales one picture to itself.
+ *
+ * The record is cut into windows that do not overlap (one FFT per window: a day at 100
+ * samples/s and 512-sample windows is about 17 000 FFTs), in pieces of `chunkSec` so the
+ * whole spectrogram is never held at once. Every window's power spectrum (dB, as in stft:
+ * same nfft, fMin and fMax as the pictures that will use the range) goes into a histogram of
+ * 0.1 dB steps. The bottom is the `lowPercentile` of all those values; the top is the loudest
+ * level reached in at least `topWindows` windows (default 3: each window's loudest pixel,
+ * the third highest of those), so a single spike or glitch, which fills one or two windows,
+ * cannot set the scale for the whole day, while a launch or an earthquake, which lasts for
+ * many windows, does. The two are at most `maxRangeDb` apart. Windows with a gap are skipped
+ * (as stft does).
+ * @param {ArrayLike<number>} data the whole record (e.g. 24 h)
+ * @param {number} sampleRate
+ * @param {{nfft?: number, windowSec?: number, fMin?: number, fMax?: number,
+ *   lowPercentile?: number, topWindows?: number, maxRangeDb?: number, chunkSec?: number}} [opt]
+ * @returns {{lo: number, hi: number, windows: number}} lo and hi NaN when no window is whole
+ */
+export function dayDbRange(data, sampleRate, opt = {}) {
+  const { lowPercentile = 20, topWindows = 3, maxRangeDb = 60, chunkSec = 3600 } = opt;
+  const { nwin } = stftSize(sampleRate, opt);
+  const sOpt = { nfft: opt.nfft, windowSec: opt.windowSec, fMin: opt.fMin, fMax: opt.fMax, hop: nwin };
+  const chunk = nwin * Math.max(1, Math.floor((chunkSec * sampleRate) / nwin));
+  const nBins = Math.round((HIST_HI - HIST_LO) / HIST_STEP);
+  const hist = new Float64Array(nBins);
+  const loudest = [];   // each whole window's loudest pixel
+  let total = 0;
+  let windows = 0;
+  const slice = (a, b) => (typeof data.subarray === 'function' ? data.subarray(a, b) : Array.prototype.slice.call(data, a, b));
+  for (let i0 = 0; i0 + nwin <= data.length; i0 += chunk) {
+    const s = stft(slice(i0, Math.min(data.length, i0 + chunk)), sampleRate, sOpt);
+    for (let t = 0; t < s.nT; t++) {
+      if (!Number.isFinite(s.power[t * s.nF])) continue; // a window with a gap
+      windows++;
+      let top = -Infinity;
+      for (let f = 0; f < s.nF; f++) {
+        const v = s.power[t * s.nF + f];
+        if (!Number.isFinite(v)) continue;
+        if (v > top) top = v;
+        const k = Math.min(nBins - 1, Math.max(0, Math.floor((v - HIST_LO) / HIST_STEP)));
+        hist[k]++;
+        total++;
+      }
+      if (top > -Infinity) loudest.push(top);
+    }
+  }
+  if (!total) return { lo: NaN, hi: NaN, windows: 0 };
+  const at = (pct) => {
+    const want = Math.min(total - 1, Math.floor((pct / 100) * total));
+    let c = 0;
+    for (let k = 0; k < nBins; k++) {
+      c += hist[k];
+      if (c > want) return HIST_LO + (k + 0.5) * HIST_STEP;
+    }
+    return HIST_HI;
+  };
+  loudest.sort((a, b) => b - a);
+  const hi = loudest[Math.min(loudest.length, Math.max(1, topWindows)) - 1];
+  const lo = Math.max(at(lowPercentile), hi - maxRangeDb);
+  return { lo: lo < hi ? lo : hi - 1, hi, windows };
+}

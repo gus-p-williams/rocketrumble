@@ -21,13 +21,24 @@ export const NETWORKS = {
     doi: '10.7914/SN/1R_2018', center: 'EarthScope' },
 };
 
+/**
+ * DOIs of the data centers themselves (each resolves to its center, checked 2026-12-02). A
+ * network with no DOI of its own is cited by name, its FDSN registry entry and the DOI of
+ * the center that serves it (creditItems; R4 P-13).
+ */
+export const CENTER_DOIS = {
+  'SCEDC (Caltech)': '10.7909/C3WD3xH1',
+  'NCEDC (Berkeley)': '10.7932/NCEDC',
+};
+
 /** Credits for the launch data and the map (decisions D2, D8, D10). */
 export const CREDITS = {
   ll2: { text: 'Launch times, pads and booster landings: The Space Devs, Launch Library 2.',
     url: 'https://thespacedevs.com/llapi' },
   gcat: { text: 'Launch time from GCAT (J. McDowell, planet4589.org/space/gcat), CC-BY 4.0.',
     url: 'https://planet4589.org/space/gcat/' },
-  osm: { text: 'Map data © OpenStreetMap contributors.', url: 'https://www.openstreetmap.org/copyright' },
+  osm: { text: 'Map tiles and map data © OpenStreetMap contributors (the tiles load from tile.openstreetmap.org, outside this site).',
+    url: 'https://www.openstreetmap.org/copyright' },
 };
 
 /**
@@ -47,7 +58,18 @@ export function creditItems(nets, launchCredits = ['ll2']) {
         url: `https://www.fdsn.org/networks/detail/${encodeURIComponent(code)}/` });
       continue;
     }
-    items.push({ text: `${code}: ${n.name}, via ${n.center}.`, doi: n.doi || undefined });
+    if (n.doi) {
+      items.push({ text: `${code}: ${n.name}, via ${n.center}.`, doi: n.doi });
+      continue;
+    }
+    // No DOI registered for the network (PG, checked 2026-12-02): cite it by name, with its
+    // FDSN registry entry and the DOI of the data center that serves it (R4 P-13).
+    const centerDoi = CENTER_DOIS[n.center];
+    items.push({
+      text: `${code}: ${n.name}, via ${n.center} (the network has no DOI${centerDoi ? '; the data center\'s' : ''}).`,
+      doi: centerDoi,
+      url: `https://www.fdsn.org/networks/detail/${encodeURIComponent(code)}/`,
+    });
   }
   for (const k of launchCredits) if (CREDITS[k]) items.push(CREDITS[k]);
   items.push(CREDITS.osm);
@@ -104,13 +126,13 @@ const CAPE = [
   ch('N4', '060A', 'HHZ', 'seismic', 27.0361, -80.3618, [ep('', '2014-02-04', '2019-03-14'), ep('00', '2019-03-14')], { def: true }),
   ch('N4', '656A', 'BDF', 'pressure', 29.3689, -82.5348, [ep('EP', '2013-12-20', '2019-03-11'), ep('32', '2019-03-11')], { def: true }),
   ch('N4', '656A', 'HHZ', 'seismic', 29.3689, -82.5348, [ep('', '2013-12-20', '2019-03-11'), ep('00', '2019-03-11')], { def: true }),
-  ch('1R', 'BHP1', 'EHZ', 'seismic', 28.573462, -80.572349, [ep('00', '2018-08-10', '2020-01-31')], { def: true }),
-  ch('1R', 'BHP2', 'EHZ', 'seismic', 28.574257, -80.572877, [ep('00', '2018-10-16', '2021-02-06')], { def: true }),
-  ch('1R', 'BHP3', 'EHZ', 'seismic', 28.573795, -80.572479, [ep('00', '2018-10-16', '2019-02-05')], { def: true }),
-  ch('1R', 'BHP4', 'EHZ', 'seismic', 28.5738, -80.572463, [ep('00', '2018-10-16', '2021-02-06')], { def: true }),
-  ch('1R', 'BHP6', 'EHZ', 'seismic', 28.573281, -80.572152, [ep('00', '2018-10-16', '2021-02-28')], { def: true }),
-  ch('1R', 'FIREP', 'EHZ', 'seismic', 28.550034, -80.618477, [ep('00', '2019-02-13', '2021-02-06')], { def: true }),
-  ch('1R', 'TANKP', 'EHZ', 'seismic', 28.516966, -80.636707, [ep('00', '2019-02-13', '2021-02-06')], { def: true }),
+  ch('1R', 'BHP1', 'EHZ', 'seismic', 28.573462, -80.572349, [ep('00', '2018-08-10', '2020-01-31')], { def: true, note: '2 Hz geophone: weak below 2 Hz' }),
+  ch('1R', 'BHP2', 'EHZ', 'seismic', 28.574257, -80.572877, [ep('00', '2018-10-16', '2021-02-06')], { def: true, note: '2 Hz geophone: weak below 2 Hz' }),
+  ch('1R', 'BHP3', 'EHZ', 'seismic', 28.573795, -80.572479, [ep('00', '2018-10-16', '2019-02-05')], { def: true, note: '2 Hz geophone: weak below 2 Hz' }),
+  ch('1R', 'BHP4', 'EHZ', 'seismic', 28.5738, -80.572463, [ep('00', '2018-10-16', '2021-02-06')], { def: true, note: '2 Hz geophone: weak below 2 Hz' }),
+  ch('1R', 'BHP6', 'EHZ', 'seismic', 28.573281, -80.572152, [ep('00', '2018-10-16', '2021-02-28')], { def: true, note: '2 Hz geophone: weak below 2 Hz' }),
+  ch('1R', 'FIREP', 'EHZ', 'seismic', 28.550034, -80.618477, [ep('00', '2019-02-13', '2021-02-06')], { def: true, note: '2 Hz geophone: weak below 2 Hz' }),
+  ch('1R', 'TANKP', 'EHZ', 'seismic', 28.516966, -80.636707, [ep('00', '2019-02-13', '2021-02-06')], { def: true, note: '2 Hz geophone: weak below 2 Hz' }),
 ];
 
 export const STATIONS = { vandenberg: VANDENBERG, cape: CAPE };

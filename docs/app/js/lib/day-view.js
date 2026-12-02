@@ -167,6 +167,24 @@ export function stationCode({ net, sta, loc, cha }) {
 }
 
 /**
+ * The bundled sample day (docs/app/data/day-samples/index.json) for a station on a UTC day,
+ * or null: links from the other apps then open the sample (?sample=<slug>) instead of
+ * fetching the same day live (R3 A-08, R4 P-01). Location '' and '--' are the same; a
+ * station whose loc is '*' (any) matches on net, sta and cha.
+ * @param {Array<{slug:string, net:string, sta:string, loc:string, cha:string, date:string}>} samples
+ *   the index's `samples`
+ * @param {{net:string, sta:string, loc?:string, cha:string}|string} station or a code 'CI.LOC..HHZ'
+ * @param {string} date 'YYYY-MM-DD' (UTC)
+ */
+export function sampleDayFor(samples, station, date) {
+  const st = typeof station === 'string' ? parseStationCode(station).station : station;
+  if (!st || !Array.isArray(samples)) return null;
+  const locOf = (x) => (x == null || x === '--' ? '' : String(x));
+  return samples.find((s) => s.date === date && s.net === st.net && s.sta === st.sta && s.cha === st.cha
+    && (st.loc === '*' || locOf(s.loc) === locOf(st.loc))) ?? null;
+}
+
+/**
  * Read a station code typed by a person: 'CI.LOC..HHZ', 'CI.LOC.--.HHZ', 'SB.VAFB1.01.HHZ',
  * lower case, or with spaces ('CI LOC HHZ', 'CI LOC 00 HHZ'). Three parts (no location
  * code) give loc '*': any location. Network AM (Raspberry Shake) is refused (decision D5).
@@ -202,14 +220,18 @@ export function parseStationCode(text) {
  * Read the viewer's address (the part after '?'): station=NET.STA.LOC.CHA, date=YYYY-MM-DD,
  * sample=<slug>, t=HH:MM[:SS] (UTC on that date) or a full ISO time with a zone, band=<one
  * of config.js BANDS, or raw>, rows=<minutes per line>. Anything unreadable is left null with
- * a plain-words entry in `errors`; this never throws. A full ISO t with no date is kept and
+ * a plain-words entry in `errors`; this never throws. View settings: scale=day (the
+ * spectrogram's colors set once from the whole day; else each view scales its own) and
+ * flog=1 (the spectrogram's frequency axis logarithmic). A full ISO t with no date is kept and
  * date stays null (the page can take the day from t).
  * @param {string|URLSearchParams} search e.g. location.search
  * @returns {{station:{net:string, sta:string, loc:string, cha:string}|null, date:string|null,
- *   sample:string|null, t:number|null, band:string|null, rowMin:number|null, errors:string[]}}
+ *   sample:string|null, t:number|null, band:string|null, rowMin:number|null, dayScale:boolean,
+ *   logFreq:boolean, errors:string[]}}
  */
 export function parseDayAddress(search) {
-  const out = { station: null, date: null, sample: null, t: null, band: null, rowMin: null, errors: [] };
+  const out = { station: null, date: null, sample: null, t: null, band: null, rowMin: null,
+    dayScale: false, logFreq: false, errors: [] };
   let p;
   try {
     p = search instanceof URLSearchParams ? search : new URLSearchParams(String(search ?? ''));
@@ -276,6 +298,17 @@ export function parseDayAddress(search) {
     if (ROW_MINUTES.includes(n)) out.rowMin = n;
     else out.errors.push(`rows: "${show(rows)}" is not a choice of minutes per line (${ROW_MINUTES.join(', ')}).`);
   }
+
+  const scale = get('scale');
+  if (scale != null) {
+    if (scale === 'day' || scale === 'view') out.dayScale = scale === 'day';
+    else out.errors.push(`scale: "${show(scale)}" is not day or view.`);
+  }
+  const flog = get('flog');
+  if (flog != null) {
+    if (flog === '1' || flog === '0') out.logFreq = flog === '1';
+    else out.errors.push(`flog: "${show(flog)}" is not 1 (log frequency axis) or 0.`);
+  }
   return out;
 }
 
@@ -284,10 +317,11 @@ export function parseDayAddress(search) {
  * '?station=CI.LOC..HHZ&date=2026-10-10&t=07:39:44&band=1-10&rows=30'. t is written HH:MM:SS
  * UTC when it falls on `date` (a full ISO time otherwise). parseDayAddress reads it back.
  * @param {{station?:object|string|null, date?:string|null, sample?:string|null, t?:number|null,
- *   band?:string|null, rowMin?:number|null}} x
+ *   band?:string|null, rowMin?:number|null, dayScale?:boolean, logFreq?:boolean}} x
+ *   dayScale and logFreq are written only when true (scale=day, flog=1)
  * @returns {string} '' when nothing is given
  */
-export function dayAddress({ station, date, sample, t, band, rowMin } = {}) {
+export function dayAddress({ station, date, sample, t, band, rowMin, dayScale, logFreq } = {}) {
   const parts = [];
   // dots, dashes, stars and colons stay readable
   const add = (k, v) => parts.push(`${k}=${encodeURIComponent(String(v)).replace(/%3A/gi, ':')}`);
@@ -300,6 +334,8 @@ export function dayAddress({ station, date, sample, t, band, rowMin } = {}) {
   }
   if (band) add('band', band);
   if (rowMin != null) add('rows', rowMin);
+  if (dayScale) add('scale', 'day');
+  if (logFreq) add('flog', 1);
   return parts.length ? `?${parts.join('&')}` : '';
 }
 
@@ -664,7 +700,7 @@ export function hourlyNoise(data, sampleRate, dataStartMs, dayStartMs, { hours =
 const num4 = (v) => (Number.isFinite(v) ? String(Number(v.toPrecision(4))) : '');
 
 /** The columns of the hourly noise CSV. */
-export const NOISE_CSV_HEADER = 'hour_start_utc,hour_start_local,station,band,unit,rms,median_1min_rms,p10_1min_rms,p90_1min_rms,coverage';
+export const NOISE_CSV_HEADER = 'hour_start_utc,hour_start_local,station,band,unit,rms,median_1min_rms,p10_1min_rms,p90_1min_rms,coverage,calibration';
 
 /**
  * The hourly noise as CSV lines: the header, then one row per hour (UTC start in ISO 8601;
@@ -677,14 +713,16 @@ export const NOISE_CSV_HEADER = 'hour_start_utc,hour_start_local,station,band,un
  * @param {string} a.unit 'Pa' or 'm/s'
  * @param {ReturnType<typeof hourlyNoise>} a.hours
  * @param {string|null} [a.tz]
+ * @param {string} [a.calibration] how far to trust the amplitudes (units.js amplitudeTrust:
+ *   its notes, joined), repeated on every row so a row copied elsewhere keeps it
  * @returns {string[]}
  */
-export function hourlyNoiseCsv({ station, bandLabel = '', unit = '', hours = [], tz = null }) {
+export function hourlyNoiseCsv({ station, bandLabel = '', unit = '', hours = [], tz = null, calibration = '' }) {
   const code = typeof station === 'string' ? station : station ? stationCode(station) : '';
   const lines = [NOISE_CSV_HEADER];
   for (const h of hours) {
     lines.push(csvRow([isoUtc(h.startMs), tz ? localStamp(h.startMs, tz) : '', code, bandLabel, unit,
-      num4(h.rms), num4(h.median), num4(h.p10), num4(h.p90), num4(h.coverage)]));
+      num4(h.rms), num4(h.median), num4(h.p10), num4(h.p90), num4(h.coverage), calibration]));
   }
   return lines;
 }

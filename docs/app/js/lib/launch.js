@@ -16,6 +16,8 @@
 //   parseUpload(text, opts)               -> {format, launches, errors, skipped, needsYear, year}
 //   parseLocalTime(text, year?)           -> {t0, precision, hasYear} (spreadsheet times like "29 Nov, 8:47am MST")
 //   toCsv(launches), toJson(launches, extra?)   export text (both read back by parseUpload)
+//   exportCredits(launches)               -> credit lines an export must carry (LL2; GCAT with license and precision)
+//   listFreshness(provenance, nowMs)      -> age and coverage of the built list (stale, partial, problems, summary)
 //   encodeLaunchHash(launch), decodeLaunchHash(value)   the Explorer's #launch=<value>
 //   explorerHref(launch, known)           -> "?sample=<slug>" | "?launch=<id>" | "#launch=<value>"
 //   toIsoUtc(x), durationSec(s), padCode(name), siteFromText(s)   helpers
@@ -792,7 +794,61 @@ function hasPad(obj) {
 /** Columns of our CSV (toCsv writes them all; parseUpload needs only time_utc and site). */
 export const CSV_COLUMNS = ['time_utc', 'site', 'pad', 'pad_lat', 'pad_lon', 'vehicle', 'name',
   'landing_types', 'landing_locations', 'landing_times', 'landing_lats', 'landing_lons',
-  'id', 'provider', 't0_precision', 'status', 'pad_assumed', 'source'];
+  'id', 'provider', 't0_precision', 'status', 'pad_assumed', 'source', 't0_note', 'credit'];
+
+/**
+ * GCAT, the launch log behind our older launches (decision D10): the citation its author
+ * asks for, the release we read and its license (planning/launch-sources.md, 2026-11-30).
+ */
+export const GCAT_CREDIT = Object.freeze({
+  short: 'GCAT (J. McDowell, planet4589.org/space/gcat), CC BY 4.0',
+  citation: 'McDowell, Jonathan C., 2020. General Catalog of Artificial Space Objects, Release 1.8.9, '
+    + 'https://planet4589.org/space/gcat',
+  license: 'CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)',
+  precision: 'GCAT times are first motion; where t0_precision is MIN, GCAT gives only the minute '
+    + '(the liftoff is somewhere inside it).',
+  changes: 'Changed by RocketRumble: sites, pads and landings put in our schema; where a launch has a '
+    + 't0Note, T0 was refined from seismic records as it says.',
+});
+
+const LL2_CREDIT = 'Launch Library 2, The Space Devs (https://thespacedevs.com/llapi): launch times, pads and landings.';
+
+/** True when a launch's time or record comes from GCAT. */
+function fromGcat(l) {
+  return l.source === 'gcat' || (Array.isArray(l.credits) && l.credits.includes('gcat'));
+}
+
+/** True when a launch's record comes from Launch Library 2. */
+function fromLl2(l) {
+  return l.source === 'll2' || (Array.isArray(l.credits) && l.credits.includes('ll2'));
+}
+
+/** One CSV row's credit cell. */
+function rowCredit(l) {
+  const bits = [];
+  if (fromGcat(l)) bits.push(`Liftoff from ${GCAT_CREDIT.short}${l.t0Precision === 'MIN' ? `, given to the minute${l.t0Note ? ' (see t0_note)' : ''}` : ''}`);
+  if (fromLl2(l)) bits.push('Launch Library 2 (The Space Devs)');
+  if (l.source === 'upload') bits.push('your own list');
+  return bits.join('; ');
+}
+
+/**
+ * The credits an export of these launches must carry (decisions D2 and D10; R4 P-12): Launch
+ * Library 2 whenever one of its launches is in; GCAT's citation, license, time precision and
+ * our changes whenever a GCAT launch is in; a line for uploaded rows.
+ * @param {Launch[]} launches
+ * @returns {string[]}
+ */
+export function exportCredits(launches) {
+  const out = [];
+  if (launches.some(fromLl2)) out.push(LL2_CREDIT);
+  if (launches.some(fromGcat)) {
+    out.push(`Launches with source gcat (or gcat among their credits): ${GCAT_CREDIT.citation}. `
+      + `License: ${GCAT_CREDIT.license}. ${GCAT_CREDIT.precision} ${GCAT_CREDIT.changes}`);
+  }
+  if (launches.some((l) => l.source === 'upload')) out.push('Rows with source upload come from the reader\'s own list.');
+  return out;
+}
 
 const csvField = (v) => {
   const s = v === null || v === undefined ? '' : String(v);
@@ -809,7 +865,7 @@ export function toCsv(launches) {
       l.t0, l.site, l.pad?.name, l.pad?.lat, l.pad?.lon, l.vehicle, l.name,
       join(ls, (x) => x.type), join(ls, (x) => x.zone), join(ls, (x) => x.time),
       join(ls, (x) => x.lat), join(ls, (x) => x.lon),
-      l.id, l.provider, l.t0Precision, l.status, l.padAssumed ? 'yes' : '', l.source,
+      l.id, l.provider, l.t0Precision, l.status, l.padAssumed ? 'yes' : '', l.source, l.t0Note, rowCredit(l),
     ].map(csvField).join(','));
   }
   return lines.join('\n') + '\n';
@@ -826,9 +882,73 @@ function exportable(l, keepCredits = true) {
   return out;
 }
 
-/** JSON text {...extra, launches: [...]}, read back by parseUpload. */
+/**
+ * JSON text {...extra, credits, launches: [...]}, read back by parseUpload. `credits` is
+ * extra.credits followed by exportCredits(launches) (duplicates dropped), so a GCAT launch
+ * always travels with its citation, license and time precision.
+ */
 export function toJson(launches, extra = {}) {
-  return JSON.stringify({ ...extra, launches: launches.map((l) => exportable(l)) }, null, 1) + '\n';
+  const credits = [...new Set([...(Array.isArray(extra.credits) ? extra.credits : []), ...exportCredits(launches)])];
+  return JSON.stringify({ ...extra, credits, launches: launches.map((l) => exportable(l)) }, null, 1) + '\n';
+}
+
+// ------------------------------------------------------------------- the built list's age
+
+/**
+ * Days after which the built launch list counts as stale. The Pages build refreshes it every
+ * day (decision D8), so three days means about three builds in a row failed to.
+ */
+export const STALE_AFTER_DAYS = 3;
+
+/**
+ * How current and complete the built launch list is (R4 P-11), from the provenance that
+ * tools/launches/fetch-recent.mjs writes into recent.json. Pure: the Launch List shows
+ * `problems` as a warning, and the build prints `summary` in its Actions log.
+ * @param {object|null} prov recent.json's provenance
+ * @param {number} [nowMs]
+ * @param {{staleDays?: number}} [opt]
+ * @returns {{fetched:string|null, ageDays:number|null, server:string|null, count:number|null,
+ *   stale:boolean, partial:boolean, dev:boolean, problems:string[], summary:string}}
+ *   ageDays to 0.1 day; problems: sentences for the reader (empty when the list is fresh,
+ *   complete and from the main server)
+ */
+export function listFreshness(prov, nowMs = Date.now(), { staleDays = STALE_AFTER_DAYS } = {}) {
+  const fetchedMs = Date.parse(prov?.fetched ?? '');
+  const fetched = Number.isFinite(fetchedMs) ? new Date(fetchedMs).toISOString().replace(/\.\d+Z$/, 'Z') : null;
+  const ageDays = fetched ? Math.max(0, Math.floor(((nowMs - fetchedMs) / 86400000) * 10) / 10) : null;
+  const server = prov?.server ?? null;
+  const count = Number.isFinite(prov?.count) ? prov.count : null;
+  const gaps = Array.isArray(prov?.gaps) ? prov.gaps : [];
+  const dev = server === 'dev';
+  const stale = ageDays === null || ageDays > staleDays;
+  const partial = gaps.length > 0 || prov?.truncated === true || prov?.complete === false;
+  const day = (x) => String(x).slice(0, 10);
+  const spans = gaps.map((g) => `${day(g.from)} to ${day(g.to)}`);
+  const problems = [];
+  if (!fetched) problems.push('The launch list has no fetch date, so its age is unknown: recent launches may be missing.');
+  else if (stale) {
+    problems.push(`The launch list is ${Math.floor(ageDays)} days old (fetched ${day(fetched)}): launches since then `
+      + 'are missing. The site is rebuilt every day, so its updates from Launch Library 2 have been failing.');
+  }
+  if (spans.length) {
+    problems.push(`Launches from ${spans.join(' and from ')} may be missing: Launch Library 2 did not answer in full `
+      + 'when this list was built.');
+  } else if (partial) {
+    problems.push('Launch Library 2 did not answer in full when this list was built: some older launches may be missing.');
+  }
+  if (dev) {
+    problems.push('This list came from the Launch Library 2 development server, which lags the main one by days: '
+      + 'the newest launches may be missing.');
+  }
+  const summary = [
+    `${count ?? '?'} launches`,
+    prov?.first && prov?.last ? `${day(prov.first)} to ${day(prov.last)}` : null,
+    fetched ? `fetched ${fetched.replace('T', ' ').replace('Z', ' UTC')} (${ageDays} days old)` : 'no fetch date',
+    server ? `from ${server}` : null,
+    partial ? `PARTIAL${spans.length ? ` (may be missing: ${spans.join(', ')})` : ''}` : 'complete',
+    stale ? 'STALE' : null,
+  ].filter(Boolean).join(', ');
+  return { fetched, ageDays, server, count, stale, partial, dev, problems, summary };
 }
 
 const toB64url = (s) => {

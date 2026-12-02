@@ -4,6 +4,7 @@
 // (made, merged, saved and read back as JSON and CSV).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import * as DV from '../docs/app/js/lib/day-view.js';
 import { HOUR_MS, MIN_MS, DAY_MS } from '../docs/app/js/lib/day-time.js';
 
@@ -18,7 +19,8 @@ const LOC = { net: 'CI', sta: 'LOC', loc: '', cha: 'HHZ' };
 
 test('address: every field read, and written back the same', () => {
   const a = DV.parseDayAddress('?station=CI.LOC..HHZ&date=2026-10-10&t=07:39:44&band=1-10&rows=30');
-  assert.deepEqual(a, { station: LOC, date: '2026-10-10', sample: null, t: T0, band: '1-10', rowMin: 30, errors: [] });
+  assert.deepEqual(a, { station: LOC, date: '2026-10-10', sample: null, t: T0, band: '1-10', rowMin: 30,
+    dayScale: false, logFreq: false, errors: [] });
   assert.equal(DV.dayAddress(a), '?station=CI.LOC..HHZ&date=2026-10-10&t=07:39:44&band=1-10&rows=30');
   const xs = [
     { station: LOC, date: '2026-10-10', sample: null, t: T0, band: '1-10', rowMin: 30 },
@@ -27,11 +29,15 @@ test('address: every field read, and written back the same', () => {
     { station: null, date: '2026-10-10', sample: null, t: DAY, band: 'auto', rowMin: 60 },
     { station: { net: 'CI', sta: 'LOC', loc: '*', cha: 'HHZ' }, date: null, sample: null, t: null, band: null, rowMin: null },
     { station: null, date: null, sample: null, t: null, band: '0.05-1', rowMin: 15 },
-  ];
+  ].map((x, i) => ({ ...x, dayScale: i % 2 === 1, logFreq: i % 3 === 2 }));
   for (const x of xs) {
     const s = DV.dayAddress(x);
     assert.deepEqual(DV.parseDayAddress(s), { ...x, errors: [] }, s);
   }
+  assert.match(DV.dayAddress(xs[1]), /&scale=day$/, 'the day color scale');
+  assert.match(DV.dayAddress(xs[2]), /&flog=1$/, 'a log frequency axis');
+  assert.deepEqual(DV.parseDayAddress('?scale=view&flog=0'), { ...DV.parseDayAddress(''), dayScale: false, logFreq: false });
+  assert.equal(DV.parseDayAddress('?scale=week&flog=yes').errors.length, 2, 'unreadable view settings are named');
   assert.match(DV.dayAddress(xs[2]), /t=10:15:56\.250(&|$)/, 'milliseconds only when there are some');
   assert.equal(DV.dayAddress({}), '');
   assert.equal(DV.dayAddress({ station: 'CI.LOC..HHZ' }), '?station=CI.LOC..HHZ', 'a code as text');
@@ -291,11 +297,13 @@ test('hourly noise CSV: header, UTC and local start, 4 significant digits, empty
     { startMs: DAY + 8 * HOUR_MS, endMs: DAY + 9 * HOUR_MS, rms: NaN, median: NaN, p10: NaN, p90: NaN, coverage: 0 },
   ];
   const lines = DV.hourlyNoiseCsv({ station: LOC, date: '2026-10-10', bandLabel: '1–10 Hz', unit: 'm/s', hours, tz: LA });
-  assert.equal(lines[0], 'hour_start_utc,hour_start_local,station,band,unit,rms,median_1min_rms,p10_1min_rms,p90_1min_rms,coverage');
-  assert.equal(lines[1], '2026-10-10T07:00:00Z,2026-10-10 00:00 PDT,CI.LOC..HHZ,1–10 Hz,m/s,1.235e-7,9.877e-8,5e-8,2e-7,0.9583');
-  assert.equal(lines[2], '2026-10-10T08:00:00Z,2026-10-10 01:00 PDT,CI.LOC..HHZ,1–10 Hz,m/s,,,,,0');
-  const noTz = DV.hourlyNoiseCsv({ station: 'IU.DWPF.32.BDF', bandLabel: 'raw, unfiltered', unit: 'Pa', hours: hours.slice(0, 1), tz: null });
-  assert.equal(noTz[1], '2026-10-10T07:00:00Z,,IU.DWPF.32.BDF,"raw, unfiltered",Pa,1.235e-7,9.877e-8,5e-8,2e-7,0.9583', 'a comma is quoted');
+  assert.equal(lines[0], 'hour_start_utc,hour_start_local,station,band,unit,rms,median_1min_rms,p10_1min_rms,p90_1min_rms,coverage,calibration');
+  assert.equal(lines[1], '2026-10-10T07:00:00Z,2026-10-10 00:00 PDT,CI.LOC..HHZ,1–10 Hz,m/s,1.235e-7,9.877e-8,5e-8,2e-7,0.9583,');
+  assert.equal(lines[2], '2026-10-10T08:00:00Z,2026-10-10 01:00 PDT,CI.LOC..HHZ,1–10 Hz,m/s,,,,,0,');
+  const noTz = DV.hourlyNoiseCsv({ station: 'IU.DWPF.32.BDF', bandLabel: 'raw, unfiltered', unit: 'Pa', hours: hours.slice(0, 1), tz: null,
+    calibration: 'Approximate: one sensitivity, no full response' });
+  assert.equal(noTz[1], '2026-10-10T07:00:00Z,,IU.DWPF.32.BDF,"raw, unfiltered",Pa,1.235e-7,9.877e-8,5e-8,2e-7,0.9583,'
+    + '"Approximate: one sensitivity, no full response"', 'a comma is quoted; the calibration note on every row');
   assert.equal(lines.length, 3);
 });
 
@@ -471,4 +479,19 @@ test('constants the page is written against', () => {
   assert.equal(DV.DEFAULT_ROW_MINUTES, 30);
   assert.equal(DV.MAX_NOTE, 200);
   assert.equal(MIN_MS, 60000);
+});
+
+// --- sample days ----------------------------------------------------------------------------
+
+test('sampleDayFor: the bundled day for a station and date, else null', () => {
+  const samples = JSON.parse(fs.readFileSync(new URL('../docs/app/data/day-samples/index.json', import.meta.url), 'utf8')).samples;
+  assert.equal(DV.sampleDayFor(samples, LOC, '2026-10-10')?.slug, 'sda-t1tl-a');
+  assert.equal(DV.sampleDayFor(samples, 'CI.LOC..HHZ', '2026-10-10')?.slug, 'sda-t1tl-a', 'a code as text');
+  assert.equal(DV.sampleDayFor(samples, { ...LOC, loc: '--' }, '2026-10-10')?.slug, 'sda-t1tl-a', '-- is the empty location');
+  assert.equal(DV.sampleDayFor(samples, { ...LOC, loc: '*' }, '2026-10-10')?.slug, 'sda-t1tl-a', 'any location');
+  assert.equal(DV.sampleDayFor(samples, 'IU.DWPF.32.BDF', '2026-08-30')?.slug, 'fh-roman');
+  assert.equal(DV.sampleDayFor(samples, LOC, '2026-10-11'), null, 'another day');
+  assert.equal(DV.sampleDayFor(samples, { ...LOC, cha: 'HNZ' }, '2026-10-10'), null, 'another channel');
+  assert.equal(DV.sampleDayFor(samples, 'IU.DWPF.00.BDF', '2026-08-30'), null, 'another location');
+  assert.equal(DV.sampleDayFor(null, LOC, '2026-10-10'), null);
 });
