@@ -499,6 +499,79 @@ export function markHits(items, ms, tolMs) {
     .map((x) => x.it);
 }
 
+/**
+ * Where a mark's symbol is drawn on a helicorder whose lines are rowH px apart. Each symbol is
+ * centered on its own line's trace and stays inside that line's band (the rowH px around the
+ * trace), so it never reaches the line above or below and reads as part of its own line. No
+ * stem or pole: a stem crossing into the next line made the symbol read as that line's.
+ * - 't0' (liftoff): a pennant pointing right, its point at the moment (so it covers none of
+ *   what the launch makes after T0, and never the sound mark of a station near the pad);
+ * - 'sound': a triangle pointing down, centered on the moment;
+ * - 'boom': a diamond, centered on the moment;
+ * - 'mark' (one of the reader's marks): a dot, centered on the moment.
+ * Size: 0.7 of the line spacing, 6 px on the closest lines (8 px apart), 12 px at most; a
+ * mark under the pointer or of the selected launch (emph) is drawn bigger, up to the band
+ * less 1 px (room for the symbol's 1 px outline). A symbol at the very start or end of a line
+ * is moved in to stay between bounds.minX and bounds.maxX (markBounds: clear of the time
+ * labels at either side).
+ * @param {'t0'|'sound'|'boom'|'mark'} kind
+ * @param {number} x the moment, px
+ * @param {number} yc the line's trace (its band's center), px
+ * @param {number} rowH line spacing, px
+ * @param {boolean} [emph]
+ * @param {{minX?:number, maxX?:number}} [bounds]
+ * @returns {{size:number, x0:number, x1:number, y0:number, y1:number}} the symbol's height
+ *   and its box, px
+ */
+export function markSymbol(kind, x, yc, rowH, emph = false, { minX = -Infinity, maxX = Infinity } = {}) {
+  const base = Math.max(6, Math.min(12, Math.round(rowH * 0.7)));
+  const size = emph ? Math.max(base, Math.min(rowH - 1, Math.round(base * 1.4))) : base;
+  const h = kind === 'mark' ? Math.round(size * 0.84) : size; // a dot looks bigger than its box
+  const w = kind === 't0' ? Math.round(size * 1.3) : kind === 'sound' ? Math.round(size * 1.2) : h;
+  let x0 = kind === 't0' ? x - w : x - w / 2;
+  x0 = Math.max(minX, Math.min(maxX - w, x0));
+  return { size: h, x0, x1: x0 + w, y0: yc - h / 2, y1: yc + h / 2 };
+}
+
+/**
+ * Where the marks' symbols may reach across the helicorder: 4 px past either end of the
+ * lines, clear of the time labels written 6 px from them.
+ * @param {{left:number, plotW:number}} L
+ * @returns {{minX:number, maxX:number}}
+ */
+export function markBounds({ left, plotW }) {
+  return { minX: left - 4, maxX: left + plotW + 4 };
+}
+
+/**
+ * The marks under a point of the helicorder, nearest first (ties in the order given): those on
+ * the point's own line (the band it is in) whose symbol, as drawn emphasized (markSymbol), is
+ * within padPx of it across, or whose moment is within minPx. Nothing on a neighboring line
+ * is ever under the point, so a click there picks that line's moment.
+ * @template {{timeMs:number, kind:'t0'|'sound'|'boom'|'mark'}} T
+ * @param {number} x
+ * @param {number} y px on the canvas
+ * @param {T[]} items
+ * @param {{left:number, top:number, plotW:number, rowH:number, rowMs:number, rows:Array<{startMs:number, endMs:number}>}} L
+ * @param {{minPx?:number, padPx?:number}} [opt]
+ * @returns {T[]}
+ */
+export function marksAtPoint(x, y, items, { left, top, plotW, rowH, rowMs, rows }, { minPx = 7, padPx = 2 } = {}) {
+  const i = Math.floor((y - top) / rowH);
+  const row = rows?.[i];
+  if (!row) return [];
+  const bounds = markBounds({ left, plotW });
+  return (items || []).map((it, k) => {
+    if (!(it.timeMs >= row.startMs && it.timeMs < row.endMs)) return null;
+    const mx = left + ((it.timeMs - row.startMs) / rowMs) * plotW;
+    const s = markSymbol(it.kind, mx, 0, rowH, true, bounds);
+    if (x < Math.min(s.x0 - padPx, mx - minPx) || x > Math.max(s.x1 + padPx, mx + minPx)) return null;
+    return { it, k, d: Math.abs(x - (s.x0 + s.x1) / 2) };
+  }).filter(Boolean)
+    .sort((a, b) => a.d - b.d || a.k - b.k)
+    .map((h) => h.it);
+}
+
 // --- No data ---------------------------------------------------------------------------------
 
 /**
