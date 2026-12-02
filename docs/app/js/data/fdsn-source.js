@@ -115,6 +115,16 @@ const dedupe = (list, key) => {
   return list.filter((x) => !seen.has(key(x)) && seen.add(key(x)));
 };
 
+/**
+ * getWaveforms asks for this much before the window and still cuts at its start. The cut puts
+ * each sample on the nearest point of a grid from startMs, so the first point's sample can lie
+ * up to half a step before startMs; a data center that cuts at the time asked for
+ * (EarthScope) leaves it out. Then every hour the Day Viewer fetched began with one missing
+ * sample, a blank stripe in its zoom spectrogram (R5-06; IU.DWPF.32.BDF: 40 samples per
+ * second, 21 ms after the second). One second covers rates down to 1 per second.
+ */
+const LEAD_MS = 1000;
+
 export class FdsnSource {
   /**
    * @param {object} [opt]
@@ -182,7 +192,7 @@ export class FdsnSource {
       try {
         buf = await fetchBody(this._fetch, `${center.base}/dataselect/1/query`, {
           method: 'POST',
-          body: dataselectPostBody(dedupe(reqs, channelKey), startMs, endMs),
+          body: dataselectPostBody(dedupe(reqs, channelKey), startMs - LEAD_MS, endMs),
           headers: { 'Content-Type': 'text/plain' },
         }, this.dataselectTimeoutMs, (res) => res.arrayBuffer(), this.retryMs);
       } catch (err) {

@@ -99,7 +99,7 @@ test('getWaveforms: one dataselect POST per center; traces cut and padded to the
   assert.equal(w.calls.length, 3);
   assert.ok(w.calls.every((c) => c.method === 'POST' && c.url.endsWith('/dataselect/1/query')));
   assert.equal(w.calls.find((c) => c.base === SCEDC).body,
-    `CI LOC -- HHZ ${fdsnTime(FROM)} ${fdsnTime(TO)}\n`);
+    `CI LOC -- HHZ ${fdsnTime(FROM - 1000)} ${fdsnTime(TO)}\n`, 'asked from a second early (LEAD_MS), still cut at FROM');
   assert.equal(w.calls.find((c) => c.base === ES).body.trim().split('\n').length, 2);
   for (const t of traces) {
     assert.equal(t.startMs, FROM);
