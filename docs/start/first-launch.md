@@ -141,7 +141,8 @@ says so); the unit is the one at the right of the trace, written in base units (
     Onset a few seconds late (T0 + 56 to 62 s)? You picked where the rumble became obvious
     rather than where it started. Eye picks of an arrival that grows out of the noise tend
     to be late; that is why a pick carries an uncertainty and a note of how it was made. In
-    step 2 the Station Day Viewer's zoom shows this onset plainly, at 07:40:31.
+    step 2 you will see this onset more clearly in the Station Day Viewer, zoomed to two
+    minutes around it: it starts at 07:40:31.
 
     Other usual slips: picking the peak instead of the onset; reading the row above or
     below; picking the red tick instead of the record.
@@ -150,7 +151,7 @@ says so); the unit is the one at the right of the trace, written in base units (
 
 ## What to take away
 
-- **A marker predicts a window; it is not a detection.** At CI.LOC the boom's sharp peak
+- **A tick predicts a window; it is not a detection.** At CI.LOC the boom's sharp peak
   came 25 s after its tick; at SB.CPSLO, 75 km away, 33 s after it. At other launches it
   comes before the tick. And the seismometer at SB.CPSLO recorded nothing above its noise,
   although its tick is drawn.
@@ -174,7 +175,7 @@ says so); the unit is the one at the right of the trace, written in base units (
 
 - [The Science](../science/index.md): the overview and the numbers to remember (10 min).
 - [Sonic booms](../science/sonic-booms.md#the-boosters-flyback-boom): the booster's flyback
-  boom and the apps' boom marker (15 min).
+  boom and how the apps predict when it arrives (15 min).
 - [The rocket as a sound source](../science/rocket-source.md#the-shape-of-the-rumble-at-vandenberg):
   the shape of the rumble (15 min).
 - [Sensors and signals](../science/sensors.md): channel codes, counts and units (20 min).

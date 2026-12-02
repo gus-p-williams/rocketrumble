@@ -38,12 +38,15 @@ each pick on one line, in this order, for example:
 
 Channel codes are explained in [Sensors and signals](../science/sensors.md#channel-codes).
 
-## A marker is a prediction, not a detection
+## A prediction is not a detection { #a-marker-is-a-prediction-not-a-detection }
 
-The apps draw where sound *should* arrive: the gray lines and teal triangles for sound from
-the pad, the red ticks and diamonds for the booster's boom. They are predictions from a
-distance and a speed, and the real arrival can come tens of seconds before or after them:
-the boom, for example, usually comes within about 30 s of its marker, before or after it.
+The apps draw where sound *should* arrive. In the Launch Explorer these are the gray lines
+for sound from the pad and the red ticks for the booster's boom; in the Station Day Viewer
+they are **flags**: the liftoff flag (green), the sound flag (a teal triangle) and the boom
+flag (a red diamond). They are predictions from a distance and a speed, and the real
+arrival can come tens of seconds before or after them: the boom, for example, usually comes
+within about 30 s of its tick or flag, before or after it. (In the Day Viewer, **marks**
+are only your own, under "Your marks".)
 Something counts as a **detection** only when the record rises clearly above its own noise,
 at a sensible time, and later at farther stations.
 
@@ -55,14 +58,15 @@ used. You will meet two:
 - The Launch Explorer's panel "Air and ground at the same site" takes as the seismic noise
   the 99.5th percentile of the ground velocity's size, |v|, from 65 to 15 s before the
   pressure peak: about the largest swing in that minute. A ground peak counts only if it is
-  at least 3 times that.
+  at least 3 times that. Look at what is in that minute: a burst of shaking there raises the
+  noise (step 2 has an example).
 - The [week-2](week-2.md) notebook takes the noise's **RMS** from 5 minutes before liftoff
   to liftoff, and gives each peak as a multiple of it. Noise alone reaches 3 to 12 times its
   RMS, so compare a peak's multiple with the noise's own largest swing, also as a multiple
   of the RMS.
 
-A marker with nothing above the noise around it is a **nondetection**, and that is a result
-too.
+A prediction with nothing above the noise around it is a **nondetection**, and that is a
+result too.
 
 The **onset** (where the arrival first rises out of the noise) and the **peak** (its largest
 value) are different picks, seconds to a minute apart. Say which one you mean.

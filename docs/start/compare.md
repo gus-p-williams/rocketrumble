@@ -27,10 +27,14 @@ the Launch Explorer's station table opens the same day.
    UTC is at the left, local time (PDT) at the right. Find the green flag (liftoff) on the
    07:30 line.
 2. The sample day opens with the launch in the **zoom panel**, below the helicorder:
-   07:37:44 to 07:50:12 UTC. (If you have moved away, press **Zoom in** under **Launches
-   this day**: the page scrolls to the zoom panel.) Point at its trace: the readout under
-   the trace gives the **UTC time** and the ground velocity, finer than the Launch
-   Explorer's plot. Find the launch onset again and compare it with your step 1 pick.
+   07:37:44 to 07:50:12 UTC, scaled to the boom (about ±370 µm/s). Point at its trace: the
+   readout under the trace gives the **UTC time** and the ground velocity. At this scale
+   the launch onset is a thin line under the dashed line for sound from the pad. To see it,
+   choose **Zoom length** 2 min (above the helicorder), then click the 07:30 line about
+   halfway between the liftoff flag (green) and the sound flag (teal triangle), near
+   07:40:05: pointing at the helicorder gives the time there. The zoom then shows two
+   minutes scaled to about ±14 µm/s, and the onset stands out. Compare it with your step 1
+   pick, then press **Zoom in** under **Launches this day** to see the whole launch again.
 3. **Mark the boom.** Click the boom's peak in the zoom panel: its time, to a tenth of a
    second, goes into **Your marks** further down, and the page stays where it is. In Your
    marks the channel, unit and band are filled in from the view. Type in **±** how far off
@@ -39,7 +43,7 @@ the Launch Explorer's station table opens the same day.
    group's format: `2026-10-10T07:47:__._Z ± 1 s, CI.LOC, HHZ, m/s, 1–10 Hz, boom peak`.
    Press **Save as CSV**: the file keeps each mark in that format, and it is part of this
    step's hand-in. Don't put names in notes.
-4. Look at **Hourly noise** under the helicorder: one bar per hour, its usual level, and a
+4. Look at **Hourly noise**, below the zoom panel: one bar per hour, its usual level, and a
    dot, the RMS of the whole hour.
 
 **A1. How many times bigger than the day's usual shaking are the launch and the boom?** The
@@ -111,11 +115,20 @@ between 3 and 5 minutes. How sure are you, and why?
     **B3. A noisy arrival, probably yes.** The pressure trace's largest swing comes about
     3.9 min after liftoff (T0 + 233 s), between the 0.34 and 0.31 km/s lines, where sound
     from the pad should arrive. It is only about twice the largest swing of the trace's
-    noise in the five minutes before liftoff, so the size alone is weak evidence. What makes it likely is the timing: it comes on the
-    predicted lines, after the same rumble reached every nearer station in order of
-    distance. The seismometer beside it does not help here: the app's panel **Air and
-    ground at the same site** rates its ground motion "below the seismic noise". Write such
-    a pick with a wider uncertainty and say why you accepted it.
+    noise in the five minutes before liftoff, so the size alone is weak evidence. What makes
+    it likely is the timing: it comes on the predicted lines, after the same rumble reached
+    every nearer station in order of distance. Write such a pick with a wider uncertainty
+    and say why you accepted it.
+
+    The seismometer beside it doesn't settle it. The app's panel **Air and ground at the
+    same site** rates its ground motion "0.6 × noise", "below the seismic noise". But look
+    at what is in the panel's noise window, 65 to 15 s before the pressure peak (T0 + 168 to
+    218 s): a burst of shaking at T0 + 165 to 185 s, up to 9.5 µm/s on the record section.
+    It makes the panel's noise, 4.2 µm/s, about five times the largest swing in the five
+    minutes before liftoff (both with the panel's filter). Against that quieter noise the
+    ground peak is 2 to 3 times it
+    (2 on the record section, 3 with the panel's filter): borderline, not a clear
+    detection either way. Before trusting a ratio, look at what is in its noise window.
 
     **B4. Probably not; call it unattributed.** It peaks at 13.9 min, at no predicted time:
     long after the launch's sound has faded, with no boom to explain it. Nothing crosses the
@@ -206,16 +219,16 @@ Choose **one** of the three: the CI.LOC day, Starlink 17-45 or Artemis II.
 ??? example "An example interpretation (Starlink 17-45)"
     **Measured.** The launch rumble reached the five seismometers 13 to 59 km away, starting
     on the line for sound from the pad (CI.LOC at T0 + 48 s); SB.CPSLO's seismometer, 75 km
-    away, did not clearly record it (the app's panel: "below the seismic noise"). SB.CPSLO's
-    pressure sensor peaked at T0 + 233 s ± 3 s, on the predicted lines but only about twice
-    the largest swing of its noise before liftoff. Between 7.5 and 11 minutes after liftoff nothing reached
-    the stations in order of distance; the two bursts there (SB.CPSLO HHZ at 8.4 min,
-    CI.LCP at 10.4 min) were each on one station only. CI.NJQ had no data (SCEDC returned
-    none). **Proposed cause.** The booster landed on a droneship far offshore, so its boom,
-    if any reached land, was too far away to record; SB.CPSLO's arrival is the launch's
-    sound. **What would test it.**
-    The droneship's position and the booster's descent path; other droneship launches with
-    the same stations.
+    away, did not clearly record it (2 to 3 times the largest swing of its noise before
+    liftoff). SB.CPSLO's pressure sensor peaked at T0 + 233 s ± 3 s, on the predicted lines
+    but only about twice the largest swing of its noise before liftoff. Between 7.5 and
+    11 minutes after liftoff nothing reached the stations in order of distance; the two
+    bursts there (SB.CPSLO HHZ at 8.4 min, CI.LCP at 10.4 min) were each on one station
+    only. CI.NJQ had no data (SCEDC returned none). **Proposed cause.** The booster landed
+    on a droneship far offshore, so its boom, if any reached land, was too far away to
+    record; SB.CPSLO's arrival is the launch's sound. **What would test it.** The
+    droneship's position and the booster's descent path; other droneship launches with the
+    same stations.
 
 ## Read (about 1 hour)
 
