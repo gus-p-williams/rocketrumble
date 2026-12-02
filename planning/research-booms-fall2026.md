@@ -157,7 +157,7 @@ Metrozet MBB-2 (a 120 s "mini broadband"; CHR's since 2025-10-08); short-period 
 ### 3.1 The Ventura County arrival
 
 1. **What it is.** A short impulse, often with ringing for 10–30 s, on a clear line across the
-   record section (figures below). It is not the rumble: it is sharp, and it sweeps the
+   record section (Figures 1 and 6). It is not the rumble: it is sharp, and it sweeps the
    ground faster than sound. Onsets are good to 1–3 s.
 2. **Where and when.** 79–164 km from the pad, mostly Ventura County and the hills behind
    Santa Barbara, 345–628 s after T0. At 11-07, the stations near Santa Barbara (HHL, EOC,
@@ -175,30 +175,52 @@ Metrozet MBB-2 (a 120 s "mini broadband"; CHR's since 2025-10-08); short-period 
    County are mostly below 24 Pa (lit. 17). The low sites would need tens of pascals at
    that coupling, which is why the site question (§3.4) matters.
 
-![USSF-432, 2026-11-07: record section across the corridor](img/research/ascent-section-1107.png)
+![USSF-432, 2026-11-07: record section across the corridor](img/research/ascent-section-1107.png)\
+**Figure 1.** Record section of USSF-432 (2026-11-07; droneship; 158°): 1–10 Hz vertical
+ground velocity at the corridor stations 67–163 km from the pad, one row per station sorted by
+distance (brown names: Ventura County), each trace scaled to its own peak, 250–700 s after
+liftoff. Red triangles: the ascent-boom picks (filled: seen; open: possible); blue line: sound
+from the pad at 0.34 km/s; gray bars: when direct sound from the supersonic ascent could
+arrive (model, straight rays at 0.31–0.34 km/s, no winds). The boom is a short impulse on a
+clear line across the section, first near Santa Barbara (HHL, EOC, SBC; 345–360 s) and last
+at CVW (587 s); every pick falls in or at the edge of its gray window (CHK 13 s early). The
+nearest mainland stations shown (LVO, QLC, MPP; 67–78 km) have only the launch rumble, while
+SMI, on San Miguel Island, has its own impulse at 281 s (§3.2). The figure shows what the
+Ventura County arrival looks like (§3.1) and that its timing fits sound from the supersonic
+ascent (§5).
 
-USSF-432 (11-07), stations 67–163 km from the pad. Red: the ascent boom (filled: seen; open:
-possible). Gray: when direct sound from the supersonic ascent could arrive (model, straight
-rays at 0.31–0.34 km/s, no winds). Blue: sound from the pad. Every pick falls in or at the
-edge of its gray window (CHK 13 s early). The same plot for
-[Starlink 15-16, 10-27](img/research/ascent-section-1027.png), and for
-[Starlink 15-24, 09-06](img/research/ascent-section-0906.png): only rumble on the mainland,
-and still the impulse at SMI.
+The same plot for Starlink 15-16, 10-27, is [Figure 6](#appendix-figures), and for Starlink
+15-24, 09-06, [Figure 7](#appendix-figures): only rumble on the mainland, and still the
+impulse at SMI.
 
-![Ascent booms by launch group](img/research/ascent-booms-map.png)
+![Ascent booms by launch group](img/research/ascent-booms-map.png)\
+**Figure 2.** Where the ascent boom was seen, in four groups of fall launches: (a) the four
+droneship launches of 09-02 to 09-17; (b) the ten droneship launches at 158° from 09-20;
+(c) the two later droneship launches at 171°; (d) the three launches whose booster returned
+to LZ-4. Each circle is a corridor seismometer, colored by how often the group's launches
+gave it an ascent boom (dark purple: at half or more; light purple: at fewer than half; open
+ring: only possible picks; small open circle: never); rings mark 50–200 km from SLC-4E (red
+star). Black lines are the approximate model tracks to MECO (×), the hatched area is the
+windless carpet of one launch, and the orange arrow is the median direction of the sweep
+across the stations. In (a) only SMI saw it; in (b)–(d), from 09-20 on, most stations in
+Ventura County and the hills behind Santa Barbara did, for all three kinds of launch, with
+the boom sweeping in from the west-southwest. The carpets lie over the ocean, and the LZ-4
+launches have none, yet the booms reached land: the seasonal switch of §3.3, and the limit
+of the windless model (§5).
 
-Stations colored by how often the group's launches gave them an ascent boom. Black: the
-model tracks to MECO; hatched: the windless carpet of one launch; orange: the median sweep
-direction. (a) Early September: only SMI. (b)–(d) From 09-20: most stations in Ventura
-County and the hills behind Santa Barbara, for all three kinds of launch. The carpets lie
-over the ocean, and the LZ-4 launches have none, yet the booms reached land.
-
-![USSF-432: onset times and where on the ascent they came from](img/research/ascent-boom-times-1107.png)
-
-USSF-432 (11-07): stations colored by onset time. The same colors on the track (and in the
-side view) mark the model point that would send each pick at 0.33 km/s: mostly T+90–115 s,
-20–40 km up. A few (CHK, CLO, LVY) map to before Mach 1, which no boom can do: a sign of
-bent paths or a track off the model's.
+![USSF-432: onset times and where on the ascent they came from](img/research/ascent-boom-times-1107.png)\
+**Figure 3.** USSF-432 (2026-11-07): each corridor station colored by its ascent-boom onset,
+in seconds after liftoff (filled: seen; ring: possible; small open circle: no boom picked),
+from SMI's impulse and the stations near Santa Barbara (dark, earliest) to CVW, to the north
+(yellow, last). The black line is the model's stage-1 track to MECO (T+146 s, 66 km up), the
+dashed line stage 2, the hatched area the windless carpet and the orange arrow the observed
+sweep (toward 76°, 0.36 km/s); the inset shows the model ascent in side view (altitude
+against downrange distance, km), with Mach 1 as a diamond. Small dots in the same colors, on
+the track and in the inset, mark the model point that would send each pick at 0.33 km/s:
+mostly T+90–115 s, 20–40 km up. A few (CHK, CLO, LVY) map to before Mach 1, which no boom can
+do: a sign of bent paths or a track off the model's. So most picks map to the supersonic
+ascent, and the model can say which part of the flight sent a boom, not where booms land
+(§3.1, §5).
 
 ### 3.2 San Miguel Island
 
@@ -237,7 +259,18 @@ fits their silence at SMI.
   (lit. 19, 21; and an abstract at the 189th ASA meeting, source log). Testing this needs
   winds up to 1 hPa (ERA5) and ray tracing.
 
-![Ascent booms and upper winds, fall 2026](img/research/ascent-booms-season.png)
+![Ascent booms and upper winds, fall 2026](img/research/ascent-booms-season.png)\
+**Figure 4.** Top: for each fall launch, the number of mainland stations with the ascent
+boom, seen (solid) and possible (hatched, stacked on top), colored by kind of launch (blue:
+droneship at 158°; orange: droneship at 171°; green: booster back to LZ-4); a black triangle
+below the bars marks the impulse at San Miguel Island. Bottom: the zonal (east–west) wind
+over Vandenberg from the radiosondes (00 and 12 UTC, to 11-23), averaged over 15–20, 20–25
+and 25–32 km, in m/s, positive toward the east; the gray lines are the launch times. Before
+09-20 no launch has a seen station on the mainland; from 09-20 on, 14 of 15 do, on 7 to 24
+stations, while SMI hears every droneship launch and none of the LZ-4 launches. Over the same
+weeks the 25–32 km wind turns from easterly to westerly (late September), and the 20–25 km
+wind about 10-12. This is the season result of §3.3, a guide and not a proof: 09-20 already
+had the boom under easterly winds.
 
 ### 3.4 Same boom, different ground
 
@@ -323,16 +356,24 @@ The move-out across the five stations cannot decide it: they span only 157–164
 fit through LZ-4 gives 0.46 ± 0.10 km/s and the plane wave is unconstrained. The frequency
 content, the timing and the absence elsewhere decide it.
 
-![NROL-136 late arrival, with SDA T1TL-A for comparison](img/research/nrol136-late-arrival.png)
+![NROL-136 late arrival, with SDA T1TL-A for comparison](img/research/nrol136-late-arrival.png)\
+**Figure 5.** Record sections for two launches whose booster returned to LZ-4: (a, left)
+NROL-136 (2026-11-22) and (b, right) SDA T1TL-A (2026-10-10), for comparison; 1–10 Hz
+vertical ground velocity 600–1050 s after liftoff at the stations 136–164 km from LZ-4,
+sorted by distance (brown names: Ventura County), each trace scaled to its own peak. Blue
+triangles: the flyback boom; magenta: the late arrival (filled: seen; open: possible);
+orange ticks: the latest direct sound from the ascent; lines from LZ-4, starting at
+landing − 40 s: 0.34 km/s (direct, solid), 0.30 and 0.28 (stratospheric return, dashed and
+dotted) and 0.24 (thermospheric, dash-dot). At NROL-136 the seen late arrivals (CHK, MOP,
+FMO, GDF, CVW) fall on the 0.30 line (0.295–0.302 km/s), 105–128 s after the flyback boom
+where it was picked; the possible ones come later (CLO 0.293, MES 0.270); at SDA T1TL-A
+there is none. The direct flyback boom at the far stations comes before the 0.34 km/s line
+(36–68 s at the four NROL-136 stations in the table; up to about 45 s in `corridor-check.md`
+§4), so timed from it the late path averages only 0.27–0.28 km/s. The figure backs §4: the
+late arrival is most likely the flyback boom returned from the stratosphere; the speed alone
+does not decide it, its 6–12 Hz energy does.
 
-Stations 136–164 km from LZ-4, sorted by distance. Blue: the flyback boom. Magenta: the late
-arrival. Lines from LZ-4 at 0.34 km/s (direct), 0.30 and 0.28 (stratospheric return) and
-0.24 (thermospheric), starting at landing − 40 s. Orange ticks: the latest direct sound
-from the ascent. At NROL-136 the seen late arrivals fall on the 0.30 line (0.295–0.302
-km/s); the possible ones come later (CLO 0.293, MES 0.270). At SDA T1TL-A there is none.
-The direct flyback boom at the far stations comes before the 0.34 km/s line (36–68 s at
-the four NROL-136 stations in the table; up to about 45 s in `corridor-check.md` §4). In
-panel (b), CI.GDF's flyback pick (798 s, 8.4 Hz, SNR10 36) comes 50–90 s before CLO, MOP
+In panel (b), CI.GDF's flyback pick (798 s, 8.4 Hz, SNR10 36) comes 50–90 s before CLO, MOP
 and CVW (155–162 km) and before the nearer CHI and LMY: possibly a local transient; to
 check.
 
@@ -455,21 +496,56 @@ What the seismic side can now offer, wherever the microphones turn out to be:
    flight sent each boom, but without winds it puts no boom on land. Your footprint
    modeling and the upper winds would close that loop.
 
-## Figures
+## Appendix: Figures
 
-All in `planning/img/research/`, 300 dpi, about 19 cm wide, legible at 15 cm.
+Figures 1–5 are in the text and 6–8 below; the files are in `planning/img/research/` (300 dpi,
+about 19 cm wide, legible at 15 cm).
 
-| File | Shows | Script |
-| --- | --- | --- |
-| `ascent-booms-map.png` | where ascent booms were seen, per launch group, with tracks and carpets (§3.1) | `booms_maps.py` |
-| `ascent-boom-times-1107.png` | onset times at USSF-432 and the part of the ascent they map to (§3.1) | `booms_maps.py` |
-| `ascent-section-1107.png`, `-1027.png`, `-0906.png` | record sections at two launches with the boom and one without (§3.1) | `booms_figures.py` |
-| `ascent-booms-season.png` | stations with the boom per launch, and the upper winds (§3.3) | `booms_compare.py` |
-| `nrol136-late-arrival.png` | NROL-136's late arrival against direct and returned paths (§4) | `booms_figures.py` |
-| `corridor-map.png` | the corridor check's map, now drawn on `tools/maps/basemap.py`; unchanged | `corridor_map.py` |
+| Figure (file) | Shows | Section | Script |
+| -------------------- | ------------------------- | ------- | ---------------- |
+| 1 (`ascent-section-1107.png`) | record section at USSF-432 (11-07), with the ascent boom | §3.1 | `booms_figures.py` |
+| 2 (`ascent-booms-map.png`) | where ascent booms were seen, per launch group, with tracks and carpets | §3.1 | `booms_maps.py` |
+| 3 (`ascent-boom-times-1107.png`) | onset times at USSF-432 and the part of the ascent they map to | §3.1 | `booms_maps.py` |
+| 4 (`ascent-booms-season.png`) | stations with the boom per launch, and the upper winds | §3.3 | `booms_compare.py` |
+| 5 (`nrol136-late-arrival.png`) | NROL-136's late arrival against direct and returned paths | §4 | `booms_figures.py` |
+| 6 (`ascent-section-1027.png`) | record section at Starlink 15-16 (10-27), with the boom | §3.1 | `booms_figures.py` |
+| 7 (`ascent-section-0906.png`) | record section at Starlink 15-24 (09-06), without it | §3.1 | `booms_figures.py` |
+| 8 (`corridor-map.png`) | the corridor check's stations and their data at the fall launches; unchanged, now drawn on `tools/maps/basemap.py` | §1.1, §6 | `corridor_map.py` |
 
-For the proposal or the meeting: `ascent-booms-map.png` and `ascent-booms-season.png` tell
-the story in two figures; `ascent-section-1107.png` shows what a boom looks like.
+For the proposal or the meeting: Figures 2 and 4 tell the story in two figures; Figure 1
+shows what a boom looks like.
+
+![Starlink 15-16, 2026-10-27: record section across the corridor](img/research/ascent-section-1027.png)\
+**Figure 6.** Record section of Starlink 15-16 (2026-10-27; droneship; 158°), drawn as in
+Figure 1: 1–10 Hz vertical ground velocity at the corridor stations 67–163 km from the pad,
+each trace scaled to its own peak, with the ascent-boom picks in red (filled: seen; open:
+possible), sound from the pad in blue and the window for direct sound from the supersonic
+ascent in gray. The boom is seen at 19 mainland stations, 112–163 km from the pad, at
+454–603 s, and is possible at three more (FRM, CFD, CRY); SMI has its impulse at 281 s.
+Unlike at USSF-432, the stations near Santa Barbara (HHL, EOC, SBC) have no pick. It is one
+more launch with the Ventura County arrival (§3.1), one of the 14 from 09-20 on (§2).
+
+![Starlink 15-24, 2026-09-06: record section across the corridor](img/research/ascent-section-0906.png)\
+**Figure 7.** Record section of Starlink 15-24 (2026-09-06; droneship; 158°), drawn as in
+Figure 1, from before the season changed. No mainland station has a seen pick: the traces
+show the launch rumble and noise, with three possible picks made by eye (CHI, LVY, CHK) at
+the times the arrival has from 09-20 on, perhaps a weak version of it. SMI, on San Miguel
+Island, still shows its sharp impulse, at 286 s. It is the null case: no Ventura County
+arrival before 09-20, under easterly winds at 25–32 km (§2, §3.3), and the September launch
+that §6 suggests for checking against the microphones.
+
+![Corridor velocity seismometers and their data at the fall 2026 launches](img/research/corridor-map.png)\
+**Figure 8.** The corridor check's map (`corridor-check.md` §7), unchanged and now drawn on
+the shared map base: the 49 velocity seismometers in the station search box (dashed), with
+rings at 25, 50, 100 and 150 km from SLC-4E and LZ-4 (red star) and Ventura County shaded.
+Color gives each station's data at the 19 fall Falcon 9 launches (green: full data at 16 or
+more, 45 stations; orange: outages or gaps, 3; magenta: no data this fall, 1); shape gives
+whether it saw an LZ-4 flyback boom (triangle, 43; circle, 6). Labeled stations are the
+pilot short list; the purple diamond north of the box is SB.CPSLO, with an infrasound sensor
+beside its seismometer, where Stage 0 measured the coupling quoted in §3.1 (0.4–1.6 µm/s per
+Pa). These are
+the stations behind every pick in this report (§1.1) and the starting point for the
+microphone pairs of §6.
 
 ## Requests and cost
 
