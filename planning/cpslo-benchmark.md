@@ -27,12 +27,14 @@ held-out test (§11).
   - `cpslo-response-stages.csv`: every response stage.
   - `cpslo-audit.txt`: the audit's numbers.
   - `cpslo-benchmark.sha256`: output hashes (§12).
-- Figures:
-  - [`cpslo-benchmark.png`](img/research/cpslo-benchmark.png): the benchmark.
-  - [`cpslo-booms.png`](img/research/cpslo-booms.png): every boom, for checking by eye.
-  - [`cpslo-example.png`](img/research/cpslo-example.png): one boom in detail.
-  - [`cpslo-sensitivity.png`](img/research/cpslo-sensitivity.png): the threshold sweep.
-  - [`cpslo-response.png`](img/research/cpslo-response.png): the metadata and timing audit.
+- Figures (each is also shown where it is discussed):
+  - [`cpslo-benchmark.png`](img/research/cpslo-benchmark.png): the benchmark (§4).
+  - [`cpslo-booms.png`](img/research/cpslo-booms.png): every boom, for checking by eye
+    (appendix).
+  - [`cpslo-example.png`](img/research/cpslo-example.png): one boom in detail (§5).
+  - [`cpslo-sensitivity.png`](img/research/cpslo-sensitivity.png): the threshold sweep (§6).
+  - [`cpslo-response.png`](img/research/cpslo-response.png): the metadata and timing audit
+    (§1).
 
 ## In short
 
@@ -213,6 +215,25 @@ From EarthScope's station service and the StationXML at each launch (2026-12-02)
   it (§6), so the lag must be fitted or corrected before any sample-by-sample comparison.
   `cpslo-example.png` shifts the seismometer by the 40 ms for display.
 
+![Six panels. (a) The response of HDF (pressure), HHZ (seismometer, 2.5 m down) and HNZ
+(accelerometer, surface) divided by the stated sensitivity, 0.1 to 40 Hz: all three flat at 1
+within the 1-10 Hz band; HHZ rises to about 1.15 near 35 Hz. (b) Group delay against
+frequency for HDF and HHZ: built in, listed as the correction, and removed by ObsPy. (c)
+Phase of -u against p at 22 booms: rising from about 10 degrees at 1 Hz to about 110 near 10
+Hz, along a constant 41 ms delay, with a 2.3 Hz low-pass on the pressure for comparison. (d)
+|U|/|P| at the 12 booms of 1 Pa or more, from HHZ and from HNZ: both peak near 10 Hz at 110 to
+130 nm per Pa; HNZ reads higher below 9 Hz. (e) The ratio of HNZ to HHZ velocity at the
+booms: about 1.2 to 2 below 9 Hz, near 1 at 10 to 12 Hz. (f) Ambient-noise H/V at HH?: a peak
+of about 7 at 5.2 Hz.](img/research/cpslo-response.png)
+
+*The metadata and timing audit (`cpslo_audit.py`). (a) Each channel's full response, divided
+by its stated sensitivity; shaded: 1–10 Hz. (b) The group delay built into the digital
+filters, the correction the StationXML lists, and the delay ObsPy's response removal leaves.
+(c) Phase of −u against p (dot size: consistency between booms): a constant delay of about
+40 ms, not an inlet low-pass. (d)–(f) The 10 Hz peak (§5): the surface accelerometer sees it
+too, so it is not the seismometer's response; the H/V peak is at 5.2 Hz, not 10. Data:
+network SB (doi:10.7914/SN/SB) via EarthScope.*
+
 ## 2. Launches (task 1)
 
 - **LZ-4 launches**: every Vandenberg launch in `tools/stage0/data/launches.json` (LL2 and
@@ -313,7 +334,7 @@ rule in item 3; the second to the note on the noise stretches in item 6.
     - Noise spectra: 8 s windows every 4 s through the noise minute.
     - Keep frequencies where both p and v exceed 10 times their noise power.
     - |V|/|P| and |U|/|P| in quarter-octave bins, then the median over the 22 booms.
-11. **By eye.** All 34 launches with data were checked in `cpslo-booms.png`; none excluded
+11. **By eye.** All 34 launches with data were checked in `cpslo-booms.png` (appendix); none excluded
     (the `EYE` table in the script records notes and exclusions; the CSV header lists them).
 
 ## 4. Results, 1–10 Hz (tasks 2 and 5)
@@ -445,6 +466,16 @@ These 8 are censored: they say nothing about the coupling (§6).
   +0.38, C negative). The peak rule can accept motion that is not the boom's; the waveform
   correlation catches it.
 
+![Two panels, NROL-179 on 2026-06-19 at SB.CPSLO, 1-10 Hz, from 3 s before to 4 s after the
+pressure peak. (a) Pressure p, up to about 1.6 Pa, and ground displacement -u divided by 28
+nm/Pa lie almost on top of each other (correlation 0.93). (b) Ground velocity v and -C dp/dt
+computed from the pressure follow each other, with v showing more high-frequency wiggles
+(correlation 0.78).](img/research/cpslo-example.png)
+
+*One boom in detail: NROL-179, 1–10 Hz. The seismometer is shifted 40 ms later for display,
+which removes the timing offset found in §1. An example, not the benchmark: the 22 booms are
+in §4 and in the appendix. Data: network SB (doi:10.7914/SN/SB) via EarthScope.*
+
 **The spectral ratio, as measured** (22 booms, `cpslo-benchmark.png` f):
 
 - **Up to 4 Hz**: |U|/|P| is flat, 25–33 nm per Pa (median 27.9 over 1–4 Hz); |V|/|P| rises
@@ -527,6 +558,17 @@ changed on its own, the others at their defaults, and the 1–10 Hz measurement 
 | Waveform rule: −correlation (0.7) | 0.5, 0.6, 0.8, 0.85, 0.9 | 14–24 | 30.0–30.6 | 0.94–0.98 | 0.5 adds Transporter-12 and -13; 0.85 drops 3; 0.9 drops 8 |
 | Fit lag limit (0.25 s) | 0, 0.05, 0.1, 0.5 | 10–22 | **18.3**–30.4 | 0.94–1.07 | 0 (no lag) drops 12: the 40 ms offset (§1) |
 | Noise stretches: step (2 s) | 0.1, 0.5, 1 | 22 | 30.4 | 0.94 | none: the same 22 ratios at every step |
+
+![Fourteen small panels in two rows, one column per threshold: the pressure SNR, the pick
+fraction, the peak rule's ground SNR, the waveform rule's fit SNR and correlation, the fit's
+lag limit and the noise-stretch step. Top row: the median C stays near 30.4 nm per Pa
+everywhere except a lag limit of zero, which gives 18.3. Bottom row: the median v/p stays
+near 0.94 micrometers per second per pascal, except with the waveform rule off (1.18) and a
+lag limit of zero (1.06).](img/research/cpslo-sensitivity.png)
+
+*The threshold sweep, 1–10 Hz: each threshold changed on its own, the others at their
+defaults. Top: median C; bottom: median v/p. Filled: the default; bars: bootstrap 68 % over
+launches; numbers above: how many launches give a ratio; dashed: the default medians.*
 
 - **Within the ranges tried** (all but the zero lag), the median C stays at 29.2–30.6 nm
   per Pa and its scatter at 7–12 %. The median v/p stays at 0.93–0.98, except with the
@@ -915,3 +957,19 @@ selected sample, thresholds chosen on the same data (now swept, §6).
     https://sandia.gov/research/publications/details/comparison-of-infrasound-wind-noise-reduction-systems-for-use-in-temporary-2021-08-01
   - EarthScope station page for SB.CPSLO ("Cal Poly SLO Orange Orchard"; no installation
     details): https://ds.iris.edu/mda/SB/CPSLO
+
+## Appendix: every boom
+
+![Thirty-four small panels, one per launch with data from 2020-11-21 to 2026-10-10, each
+showing pressure (blue) and scaled ground displacement (red) over plus or minus 5 s
+around the pressure peak at 1-10 Hz. In most panels the two curves overlap closely in the
+shaded plus or minus 2 s; in a few (for example 2024-03-04, 2025-01-14, 2025-09-22 and
+2026-10-01) the ground motion is much noisier than the pressure. Each panel is labeled with
+the pressure peak, the correlation and the ratio or its status.](img/research/cpslo-booms.png)
+
+*Every launch with data (34), for checking by eye (§3 item 11), 1–10 Hz: pressure p (HDF,
+blue) and ground displacement −u ÷ 30 nm per Pa (HHZ, red), time in s from the pressure
+peak; shaded: the ±2 s of the waveform fit. Lower left: the pressure peak and the
+correlation of u and p. Lower right: v/p in µm/s per Pa by the peak rule; "w": by the
+waveform rule; "<": an upper bound; "no boom": no boom above HDF's noise (censored). Data:
+network SB (doi:10.7914/SN/SB) via EarthScope.*
