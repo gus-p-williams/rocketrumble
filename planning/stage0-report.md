@@ -230,15 +230,25 @@ boom) and a spectrogram of the best pressure channel with the seismometer beside
 
 ![Falcon Heavy STP-2, 2019, with the 1R pad seismometers](img/stage0/cape-fh-stp2_section.png)
 
-The others: [CSG-3](img/stage0/vafb-csg3_section.png),
-[NROL-179](img/stage0/vafb-nrol179_section.png) and its
-[spectrogram](img/stage0/vafb-nrol179_spec.png),
-[Starlink 17-45](img/stage0/vafb-starlink17-45_section.png),
-[FH Roman](img/stage0/cape-fh-roman_section.png) and its
-[spectrogram](img/stage0/cape-fh-roman_spec.png),
-[Artemis II](img/stage0/cape-artemis2_section.png),
-[FH Arabsat-6A](img/stage0/cape-fh-arabsat6a_section.png),
-[FH STP-2 spectrogram](img/stage0/cape-fh-stp2_spec.png) (N4.060A).
+The other launches, and three spectrograms:
+
+![CSG-3, Vandenberg](img/stage0/vafb-csg3_section.png)
+
+![NROL-179, Vandenberg](img/stage0/vafb-nrol179_section.png)
+
+![NROL-179, Vandenberg: spectrogram](img/stage0/vafb-nrol179_spec.png)
+
+![Starlink 17-45, Vandenberg (droneship landing, no boom)](img/stage0/vafb-starlink17-45_section.png)
+
+![Falcon Heavy Nancy Grace Roman, Cape](img/stage0/cape-fh-roman_section.png)
+
+![Falcon Heavy Nancy Grace Roman, Cape: spectrogram](img/stage0/cape-fh-roman_spec.png)
+
+![Artemis II, Cape](img/stage0/cape-artemis2_section.png)
+
+![Falcon Heavy Arabsat-6A, 2019, Cape](img/stage0/cape-fh-arabsat6a_section.png)
+
+![Falcon Heavy STP-2, 2019, Cape: spectrogram (N4.060A)](img/stage0/cape-fh-stp2_spec.png)
 
 **What we learned.**
 
@@ -372,7 +382,9 @@ matters.
 Gus noticed that the seismic traces share one shape: an onset, a short steady part, a
 straight-line die-off, then sharp late arrivals. `tools/stage0/envelopes.py` measured it on
 a log scale for SDA T1TL-A, NROL-179 and CSG-3 at GATR, LOC, VAFB2, LCP and NJQ (13–41 km),
-1–10 Hz, 5 s RMS envelopes (`planning/img/stage0/vafb-envelopes.png`).
+1–10 Hz, 5 s RMS envelopes (figure below).
+
+![Envelopes at Vandenberg: SDA T1TL-A, NROL-179 and CSG-3, 1–10 Hz, 5 s RMS](img/stage0/vafb-envelopes.png)
 
 - **Onset:** on the sound-speed line from the pad (GATR at 13 km: about 40 s after liftoff).
 - **Peak:** 95–110 s after liftoff at CI.GATR and CI.LOC (13–16 km), so the loudest sound
