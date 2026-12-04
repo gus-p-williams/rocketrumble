@@ -216,6 +216,10 @@ tools/
   (3e16bd1), and its text now matches its figures (25–32 km winds, 6637323). Word exports run
   in the `rocketrumble` env (python-docx, pandoc) and are written to `Outgoing/` only, never
   left attached to a Claude Doc (Gus).
+- 2026-12-03: the Stage 0 report (8c86260) and the SB.CPSLO benchmark (ca84b06) show every
+  figure where it is discussed, not as links; the benchmark's 34-panel check figure is an
+  appendix. Word copies of both, and of the proposal (typos fixed), are in `Outgoing/` (Gus:
+  planning reports show their figures in place).
 
 ## Next steps
 
